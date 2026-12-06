@@ -1,0 +1,3051 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashback — JavaScript port</title>
+<style>
+  :root { --bg:#0c0f14; --panel:#151a22; --ink:#dfe6ee; --dim:#8a96a6; --acc:#e0b040; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { padding:14px 18px; border-bottom:1px solid #222a35; display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; letter-spacing:.5px; } h1 span { color:var(--acc); }
+  .sub { color:var(--dim); font-size:12.5px; }
+  #intro { max-width:620px; margin:48px auto; padding:24px; background:var(--panel); border-radius:10px; }
+  #intro p { color:var(--dim); } label.btn, button { cursor:pointer; }
+  label.btn { display:inline-block; background:var(--acc); color:#111; font-weight:600; padding:9px 16px; border-radius:6px; }
+  #files { display:none; } #status { margin-top:12px; color:var(--acc); min-height:20px; }
+  #tabs, #jukebox { display:flex; flex-wrap:wrap; gap:6px; padding:10px 18px; }
+  #tabs button, #jukebox button, #cutbtns button, .tool { background:var(--panel); color:var(--ink); border:1px solid #273141; border-radius:5px; padding:5px 10px; font-size:12.5px; }
+  #tabs button.on, #jukebox button.on { background:var(--acc); color:#111; border-color:var(--acc); }
+  .bar { display:flex; gap:14px; align-items:center; padding:0 18px 6px; color:var(--dim); font-size:12.5px; flex-wrap:wrap; }
+  #mapwrap { overflow:auto; padding:8px 18px 24px; }
+  #map { position:relative; }
+  .thumb { position:absolute; width:126px; height:110px; image-rendering:pixelated; border:1px solid #000; cursor:zoom-in; }
+  .thumb:hover { outline:2px solid var(--acc); z-index:2; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin:14px 18px 0; }
+  #viewer { position:fixed; inset:0; background:rgba(0,0,0,.88); display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; z-index:10; }
+  #big { width:min(96vw, calc(86vh * 256 / 224)); aspect-ratio:256/224; image-rendering:pixelated; background:#000; }
+  #play { position:fixed; inset:0; background:#000; display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; z-index:20; }
+  #screen { cursor:crosshair; touch-action:none; width:min(98vw, calc(88vh * 256 / 224)); aspect-ratio:256/224; image-rendering:pixelated; background:#000; }
+  #hud { color:#cfe; font:13px ui-monospace,Menlo,monospace; letter-spacing:.5px; }
+  #playmsg { position:absolute; top:12%; color:#ffd860; font-size:20px; text-shadow:0 2px 6px #000; transition:opacity .6s; opacity:0; pointer-events:none; }
+  .keys { color:#7d8a99; font-size:12.5px; }
+  #playbtns button, #cutbtns button.go { background:var(--acc); color:#111; border:0; border-radius:5px; padding:5px 10px; margin:2px; font-weight:600; font-size:12.5px; cursor:pointer; }
+  #roominfo { color:var(--dim); font-size:13px; } #close { position:absolute; top:12px; right:16px; }
+  #hero { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:18px; }
+  button.big { background:var(--acc); color:#111; border:0; border-radius:8px; padding:12px 22px; font-size:16px; font-weight:700; }
+  button.big.alt { background:#2a3442; color:var(--ink); } button.big.alt span { color:var(--dim); font-weight:500; font-size:13px; }
+  details.sec { margin:0 18px 8px; background:var(--panel); border:1px solid #222a35; border-radius:8px; }
+  details.sec > summary { cursor:pointer; padding:10px 14px; font-weight:600; letter-spacing:.3px; list-style:none; }
+  details.sec > summary::before { content:'▸ '; color:var(--acc); } details.sec[open] > summary::before { content:'▾ '; }
+  details.sec .body { padding:4px 12px 12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  details#mapsec .body { display:block; }
+  .settings label { margin-right:14px; color:var(--ink); } .note { color:var(--dim); font-size:12.5px; width:100%; line-height:1.6; }
+  select { background:#0f141b; color:var(--ink); border:1px solid #273141; border-radius:4px; padding:3px 6px; }
+  #ptools { position:absolute; top:8px; right:10px; display:flex; gap:6px; z-index:3; }
+  #ptools button { background:rgba(30,38,50,.8); color:#dfe6ee; border:1px solid #344; border-radius:6px; width:38px; height:34px; font-size:16px; }
+  #touch { display:none; position:absolute; inset:auto 0 0 0; height:42vh; pointer-events:none; z-index:2; }
+  body.touch #touch { display:block; } body.touch #play .keys { display:none; }
+  #dpad { position:absolute; left:4vw; bottom:5vh; width:34vmin; height:34vmin; border-radius:50%; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.18); pointer-events:auto; touch-action:none; }
+  #dpad .knob { position:absolute; left:50%; top:50%; width:38%; height:38%; margin:-19% 0 0 -19%; border-radius:50%; background:rgba(255,255,255,.22); }
+  #tbtns { position:absolute; right:4vw; bottom:5vh; display:grid; grid-template-columns:repeat(2, 17vmin); gap:2.5vmin; pointer-events:auto; touch-action:none; }
+  #tbtns button { height:17vmin; border-radius:50%; border:2px solid rgba(255,255,255,.25); background:rgba(224,176,64,.22); color:#fff; font-weight:700; font-size:3.2vmin; user-select:none; -webkit-user-select:none; }
+  @media (orientation:portrait) { body.touch #play { justify-content:flex-start; padding-top:52px; } body.touch #touch { height:44vh; } }
+  #tbtns button.on { background:rgba(224,176,64,.6); }
+</style></head>
+<body>
+<header><h1>FLASHBACK <span>JS</span></h1><div class="sub">A JavaScript Flashback that plays from your own Amiga disks</div></header>
+<div id="intro">
+  <p>Select all four Flashback Amiga disk images (<code>.adf</code>). They're read in your browser and remembered here for next time; nothing is uploaded and no game data is included in this page.</p>
+  <label class="btn">Choose disk images…<input id="files" type="file" accept=".adf" multiple></label>
+  <div id="status"></div>
+</div>
+<div id="main" style="display:none">
+  <div id="hero">
+    <button class="big" id="newgame">▶ New game</button>
+    <button class="big alt" id="cont">▶ Continue <span id="contlvl"></span></button>
+    <button class="tool" id="fsbtn" title="Full screen (F)">⛶ Full screen</button>
+    <button class="tool" id="xrbtn" style="display:none">🥽 VR / AR</button>
+  </div>
+  <details class="sec"><summary>Start at a level</summary><div class="body" id="playbtns"></div></details>
+  <details class="sec"><summary>Cutscenes</summary><div class="body" id="cutbtns"></div></details>
+  <details class="sec" id="mapsec"><summary>Level maps</summary><div class="body">
+    <div id="tabs"></div>
+    <div class="bar"><span id="count"></span><span>Click a room to open it; arrow keys move to the next room.</span></div>
+    <div id="mapwrap"><div id="map"></div></div></div></details>
+  <details class="sec"><summary>Music</summary><div class="body"><div id="jukebox"></div></div></details>
+  <details class="sec"><summary>Settings</summary><div class="body settings">
+    <label>Cutscene language <select id="lang"></select></label>
+    <label><input id="smooth" type="checkbox" checked> Smooth graphics</label>
+    <label><input id="sfx" type="checkbox" checked> Sound effects</label>
+    <label>Touch controls <select id="touchmode"><option value="auto">Automatic</option><option value="on">Always show</option><option value="off">Hide</option></select></label>
+    <button class="tool" id="fsbtn2">⛶ Full screen</button>
+    <button class="tool" id="forget">Forget disks</button>
+    <div class="note" id="langnote"></div>
+  </div></details>
+  <details class="sec"><summary>Controls</summary><div class="body note">
+    <b>Keyboard</b>: arrows move · Shift run / jump · Space draw gun / fire · Enter use item · Tab or I inventory and next line of dialogue · P pause · F full screen · Esc skip cutscene / quit.<br>
+    <b>Gamepad</b>: stick or d-pad move · A fire · X / R1 run · B use · Y or Start inventory.<br>
+    <b>Mouse</b>: hold the left button to walk toward the pointer (far away = run, above Conrad = jump / climb, below = crouch / drop) · right button draws the gun and fires · middle button uses · wheel opens the inventory (wheel changes row, click an item to pick it, click it again or outside to close) · click skips cutscenes and continues dialogue.<br>
+    <b>Touch</b>: on-screen pad on the left, buttons on the right; tap the picture to skip a cutscene or continue dialogue.<br>
+    <b>VR / AR</b>: left or right thumbstick moves · trigger fires · grip runs · A / X use · B / Y inventory · stick click leaves VR.
+  </div></details>
+</div>
+<div id="play"><div id="hud"></div><canvas id="screen"></canvas><div id="playmsg"></div>
+<div id="ptools"><button id="pfs" title="Full screen">⛶</button><button id="pxr" title="VR / AR" style="display:none">🥽</button><button id="ppause" title="Pause">⏸</button><button id="pquit" title="Quit">✕</button></div>
+<div id="touch"><div id="dpad"><div class="knob"></div></div>
+  <div id="tbtns"><button data-k="Tab">INV</button><button data-k="Enter">USE</button><button data-k="Shift">RUN</button><button data-k=" ">GUN</button></div></div>
+<div class="keys">Arrows move · <b>Shift</b> run / jump · <b>Space</b> draw gun / fire · <b>Enter</b> use item · <b>Tab</b>/<b>I</b> inventory &amp; next line of dialogue · <b>P</b> pause · <b>F</b> full screen · <b>Esc</b> quit · gamepads work too</div></div>
+<div id="viewer"><button class="tool" id="close">Close ✕</button><canvas id="big"></canvas><div id="roominfo"></div></div>
+<script>
+// Flashback (Amiga) data reader — disks, Bytekiller unpacking, level rooms and palettes.
+// Written from the documented formats (REminiscence by Gregory Montoir was used as the reference).
+'use strict';
+const FB = (() => {
+  const be16 = (d, o) => (d[o] << 8) | d[o + 1];
+  const be32 = (d, o) => ((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) >>> 0;
+  const s16 = (d, o) => (be16(d, o) << 16) >> 16;
+
+  // ---- AmigaDOS (OFS/FFS) disk reader: returns { 'data/level1.lev': Uint8Array, ... }
+  function readADF(buf) {
+    const d = new Uint8Array(buf); if (d[0] !== 0x44 || d[1] !== 0x4f || d[2] !== 0x53) return null;
+    const ffs = d[3] & 1, blk = n => d.subarray(n * 512, n * 512 + 512), files = {};
+    const name = b => { let s = ''; for (let i = 0; i < b[432]; i++) s += String.fromCharCode(b[433 + i]); return s; };
+    const readFile = hdr => {
+      const size = be32(blk(hdr), 324), out = new Uint8Array(size); let pos = 0, h = hdr;
+      while (h && pos < size) {
+        const hb = blk(h), n = be32(hb, 8);
+        for (let i = 0; i < n && pos < size; i++) {
+          const db = blk(be32(hb, 308 - 4 * i));
+          const part = ffs ? db : db.subarray(24, 24 + be32(db, 12));
+          const take = Math.min(part.length, size - pos); out.set(part.subarray(0, take), pos); pos += take;
+        }
+        h = be32(hb, 504);
+      }
+      return out;
+    };
+    const walk = (dirBlk, path, depth) => {
+      if (depth > 8) return; const b = blk(dirBlk);
+      for (let i = 0; i < 72; i++) {
+        let e = be32(b, 24 + 4 * i), guard = 0;
+        while (e && e < d.length / 512 && guard++ < 200) {
+          const eb = blk(e), t = (be32(eb, 508) | 0), p = path + name(eb);
+          if (t === 2) walk(e, p + '/', depth + 1); else if (t === -3) files[p.toLowerCase()] = readFile(e);
+          e = be32(eb, 496);
+        }
+      }
+    };
+    walk(880, '', 0);
+    return files;
+  }
+
+  // ---- Bytekiller: the packed stream ends at src[end-1]; reads backwards. Returns Uint8Array or null (bad CRC).
+  function unpack(src, end) {
+    let s = end - 4;
+    const size = be32(src, s); s -= 4;
+    let crc = be32(src, s); s -= 4;
+    let bits = be32(src, s); s -= 4;
+    crc = (crc ^ bits) >>> 0;
+    const out = new Uint8Array(size); let dst = size - 1, left = size;
+    const nextBit = () => {
+      let bit = bits & 1; bits >>>= 1;
+      if (bits === 0) { bits = be32(src, s); s -= 4; crc = (crc ^ bits) >>> 0; bit = bits & 1; bits = ((1 << 31) | (bits >>> 1)) >>> 0; }
+      return bit;
+    };
+    const get = n => { let v = 0; for (let i = 0; i < n; i++) v = (v << 1) | nextBit(); return v; };
+    const copy = (len, off) => {
+      left -= len; if (left < 0) { len += left; left = 0; }
+      if (off) for (let i = 0; i < len; i++, dst--) out[dst] = out[dst + off];
+      else for (let i = 0; i < len; i++, dst--) out[dst] = get(8);
+    };
+    while (left > 0) {
+      let code = get(2);
+      if (code === 0) copy(get(3) + 1, 0);
+      else if (code === 1) copy(2, get(8));
+      else {
+        code = ((code & 1) << 1) | nextBit();
+        if (code === 3) copy(get(8) + 9, 0);
+        else if (code === 2) { const len = get(8) + 1; copy(len, get(12)); }
+        else copy(code + 3, get(code + 9));
+      }
+    }
+    out.crcOk = crc === 0;
+    return out;
+  }
+
+  // ---- Amiga graphics helpers
+  function rle(src, o) {   // AMIGA_decodeRle
+    const size = be16(src, o) & 0x7fff; o += 2; const out = []; let i = 0;
+    while (i < size) {
+      let code = src[o + i++];
+      if (!(code & 0x80)) { code++; if (i + code > size) code = size - i; for (let k = 0; k < code; k++) out.push(src[o + i + k]); i += code; }
+      else { code = 1 - ((code << 24) >> 24); const v = src[o + i]; for (let k = 0; k < code; k++) out.push(v); i++; }
+    }
+    return Uint8Array.from(out);
+  }
+  function planar16(w, h, depth, src, so = 0) {   // w in 16-px words
+    const out = new Uint8Array(w * 16 * h), plane = w * 2 * h; let p = so;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      for (let i = 0; i < 16; i++) {
+        let c = 0; const m = 1 << (15 - i);
+        for (let b = 0; b < depth; b++) if (be16(src, p + b * plane) & m) c |= 1 << b;
+        out[y * w * 16 + x * 16 + i] = c;
+      }
+      p += 2;
+    }
+    return out;
+  }
+  // 8x8 4-plane tile (32 bytes: 8 rows per plane) into dst at (x,y), with palette base and flips
+  function drawTile(dst, W, x0, y0, t, to, pal, xflip, yflip, colorKey) {
+    for (let y = 0; y < 8; y++) {
+      const sy = yflip ? 7 - y : y;
+      for (let i = 0; i < 8; i++) {
+        const sx = xflip ? 7 - i : i, m = 1 << (7 - sx);
+        let c = 0; for (let b = 0; b < 4; b++) if (t[to + b * 8 + sy] & m) c |= 1 << b;
+        if (c !== colorKey) dst[(y0 + y) * W + x0 + i] = pal + c;
+      }
+    }
+  }
+
+  const W = 256, H = 224;
+  const LEVELS = [   // name in the Amiga data, sound bank, music track
+    { name: 'level1', title: 'Level 1 — Titan jungle', sound: 1 },
+    { name: 'level2', title: 'Level 2 — New Washington', sound: 1 },
+    { name: 'dt', title: 'Level 3 — Death Tower', sound: 3 },
+    { name: 'level3_1', title: 'Level 4 — Earth (part 1)', sound: 3 },
+    { name: 'level3_2', title: 'Level 4 — Earth (part 2)', sound: 3 },
+    { name: 'level4_1', title: 'Level 5 — Morph planet (part 1)', sound: 4 },
+    { name: 'level4_2', title: 'Level 5 — Morph planet (part 2)', sound: 4 },
+  ];
+
+  // ---- load all disks; files are flattened by base name (data/, music/, cine/ ...)
+  function load(buffers) {
+    const files = {};
+    for (const b of buffers) {
+      const f = readADF(b); if (!f) continue;
+      for (const k in f) { const base = k.split('/').pop(); if (!files[base]) files[base] = f[k]; files[k] = f[k]; }
+    }
+    if (!files['level1.lev']) throw new Error('Flashback level data not found — load all 4 Amiga disks');
+    return { files };
+  }
+
+  // ---- one level's room graphics
+  function level(G, idx) {
+    const F = G.files, L = LEVELS[idx];
+    // file names: rules from the original loader (level 2 graphics come in two LEV halves; part 2 of level 4 reuses part 1's tiles)
+    const gfx = idx === 4 ? LEVELS[3].name : L.name;
+    const ctName = idx === 6 ? LEVELS[5].name : gfx;
+    const pick = n => F[n] || null;
+    const lv = {
+      idx, L, mbk: pick(gfx + '.mbk'), pal: pick(gfx + '.pal'),
+      sgd: idx === 0 ? (() => { const s = F['level1.sgd']; return s ? unpack(s, s.length) : null; })() : null,
+      levs: {}, levNum: 0,
+    };
+    const ctRaw = pick(ctName + '.ct'); lv.ct = ctRaw ? unpack(ctRaw, ctRaw.length) : null;
+    if (idx === 1) { lv.levs[1] = pick('level2_1.lev'); lv.levs[2] = pick('level2_2.lev'); }
+    else lv.levs[0] = pick(gfx + '.lev');
+    lv.bank = new Map();
+    return lv;
+  }
+  // Level 2's graphics are split in two files. The game swaps to the second half when Conrad enters
+  // rooms 11, 24, 27 or 56 and back on entering 14, 19, 52 or 53; work out each room's half from the room links.
+  function level2Halves(lv) {
+    const S2 = [11, 24, 27, 56], S1 = [14, 19, 52, 53], half = new Map(), q = [];
+    for (let r = 0; r <= 10; r++) { half.set(r, 1); q.push(r); }
+    for (const r of S1) { half.set(r, 1); q.push(r); }
+    for (const r of S2) { half.set(r, 2); q.push(r); }
+    while (q.length) {
+      const r = q.shift(), h = half.get(r), l = links(lv, r) || {};
+      for (const n of [l.up, l.down, l.left, l.right]) {
+        if (n < 0 || n > 63 || half.has(n)) continue;
+        half.set(n, S2.includes(n) ? 2 : S1.includes(n) ? 1 : h); q.push(n);
+      }
+    }
+    return half;
+  }
+  function levFor(lv, room) {
+    if (lv.idx !== 1) return lv.levs[0];
+    if (!lv.halves) lv.halves = level2Halves(lv);
+    return lv.levs[lv.halves.get(room) || 1] || lv.levs[1];
+  }
+  function hasRoom(lv, room) { const lev = levFor(lv, room); return !!lev && be32(lev, room * 4) > 0x100; }
+
+  function bankData(lv, num) {
+    if (lv.bank.has(num)) return lv.bank.get(num);
+    const m = lv.mbk, off = be32(m, num * 6); let cnt = be16(m, num * 6 + 4);
+    const size = ((cnt & 0x8000) ? (-((cnt << 16) >> 16)) : cnt) * 32;
+    let data;
+    if (cnt & 0x8000) data = m.subarray(off, off + size);
+    else data = unpack(m, off);
+    lv.bank.set(num, data); return data;
+  }
+
+  // ---- decode one room → { px: Uint8Array(256*224) of palette indices, pal: Uint32Array(256) RGBA }
+  function room(lv, r) {
+    const lev = levFor(lv, r); const off = be32(lev, r * 4);
+    const t = unpack(lev, off);
+    const o10 = be16(t, 10), o12 = be16(t, 12), o14 = be16(t, 14);
+    // gather the tiles this room uses
+    const tiles = [new Uint8Array(32)]; let a = o14, d0;
+    do {
+      d0 = be16(t, a); a += 2; const num = d0 & 0x7fff, data = bankData(lv, num), d3 = t[a++];
+      if (d3 === 255) for (let k = 0; k < data.length; k += 32) tiles.push(data.subarray(k, k + 32));
+      else for (let i = 0; i <= d3; i++) { const k = t[a++]; tiles.push(data.subarray(k * 32, k * 32 + 32)); }
+    } while (!(d0 & 0x8000));
+    const flat = new Uint8Array(tiles.length * 32); tiles.forEach((x, i) => flat.set(x, i * 32));
+    const px = new Uint8Array(W * H);
+    const sgdBuf = t[1] !== 0;
+    if (sgdBuf && lv.sgd) drawSgd(px, t, o10, lv.sgd, lv.idx, r);
+    const layer = (o, colorKey, isFront) => {
+      let p = o;
+      for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) {
+        const d3 = be16(t, p); p += 2; let n = d3 & 0x7ff;
+        if (n && isFront && sgdBuf) n -= 0x380;
+        if (!n) continue;
+        let mask = 0;
+        if (isFront && (d3 & 0x6000) && sgdBuf) mask = 0x10;
+        else if (d3 & 0x8000) { mask = 0x80 + ((d3 >> 6) & 0x10); if (isFront && (d3 & 0x4000)) mask = 0x90; }
+        drawTile(px, W, x, y, flat, n * 32, mask, !!(d3 & (1 << 11)), !!(d3 & (1 << 12)), colorKey);
+      }
+    };
+    if (o10 && !sgdBuf) layer(o10, -1, false);
+    if (o12) layer(o12, 0, true);
+    // palettes: four 16-colour slots chosen per room
+    const slot = [be16(t, 2), be16(t, 4), be16(t, 6), be16(t, 8)];
+    const pal = new Uint32Array(256);
+    const setSlot = (s, n) => { for (let i = 0; i < 16; i++) pal[s * 16 + i] = amigaColor(be16(lv.pal, n * 32 + i * 2), true); };
+    setSlot(0x0, slot[0]); setSlot(0x1, lv.idx === 0 ? slot[2] : slot[1]); setSlot(0x2, slot[2]); setSlot(0x3, slot[2]);
+    setSlot(0x4, slot[2]); setSlot(0x8, slot[0]); setSlot(0x9, lv.idx === 0 ? slot[0] : slot[2]); setSlot(0xa, slot[2]);
+    return { px, pal, slot };
+  }
+  function amigaColor(c, bgr) {   // 12-bit Amiga colour (stored B,G,R in these files) → RGBA
+    let r = (c >> 8) & 15, g = (c >> 4) & 15, b = c & 15; if (bgr) [r, b] = [b, r];
+    return (255 << 24) | ((b * 17) << 16) | ((g * 17) << 8) | (r * 17);
+  }
+  function drawSgd(dst, t, o, data, levelIdx, r) {   // level 1's jungle backgrounds are built from large masked shapes
+    let num = -1, buf = null, p = o;
+    let count = be16(t, p) - 1; p += 2;
+    do {
+      let d2 = be16(t, p); p += 2; const x0 = s16(t, p); p += 2; let y0 = s16(t, p); p += 2;
+      if (d2 !== 0xffff) {
+        d2 &= 0x7fff; const off = be32(data, d2 * 4) | 0;
+        if (num !== d2) { num = d2; if (off < 0) { const q = -off, sz = be16(data, q); buf = data.subarray(q + 2, q + 2 + sz); } else buf = rle(data, off); }
+      }
+      if (levelIdx === 0 && r === 26 && d2 === 38 && y0 === 176) y0 += 8;
+      const w = (buf[0] + 1) >> 1, h = buf[1] + 1, plane = be16(buf, 2);
+      // AMIGA_planar_mask: 1-bit mask then 4 planes
+      const src = 4, mk = 4 + plane;
+      let si = src, mi = mk;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w * 2; x++) {
+          for (let i = 0; i < 8; i++) {
+            const cm = 1 << (7 - i); let c = 0;
+            for (let j = 0; j < 4; j++) if (buf[mi + j * plane] & cm) c |= 1 << j;
+            if (buf[si] & cm) { const px = x0 + 8 * x + i, py = y0 + y; if (px >= 0 && px < W && py >= 0 && py < H) dst[py * W + px] = c; }
+          }
+          si++; mi++;
+        }
+      }
+    } while (--count >= 0);
+  }
+  // room links from the collision table: up, down, right, left
+  function links(lv, r) {
+    const c = lv.ct; if (!c) return null; const g = v => (v << 24) >> 24;
+    return { up: g(c[0x00 + r]), down: g(c[0x40 + r]), right: g(c[0x80 + r]), left: g(c[0xc0 + r]) };
+  }
+
+  return { readADF, unpack, rle, planar16, amigaColor, load, level, room, hasRoom, links, bankData, LEVELS, W, H, be16, be32, s16 };
+})();
+
+
+// ProTracker MOD player (4 channels, Amiga PAL timing) for Flashback's music modules.
+'use strict';
+const ModPlayer = (() => {
+  const PAULA = 3546895;   // PAL Paula clock
+  const FINETUNE = [];     // period table per finetune (C-1..B-3)
+  const BASE = [856,808,762,720,678,640,604,570,538,508,480,453,428,404,381,360,339,320,302,285,269,254,240,226,214,202,190,180,170,160,151,143,135,127,120,113];
+  for (let f = 0; f < 16; f++) { const ft = f < 8 ? f : f - 16; FINETUNE.push(BASE.map(p => Math.round(p * Math.pow(2, -ft / 96)))); }
+  const SINE = [0,24,49,74,97,120,141,161,180,197,212,224,235,244,250,253,255,253,250,244,235,224,212,197,180,161,141,120,97,74,49,24];
+
+  function parse(d) {
+    const str = (o, n) => { let s = ''; for (let i = 0; i < n && d[o + i]; i++) s += String.fromCharCode(d[o + i]); return s; };
+    const be16 = o => (d[o] << 8) | d[o + 1];
+    const mod = { title: str(0, 20), samples: [], order: [], patterns: [] };
+    for (let i = 0; i < 31; i++) {
+      const o = 20 + i * 30;
+      mod.samples.push({ name: str(o, 22), len: be16(o + 22) * 2, fine: d[o + 24] & 15, vol: Math.min(64, d[o + 25]), rs: be16(o + 26) * 2, rl: be16(o + 28) * 2 });
+    }
+    mod.length = d[950]; mod.restart = d[951] < 128 ? d[951] : 0;
+    let np = 0; for (let i = 0; i < 128; i++) { mod.order.push(d[952 + i]); if (i < mod.length) np = Math.max(np, d[952 + i] + 1); }
+    let o = 1084;
+    for (let p = 0; p < np; p++) {
+      const rows = [];
+      for (let r = 0; r < 64; r++) {
+        const row = [];
+        for (let c = 0; c < 4; c++, o += 4) {
+          const b0 = d[o], b1 = d[o + 1], b2 = d[o + 2], b3 = d[o + 3];
+          row.push({ smp: (b0 & 0xf0) | (b2 >> 4), per: ((b0 & 15) << 8) | b1, fx: b2 & 15, arg: b3 });
+        }
+        rows.push(row);
+      }
+      mod.patterns.push(rows);
+    }
+    for (const s of mod.samples) {
+      s.data = new Float32Array(s.len);
+      for (let i = 0; i < s.len && o + i < d.length; i++) s.data[i] = ((d[o + i] << 24) >> 24) / 128;
+      o += s.len;
+      if (s.rl <= 2) s.rl = 0;
+      if (s.rs + s.rl > s.len) s.rl = Math.max(0, s.len - s.rs);
+    }
+    return mod;
+  }
+
+  class Player {
+    constructor(rate) { this.rate = rate; this.mod = null; this.loop = true; this.gain = 0.5; }
+    load(data, loop = true, tempo = 125) {
+      const m = this.mod = parse(data); this.loop = loop; this.ended = false;
+      this.speed = 6; this.bpm = tempo || 125; this.pos = 0; this.row = 0; this.tick = 0; this.delay = 0;
+      this.breakRow = -1; this.jump = -1; this.left = 0;
+      this.ch = [0, 1, 2, 3].map(i => ({ s: null, pos: 0, per: 0, vol: 0, fine: 0, porta: 0, ptarget: 0, vib: { s: 0, d: 0, p: 0 }, trem: { s: 0, d: 0, p: 0 }, loopRow: 0, loopCnt: 0, pan: (i === 0 || i === 3) ? -0.6 : 0.6, last: {} }));
+      this.doRow();
+    }
+    stop() { this.mod = null; }
+    samplesPerTick() { return this.rate * 2.5 / this.bpm; }
+    doRow() {
+      const m = this.mod; const pat = m.patterns[m.order[this.pos]]; if (!pat) { this.ended = true; return; }
+      const row = pat[this.row];
+      for (let c = 0; c < 4; c++) {
+        const n = row[c], ch = this.ch[c];
+        ch.fx = n.fx; ch.arg = n.arg; ch.noteDelay = 0;
+        if (n.smp) { const s = m.samples[n.smp - 1]; ch.ns = s; ch.vol = s.vol; ch.fine = s.fine; }
+        if (n.per) {
+          if (n.fx === 3 || n.fx === 5) { ch.ptarget = this.tune(n.per, ch.fine); }
+          else if (n.fx === 0xe && (n.arg >> 4) === 0xd) { ch.noteDelay = n.arg & 15; ch.pending = n.per; }
+          else { ch.per = this.tune(n.per, ch.fine); ch.s = ch.ns || ch.s; ch.pos = (n.fx === 9) ? ((n.arg || ch.last.off || 0) * 256) : 0; if (n.fx === 9 && n.arg) ch.last.off = n.arg; ch.vib.p = 0; ch.trem.p = 0; }
+        } else if (n.smp && ch.ns) ch.s = ch.s || ch.ns;
+        ch.base = ch.per; ch.vadd = 0;
+        const x = n.arg >> 4, y = n.arg & 15;
+        switch (n.fx) {
+          case 0xb: this.jump = n.arg; break;
+          case 0xc: ch.vol = Math.min(64, n.arg); break;
+          case 0xd: this.breakRow = x * 10 + y; break;
+          case 0xf: if (n.arg) { if (n.arg < 32) this.speed = n.arg; else this.bpm = n.arg; } break;
+          case 0xe:
+            if (x === 1) ch.per = Math.max(113, ch.per - y);
+            else if (x === 2) ch.per = Math.min(856, ch.per + y);
+            else if (x === 5) ch.fine = y;
+            else if (x === 6) { if (y === 0) ch.loopRow = this.row; else { if (ch.loopCnt === 0) ch.loopCnt = y; else ch.loopCnt--; if (ch.loopCnt) this.breakRow = ch.loopRow, this.jump = this.pos, this.loopJump = true; } }
+            else if (x === 0xa) ch.vol = Math.min(64, ch.vol + y);
+            else if (x === 0xb) ch.vol = Math.max(0, ch.vol - y);
+            else if (x === 0xe) this.delay = y;
+            break;
+          case 3: if (n.arg) ch.porta = n.arg; break;
+          case 4: if (x) ch.vib.s = x; if (y) ch.vib.d = y; break;
+          case 7: if (x) ch.trem.s = x; if (y) ch.trem.d = y; break;
+        }
+      }
+    }
+    tune(per, fine) {
+      if (!fine) return per;
+      const i = BASE.findIndex(p => p <= per + 1); return i >= 0 ? FINETUNE[fine][i] : per;
+    }
+    doTick() {
+      for (const ch of this.ch) {
+        const x = ch.arg >> 4, y = ch.arg & 15; ch.vadd = 0; ch.tvol = 0;
+        if (ch.noteDelay && this.tick === ch.noteDelay) { ch.per = this.tune(ch.pending, ch.fine); ch.s = ch.ns || ch.s; ch.pos = 0; }
+        if (this.tick === 0) { if (ch.fx === 0 && ch.arg) ch.arp = 0; continue; }
+        switch (ch.fx) {
+          case 0: if (ch.arg) { const k = this.tick % 3; const semi = k === 0 ? 0 : k === 1 ? x : y; ch.vadd = ch.per * (Math.pow(2, -semi / 12) - 1); } break;
+          case 1: ch.per = Math.max(113, ch.per - ch.arg); break;
+          case 2: ch.per = Math.min(856, ch.per + ch.arg); break;
+          case 3: case 5:
+            if (ch.ptarget) { if (ch.per < ch.ptarget) ch.per = Math.min(ch.ptarget, ch.per + ch.porta); else ch.per = Math.max(ch.ptarget, ch.per - ch.porta); }
+            if (ch.fx === 5) this.volSlide(ch, x, y); break;
+          case 4: case 6:
+            ch.vib.p = (ch.vib.p + ch.vib.s) & 63; ch.vadd = (SINE[ch.vib.p & 31] * ch.vib.d / 128) * (ch.vib.p < 32 ? 1 : -1);
+            if (ch.fx === 6) this.volSlide(ch, x, y); break;
+          case 7: ch.trem.p = (ch.trem.p + ch.trem.s) & 63; ch.tvol = (SINE[ch.trem.p & 31] * ch.trem.d / 64) * (ch.trem.p < 32 ? 1 : -1); break;
+          case 0xa: this.volSlide(ch, x, y); break;
+          case 0xe:
+            if (x === 9 && y && this.tick % y === 0) ch.pos = 0;
+            if (x === 0xc && this.tick === y) ch.vol = 0;
+            break;
+        }
+      }
+    }
+    volSlide(ch, x, y) { ch.vol = Math.max(0, Math.min(64, ch.vol + (x ? x : -y))); }
+    advance() {
+      this.tick++;
+      if (this.tick >= this.speed * (1 + this.delay)) {
+        this.tick = 0; this.delay = 0;
+        if (this.jump >= 0 || this.breakRow >= 0) {
+          const loopJ = this.loopJump; this.loopJump = false;
+          if (loopJ) { this.row = this.breakRow; }
+          else {
+            this.pos = this.jump >= 0 ? this.jump : this.pos + 1; this.row = this.breakRow >= 0 ? this.breakRow : 0;
+            if (this.jump >= 0 && this.jump <= this.lastPos && !this.loop) this.ended = true;
+          }
+          this.jump = -1; this.breakRow = -1;
+        } else if (++this.row >= 64) { this.row = 0; this.pos++; }
+        if (this.pos >= this.mod.length) { if (!this.loop) { this.ended = true; return; } this.pos = this.mod.restart; }
+        this.lastPos = this.pos;
+        this.doRow();
+      } else this.doTick();
+    }
+    // mix n stereo frames into L, R (adds)
+    mix(L, R, n) {
+      if (!this.mod || this.ended) return;
+      let i = 0;
+      while (i < n) {
+        if (this.left <= 0) { this.advance(); if (this.ended) return; this.left += this.samplesPerTick(); }
+        const k = Math.min(n - i, Math.ceil(this.left));
+        for (const ch of this.ch) {
+          const s = ch.s; if (!s || !s.data.length) continue;
+          const per = ch.per + ch.vadd; if (per < 50) continue;
+          const step = PAULA / per / this.rate, vol = Math.max(0, Math.min(64, ch.vol + ch.tvol)) / 64 * this.gain;
+          if (vol === 0) { ch.pos += step * k; this.wrap(ch); continue; }
+          const gl = vol * (1 - ch.pan) / 2, gr = vol * (1 + ch.pan) / 2;
+          for (let j = 0; j < k; j++) {
+            const p = ch.pos | 0; if (p >= s.len) { if (!this.wrap(ch)) break; }
+            const v = s.data[ch.pos | 0] || 0;
+            L[i + j] += v * gl; R[i + j] += v * gr; ch.pos += step;
+            if (ch.pos >= (s.rl ? s.rs + s.rl : s.len)) { if (!this.wrap(ch)) break; }
+          }
+        }
+        i += k; this.left -= k;
+      }
+    }
+    wrap(ch) {
+      const s = ch.s;
+      if (s.rl) { const end = s.rs + s.rl; if (ch.pos >= end) ch.pos = s.rs + ((ch.pos - s.rs) % s.rl); return true; }
+      if (ch.pos >= s.len) { ch.s = null; return false; }
+      return true;
+    }
+  }
+  return { parse, Player };
+})();
+
+
+'use strict';
+// fixed tables from the original program (via REminiscence's staticres.cpp)
+const SPM_OFFSETS = [0, 197, 428, 665, 899, 1108, 1339, 1575, 1811, 2026, 2248, 2478, 2715, 2944, 3385, 3829, 4065, 4290, 4525, 4962, 5395, 5818, 6049, 6282, 6540, 6754, 6956, 7124, 7288, 7428, 7583, 7744, 7935, 8146, 8348, 8551, 8754, 8939, 9111, 9267, 9420, 9560, 9683, 9826, 10041, 10177, 10334, 10509, 10726, 10948, 11175, 11402, 11785, 11983, 12194, 12606, 13043, 13465, 13882, 14266, 14655, 15060, 15459, 15652, 15861, 16281, 16703, 17114, 17522, 17914, 18301, 18672, 18906, 19138, 19366, 19592, 20011, 20416, 20813, 21206, 21581, 21975, 22175, 22612, 22988, 23383, 23780, 24137, 24478, 24824, 25018, 25226, 25451, 25662, 25861, 26070, 26442, 26833, 27230, 27587, 27920, 28251, 28579, 28893, 29209, 29516, 29850, 30201, 30570, 30971, 31371, 31584, 31781, 31979, 32200, 32415, 32831, 33245, 33649, 33860, 34092, 34287, 34490, 34873, 35218, 35559, 35928, 36135, 36333, 36527, 36721, 36895, 37073, 37257, 37433, 37605, 37775, 38103, 38408, 38555, 38692, 38811, 38934, 39071, 39259, 39624, 40010, 40405, 40801, 40992, 41183, 41348, 41496, 41661, 41966, 42249, 42547, 42837, 43117, 43263, 43419, 43576, 43877, 44190, 44543, 44922, 45137, 45345, 45558, 45775, 46006, 46237, 46486, 46721, 46916, 47105, 47282, 47444, 47605, 47777, 48127, 48489, 48851, 49210, 49544, 49885, 50210, 50376, 50524, 50671, 50819, 50996, 51196, 51409, 51796, 52160, 52534, 52903, 53082, 53442, 53640, 53874, 54210, 54531, 54833, 55132, 55422, 55603, 55778, 55965, 56156, 56470, 56657, 56889, 57150, 57409, 57641, 57873, 58243, 58597, 58905, 59186, 59464, 59716, 59975, 60242, 60511, 60783, 61039, 61273, 61396, 61514, 61721, 61919, 62129, 62351, 62562, 62842, 63153, 63495, 63698, 63925, 64158, 64419, 64587, 64812, 64914, 65115, 65222, 65323, 65419, 65531, 65656, 65793, 65949, 66125, 66336, 66554, 66941, 67324, 67707, 67909, 68116, 68327, 68547, 68754, 68963, 69178, 69394, 69622, 70058, 70463, 70874, 71282, 71700, 72122, 72544, 72947, 73341, 73749, 74179, 74600, 75021, 75435, 75853, 76263, 76677, 77113, 77512, 77887, 78238, 78565, 78864, 79148, 79301, 79465, 79633, 79937, 80221, 80489, 80896, 81115, 81327, 81537, 81747, 82038, 82326, 82479, 82631, 82784, 82935, 83151, 83368, 83584, 83799, 84015, 84231, 84449, 84659, 84873, 85085, 85309, 85534, 85765, 86001, 86231, 86652, 86973, 87160, 87393, 87661, 87922, 88162, 88427, 88700, 88963, 89217, 89472, 89727, 89983, 90226, 90429, 90641, 90858, 91040, 91192, 91321, 91434, 91652, 91876, 92094, 92488, 92898, 93271, 93463, 93681, 94102, 94339, 94568, 94793, 95023, 95249, 95473, 95676, 95913, 96145, 96368, 96594, 97010, 97430, 97839, 98052, 98265, 98478, 98691, 98899, 99101, 99314, 99715, 100099, 100484, 100865, 101244, 101629, 102026, 102413, 102815, 103240, 103658, 104061, 104442, 104841, 105236, 105449, 105664, 105897, 106103, 106313, 106523, 106746, 106944, 107160, 107390, 107511, 107892, 108237, 108562, 108874, 109184, 109464, 109731, 110040, 110275, 110492, 110705, 110885, 111073, 111271, 111417, 111519, 111633, 111949, 112289, 112660, 113065, 113287, 113523, 113895, 114220, 114466, 114649, 114766, 114866, 114956, 115046, 115136, 115555, 115796, 116020, 116246, 116486, 116716, 116947, 117175, 117412, 117852, 118196, 118528, 118852, 119202, 119533, 119799, 119967, 120128, 120317, 120579, 120842, 121118, 121416, 121688, 121955, 122157, 122290, 122397, 122484, 122555, 122832, 123072, 123255, 123599, 123906, 124165, 124353, 124455, 124677, 124840, 124954, 125044, 125134, 125224, 125314, 125413, 125540, 125703, 125878, 126081, 126296, 126512, 126728, 127005, 127168, 127344, 127539, 127955, 128445, 128707, 128951, 129180, 129639, 130059, 130429, 130731, 131005, 131486, 131924, 132369, 132801, 133278, 133734, 133956, 134279, 134413, 134539, 134669, 134783, 134873, 134987, 135123, 135257, 135391, 135545, 135715, 135908, 136094, 136280, 136479, 136658, 136864, 137072, 137261, 137451, 137645, 137755, 137885, 138039, 138212, 138398, 138590, 138780, 138979, 139183, 139367, 139550, 139792, 140065, 140365, 140566, 140757, 140956, 141323, 141731, 142187, 142405, 142821, 143222, 143630, 144039, 144475, 144931, 178647, 179099, 179543, 180002, 180461, 180909, 181356, 181809, 182264, 182708, 183151, 183594, 184039, 184496, 184964, 185432, 185890, 186344, 186799, 187247, 187713, 188180, 188676, 189193, 189719, 190236, 190767, 191303, 191820, 192302, 192767, 193237, 193703, 194160, 194599, 195027, 195443, 195880, 196317, 196781, 197274, 197767, 198237, 198707, 199176, 199647, 200117, 200590, 200595, 201064, 201533, 202002, 202471, 202940, 203409, 203870, 204322, 204769, 205204, 205614, 205983, 206309, 206602, 206901, 207228, 207719, 208221, 208692, 209132, 209561, 209960, 210357, 210708, 210990, 211259, 211455, 211605, 211792, 211987, 212130, 212257, 212367, 212455, 212533, 213038, 213487, 213827, 214190, 214486, 214751, 215015, 215249, 215399, 215549, 215675, 145190, 145315, 145446, 145581, 145718, 145978, 146238, 146376, 146649, 146927, 147211, 147650, 147885, 148117, 148543, 148965, 149387, 149811, 150221, 150630, 151049, 151505, 151975, 152447, 152707, 153063, 153306, 153542, 153655, 153785, 153939, 154112, 154305, 154524, 154749, 154972, 155196, 155412, 155689, 155863, 156154, 156320, 156488, 156664, 156845, 157015, 157183, 157351, 157522, 157821, 157986, 158146, 158324, 158694, 159110, 159305, 159496, 159722, 159948, 160172, 160398, 160624, 160849, 161052, 161259, 161461, 161682, 162094, 162493, 162901, 163123, 163334, 163584, 163852, 164003, 164301, 164583, 164862, 165030, 165234, 165437, 165629, 165800, 165961, 166114, 166253, 166388, 166517, 166647, 166784, 166939, 167122, 178647, 179122, 179585, 180034, 180485, 180938, 181373, 181829, 182295, 182770, 183218, 183656, 184096, 184522, 184933, 185376, 185844, 186070, 186306, 186747, 186969, 187182, 187399, 187635, 187867, 188102, 188561, 189014, 189466, 189918, 190391, 190806, 191230, 191655, 192085, 192565, 193045, 193509, 193746, 193985, 194438, 194899, 195361, 195843, 196330, 196814, 197323, 197845, 198367, 198857, 199347, 199815, 200283, 200751, 201219, 201687, 202171, 202631, 203099, 203567, 204035, 204521, 205004, 205484, 205947, 206427, 206907, 207405, 207903, 208401, 208899, 209363, 209785, 210206, 210623, 211075, 211524, 211973, 212440, 212892, 213340, 213825, 214292, 214536, 214767, 214998, 215246, 215717, 216184, 216682, 217180, 217678, 218176, 218674, 219172, 219404, 219826, 220285, 220730, 221168, 221572, 221971, 222320, 222615, 222818, 223018, 223172, 223275, 223352, 223409, 223445, 223463, 223918, 224359, 224778, 225140, 225422, 225635, 225850, 226098, 226390, 226727, 227099, 227475, 227822, 228153, 228436, 228568, 228616, 228623, 229052, 229452, 229950, 230404, 230847, 231346, 231831, 232318, 232789, 233260, 233731, 234203, 234672, 235131, 235580, 236035, 236428, 236790, 237141, 237456, 237771, 238089, 238419, 238747, 239062, 239377, 167280, 178647, 179117, 179588, 180058, 180519, 180981, 181442, 181891, 182358, 182829, 183295, 183769, 184230, 184691, 185153, 185615, 186089, 186564, 187038, 187508, 187982, 188211, 188422, 188800, 189142, 189448, 189732, 190015, 190298, 190581, 190876, 191166, 191376, 191720, 192161, 192553, 192877, 193176, 193456, 193930, 194171, 194412, 194652, 194891, 195130, 195371, 195611, 195852, 196326, 196793, 197256, 197703, 198134, 198396, 198859, 199333, 199770, 200160, 200502, 200820, 201114, 201277, 201643, 202069, 202605, 203168, 203459, 203730, 204003, 204490, 204968, 205422, 205822, 206208, 206580, 206944, 207294, 207671, 208043, 208442, 208892, 209366, 209840, 210314, 210788, 211262, 211736, 212211, 212685, 213159, 213633, 214107, 214581, 215056, 215531, 215766, 216219, 216662, 217104, 217539, 217973, 218309, 218565, 218707, 218918, 219200, 219536, 219947, 220404, 220644, 220885, 221355, 221817, 222247, 222630, 222930, 223104, 223257, 223357, 223446, 223560, 223734, 223944, 224166, 224400, 224658, 224952, 225306, 225708, 226147, 226605, 227076, 227485, 227839, 228162, 228457, 228664, 228827, 228963, 229101, 229262, 229460, 229694, 229964, 230270, 230359, 230449, 230539, 230629, 230718, 230808, 230898, 230988, 231124, 231262, 231398, 231536, 231671, 231785, 231887, 231986, 232085, 232184, 232265, 232303, 232778, 233036, 233325, 233821, 178647, 178891, 179136, 179580, 180024, 180486, 180728, 180969, 181212, 181456, 181698, 182152, 182594, 183039, 183498, 183963, 184209, 184451, 184909, 185358, 185807, 186261, 186726, 186969, 187214, 187449, 187672, 187867, 188029, 188170, 188377, 188564, 188630, 188720, 188784, 188857, 188948, 189075, 189192, 189294, 189369, 189441, 189507, 189582, 189673, 189801, 189919, 190021, 190098, 190172, 190307, 190433, 190567, 190662, 190834, 191034, 191151, 191279, 191451, 191555, 191627, 191699, 191770, 191840, 191912, 192050, 192281, 192469, 192617, 192690, 192797, 192953, 193157, 193290, 193438, 193585, 193745, 193870, 193977, 194076, 194188, 194309, 194454, 194617, 194762, 194914, 195052, 195196, 195341, 195592, 195816, 195937, 196052, 196168, 196282, 196390, 196527, 196672, 196794, 196910, 197039, 197242, 197409, 197490, 197561, 197624, 197690, 197826, 197953, 198008, 198145, 198288, 198407, 198480, 198548, 198673, 198906, 199152, 199284, 199401, 199516, 199628, 199736, 199872, 200015, 200136, 200251, 200725, 201166, 201595, 202002, 202399, 202759, 203041, 203202, 203303, 203394, 203454, 203931, 204415, 204864, 205270, 205558, 205706, 205780, 205856, 205940, 206041, 206155, 206287, 206425, 206529, 206543, 206999, 207460, 207707, 207955, 208204, 208447, 208684, 208915, 209145, 209369, 209596, 209837, 210332, 210795, 211028, 211250, 211455, 211648, 211826, 211999, 212158, 212477, 212795, 213104, 213412, 213714, 214012, 214306, 214612, 214784, 215125, 215441, 167285, 167996, 168688, 169314, 169931, 170223, 170486, 170724, 170836, 171242, 171664, 172090, 172516, 172958, 173432, 173692, 174155, 174545, 174974, 175414, 175859, 176268, 176675, 177118, 177557, 177994, 178118, 178247, 178382, 178514];
+const MONSTER_LIST = [[0x22,0,0x23,0,0xff],[0x22,0,0x23,0,0x4b,0,0x49,1,0x4d,1,0x76,2,0xff],[0x76,2,0xff],[0x4d,1,0x76,2,0xff],[0x76,2,0xac,2,0xd7,3,0xff],[0xb0,3,0xd7,3,0xff],[0xb0,3,0xd7,3,0xd8,3,0xff]];
+const MONSTER_NAMES = ['junky', 'garde', 'replicant', 'glue'];
+const PERSO_SIZE = 178647;
+
+// Flashback game objects ("PGE"): per-frame script engine — part 1.
+// Translated from REminiscence's piege.cpp (Gregory Montoir), Amiga data paths only.
+'use strict';
+const s8 = v => (v << 24) >> 24, s16 = v => (v << 16) >> 16, u8 = v => v & 0xff, u16 = v => v & 0xffff;
+const OBJ_CONRAD = 1, OBJ_COLLECT = 3, OBJ_MONSTER = 10;
+const CT_UP = 0x00, CT_DOWN = 0x40, CT_RIGHT = 0x80, CT_LEFT = 0xc0;
+const SCORE_TABLE = [0, 200, 300, 400, 500, 800, 1000, 1200, 1500, 2000, 2200, 2500, 3000, 3200, 3500, 5000];
+
+const PGE1 = {
+  pge_resetMessages() { this.msgs = []; for (let i = 0; i < 256; i++) this.msgs.push([]); },
+  pge_clearMessages(idx) { this.msgs[idx] = []; },
+  pge_hasMessageData(pge, msg, counter) {
+    const src = u16(pge.init.data[counter - 1]);
+    for (const m of this.msgs[pge.index]) if (m.msg === msg && m.src === src) return 1;
+    return 0;
+  },
+  pge_sendMessage(src, dst, msg) {
+    dst = u16(dst); src = u16(src); msg = u16(msg);
+    if (dst === 0xffff) return;
+    // original: inserted at the head of the destination's list
+    if (dst < 256) this.msgs[dst].unshift({ src, msg });
+  },
+
+  pge_loadForCurrentLevel(idx) {
+    const init = this.res.pgeInit[idx], p = this.pgeLive[idx];
+    p.init = init; p.obj_type = init.type; p.pos_x = init.pos_x; p.pos_y = init.pos_y; p.anim_seq = 0;
+    p.room_location = init.init_room; p.life = init.life;
+    if (this.skill >= 2 && init.object_type === OBJ_MONSTER) p.life = s16(p.life * 2);
+    p.counter_value = 0; p.collision_slot = 0xff; p.next_inventory_PGE = 0xff; p.current_inventory_PGE = 0xff;
+    p.ref_inventory_PGE = 0xff; p.anim_number = 0; p.index = idx; p.next_in_room = null;
+    let flags = 0;
+    if (init.skill <= this.skill) {
+      if (init.room_location !== 0 || ((init.flags & 4) && this.currentRoom === init.init_room)) { flags |= 4; this.live2[idx] = p; }
+      if (init.mirror_x !== 0) flags |= 1;
+      if (init.init_flags & 8) flags |= 0x10;
+      flags |= (init.init_flags & 3) << 5;
+      if (init.flags & 2) flags |= 0x80;
+      p.flags = flags;
+      const on = this.res.objNodes[init.obj_node_number]; let i = 0;
+      while (on.objects[i].type !== p.obj_type) i++;
+      p.first_obj_number = i;
+      this.pge_setupDefaultAnim(p);
+    }
+  },
+
+  pge_process(pge) {
+    this.pge_playAnimSoundOn = true;
+    this.facing = (pge.flags & 1) !== 0;
+    this.pgeRoom = pge.room_location;
+    if (this.msgs[pge.index].length) this.pge_messageAck(pge, this.msgs[pge.index]);
+    const R = this.res;
+    let ad = R.aniData(pge.obj_type);
+    if (R.r16(ad) <= pge.anim_seq) {
+      const init = pge.init, on = R.objNodes[init.obj_node_number];
+      let oi = pge.first_obj_number;
+      while (true) {
+        const obj = on.objects[oi];
+        if (!obj || obj.type !== pge.obj_type) { this.pge_clearMessages(pge.index); return; }
+        const ax = this.pge_execute(pge, init, obj);
+        if (ax !== 0) {
+          ad = R.aniData(pge.obj_type);
+          const snd = R.ani[ad + 2];
+          if (snd) this.pge_playAnimSound(pge, snd);
+          this.pge_setupOtherPieges(pge, init);
+          break;
+        }
+        oi++;
+      }
+    }
+    this.pge_setupAnim(pge);
+    pge.anim_seq = u8(pge.anim_seq + 1);
+    this.pge_clearMessages(pge.index);
+  },
+
+  pge_messageAck(pge, list) {
+    const on = this.res.objNodes[pge.init.obj_node_number]; let i = pge.first_obj_number, hit = false;
+    outer: while (i < on.num_objects && pge.obj_type === on.objects[i].type) {
+      const obj = on.objects[i];
+      for (const m of list) {
+        const n = m.msg;
+        if (obj.opcode2 === 0x6b) {
+          if (obj.opcode_arg2 === 0 && (n === 1 || n === 2)) { hit = true; break outer; }
+          if (obj.opcode_arg2 === 1 && (n === 3 || n === 4)) { hit = true; break outer; }
+        } else if (n === u16(obj.opcode_arg2)) { if (obj.opcode2 === 0x22 || obj.opcode2 === 0x6f) { hit = true; break outer; } }
+        if (obj.opcode1 === 0x6b) {
+          if (obj.opcode_arg1 === 0 && (n === 1 || n === 2)) { hit = true; break outer; }
+          if (obj.opcode_arg1 === 1 && (n === 3 || n === 4)) { hit = true; break outer; }
+        } else if (n === u16(obj.opcode_arg1)) { if (obj.opcode1 === 0x22 || obj.opcode1 === 0x6f) { hit = true; break outer; } }
+      }
+      i++;
+    }
+    if (!hit) return;
+    const R = this.res, ad = R.aniData(pge.obj_type), dh = u8(R.r16(ad)); let dl = pge.anim_seq, f = ad + 6 + dl * 4;
+    while (dh > dl) {
+      if (R.r16(f) !== 0xffff) {
+        if (this.facing) pge.pos_x = s16(pge.pos_x - s8(R.ani[f + 2])); else pge.pos_x = s16(pge.pos_x + s8(R.ani[f + 2]));
+        pge.pos_y = s16(pge.pos_y + s8(R.ani[f + 3]));
+      }
+      f += 4; dl++;
+    }
+    pge.anim_seq = dh;
+    this.colGridY = Math.trunc(pge.pos_y / 36) & ~1;
+    this.colGridX = (pge.pos_x + 8) >> 4;
+  },
+
+  pge_playAnimSound(pge, arg2) {
+    if ((pge.flags & 4) && this.pge_playAnimSoundOn) {
+      const sfx = u8((arg2 & 0xff) - 1), ct = this.res.ct, r = this.currentRoom;
+      if (r === pge.room_location) this.playSound(sfx, 0);
+      else if (r < 0x40 && (u8(ct[CT_DOWN + r]) === pge.room_location || u8(ct[CT_UP + r]) === pge.room_location || u8(ct[CT_RIGHT + r]) === pge.room_location || u8(ct[CT_LEFT + r]) === pge.room_location)) this.playSound(sfx, 1);
+    }
+  },
+
+  pge_setupAnim(pge) {
+    const R = this.res, ad = R.aniData(pge.obj_type);
+    if (R.r16(ad) < pge.anim_seq) pge.anim_seq = 0;
+    const f = ad + 6 + pge.anim_seq * 4;
+    if (R.r16(f) !== 0xffff) {
+      let fl = R.r16(f);
+      if (pge.flags & 1) { fl ^= 0x8000; pge.pos_x = s16(pge.pos_x - s8(R.ani[f + 2])); }
+      else pge.pos_x = s16(pge.pos_x + s8(R.ani[f + 2]));
+      pge.pos_y = s16(pge.pos_y + s8(R.ani[f + 3]));
+      pge.flags &= ~2; if (fl & 0x8000) pge.flags |= 2;
+      pge.flags &= ~8; if (R.r16(ad + 4) & 0xffff) pge.flags |= 8;
+      pge.anim_number = R.r16(f) & 0x7fff;
+    }
+  },
+
+  pge_execute(live, init, obj) {
+    const T = this.opTable;
+    const args = { pge: live, a: 0, b: 0 };
+    if (obj.opcode1) {
+      args.a = obj.opcode_arg1; args.b = 0;
+      const op = T[obj.opcode1]; if (!op) return 0;
+      if (!(op.call(this, args) & 0xff)) return 0;
+    }
+    if (obj.opcode2) {
+      args.pge = live; args.a = obj.opcode_arg2; args.b = obj.opcode_arg1;
+      const op = T[obj.opcode2]; if (!op) return 0;
+      if (!(op.call(this, args) & 0xff)) return 0;
+    }
+    if (obj.opcode3) {
+      args.pge = live; args.a = obj.opcode_arg3; args.b = 0;
+      const op = T[obj.opcode3]; if (op) op.call(this, args);
+    }
+    live.obj_type = obj.init_obj_type; live.first_obj_number = obj.init_obj_number; live.anim_seq = 0;
+    if (obj.flags & 0xf0) this.score += SCORE_TABLE[obj.flags >> 4];
+    if (obj.flags & 1) live.flags ^= 1;
+    if (obj.flags & 2) {
+      live.life = s16(live.life - 1);
+      if (init.object_type === OBJ_CONRAD) { this.deathAck = true; if (this.cheatLife) live.life++; }
+      else if (init.object_type === OBJ_MONSTER) this.score += 100;
+    }
+    if (obj.flags & 4) live.life = s16(live.life + 1);
+    if (obj.flags & 8) live.life = -1;
+    if (live.flags & 1) live.pos_x = s16(live.pos_x - obj.dx); else live.pos_x = s16(live.pos_x + obj.dx);
+    live.pos_y = s16(live.pos_y + obj.dy);
+    if (this.deathAck && init.object_type === OBJ_CONRAD) {
+      if (this.pge_deathAck(live) !== 0) { this.blinkingConrad = 60; this.deathAck = false; }
+    }
+    return 0xffff;
+  },
+
+  pge_prepare() {
+    this.col_clearState();
+    if (!(this.currentRoom & 0x80)) {
+      let p = this.live1[this.currentRoom];
+      while (p) {
+        this.col_preparePiegeState(p);
+        if (!(p.flags & 4) && (p.init.flags & 4)) { this.live2[p.index] = p; p.flags |= 4; }
+        p = p.next_in_room;
+      }
+    }
+    for (let i = 0; i < this.res.pgeNum; i++) { const p = this.live2[i]; if (p && this.currentRoom !== p.room_location) this.col_preparePiegeState(p); }
+  },
+
+  pge_setupDefaultAnim(pge) {
+    const R = this.res, ad = R.aniData(pge.obj_type);
+    pge.anim_seq = 0;
+    const f = ad + 6;
+    if (R.r16(f) !== 0xffff) {
+      let fl = R.r16(ad); if (pge.flags & 1) fl ^= 0x8000;
+      pge.flags &= ~2; if (fl & 0x8000) pge.flags |= 2;
+      pge.flags &= ~8; if (R.r16(ad + 4) & 0xffff) pge.flags |= 8;
+      pge.anim_number = R.r16(f) & 0x7fff;
+    }
+  },
+
+  pge_deathAck(pge) {
+    const on = this.res.objNodes[pge.init.obj_node_number]; let i = pge.first_obj_number;
+    while (i < on.num_objects && pge.obj_type === on.objects[i].type) {
+      const o = on.objects[i];
+      if (o.opcode2 === 0x6b) return 0xffff;
+      if (o.opcode2 === 0x22 && o.opcode_arg2 <= 4) return 0xffff;
+      if (o.opcode1 === 0x6b) return 0xffff;
+      if (o.opcode1 === 0x22 && o.opcode_arg1 <= 4) return 0xffff;
+      i++;
+    }
+    return 0;
+  },
+
+  pge_setupOtherPieges(pge, init) {
+    const ct = this.res.ct; let base = -1;
+    if (pge.pos_x <= -10) { pge.pos_x += 256; base = CT_LEFT; }
+    else if (pge.pos_x >= 256) { pge.pos_x -= 256; base = CT_RIGHT; }
+    else if (pge.pos_y < 0) { pge.pos_y += 216; base = CT_UP; }
+    else if (pge.pos_y >= 216) { pge.pos_y -= 216; base = CT_DOWN; }
+    if (base >= 0) {
+      let room = s8(pge.room_location);
+      if (room >= 0) { room = ct[base + room]; pge.room_location = u8(room); }
+      if (init.object_type === OBJ_CONRAD) {
+        this.currentRoom = u8(room); this.col_prepareRoomState(); this.loadMap = true;
+        if (this.currentRoom < 0x40) {
+          let it = this.live1[this.currentRoom];
+          while (it) { if (it.init.flags & 4) { this.live2[it.index] = it; it.flags |= 4; } it = it.next_in_room; }
+          let r2 = ct[CT_UP + this.currentRoom];
+          if (r2 >= 0 && r2 < 0x40) { it = this.live1[r2]; while (it) { if (it.init.object_type !== OBJ_MONSTER && it.pos_y >= 48 && (it.init.flags & 4)) { this.live2[it.index] = it; it.flags |= 4; } it = it.next_in_room; } }
+          r2 = ct[CT_DOWN + this.currentRoom];
+          if (r2 >= 0 && r2 < 0x40) { it = this.live1[r2]; while (it) { if (it.init.object_type !== OBJ_MONSTER && it.pos_y >= 176 && (it.init.flags & 4)) { this.live2[it.index] = it; it.flags |= 4; } it = it.next_in_room; } }
+        }
+      }
+    }
+    this.pge_addToCurrentRoomList(pge, this.pgeRoom);
+  },
+
+  pge_addToCurrentRoomList(pge, room) {
+    if (room !== pge.room_location) {
+      let cur = this.live1[room], prev = null;
+      while (cur && cur !== pge) { prev = cur; cur = cur.next_in_room; }
+      if (cur) {
+        if (!prev) this.live1[room] = pge.next_in_room; else prev.next_in_room = cur.next_in_room;
+        pge.next_in_room = this.live1[pge.room_location] || null; this.live1[pge.room_location] = pge;
+      }
+    }
+  },
+
+  pge_getInput() {
+    const pi = this.input; let hit = pi.dirMask;
+    if ((hit & 0xc) && (hit & 0x3)) { const mask = (hit & 0xf0) | (this.lastLR & 0xf); this.inpKeys = mask; hit = mask; }
+    else { this.inpKeys = hit; this.lastLR = hit; }
+    if (pi.enter) this.inpKeys |= 0x10;
+    if (pi.space) this.inpKeys |= 0x20;
+    if (pi.shift) this.inpKeys |= 0x40;
+  },
+};
+
+// ---- opcodes (first block)
+const MODKEYS = [0x40, 0x10, 0x20];
+const OPS1 = {
+  isInpUp() { return this.inpKeys === 1 ? 0xffff : 0; },
+  isInpBackward() { return (this.facing ? 4 : 8) === this.inpKeys ? 0xffff : 0; },
+  isInpDown() { return this.inpKeys === 2 ? 0xffff : 0; },
+  isInpForward() { return (this.facing ? 8 : 4) === this.inpKeys ? 0xffff : 0; },
+  isInpUpMod(a) { return (MODKEYS[a.a] | 1) === this.inpKeys ? 0xffff : 0; },
+  isInpBackwardMod(a) { return (MODKEYS[a.a] | (this.facing ? 4 : 8)) === this.inpKeys ? 0xffff : 0; },
+  isInpDownMod(a) { return (MODKEYS[a.a] | 2) === this.inpKeys ? 0xffff : 0; },
+  isInpForwardMod(a) { return (MODKEYS[a.a] | (this.facing ? 8 : 4)) === this.inpKeys ? 0xffff : 0; },
+  isInpIdle() { return this.inpKeys === 0 ? 0xffff : 0; },
+  isInpNoMod(a) { return ((this.inpKeys & 0xf) | MODKEYS[a.a]) === this.inpKeys ? 0xffff : 0; },
+  getCollision0u(a) { return this.col_getGridData(a.pge, 0, -a.a); },
+  getCollision00(a) { return this.col_getGridData(a.pge, 0, 0); },
+  getCollision0d(a) { return this.col_getGridData(a.pge, 0, a.a); },
+  getCollision1u(a) { return this.col_getGridData(a.pge, 1, -a.a); },
+  getCollision10(a) { return this.col_getGridData(a.pge, 1, 0); },
+  getCollision1d(a) { return this.col_getGridData(a.pge, 1, a.a); },
+  getCollision2u(a) { return this.col_getGridData(a.pge, 2, -a.a); },
+  getCollision20(a) { return this.col_getGridData(a.pge, 2, 0); },
+  getCollision2d(a) { return this.col_getGridData(a.pge, 2, a.a); },
+  doesNotCollide0u(a) { return (this.col_getGridData(a.pge, 0, -a.a) & 0xffff) ? 0 : 0xffff; },
+  doesNotCollide00(a) { return (this.col_getGridData(a.pge, 0, 0) & 0xffff) ? 0 : 0xffff; },
+  doesNotCollide0d(a) { return (this.col_getGridData(a.pge, 0, a.a) & 0xffff) ? 0 : 0xffff; },
+  doesNotCollide1u(a) { return (this.col_getGridData(a.pge, 1, -a.a) & 0xffff) ? 0 : 0xffff; },
+  doesNotCollide10(a) { return (this.col_getGridData(a.pge, 1, 0) & 0xffff) ? 0 : 0xffff; },
+  doesNotCollide1d(a) { return (this.col_getGridData(a.pge, 1, a.a) & 0xffff) ? 0 : 0xffff; },
+  doesNotCollide2u(a) { return (this.col_getGridData(a.pge, 2, -a.a) & 0xffff) ? 0 : 0xffff; },
+  doesNotCollide20(a) { return (this.col_getGridData(a.pge, 2, 0) & 0xffff) ? 0 : 0xffff; },
+  doesNotCollide2d(a) { return (this.col_getGridData(a.pge, 2, a.a) & 0xffff) ? 0 : 0xffff; },
+  collides0o0d(a) { return ((this.col_getGridData(a.pge, 0, a.a) & 0xffff) && this.col_getGridData(a.pge, 0, a.a + 1) === 0 && this.col_getGridData(a.pge, -1, a.a) === 0) ? 0xffff : 0; },
+  collides2o2d(a) { return ((this.col_getGridData(a.pge, 2, a.a) & 0xffff) && this.col_getGridData(a.pge, 2, a.a + 1) === 0 && this.col_getGridData(a.pge, 1, a.a) === 0) ? 0xffff : 0; },
+  collides0o0u(a) { return ((this.col_getGridData(a.pge, 0, a.a) & 0xffff) && this.col_getGridData(a.pge, 0, a.a - 1) === 0 && this.col_getGridData(a.pge, -1, a.a) === 0) ? 0xffff : 0; },
+  collides2o2u(a) { return ((this.col_getGridData(a.pge, 2, a.a) & 0xffff) && this.col_getGridData(a.pge, 2, a.a - 1) === 0 && this.col_getGridData(a.pge, 1, a.a) === 0) ? 0xffff : 0; },
+  collides2u2o(a) { return ((this.col_getGridData(a.pge, 2, a.a - 1) & 0xffff) && this.col_getGridData(a.pge, 2, a.a) === 0 && this.col_getGridData(a.pge, 1, a.a - 1) === 0) ? 0xffff : 0; },
+  hasPiegeSentMessage(a) { for (const m of this.msgs[a.pge.index]) if (m.msg === u16(a.a)) return 0xffff; return 0; },
+  sendMessageData0(a) { this.pge_sendMessage(a.pge.index, a.pge.init.data[0], a.a); return 0xffff; },
+  sendMessageData1(a) { this.pge_sendMessage(a.pge.index, a.pge.init.data[1], a.a); return 0xffff; },
+  sendMessageData2(a) { this.pge_sendMessage(a.pge.index, a.pge.init.data[2], a.a); return 0xffff; },
+  sendMessageData3(a) { this.pge_sendMessage(a.pge.index, a.pge.init.data[3], a.a); return 0xffff; },
+  isPiegeDead(a) { if (a.pge.life <= 0) { if (a.pge.init.object_type === OBJ_MONSTER) this.score += 100; return 1; } return 0; },
+  collides1u2o(a) { return ((this.col_getGridData(a.pge, 1, a.a - 1) & 0xffff) && this.col_getGridData(a.pge, 2, a.a) === 0) ? 0xffff : 0; },
+  collides1u1o(a) { return ((this.col_getGridData(a.pge, 1, a.a - 1) & 0xffff) && this.col_getGridData(a.pge, 1, a.a) === 0) ? 0xffff : 0; },
+  collides1o1u(a) { return (this.col_getGridData(a.pge, 1, a.a - 1) === 0 && (this.col_getGridData(a.pge, 1, a.a) & 0xffff)) ? 0xffff : 0; },
+  o_unk0x2B(a) { return this.pge_collideTest(a.pge, a.a, this.ctIfTypeAndDifferentDirection, 0); },
+  o_unk0x2C(a) { return this.pge_collideTest(a.pge, a.a, this.ctIfTypeAndSameDirection, 0); },
+  o_unk0x2D(a) { return this.pge_collideTest(a.pge, a.a, this.ctByObj, 0) ^ 1; },
+  nop() { return 1; },
+  pickupObject(a) { const p = this.col_findPiege(a.pge, 3); if (p) { this.pge_sendMessage(a.pge.index, p.index, a.a); return 0xffff; } return 0; },
+  addItemToInventory(a) { this.pge_updateInventory(this.pgeLive[a.a], a.pge); a.pge.room_location = 0xff; return 0xffff; },
+  dropObject(a) {
+    const src = this.pgeLive[a.a], dst = a.pge;
+    dst.pos_x = src.pos_x; dst.pos_y = src.pos_y; dst.room_location = src.room_location;
+    dst.flags &= ~1; if (src.flags & 1) dst.flags |= 1;
+    this.pge_reorderInventory(a.pge); return 0xffff;
+  },
+  removeItemFromInventory(a) { if (a.pge.current_inventory_PGE !== 0xff) this.pge_sendMessage(a.pge.index, a.pge.current_inventory_PGE, a.a); return 1; },
+  canUseCurrentInventoryItem(a) { const p = this.pgeLive[0]; return (p.current_inventory_PGE !== 0xff && this.res.pgeInit[p.current_inventory_PGE].object_id === a.a) ? 1 : 0; },
+  o_unk0x34(a) { const mask = (this.inpKeys & 0xf) | MODKEYS[0]; return (mask === this.inpKeys && this.col_getGridData(a.pge, 2, -a.a) === 0) ? 0xffff : 0; },
+  isInpMod(a) { return MODKEYS[a.a] === this.inpKeys ? 0xffff : 0; },
+  setCollisionState1(a) { return this.pge_updateCollisionState(a.pge, a.a, 1); },
+  setCollisionState0(a) { return this.pge_updateCollisionState(a.pge, a.a, 0); },
+  hasMessageData0(a) { return this.pge_hasMessageData(a.pge, u16(a.a), 1); },
+  hasMessageData1(a) { return this.pge_hasMessageData(a.pge, u16(a.a), 2); },
+  hasMessageData2(a) { return this.pge_hasMessageData(a.pge, u16(a.a), 3); },
+  hasMessageData3(a) { return this.pge_hasMessageData(a.pge, u16(a.a), 4); },
+  o_unk0x3C(a) { return this.pge_collideTest(a.pge, a.a, this.ctByAnimYIfType, a.b); },
+  o_unk0x3D(a) { return this.pge_collideTest(a.pge, a.a, this.ctByAnimY, 0); },
+  setPiegeCounter(a) { a.pge.counter_value = a.a; return 1; },
+  decPiegeCounter(a) { a.pge.counter_value = s16(a.pge.counter_value - 1); return a.a === a.pge.counter_value ? 0xffff : 0; },
+  o_unk0x40(a) {
+    let room = s8(a.pge.room_location); if (room < 0 || room >= 0x40) return 0;
+    let area; if (this.currentRoom === room) area = 1; else if (this.colLeftRoom === room) area = 0; else if (this.colRightRoom === room) area = 2; else return 0;
+    const gx = (a.pge.pos_x + 8) >> 4; let gy = Math.trunc(a.pge.pos_y / 72);
+    const ct = this.res.ct, act = this.colActive;
+    if (gy >= 0 && gy <= 2) {
+      gy *= 16; let cx = a.a; if (this.facing) cx = -cx;
+      if (cx >= 0) {
+        if (cx > 0x10) cx = 0x10;
+        let v2 = 0x100 + room * 0x70 + gy * 2 + 0x10 + gx, v4 = area * 0x30 + gy + gx, v12 = gx; cx--;
+        do {
+          v12--;
+          if (v12 < 0) { area--; if (area < 0) return 0; room = ct[CT_LEFT + room]; if (room < 0) return 0; v12 = 15; v2 = 0x101 + room * 0x70 + gy * 2 + 15 + 0x10; v4 -= 31; }
+          v4--; const bl = act[v4];
+          if (bl >= 0) { let s = this.colSlots[bl]; do { if (a.pge !== s.live_pge && (s.live_pge.flags & 4) && s.live_pge.init.object_type === a.b) return 1; s = s.prev_slot; } while (s); }
+          v2--; if (ct[v2] !== 0) return 0; cx--;
+        } while (cx >= 0);
+      } else {
+        cx = -cx; if (cx > 0x10) cx = 0x10;
+        let v2 = 0x101 + room * 0x70 + gy * 2 + 0x10 + gx, v4 = 1 + area * 0x30 + gy + gx, v12 = gx; cx--;
+        do {
+          v12++;
+          if (v12 === 0x10) { area++; if (area > 2) return 0; room = ct[CT_RIGHT + room]; if (room < 0) return 0; v12 = 0; v2 = 0x101 + room * 0x70 + gy * 2 + 0x10; v4 += 32; }
+          v4++; const bl = act[v4];
+          if (bl >= 0) { let s = this.colSlots[bl]; do { if (a.pge !== s.live_pge && (s.live_pge.flags & 4) && s.live_pge.init.object_type === a.b) return 1; s = s.prev_slot; } while (s); }
+          const b2 = ct[v2]; v2++; if (b2 !== 0) return 0; cx--;
+        } while (cx >= 0);
+      }
+    }
+    return 0;
+  },
+  wakeUpPiege(a) { if (a.a <= 3) { const n = a.pge.init.data[a.a]; if (n >= 0) { const p = this.pgeLive[n]; p.flags |= 4; this.live2[n] = p; } } return 1; },
+  removePiege(a) { if (a.a <= 3) { const n = a.pge.init.data[a.a]; if (n >= 0) { this.live2[n] = null; this.pgeLive[n].flags &= ~4; } } return 1; },
+  removePiegeIfNotNear(a) {
+    const p = a.pge, ct = this.res.ct, cr = this.currentRoom;
+    let kill = false;
+    if (!(p.init.flags & 4)) kill = true;
+    else if (cr & 0x80) kill = false;
+    else if (!(p.room_location < 0x40)) kill = true;
+    else if (p.room_location === cr || p.room_location === u8(ct[CT_UP + cr]) || p.room_location === u8(ct[CT_DOWN + cr]) || p.room_location === u8(ct[CT_RIGHT + cr]) || p.room_location === u8(ct[CT_LEFT + cr])) kill = false;
+    else kill = true;
+    if (kill) { p.flags &= ~4; p.collision_slot = 0xff; this.live2[p.index] = null; }
+    this.pge_playAnimSoundOn = false; return 1;
+  },
+  loadPiegeCounter(a) { a.pge.counter_value = a.pge.init.data[a.a]; return 1; },
+  o_unk0x45(a) { return this.pge_collideTest(a.pge, a.a, this.ctByNumber, 0); },
+  o_unk0x46(a) { this.cmpVar1 = 0; this.pge_collideTest(a.pge, a.a, this.ctIfDifferentDirection, 0); return this.cmpVar1; },
+  o_unk0x47(a) { this.cmpVar2 = 0; this.pge_collideTest(a.pge, a.a, this.ctIfSameDirection, 0); return this.cmpVar2; },
+  o_unk0x48(a) { const p = this.col_findPiege(this.pgeLive[0], a.pge.init.data[0]); if (p && p.life === a.pge.life) { this.pge_sendMessage(a.pge.index, p.index, a.a); return 1; } return 0; },
+  o_unk0x49(a) { return this.pge_collideTest(this.pgeLive[0], a.a, this.ctIfIndex, a.pge.init.data[0]); },
+};
+
+// Flashback game objects — part 2: remaining opcodes, inventory, collision state, collide tests.
+'use strict';
+const PGE2 = {
+  pge_sendMessage(src, dst, num) {
+    src = u8(src); dst = u8(dst); num = s16(num);
+    let p = this.pgeLive[dst];
+    if (!(p.flags & 4)) { if (!p.init || !(p.init.flags & 1)) return; p.flags |= 4; this.live2[dst] = p; }
+    if (num <= 4) {
+      const room = p.room_location; if (room !== this.pgeLive[src].room_location) return;
+      if (dst === 0 && (this.blinkingConrad !== 0 || this.cheatNoHit)) return;
+    }
+    this.msgs[dst].unshift({ src, msg: u16(num) });
+  },
+  pge_removeFromInventory(p1, p2, p3) {
+    p2.ref_inventory_PGE = 0xff;
+    if (p3 === p1) { p3.current_inventory_PGE = p2.next_inventory_PGE; p2.next_inventory_PGE = 0xff; }
+    else { p1.next_inventory_PGE = p2.next_inventory_PGE; p2.next_inventory_PGE = 0xff; }
+  },
+  pge_setCurrentInventoryObject(pge) {
+    const c = this.pgeLive[0], bx = this.pge_getPreviousInventoryItem(c, pge);
+    if (bx === c) { if (bx.current_inventory_PGE !== pge.index) return 0; } else if (bx.next_inventory_PGE !== pge.index) return 0;
+    this.pge_removeFromInventory(bx, pge, c); this.pge_addToInventory(c, pge, c); return 0xffff;
+  },
+  pge_updateInventory(p1, p2) {
+    if (p2.ref_inventory_PGE !== 0xff) this.pge_reorderInventory(p2);
+    const ax = this.pge_getPreviousInventoryItem(p1, null); this.pge_addToInventory(ax, p2, p1);
+  },
+  pge_reorderInventory(pge) {
+    if (pge.ref_inventory_PGE !== 0xff) {
+      const bx = this.pgeLive[pge.ref_inventory_PGE], di = this.pge_getPreviousInventoryItem(bx, pge);
+      if (di === bx) { if (di.current_inventory_PGE === pge.index) this.pge_removeFromInventory(di, pge, bx); }
+      else if (di.next_inventory_PGE === pge.index) this.pge_removeFromInventory(di, pge, bx);
+    }
+  },
+  pge_getPreviousInventoryItem(pge, last) {
+    let di = pge, n = di.current_inventory_PGE;
+    while (n !== 0xff) { const si = this.pgeLive[n]; if (si === last) break; di = si; n = di.next_inventory_PGE; }
+    return di;
+  },
+  pge_addToInventory(p1, p2, p3) {
+    p2.ref_inventory_PGE = p3.index;
+    if (p1 === p3) { p2.next_inventory_PGE = p1.current_inventory_PGE; p1.current_inventory_PGE = p2.index; }
+    else { p2.next_inventory_PGE = p1.next_inventory_PGE; p1.next_inventory_PGE = p2.index; }
+  },
+  // marks part of the room's collision grid (doors, lifts, platforms...) and remembers the old values
+  pge_updateCollisionState(pge, dy, value) {
+    const len = pge.init.collision_data_len, ct = this.res.ct;
+    if (pge.room_location < 0x40) {
+      let g = 0x100 + 0x70 * pge.room_location + ((pge.pos_x + 8) >> 4) + ((Math.trunc(pge.pos_y / 36) & ~1) + dy) * 16;
+      let cnt = 255;
+      if (this.facing) { cnt = len - 1; g -= cnt; }
+      for (const s of this.colSlots2) {   // most recent first
+        if (s.ptr === g) { s.size = len - 1; for (let k = 0; k < len; k++) ct[g + k] = value; return 1; }
+        if (--cnt < 0) break;
+      }
+      if (this.colSlots2.length < 255) {
+        const buf = []; for (let k = 0; k < len; k++) { buf.push(ct[g + k]); ct[g + k] = value; }
+        this.colSlots2.unshift({ ptr: g, size: len - 1, buf });
+      }
+    }
+    return 1;
+  },
+  pge_collideTest(pge, num, cmp, unk) {
+    let slot = pge.collision_slot;
+    while (slot !== 0xff) {
+      let cs = this.colSlots[slot]; if (!cs) return 0;
+      const bak = slot; slot = 0xff;
+      while (cs) {
+        if (cmp.call(this, cs.live_pge, pge, u8(num), u8(unk)) !== 0) return 1;
+        if (pge === cs.live_pge) slot = cs.index;
+        cs = cs.prev_slot;
+        if (slot === bak) return 0;
+      }
+    }
+    return 0;
+  },
+  ctByAnimY(p1, p2, comp) { return (p1 !== p2 && this.res.ani[this.res.aniData(p1.obj_type) + 3] === comp) ? 1 : 0; },
+  ctByAnimYIfType(p1, p2, comp, comp2) { return (p1.init.object_type === comp2 && this.res.ani[this.res.aniData(p1.obj_type) + 3] === comp) ? 1 : 0; },
+  ctIfIndex(p1, p2, comp, comp2) { if (p1.index !== comp2) { this.pge_sendMessage(p2.index, p1.index, comp); return 1; } return 0; },
+  ctByIndex(p1, p2, comp) { if (p1 !== p2) { this.pge_sendMessage(p2.index, p1.index, comp); this.cmpVar1 = 0xffff; } return 0; },
+  ctByObj(p1, p2, comp) { if (comp === 10) return (p1.init.object_type === comp && p1.life >= 0) ? 1 : 0; return p1.init.object_type === comp ? 1 : 0; },
+  ctIfDifferentDirection(p1, p2, comp) { if (p1 !== p2 && (p1.flags & 1) !== (p2.flags & 1)) { this.cmpVar1 = 1; this.pge_sendMessage(p2.index, p1.index, comp); if (p2.index === 0) return 0xffff; } return 0; },
+  ctIfSameDirection(p1, p2, comp) { if (p1 !== p2 && (p1.flags & 1) === (p2.flags & 1)) { this.cmpVar2 = 1; this.pge_sendMessage(p2.index, p1.index, comp); if (p2.index === 0) return 0xffff; } return 0; },
+  ctIfTypeAndSameDirection(p1, p2, comp) { return (p1.init.object_type === comp && (p1.flags & 1) === (p2.flags & 1)) ? 1 : 0; },
+  ctIfTypeAndDifferentDirection(p1, p2, comp) { return (p1.init.object_type === comp && (p1.flags & 1) !== (p2.flags & 1)) ? 1 : 0; },
+  ctByNumber(p1, p2) { return p1.index - p2.index; },
+};
+
+const OPS2 = {
+  killInventoryPiege(a) {
+    const p = a.pge; p.room_location = 0xfe; p.flags &= ~4; this.live2[p.index] = null;
+    const owner = this.pgeLive[a.a], inv = this.pge_getPreviousInventoryItem(owner, p);
+    if (inv === owner) { if (p.index !== inv.current_inventory_PGE) return 1; } else if (p.index !== inv.next_inventory_PGE) return 1;
+    this.pge_removeFromInventory(inv, p, owner); return 1;
+  },
+  killPiege(a) { const p = a.pge; p.room_location = 0xfe; p.flags &= ~4; this.live2[p.index] = null; if (p.init.object_type === OBJ_MONSTER) this.score += 200; return 0xffff; },
+  isInCurrentRoom(a) { return a.pge.room_location === this.currentRoom ? 1 : 0; },
+  isNotInCurrentRoom(a) { return a.pge.room_location === this.currentRoom ? 0 : 1; },
+  scrollPosY(a) {
+    let p = a.pge; p.pos_y = s16(p.pos_y + a.a); let n = p.current_inventory_PGE;
+    while (n !== 0xff) { p = this.pgeLive[n]; p.pos_y = s16(p.pos_y + a.a); n = p.next_inventory_PGE; }
+    return 1;
+  },
+  playDefaultDeathCutscene(a) { if (this.deathCounter === 0) this.deathCounter = a.a; return 1; },
+  o_unk0x50(a) { return this.pge_collideTest(a.pge, a.a, this.ctByObj, 0); },
+  o_unk0x52(a) { return this.col_detectHit(a.pge, a.a, a.b, this.cb4, this.cb1, 0, 0); },
+  o_unk0x53(a) { return this.col_detectHit(a.pge, a.a, a.b, this.cb5, this.cb1, 0, 0); },
+  isPiegeNear(a) { return this.col_findPiege(this.pgeLive[0], a.a) ? 1 : 0; },
+  setLife(a) { a.pge.life = a.a; return 1; },
+  incLife(a) { a.pge.life = s16(a.pge.life + a.a); return 1; },
+  setPiegeDefaultAnim(a) {
+    const init = a.pge.init; a.pge.room_location = u8(init.data[a.a]);
+    if (init.object_type === OBJ_CONRAD) this.loadMap = true;
+    this.pge_setupDefaultAnim(a.pge); return 1;
+  },
+  setLifeCounter(a) { this.pgeLive[a.a].life = a.pge.init.data[0]; return 1; },
+  decLifeCounter(a) { a.pge.life = s16(this.pgeLive[a.a].life - 1); return 1; },
+  playCutscene(a) { if (this.deathCounter === 0) this.cutId = a.a; return 1; },
+  compareUnkVar(a) { return a.a === -1 ? 1 : 0; },
+  playDeathCutscene(a) { if (this.deathCounter === 0) { this.deathCounter = a.pge.init.data[3] + 1; this.deathCutId = a.a; } return 1; },
+  o_unk0x5D(a) { return this.col_detectHit(a.pge, a.a, a.b, this.cb4, this.cb6, 0, 0); },
+  o_unk0x5E(a) { return this.col_detectHit(a.pge, a.a, a.b, this.cb5, this.cb6, 0, 0); },
+  o_unk0x5F(a) {
+    const p = a.pge; let room = s8(p.room_location); if (room < 0 || room >= 0x40) return 0;
+    let dx, cx = p.init.data[0];
+    if (cx <= 0) { dx = 1; cx = -cx; } else dx = -1;
+    if (this.facing) dx = -dx;
+    let gx = (p.pos_x + 8) >> 4, gy = 0;
+    do {
+      const ax = this.col_getGridData(p, 1, -gy);
+      if (ax !== 0 && (!(ax & 2) || a.a !== 1)) { p.room_location = u8(room); p.pos_x = gx * 16; return 1; }
+      if (gx < 0) { room = this.res.ct[CT_LEFT + room]; if (room < 0 || room >= 0x40) return 0; gx += 16; }
+      else if (gx > 15) { room = this.res.ct[CT_RIGHT + room]; if (room < 0 || room >= 0x40) return 0; gx -= 16; }
+      gx += dx; gy++;
+    } while (gy <= cx);
+    return 0;
+  },
+  locateMessage(a) {
+    for (const m of this.msgs[a.pge.index]) if (m.msg === u16(a.a)) { a.a = m.src; a.b = 0; OPS1.dropObject.call(this, a); return 1; }
+    return 0;
+  },
+  isInRandomRange(a) { const n = u16(a.a); if (n !== 0 && (this.getRandomNumber() % n) === 0) return 1; return 0; },
+  o_unk0x62(a) { return this.col_detectHit(a.pge, a.a, a.b, this.cb3, this.cb1, 0, -1); },
+  o_unk0x63(a) { return this.col_detectHit(a.pge, a.a, a.b, this.cb2, this.cb1, 0, -1); },
+  o_unk0x64(a) { return this.col_detectGunHit(a.pge, a.a, a.b, this.gcb3, this.gcb1, 1, -1); },
+  addToCredits(a) { const n = u8(a.pge.init.data[a.a]), v = a.pge.init.data[a.a + 1]; this.pgeLive[n].life = s16(this.pgeLive[n].life + v); return 1; },
+  subFromCredits(a) { const n = u8(a.pge.init.data[a.a]), v = a.pge.init.data[a.a + 1]; this.pgeLive[n].life = s16(this.pgeLive[n].life - v); return 1; },
+  o_unk0x67(a) { return (this.col_getGridData(a.pge, 1, -a.a) & 2) ? 0xffff : 0; },
+  setCollisionState2(a) { return this.pge_updateCollisionState(a.pge, a.a, 2); },
+  saveState() { this.saveCheckpoint(); return 0xffff; },
+  o_unk0x6A(a) {
+    let si = a.pge, room = s8(si.room_location); if (room < 0 || room >= 0x40) return 0;
+    let area; if (this.currentRoom === room) area = 1; else if (this.colLeftRoom === room) area = 0; else if (this.colRightRoom === room) area = 2; else return 0;
+    const gx = (si.pos_x + 8) >> 4; let gy = Math.trunc(si.pos_y / 72); const ct = this.res.ct, act = this.colActive;
+    const hitHere = bl => {
+      if (bl < 0) return false; let s = this.colSlots[bl];
+      do { const q = s.live_pge; if (a.pge !== q && (q.flags & 4) && q.life >= 0 && (q.init.object_type === OBJ_CONRAD || q.init.object_type === OBJ_MONSTER)) return true; s = s.prev_slot; } while (s);
+      return false;
+    };
+    if (gy >= 0 && gy <= 2) {
+      gy *= 16; let cx = a.a; if (this.facing) cx = -cx;
+      if (cx >= 0) {
+        if (cx > 0x10) cx = 0x10;
+        let cd = 0x100 + room * 0x70 + gy * 2 + 0x10 + gx + 1, v4 = area * 0x30 + gy + gx + 1, va = gx;
+        do {
+          va--;
+          if (va < 0) { area--; if (area < 0) return 0; room = ct[CT_LEFT + room]; if (room < 0) return 0; va = 0xf; cd = 0x101 + room * 0x70 + gy * 2 + 0x10 + va; v4 -= 0x1f; }
+          v4--; if (hitHere(act[v4])) return 1;
+          cd--; if (ct[cd] !== 0) return 0; cx--;
+        } while (cx >= 0);
+      } else {
+        cx = -cx; if (cx > 0x10) cx = 0x10;
+        let cd = 0x101 + room * 0x70 + gy * 2 + 0x10 + gx, v4 = 1 + area * 0x30 + gy + gx, va = gx, first = true;
+        do {
+          if (!first) {
+            va++;
+            if (va === 0x10) { area++; if (area > 2) return 0; room = ct[CT_RIGHT + room]; if (room < 0) return 0; va = 0; cd = 0x100 + room * 0x70 + gy * 2 + 0x10 + va; v4 += 0x20; }
+          }
+          first = false;
+          const bl = act[v4]; v4++; if (hitHere(bl)) return 1;
+          const b2 = ct[cd]; cd++; if (b2 !== 0) return 0; cx--;
+        } while (cx >= 0);
+      }
+    }
+    return 0;
+  },
+  isMessageReceived(a) {
+    for (const m of this.msgs[a.pge.index]) { if (a.a === 0 ? (m.msg === 1 || m.msg === 2) : (m.msg === 3 || m.msg === 4)) return 1; }
+    return 0;
+  },
+  o_unk0x6C(a) { const p = this.col_findPiege(this.pgeLive[0], a.pge.init.data[0]); if (p && p.life <= a.pge.life) { this.pge_sendMessage(a.pge.index, p.index, a.a); return 1; } return 0; },
+  isCollidingObject(a) { return this.col_findCurrentCollidingObject(a.pge, 3, 0xff, 0xff, null) === a.a ? 1 : 0; },
+  enterInvMessage(a) { for (const m of this.msgs[a.pge.index]) if (u16(a.a) === m.msg) { this.pge_updateInventory(this.pgeLive[m.src], a.pge); return 0xffff; } return 0; },
+  testAndAckMessage(a) { for (const m of this.msgs[a.pge.index]) if (u16(a.a) === m.msg) { this.pge_sendMessage(a.pge.index, m.src, 12); return 1; } return 0; },
+  o_unk0x70(a) { let n = a.pge.current_inventory_PGE; while (n !== 0xff) { this.pge_sendMessage(a.pge.index, this.pgeLive[n].index, a.a); n = this.pgeLive[n].next_inventory_PGE; } return 1; },
+  exitInvMessage(a) { for (const m of this.msgs[a.pge.index]) if (m.msg === u16(a.a)) { this.pge_reorderInventory(a.pge); return 1; } return 0; },
+  o_unk0x72(a) {
+    const g = 0x100 + a.pge.room_location * 0x70 + ((Math.trunc(a.pge.pos_y / 36) & ~1) + a.a) * 16 + ((a.pge.pos_x + 8) >> 4);
+    const ct = this.res.ct;
+    for (const s of this.colSlots2) if (s.ptr === g) { for (let k = 0; k <= s.size; k++) ct[g + k] = s.buf[k]; break; }
+    return 0xffff;
+  },
+  o_unk0x73(a) { const p = this.col_findPiege(a.pge, a.a); if (p) { this.pge_updateInventory(p, a.pge); return 0xffff; } return 0; },
+  collides4u(a) { return this.col_getGridData(a.pge, 4, -a.a) !== 0 ? 0xffff : 0; },
+  doesNotCollide4u(a) { return this.col_getGridData(a.pge, 4, -a.a) === 0 ? 0xffff : 0; },
+  isBelowConrad(a) {
+    const si = a.pge, c = this.pgeLive[0];
+    if (c.room_location === si.room_location) { if (Math.trunc((c.pos_y - 8) / 72) < Math.trunc(si.pos_y / 72)) return 0xffff; }
+    else if (si.room_location < 0x40 && c.room_location === u8(this.res.ct[CT_UP + si.room_location])) return 0xffff;
+    return 0;
+  },
+  isAboveConrad(a) {
+    const si = a.pge, c = this.pgeLive[0];
+    if (c.room_location === si.room_location) { if (Math.trunc((c.pos_y - 8) / 72) > Math.trunc(si.pos_y / 72)) return 0xffff; }
+    else if (si.room_location < 0x40 && c.room_location === u8(this.res.ct[CT_DOWN + si.room_location])) return 0xffff;
+    return 0;
+  },
+  testConradLeft(a) {
+    const p = a.pge, c = this.pgeLive[0], ct = this.res.ct;
+    if (Math.trunc(p.pos_y / 72) === Math.trunc((c.pos_y - 8) / 72)) {
+      if (p.room_location === c.room_location) {
+        if (a.a === 0) { if (this.facing) { if (p.pos_x < c.pos_x) return 0xffff; } else if (p.pos_x > c.pos_x) return 0xffff; }
+        else { const dx = this.facing ? c.pos_x - p.pos_x : p.pos_x - c.pos_x; if (dx > 0 && dx < a.a * 16) return 0xffff; }
+      } else if (a.a === 0 && p.room_location < 0x40) {
+        if (this.facing) { if (c.room_location === u8(ct[CT_RIGHT + p.room_location])) return 0xffff; }
+        else if (c.room_location === u8(ct[CT_LEFT + p.room_location])) return 0xffff;
+      }
+    }
+    return 0;
+  },
+  testConradRight(a) {
+    const p = a.pge, c = this.pgeLive[0], ct = this.res.ct;
+    if (Math.trunc(p.pos_y / 72) === Math.trunc((c.pos_y - 8) / 72)) {
+      if (p.room_location === c.room_location) {
+        if (a.a === 0) { if (this.facing) { if (p.pos_x > c.pos_x) return 0xffff; } else if (p.pos_x <= c.pos_x) return 0xffff; }
+        else { const dx = this.facing ? p.pos_x - c.pos_x : c.pos_x - p.pos_x; if (dx > 0 && dx < a.a * 16) return 0xffff; }
+      } else if (a.a === 0 && p.room_location < 0x40) {
+        if (this.facing) { if (c.room_location === u8(ct[CT_LEFT + p.room_location])) return 0xffff; }
+        else if (c.room_location === u8(ct[CT_RIGHT + p.room_location])) return 0xffff;
+      }
+    }
+    return 0;
+  },
+  collides2u1u(a) { return (this.col_getGridData(a.pge, 1, -a.a) === 0 && (this.col_getGridData(a.pge, 2, -(a.a + 1)) & 0xffff)) ? 0xffff : 0; },
+  displayText(a) { this.textToDisplay = a.a; return 0xffff; },
+  o_unk0x7C(a) {
+    let p = this.col_findPiege(a.pge, 3) || this.col_findPiege(a.pge, 5) || this.col_findPiege(a.pge, 9) || this.col_findPiege(a.pge, 0xffff);
+    if (p) this.pge_sendMessage(a.pge.index, p.index, a.a); return 0;
+  },
+  playSoundOp(a) { this.playSound(a.a & 0xff, (a.a >> 8) & 0xff); return 0xffff; },
+  o_unk0x7E(a) { this.cmpVar1 = 0; this.pge_collideTest(a.pge, a.a, this.ctByIndex, 0); return this.cmpVar1; },
+  o_unk0x7F(a) {
+    const si = a.pge; let v4 = si.collision_slot; const v2 = si.index, guard = 1000;
+    let g = 0;
+    while (v4 !== 0xff && g++ < guard) {
+      let s = this.colSlots[v4]; const before = v4;
+      while (s) {
+        if (s.live_pge !== a.pge && s.live_pge.init.object_type === OBJ_COLLECT && v2 !== s.live_pge.ref_inventory_PGE) return 0;
+        if (s.live_pge === a.pge) v4 = s.index;
+        s = s.prev_slot;
+      }
+      if (v4 === before) break;
+    }
+    return 0xffff;
+  },
+  setPiegePosX(a) { const n = a.pge.ref_inventory_PGE; if (n !== 0xff) a.pge.pos_x = this.pgeLive[n].pos_x; return 0xffff; },
+  setPiegePosModX(a) {
+    const n = a.pge.ref_inventory_PGE;
+    if (n !== 0xff) { let dx = this.pgeLive[n].pos_x % 256; if (dx >= a.pge.pos_x) dx -= a.pge.pos_x; a.pge.pos_x = s16(a.pge.pos_x + dx); }
+    return 0xffff;
+  },
+  changeRoom(a) {   // taxi and teleporter (the copy-protection screen it used to show is skipped)
+    let i1 = a.pge.init; const ax = i1.data[a.a], bx = i1.data[a.a + 1];
+    const l1 = this.pgeLive[bx], l2 = this.pgeLive[ax];
+    const room1 = s8(l1.room_location);
+    if (room1 >= 0 && room1 < 0x40) {
+      const room = l2.room_location;
+      l2.pos_x = l1.pos_x; l2.pos_y = l1.pos_y; l2.room_location = l1.room_location;
+      this.pge_addToCurrentRoomList(l2, room);
+      const i2 = l2.init; i1 = l1.init;
+      if (i2.obj_node_number === i1.obj_node_number) {
+        l2.flags &= ~1; if (l1.flags & 1) l2.flags |= 1;
+        l2.obj_type = l1.obj_type; l2.anim_seq = 0;
+        const on = this.res.objNodes[i2.obj_node_number]; let i = 0; while (on.objects[i].type !== l2.obj_type) i++;
+        l2.first_obj_number = i;
+      }
+      if (i2.object_type === OBJ_CONRAD && this.currentRoom !== l2.room_location) { this.currentRoom = l2.room_location; this.loadLevelRoom(); }
+      this.pge_setupDefaultAnim(l2);
+    }
+    return 0xffff;
+  },
+  hasInventoryItem(a) {
+    let p = this.pgeLive[0], dl = p.current_inventory_PGE;
+    while (dl !== 0xff) { p = this.pgeLive[dl]; if (p.init.object_id === a.a) return 0xffff; dl = p.next_inventory_PGE; }
+    return 0;
+  },
+  changeLevel(a) { this.currentLevel = a.a - 1; return this.currentLevel; },
+  shakeScreen() { this.shake = this.getRandomNumber() & 7; return 0xffff; },
+  o_unk0x86(a) { return this.col_detectGunHit(a.pge, a.a, a.b, this.gcb2, this.gcb1, 1, 0); },
+  playSoundGroup(a) { const c = u16(a.pge.init.data[a.a]); this.playSound(c & 0xff, c >> 8); return 0xffff; },
+  adjustPos(a) {
+    const p = a.pge; p.pos_x = s16(p.pos_x & 0xfff0);
+    if (p.pos_y !== 70 && p.pos_y !== 142 && p.pos_y !== 214) p.pos_y = (Math.trunc(p.pos_y / 72) + 1) * 72 - 2;
+    return 0xffff;
+  },
+  setGunVar(a) { this.gunVar = a.a; return 0xffff; },
+  compareGunVar(a) { return this.gunVar !== a.a ? 0 : 0xffff; },
+};
+
+'use strict';
+// opcode number -> handler name (order from the original table)
+const OP_NAMES = [null, "isInpUp", "isInpBackward", "isInpDown", "isInpForward", "isInpUpMod", "isInpBackwardMod", "isInpDownMod", "isInpForwardMod", "isInpIdle", "isInpNoMod", "getCollision0u", "getCollision00", "getCollision0d", "getCollision1u", "getCollision10", "getCollision1d", "getCollision2u", "getCollision20", "getCollision2d", "doesNotCollide0u", "doesNotCollide00", "doesNotCollide0d", "doesNotCollide1u", "doesNotCollide10", "doesNotCollide1d", "doesNotCollide2u", "doesNotCollide20", "doesNotCollide2d", "collides0o0d", "collides2o2d", "collides0o0u", "collides2o2u", "collides2u2o", "hasPiegeSentMessage", "sendMessageData0", "sendMessageData1", "sendMessageData2", "sendMessageData3", "isPiegeDead", "collides1u2o", "collides1u1o", "collides1o1u", "o_unk0x2B", "o_unk0x2C", "o_unk0x2D", "nop", "pickupObject", "addItemToInventory", "dropObject", "canUseCurrentInventoryItem", "removeItemFromInventory", "o_unk0x34", "isInpMod", "setCollisionState1", "setCollisionState0", "hasMessageData0", "hasMessageData1", "hasMessageData2", "hasMessageData3", "o_unk0x3C", "o_unk0x3D", "setPiegeCounter", "decPiegeCounter", "o_unk0x40", "wakeUpPiege", "removePiege", "removePiegeIfNotNear", "loadPiegeCounter", "o_unk0x45", "o_unk0x46", "o_unk0x47", "o_unk0x48", "o_unk0x49", "killInventoryPiege", "killPiege", "isInCurrentRoom", "isNotInCurrentRoom", "scrollPosY", "playDefaultDeathCutscene", "o_unk0x50", null, "o_unk0x52", "o_unk0x53", "isPiegeNear", "setLife", "incLife", "setPiegeDefaultAnim", "setLifeCounter", "decLifeCounter", "playCutscene", "compareUnkVar", "playDeathCutscene", "o_unk0x5D", "o_unk0x5E", "o_unk0x5F", "locateMessage", "isInRandomRange", "o_unk0x62", "o_unk0x63", "o_unk0x64", "addToCredits", "subFromCredits", "o_unk0x67", "setCollisionState2", "saveState", "o_unk0x6A", "isMessageReceived", "o_unk0x6C", "isCollidingObject", "enterInvMessage", "testAndAckMessage", "o_unk0x70", "exitInvMessage", "o_unk0x72", "o_unk0x73", "collides4u", "doesNotCollide4u", "isBelowConrad", "isAboveConrad", "testConradLeft", "testConradRight", "collides2u1u", "displayText", "o_unk0x7C", "playSoundOp", "o_unk0x7E", "o_unk0x7F", "setPiegePosX", "setPiegePosModX", "changeRoom", "hasInventoryItem", "changeLevel", "shakeScreen", "o_unk0x86", "playSoundGroup", "adjustPos", null, "setGunVar", "compareGunVar"];
+
+// Flashback collisions: the room grid (16 x 7 cells per room) and object overlap slots.
+// Translated from REminiscence's collision.cpp.
+'use strict';
+const COL = {
+  ctv(i) { const v = this.res.ct[i]; return v === undefined ? 0 : v; },
+  col_prepareRoomState() {
+    this.colActive.fill(-1);
+    this.colLeftRoom = this.ctv(CT_LEFT + this.currentRoom);
+    this.colRightRoom = this.ctv(CT_RIGHT + this.currentRoom);
+    for (let i = 0; i !== this.colCurPos; i++) {
+      const s = this.colSlots[i], room = Math.trunc(s.ct_pos / 64);
+      if (room === this.currentRoom) this.colActive[0x30 + (s.ct_pos & 0x3f)] = i;
+      else if (room === this.colLeftRoom) this.colActive[0x00 + (s.ct_pos & 0x3f)] = i;
+      else if (room === this.colRightRoom) this.colActive[0x60 + (s.ct_pos & 0x3f)] = i;
+    }
+  },
+  col_clearState() { this.colCurPos = 0; this.colSlotCount = 0; },
+  col_preparePiegeState(pge) {
+    const len = pge.init.collision_data_len;
+    if (len === 0) { pge.collision_slot = 0xff; return; }
+    let i = 0, s1 = null;
+    for (let c = 0; c < len; c++) {
+      if (this.colSlotCount + 1 > 255) return;
+      const s2 = { ct_pos: 0, prev_slot: null, live_pge: pge, index: 0xffff }; this.colSlotCount++;
+      const pos = this.col_getGridPos(pge, i);
+      if (pos === 0xffff) { if (!s1) pge.collision_slot = 0xff; else s1.index = 0xffff; return; }
+      s2.ct_pos = pos;
+      const ax = this.col_findSlot(pos);
+      if (ax >= 0) {
+        s2.prev_slot = this.colSlots[ax]; this.colSlots[ax] = s2;
+        if (!s1) pge.collision_slot = ax; else s1.index = ax;
+        let t = s2.live_pge; if (t.flags & 0x80) { this.live2[t.index] = t; t.flags |= 4; }
+        if (s2.prev_slot) { t = s2.prev_slot.live_pge; if (t.flags & 0x80) { this.live2[t.index] = t; t.flags |= 4; } }
+      } else {
+        s2.prev_slot = null; this.colSlots[this.colCurPos] = s2;
+        if (!s1) pge.collision_slot = this.colCurPos; else s1.index = this.colCurPos;
+        this.colCurPos++;
+      }
+      s1 = s2; i += 0x10;
+    }
+  },
+  col_getGridPos(pge, dx) {
+    let x = s16(pge.pos_x + dx), y = pge.pos_y, c = s8(pge.room_location);
+    if (c < 0) return 0xffff;
+    if (x < 0) { c = this.ctv(CT_LEFT + c); if (c < 0) return 0xffff; x += 256; }
+    else if (x >= 256) { c = this.ctv(CT_RIGHT + c); if (c < 0) return 0xffff; x -= 256; }
+    else if (y < 0) { c = this.ctv(CT_UP + c); if (c < 0) return 0xffff; y += 216; }
+    else if (y >= 216) { c = this.ctv(CT_DOWN + c); if (c < 0) return 0xffff; y -= 216; }
+    x = (x + 8) >> 4; y = Math.trunc((y - 8) / 72);
+    if (x < 0 || x > 15 || y < 0 || y > 2) return 0xffff;
+    return y * 16 + x + c * 64;
+  },
+  col_findSlot(pos) { for (let i = 0; i < this.colCurPos; i++) if (this.colSlots[i].ct_pos === pos) return i; return -1; },
+  col_getGridData(pge, dy, dx) {
+    if (this.facing) dx = -dx;
+    const gy = this.colGridY + dy, gx = this.colGridX + dx, room = pge.room_location;
+    let nr;
+    if (gx < 0) { nr = this.ctv(CT_LEFT + room); if (nr < 0) return 1; return this.ctv(CT_LEFT + gx + 16 + gy * 16 + nr * 0x70 + 0x40); }
+    if (gx >= 16) { nr = this.ctv(CT_RIGHT + room); if (nr < 0) return 1; return this.ctv(CT_RIGHT + gx - 16 + gy * 16 + nr * 0x70 + 0x80); }
+    if (gy < 1) { nr = this.ctv(CT_UP + room); if (nr < 0) return 1; return this.ctv(CT_UP + gx + (gy + 6) * 16 + nr * 0x70 + 0x100); }
+    if (gy >= 7) { nr = this.ctv(CT_DOWN + room); if (nr < 0) return 1; return this.ctv(CT_DOWN + gx + (gy - 6) * 16 + nr * 0x70 + 0xc0); }
+    return this.ctv(0x100 + gx + gy * 16 + room * 0x70);
+  },
+  col_findPiege(pge, type) {
+    type = u16(type);
+    if (pge.collision_slot !== 0xff) {
+      let s = this.colSlots[pge.collision_slot];
+      while (s) {
+        if (s.live_pge === pge) s = s.prev_slot;
+        else if (type === 0xffff || type === s.live_pge.init.object_type) return s.live_pge;
+        else s = s.prev_slot;
+      }
+    }
+    return null;
+  },
+  col_findCurrentCollidingObject(pge, t1, t2, t3, out) {
+    if (out) out.pge = pge;
+    if (pge.collision_slot !== 0xff) {
+      let cs = this.colSlots[pge.collision_slot];
+      while (cs) {
+        const p = cs.live_pge; if (out) out.pge = p;
+        const ot = p.init.object_type;
+        if (ot === t1 || ot === t2 || ot === t3) return p.init.colliding_icon_num;
+        cs = cs.prev_slot;
+      }
+    }
+    return 0;
+  },
+  col_detectHit(pge, msgNum, objectType, cb1, cb2, argA, argC) {
+    let room = s8(pge.room_location); if (room < 0 || room >= 0x40) return 0;
+    let thr = pge.init.data[0], pdx, pdy, score = 0;
+    if (thr > 0) { pdx = -1; pdy = -1; } else { pdx = 1; pdy = 1; thr = -thr; }
+    if (this.facing) pdx = -pdx;
+    let gx = (pge.pos_x + 8) >> 4, gy = Math.trunc(pge.pos_y / 72);
+    if (gy >= 0 && gy <= 2) {
+      gy *= 16; let v8 = 0, va = 0;
+      if (argA !== 0) { v8 = pdy; gx += pdx; va = 1; }
+      while (va <= thr) {
+        if (gx < 0) { room = this.ctv(CT_LEFT + room); if (room < 0) break; gx += 16; }
+        if (gx >= 16) { room = this.ctv(CT_RIGHT + room); if (room < 0) break; gx -= 16; }
+        const slot = this.col_findSlot(gy + gx + room * 64);
+        if (slot >= 0) { let cs = this.colSlots[slot]; while (cs) { score += cb1.call(this, cs.live_pge, pge, msgNum, objectType); cs = cs.prev_slot; } }
+        if (cb2.call(this, pge, v8, va, msgNum) !== 0) break;
+        gx += pdx; va++; v8 += pdy;
+      }
+    }
+    return argC === -1 ? score : 0;
+  },
+  cb1(pge, dy) { return this.col_getGridData(pge, 1, dy) !== 0 ? 1 : 0; },
+  cb6() { return 0; },
+  cb2(p1, p2, msg, type) { if (p1 !== p2 && (p1.flags & 4) && p1.init.object_type === type && (p1.flags & 1) === (p2.flags & 1) && this.col_hitHelper(p1, msg) === 0) return 1; return 0; },
+  cb3(p1, p2, msg, type) { if (p1 !== p2 && (p1.flags & 4) && p1.init.object_type === type && (p1.flags & 1) !== (p2.flags & 1) && this.col_hitHelper(p1, msg) === 0) return 1; return 0; },
+  cb4(p1, p2, msg, type) { if (p1 !== p2 && (p1.flags & 4) && p1.init.object_type === type && (p1.flags & 1) !== (p2.flags & 1) && this.col_hitHelper(p1, msg) === 0) { this.pge_sendMessage(p2.index, p1.index, msg); return 1; } return 0; },
+  cb5(p1, p2, msg, type) { if (p1 !== p2 && (p1.flags & 4) && p1.init.object_type === type && (p1.flags & 1) === (p2.flags & 1) && this.col_hitHelper(p1, msg) === 0) { this.pge_sendMessage(p2.index, p1.index, msg); return 1; } return 0; },
+  col_hitHelper(pge, msg) {
+    const on = this.res.objNodes[pge.init.obj_node_number]; let i = pge.first_obj_number;
+    while (on.objects[i] && pge.obj_type === on.objects[i].type && on.num_objects > i) {
+      const o = on.objects[i];
+      if (o.opcode2 === 0x6b) { if (o.opcode_arg2 === 0 && (msg === 1 || msg === 2)) return 0xffff; if (o.opcode_arg2 === 1 && (msg === 3 || msg === 4)) return 0xffff; }
+      else if (o.opcode2 === 0x22 && o.opcode_arg2 === msg) return 0xffff;
+      if (o.opcode1 === 0x6b) { if (o.opcode_arg1 === 0 && (msg === 1 || msg === 2)) return 0xffff; if (o.opcode_arg1 === 1 && (msg === 3 || msg === 4)) return 0xffff; }
+      else if (o.opcode1 === 0x22 && o.opcode_arg1 === msg) return 0xffff;
+      i++;
+    }
+    return 0;
+  },
+  gcb1(pge, a2, a4, a6) { const ax = this.col_getGridData(pge, 1, a2); if (ax !== 0 && (!(ax & 2) || a6 !== 1)) return ax; return 0; },
+  gunHitHelper(p1, p2, a4, types) {
+    if (p1 !== p2 && (p1.flags & 4) && types.includes(p1.init.object_type)) {
+      let id; if ((p1.flags & 1) !== (p2.flags & 1)) id = a4 === 0 ? 3 : 4; else id = a4 === 0 ? 1 : 2;
+      if (this.col_hitHelper(p1, id) !== 0) { this.pge_sendMessage(p2.index, p1.index, id); return 1; }
+    }
+    return 0;
+  },
+  gcb2(p1, p2, a2, a4) { return this.gunHitHelper(p1, p2, a4, [OBJ_CONRAD, OBJ_MONSTER]); },
+  gcb3(p1, p2, a2, a4) { return this.gunHitHelper(p1, p2, a4, [OBJ_CONRAD, 12, OBJ_MONSTER]); },
+  col_detectGunHit(pge, a2, a4, cb1, cb2, argA, argC) {
+    let room = s8(pge.room_location); if (room < 0 || room >= 0x40) return 0;
+    let thr = argC === -1 ? pge.init.data[0] : pge.init.data[3], pdx, pdy;
+    if (thr > 0) { pdx = -1; pdy = -1; } else { pdx = 1; pdy = 1; thr = -thr; }
+    if (this.facing) pdx = -pdx;
+    let gx = (pge.pos_x + 8) >> 4, gy = Math.trunc((pge.pos_y - 8) / 72);
+    if (gy >= 0 && gy <= 2) {
+      gy *= 16; let v8 = 0, va = 0;
+      if (argA !== 0) { v8 = pdy; gx += pdx; va = 1; }
+      while (va <= thr) {
+        if (gx < 0) { room = this.ctv(CT_LEFT + room); if (room < 0) return 0; gx += 0x10; }
+        if (gx >= 0x10) { room = this.ctv(CT_RIGHT + room); if (room < 0) return 0; gx -= 0x10; }
+        const slot = this.col_findSlot(room * 64 + gx + gy);
+        if (slot >= 0) { let cs = this.colSlots[slot]; while (cs) { const r = cb1.call(this, cs.live_pge, pge, a2, a4); if (r !== 0) return r; cs = cs.prev_slot; } }
+        if (cb2.call(this, pge, v8, va, a2) !== 0) break;
+        gx += pdx; va++; v8 += pdy;
+      }
+    }
+    return 0;
+  },
+};
+
+// Flashback game: level loading, the per-frame loop, sprites. Translated from REminiscence's game.cpp (Amiga paths).
+'use strict';
+class FBGame {
+  constructor(G, opts = {}) {
+    this.G = G; this.F = G.files;
+    Object.assign(this, PGE1, PGE2, COL);
+    this.opTable = OP_NAMES.map(n => n ? (OPS1[n] || OPS2[n]) : null);
+    this.skill = 1; this.score = 0; this.randSeed = (Date.now() & 0x7fffffff) >>> 0;
+    this.input = { dirMask: 0, enter: false, space: false, shift: false };
+    this.lastLR = 0; this.inpKeys = 0;
+    this.pgeLive = []; for (let i = 0; i < 256; i++) this.pgeLive.push({ index: i, flags: 0, room_location: 0, init: null, pos_x: 0, pos_y: 0, life: 0, current_inventory_PGE: 0xff, next_inventory_PGE: 0xff, ref_inventory_PGE: 0xff });
+    this.colActive = new Int8Array(0x30 * 3); this.colSlots = []; this.colCurPos = 0; this.colSlots2 = [];
+    this.front = new Uint8Array(256 * 224); this.back = new Uint8Array(256 * 224);
+    this.pal = new Uint32Array(256);
+    this.sound = opts.sound || null;
+    if (this.uiInit) this.uiInit();
+    this.cutId = 0xffff; this.deathCounter = 0; this.deathCutId = 0xffff;
+    this.events = [];
+  }
+  getRandomNumber() {
+    let n = (this.randSeed * 2) >>> 0;
+    if ((this.randSeed | 0) >= 0) n = (n ^ 0x1d872b41) >>> 0;
+    this.randSeed = n; return n & 0xffff;
+  }
+  playSound(num, softVol) { if (this.sound && this.res.sfx[num]) this.sound(this.res.sfx[num], softVol); }
+  saveCheckpoint() { this.checkpoint = this.snapshot(); this.events.push('saved'); }
+
+  // ---- resources for one level
+  loadLevel(idx) {
+    const F = this.F, lv = FB.level(this.G, idx), L = FB.LEVELS[idx], be16 = FB.be16, be32 = FB.be32;
+    this.currentLevel = idx; this.lv = lv;
+    this.levelCutId = [0x00, 0x2F, 0xFF, 0x34, 0x39, 0x35, 0xFF][idx];
+    const R = this.res = { lv };
+    R.ct = new Int8Array(lv.ct.buffer.slice(0));   // the collision grid is changed while playing
+    const nm = L.name;
+    // objects
+    const pge = F[nm + '.pge'], p = { o: 2 };
+    R.pgeNum = be16(pge, 0); R.pgeInit = [];
+    const r16 = () => { const v = be16(pge, p.o); p.o += 2; return v; }, r8 = () => pge[p.o++];
+    for (let i = 0; i < R.pgeNum; i++) {
+      const o = { type: r16(), pos_x: s16(r16()), pos_y: s16(r16()), obj_node_number: r16(), life: s16(r16()), data: [s16(r16()), s16(r16()), s16(r16()), s16(r16())] };
+      o.object_type = r8(); o.init_room = r8(); o.room_location = r8(); o.init_flags = r8(); o.colliding_icon_num = r8(); o.icon_num = r8();
+      o.object_id = r8(); o.skill = r8(); o.mirror_x = r8(); o.flags = r8(); o.collision_data_len = r8(); p.o++; o.text_num = r16();
+      R.pgeInit.push(o);
+    }
+    // object scripts (.obc): packed size, then Bytekiller data
+    const obc = F[nm + '.obc'], packed = be32(obc, 0), t = FB.unpack(obc.subarray(4, 4 + packed), packed);
+    const N = 230, offs = []; for (let i = 0; i < N; i++) offs.push(be32(t, i * 4)); offs.push(t.length);
+    R.objNodes = []; let prevOff = -1, prev = null;
+    for (let i = 0; i < N; i++) {
+      if (offs[i] !== prevOff) {
+        let q = offs[i]; const n = be16(t, q); q += 2; const objects = [];
+        for (let j = 0; j < n; j++) {
+          objects.push({ type: be16(t, q), dx: s8(t[q + 2]), dy: s8(t[q + 3]), init_obj_type: be16(t, q + 4), opcode2: t[q + 6], opcode1: t[q + 7], flags: t[q + 8], opcode3: t[q + 9], init_obj_number: be16(t, q + 10), opcode_arg1: s16(be16(t, q + 12)), opcode_arg2: s16(be16(t, q + 14)), opcode_arg3: s16(be16(t, q + 16)) });
+          q += 18;
+        }
+        prev = { num_objects: n, objects }; prevOff = offs[i];
+      }
+      R.objNodes.push(prev);
+    }
+    // animations
+    R.ani = F[nm + '.ani']; R.r16 = o => be16(R.ani, o); R.aniData = num => 2 + be16(R.ani, 2 + num * 2);
+    // texts, object sprites, bank remap
+    R.tbn = F[nm + '.tbn'];
+    const gfx = idx === 4 ? FB.LEVELS[3].name : nm;
+    R.spc = F[gfx + '.spc']; R.rp = F[gfx + '.rpc'];
+    // Conrad's sprites (perso.spm) and the monster bank
+    const perso = F['perso.spm']; R.spr1 = FB.unpack(perso, perso.length); R.sprm = null;
+    // sound effects
+    R.sfx = this.loadSPL(F['level' + L.sound + '.spl']);
+    this.curMonsterNum = 0xffff; this.curMonsterFrame = 0;
+    this.colSlots2 = [];
+    this.live1 = new Array(256).fill(null); this.live2 = new Array(256).fill(null);
+    this.currentRoom = R.pgeInit[0].init_room;
+    for (let n = R.pgeNum - 1; n >= 0; n--) this.pge_loadForCurrentLevel(n);
+    for (let i = 0; i < R.pgeNum; i++) {
+      if (R.pgeInit[i].skill <= this.skill) { const q = this.pgeLive[i]; q.next_in_room = this.live1[q.room_location]; this.live1[q.room_location] = q; }
+    }
+    this.pge_resetMessages();
+    this.resetGameState();
+  }
+  loadSPL(d) {
+    const out = []; if (!d) return out; let o = 0;
+    for (let i = 0; i < 66 && o + 2 <= d.length; i++) {
+      const size = FB.be16(d, o); o += 2;
+      if (size & 0x8000) continue;
+      if (i !== 64) { const s = new Float32Array(size); for (let k = 0; k < size; k++) s[k] = s8(d[o + k]) / 256; out[i] = { data: s, rate: 3546897 / 650 }; }
+      o += size;
+    }
+    return out;
+  }
+  resetGameState() {
+    this.anims = [[], [], [], []];
+    this.currentRoom = this.res.pgeInit[0].init_room;
+    this.deathCutId = 0xffff; this.deathCounter = 0; this.loadMap = true;
+    this.pge_resetMessages(); this.blinkingConrad = 0; this.deathAck = false; this.gunVar = 0; this.textToDisplay = 0xffff;
+  }
+  sprData(num) {
+    const off = SPM_OFFSETS[num], R = this.res;
+    if (off >= PERSO_SIZE) return R.sprm ? { d: R.sprm, o: off - PERSO_SIZE } : null;
+    return { d: R.spr1, o: off };
+  }
+  loadMonsterSprites(pge) {
+    const init = pge.init;
+    if (init.obj_node_number !== 0x49 && init.object_type !== OBJ_MONSTER) return 0xffff;
+    if (init.obj_node_number === this.curMonsterFrame) return 0xffff;
+    if (pge.room_location !== this.currentRoom) return 0;
+    const list = MONSTER_LIST[this.currentLevel]; let k = 0;
+    while (list[k] !== init.obj_node_number) { if (list[k] === 0xff) return 0; k += 2; }
+    this.curMonsterFrame = list[k];
+    if (this.curMonsterNum !== list[k + 1]) {
+      this.curMonsterNum = list[k + 1];
+      const f = this.F[MONSTER_NAMES[this.curMonsterNum] + '.spm']; this.res.sprm = f ? FB.unpack(f, f.length) : null;
+      // monster colours: 8 entries from the room's third palette
+      const slot3 = this.roomInfo ? this.roomInfo.slot[2] : 0, pal = this.lv.pal;
+      for (let i = 0; i < 8; i++) this.pal[5 * 16 + i] = FB.amigaColor(FB.be16(pal, (slot3 * 16 + (this.curMonsterNum & 1) * 8 + i) * 2), true);
+    }
+    return 0xffff;
+  }
+
+  loadLevelRoom() {
+    const r = FB.room(this.lv, this.currentRoom);
+    this.back.set(r.px); this.roomInfo = r;
+    for (let i = 0; i < 256; i++) if (r.pal[i]) this.pal[i] = r.pal[i];
+    if (this.setUiPalettes) this.setUiPalettes();
+    // monster palette follows the room's third slot
+    if (this.curMonsterNum !== 0xffff) {
+      const pal = this.lv.pal; for (let i = 0; i < 8; i++) this.pal[5 * 16 + i] = FB.amigaColor(FB.be16(pal, (r.slot[2] * 16 + (this.curMonsterNum & 1) * 8 + i) * 2), true);
+    }
+  }
+
+  // ---- one frame of the game (Game::mainLoop without cutscenes and menus)
+  tick() {
+    if (this.deathCounter) {
+      if (--this.deathCounter === 0) { this.events.push('dead'); return; }
+    }
+    this.front.set(this.back);
+    this.pge_getInput();
+    this.pge_prepare();
+    this.col_prepareRoomState();
+    const oldLevel = this.currentLevel;
+    for (let i = 0; i < this.res.pgeNum; i++) {
+      const p = this.live2[i];
+      if (p) { this.colGridY = Math.trunc(p.pos_y / 36) & ~1; this.colGridX = (p.pos_x + 8) >> 4; this.pge_process(p); }
+    }
+    if (oldLevel !== this.currentLevel) { this.events.push('level'); return; }
+    if (this.cutId !== 0xffff) { this.pendingCut = this.cutId; this.cutId = 0xffff; return; }
+    if (this.loadMap) {
+      const r = this.pgeLive[0].room_location;
+      if (this.currentRoom === 0xff || !FB.hasRoom(this.lv, r)) { this.deathCounter = 1; this.pendingCut = 6; return; }
+      else { this.currentRoom = r; this.loadLevelRoom(); this.loadMap = false; this.front.set(this.back); }
+    }
+    this.prepareAnims(); this.drawAnims();
+    if (this.drawLevelTexts) { this.drawCurrentInventoryItem(); this.drawLevelTexts(); }
+    if (this.blinkingConrad) this.blinkingConrad--;
+    if (this.textToDisplay !== 0xffff) this.events.push('story');
+  }
+
+  // ---- sprites
+  prepareAnims() {
+    if (this.currentRoom >= 0x40) return;
+    const ct = this.res.ct, cr = this.currentRoom;
+    for (let p = this.live1[cr]; p; p = p.next_in_room) this.prepareAnimsHelper(p, 0, 0);
+    let r = ct[CT_UP + cr];
+    if (r >= 0 && r < 0x40) for (let p = this.live1[r]; p; p = p.next_in_room) if ((p.init.object_type !== OBJ_MONSTER && p.pos_y > 176) || (p.init.object_type === OBJ_MONSTER && p.pos_y > 216)) this.prepareAnimsHelper(p, 0, -216);
+    r = ct[CT_DOWN + cr];
+    if (r >= 0 && r < 0x40) for (let p = this.live1[r]; p; p = p.next_in_room) if (p.pos_y < 48) this.prepareAnimsHelper(p, 0, 216);
+    r = ct[CT_LEFT + cr];
+    if (r >= 0 && r < 0x40) for (let p = this.live1[r]; p; p = p.next_in_room) if (p.pos_x > 224) this.prepareAnimsHelper(p, -256, 0);
+    r = ct[CT_RIGHT + cr];
+    if (r >= 0 && r < 0x40) for (let p = this.live1[r]; p; p = p.next_in_room) if (p.pos_x <= 32) this.prepareAnimsHelper(p, 256, 0);
+  }
+  prepareAnimsHelper(pge, dx, dy) {
+    if (!(pge.flags & 8)) {
+      if (pge.index !== 0 && this.loadMonsterSprites(pge) === 0) return;
+      const sp = this.sprData(pge.anim_number); if (!sp) return;
+      const d = sp.d, o = sp.o, dw = s8(d[o]), dh = s8(d[o + 1]);
+      const w = ((d[o + 2] >> 7) + 1) * 16, h = d[o + 2] & 0x7f;
+      const ypos = dy + pge.pos_y - dh + 2;
+      let xpos = dx + pge.pos_x - dw;
+      if (pge.flags & 2) { xpos = dw + dx + pge.pos_x; xpos -= (w & 0x40) ? h : (w & 0x3f); }
+      if (xpos <= -32 || xpos >= 256 || ypos < -48 || ypos >= 224) return;
+      const st = { x: xpos + 8, y: ypos, sp, pge, w, h };
+      if (pge === this.pgeLive[0]) this.anims[1].push(st); else if (pge.flags & 0x10) this.anims[2].push(st); else this.anims[0].push(st);
+    } else {
+      const R = this.res; if (!R.spc) return;
+      const off = FB.be16(R.spc, pge.anim_number * 2);
+      const st = { x: dx + pge.pos_x + 8, y: dy + pge.pos_y + 2, obj: off, pge };
+      if (pge.init.object_type === 11) this.anims[3].push(st); else if (pge.flags & 0x10) this.anims[2].push(st); else this.anims[0].push(st);
+    }
+  }
+  drawAnims() {
+    this.eraseBg = false;
+    for (const n of [2, 1, 0]) this.drawAnimBuffer(n);
+    this.eraseBg = true; this.drawAnimBuffer(3);
+  }
+  drawAnimBuffer(n) {
+    const list = this.anims[n]; this.anims[n] = [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      const st = list[i], pge = st.pge;
+      if (!(pge.flags & 8)) {
+        if (n === 1 && (this.blinkingConrad & 1)) break;
+        const d = st.sp.d, o = st.sp.o, w16 = (d[o + 2] >> 7) + 1, h = d[o + 2] & 0x7f;
+        const buf = FB.planar16(w16, h, 3, FB.rle(d, o + 3));
+        const colMask = ((pge.flags & 0x60) === 0x60) ? 0x50 : 0x40;
+        this.blit(buf, w16 * 16, h, st.x, st.y, !!(pge.flags & 2), colMask, false);
+      } else this.drawObject(st.obj, st.x, st.y, pge.flags);
+    }
+  }
+  drawObject(o, x, y, flags) {
+    const R = this.res, d = R.spc, slot = R.rp[d[o]], bank = FB.bankData(this.lv, slot);
+    const posy = y - s8(d[o + 2]); const posx = (flags & 2) ? x + s8(d[o + 1]) : x - s8(d[o + 1]);
+    const count = d[o + 8]; let q = o + 9;
+    for (let i = 0; i < count; i++, q += 4) {
+      const t = d[q], fx = d[q + 1], fy = d[q + 2], f3 = d[q + 3];
+      const sy = posy + fy, sx = (flags & 2) ? posx - fx - (((f3 & 0xc) + 4) * 2) : posx + fx;
+      const sf = f3 ^ ((flags & 2) ? 0x10 : 0);
+      const h = ((sf & 3) + 1) * 8, w = (((sf >> 2) & 3) + 1) * 8;
+      const src = bank.subarray(t * 32);
+      let buf;
+      if (w === 8 || w === 24) {   // AMIGA_planar8
+        buf = new Uint8Array(w * h); let s = 0;
+        for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w / 8; xx++) { for (let i2 = 0; i2 < 8; i2++) { const m = 1 << (7 - i2); let c = 0; for (let b = 0; b < 4; b++) if (src[s + b] & m) c |= 1 << b; buf[yy * w + xx * 8 + i2] = c; } s += 4; }
+      } else buf = FB.planar16(w / 16, h, 4, src);
+      this.blit(buf, w, h, sx, sy, !!(sf & 0x10), (flags & 0x60) >> 1, this.eraseBg);
+    }
+  }
+  // draw an indexed sprite: colour 0 is transparent; unless 'over', foreground pixels (bit 0x80) stay in front
+  blit(buf, w, h, x, y, mirror, colMask, over) {
+    const F = this.front;
+    for (let yy = 0; yy < h; yy++) {
+      const Y = y + yy; if (Y < 0 || Y >= 224) continue;
+      for (let xx = 0; xx < w; xx++) {
+        const X = x + xx; if (X < 0 || X >= 256) continue;
+        const c = buf[yy * w + (mirror ? w - 1 - xx : xx)]; if (!c) continue;
+        const di = Y * 256 + X; if (!over && (F[di] & 0x80)) continue;
+        F[di] = c | colMask;
+      }
+    }
+  }
+  // ---- save / restore (checkpoints)
+  snapshot() {
+    const keys = ['obj_type', 'pos_x', 'pos_y', 'anim_seq', 'room_location', 'life', 'counter_value', 'collision_slot', 'next_inventory_PGE', 'current_inventory_PGE', 'ref_inventory_PGE', 'anim_number', 'flags', 'first_obj_number'];
+    return {
+      level: this.currentLevel, room: this.currentRoom, score: this.score, ct: this.res.ct.slice(0), slots2: JSON.parse(JSON.stringify(this.colSlots2)),
+      live: this.pgeLive.map(p => keys.map(k => p[k])),
+      t1: this.live1.map(p => p ? p.index : -1), t2: this.live2.map(p => p ? p.index : -1), next: this.pgeLive.map(p => p.next_in_room ? p.next_in_room.index : -1), keys,
+    };
+  }
+  restore(s) {
+    if (s.level !== this.currentLevel) this.loadLevel(s.level);
+    this.res.ct.set(s.ct); this.colSlots2 = JSON.parse(JSON.stringify(s.slots2)); this.score = s.score;
+    this.pgeLive.forEach((p, i) => s.keys.forEach((k, j) => p[k] = s.live[i][j]));
+    this.live1 = s.t1.map(i => i < 0 ? null : this.pgeLive[i]); this.live2 = s.t2.map(i => i < 0 ? null : this.pgeLive[i]);
+    this.pgeLive.forEach((p, i) => p.next_in_room = s.next[i] < 0 ? null : this.pgeLive[s.next[i]]);
+    this.resetGameState(); this.currentRoom = s.room; this.loadMap = true;
+  }
+}
+
+// Unpacks the Amiga `flashback` executable (Imploder "library mode", explode.library V6)
+// and pulls the in-game dialogue strings out of it. Everything is read from the user's disk.
+const FBEXE = (() => {
+  const LIT_LEN = [6, 10, 10, 18], LIT_B1 = [2, 3, 3, 4], LIT_B2 = [4, 5, 7];
+  const DIST = [
+    [5,5,5,5,5,5,5,5,6,6,6,6],[5,6,7,7,6,6,6,6,7,7,6,6],[5,6,7,7,7,7,7,7,0x80,0x80,0x80,0x80],
+    [5,6,7,0x80,7,7,0x80,0x80,0x80,0x81,0x81,0x81],[6,7,7,0x80,7,0x80,0x81,0x81,0x80,0x81,0x82,0x82],
+    [6,7,7,0x80,7,0x81,0x81,0x82,0x80,0x82,0x83,0x83],[6,7,7,0x80,7,0x81,0x81,0x82,0x80,0x82,0x84,0x84],
+    [6,7,7,0x80,7,0x81,0x82,0x82,0x80,0x83,0x84,0x85],[6,7,7,0x80,7,0x81,0x82,0x83,0x80,0x83,0x85,0x86]];
+  const be32 = (d, p) => ((d[p] << 24) | (d[p + 1] << 16) | (d[p + 2] << 8) | d[p + 3]) >>> 0;
+
+  function hunks(d) {
+    let p = 0; const L = () => { const v = be32(d, p); p += 4; return v; };
+    if (L() !== 0x3f3) throw new Error('not an Amiga executable');
+    L(); L(); const f = L(), l = L();
+    for (let i = f; i <= l; i++) L();
+    const out = [];
+    while (p < d.length) {
+      const t = L() & 0x3fffffff;
+      if (t === 0x3e9 || t === 0x3ea) { const n = L() * 4; out.push(d.subarray(p, p + n)); p += n; }
+      else if (t === 0x3eb) { L(); out.push(null); }
+      else if (t === 0x3ec) { for (;;) { const c = L(); if (!c) break; p += 4 + c * 4; } }
+      else if (t === 0x3f2) {}
+      else break;
+    }
+    return out;
+  }
+
+  function explode(stub, pk, P) {
+    if (!P) {   // library mode: parameters live in the loader stub
+      const h = stub.subarray(0x1c, 0x24);
+      P = { sel: h[0] & 15, hi: h[0] >> 4, bitbuf: h[1], lit0: (h[2] << 8) | h[3], ntok: be32(h, 4), end: stub[5] ? ((pk.length - 4) | 1) : pk.length };
+    }
+    const sel = P.sel, hi = P.hi;
+    let D1 = P.bitbuf;
+    const lit0 = P.lit0;
+    let ntok = P.ntok >>> 0; const flag = ntok >>> 31; ntok &= 0x7fffffff;
+    const db = DIST[sel], b2 = LIT_B2.concat([hi]);
+    const eff = b => (b & 0x80) ? (b & 0x7f) + 8 : b;
+    const base0 = [], base1 = [];
+    for (let i = 0; i < 4; i++) base0[i] = (1 << eff(db[i])) - flag;
+    for (let i = 0; i < 4; i++) base1[i] = (1 << eff(db[4 + i])) - flag + base0[i];
+    let pos = P.end;
+    const rb = () => (--pos >= 0 ? pk[pos] : 0);
+    const bit = () => {
+      const c = (D1 >> 7) & 1; D1 = (D1 << 1) & 0xff;
+      if (D1) return c;
+      const b = rb(); D1 = ((b << 1) | c) & 0xff; return (b >> 7) & 1;
+    };
+    const bits = n => { let v = 0; while (n--) v = (v << 1) | bit(); return v; };
+    const out = []; for (let i = 0; i < lit0; i++) out.push(rb());
+    for (let t = 0; t < ntok; t++) {
+      let L, s;
+      if (!bit()) { L = 2; s = 0; } else if (!bit()) { L = 3; s = 1; } else if (!bit()) { L = 4; s = 2; }
+      else if (!bit()) { L = 5; s = 3; } else if (!bit()) { L = 6 + bits(3); s = 3; } else { L = rb(); s = 3; }
+      let lit;
+      if (!bit()) lit = bits(1); else if (!bit()) lit = 2 + bits(LIT_B1[s]); else lit = LIT_LEN[s] + bits(b2[s]);
+      let A5, b;
+      if (!bit()) { A5 = 0; b = db[s]; } else if (!bit()) { A5 = base0[s]; b = db[4 + s]; } else { A5 = base1[s]; b = db[8 + s]; }
+      let D6 = 0;
+      if (b & 0x80) { D6 = rb(); b &= 0x7f; }
+      while (b--) D6 = ((D6 << 1) | bit()) & 0xffff;
+      const dist = D6 + 1 + A5;
+      for (let i = 0; i < L; i++) { const k = out.length - dist; out.push(k >= 0 ? out[k] : 0); }
+      for (let i = 0; i < lit; i++) out.push(rb());
+    }
+    return Uint8Array.from(out);
+  }
+
+  // decompressed stream = the original hunks, each as [len, data | reloc..., end]
+  function splitHunks(out) {
+    let p = 0; const res = [];
+    const L = () => { const v = be32(out, p); p += 4; return v; };
+    while (p + 4 <= out.length) {
+      let data = new Uint8Array(0), ok = false;
+      while (p + 4 <= out.length) {
+        const c = L();
+        if (c & 0x80000000) { ok = true; break; }
+        if (c & 0x40000000) { for (;;) { const n = L(); if (!n) break; p += 4 + n * 4; } }
+        else { data = out.subarray(p, p + c * 4); p += c * 4; }
+      }
+      res.push(data); if (!ok) break;
+    }
+    return res;
+  }
+
+  const find = (h, pat) => { outer: for (let i = 0; i + pat.length <= h.length; i++) { for (let j = 0; j < pat.length; j++) if (h[i + j] !== pat[j]) continue outer; return i; } return -1; };
+  function unpack(exe) {
+    const hs = hunks(exe);
+    const stub = hs[0];
+    if (!stub || be32(stub, 0) !== 0x48e7ffff) return [exe];  // not imploded: use as is
+    let pk = null; for (const h of hs) if (h && h !== stub && (!pk || h.length > pk.length)) pk = h;
+    // standalone mode: the decruncher is its own code hunk, with its parameters inline
+    for (const h of hs) {
+      if (!h || h === stub || h === pk || h.length > 4096) continue;
+      const k = find(h, [0x19, 0x00, 0x19, 0x01, 0x39, 0x02]);
+      if (k < 8) continue;
+      const hd = h.subarray(k - 8, k);
+      const tl = find(h, [0x06, 0x0a, 0x0a, 0x12, 0x02, 0x03, 0x03, 0x04]);
+      let sel = -1;
+      for (let i = 0; i < DIST.length && sel < 0; i++) if (find(h, DIST[i].map(v => v)) >= 0 || find(h, DIST[i].map(v => v & 0x8f)) >= 0) sel = i;
+      const ad = find(h, [0xd3, 0xfc]);
+      if (tl < 0 || sel < 0 || ad < 0) continue;
+      const P = { sel, hi: h[tl + 11], bitbuf: hd[2], lit0: (hd[0] << 8) | hd[1], ntok: be32(hd, 4), end: be32(h, ad + 2) };
+      return splitHunks(explode(null, pk, P));
+    }
+    return splitHunks(explode(stub, pk));
+  }
+
+  // Dialogue strings: 45 NUL-terminated entries; 0xFF starts a 3-byte colour code.
+  // Located by shape: entries 29 and 30 are 1-char placeholders, entry 2 is coloured.
+  function findStrings(img) {
+    const isTxt = c => c === 10 || c === 11 || (c >= 32 && c < 127);
+    const strs = [];
+    let i = 0;
+    while (i < img.length) {
+      if (!isTxt(img[i]) && img[i] !== 0xff) { i++; continue; }
+      let j = i, good = true;
+      while (j < img.length && img[j] !== 0) {
+        if (img[j] === 0xff) j += 3; else if (isTxt(img[j])) j++; else { good = false; break; }
+      }
+      if (good && j < img.length && j > i) { strs.push([i, j - i]); i = j + 1; } else i = j + 1;
+    }
+    for (let k = 0; k + 45 <= strs.length; k++) {
+      const e = strs.slice(k, k + 45);
+      let contiguous = true;
+      for (let m = 1; m < 45; m++) { if (e[m][0] - (e[m - 1][0] + e[m - 1][1]) > 8) { contiguous = false; break; } }
+      if (!contiguous) continue;
+      if (e[29][1] === 1 && e[30][1] === 1 && img[e[2][0]] === 0xff && e[2][1] > 100 && e[20][1] > 200 && e[28][1] > 1 && e[31][1] > 1)
+        return e.map(([o, n]) => img.subarray(o, o + n + 1));
+    }
+    return null;
+  }
+
+  function strings(exe) {
+    try {
+      const hs = unpack(exe);
+      const img = new Uint8Array(hs.reduce((a, h) => a + h.length, 0));
+      let o = 0; for (const h of hs) { img.set(h, o); o += h.length; }
+      return findStrings(img);
+    } catch (e) { console.warn('flashback exe:', e); return null; }
+  }
+  return { unpack, strings, explode };
+})();
+
+
+// Flashback: on-screen text, icons, story dialogue and the inventory (ported from REminiscence's game.cpp/video.cpp)
+// All glyphs, icons and strings come from the user's own disks (font8.spr, icone.spr+icon.spr, tbn files, the executable).
+'use strict';
+const UI = {
+  uiInit() {
+    const F = this.F;
+    this.fnt = F['font8.spr'] || null;
+    const a = F['icone.spr'], b = F['icon.spr'];
+    if (a && b) { this.icn = new Uint8Array(a.length + b.length); this.icn.set(a); this.icn.set(b, a.length); } else this.icn = a || null;
+    this.icnOffs = [];
+    if (this.icn) for (let p = 0; p + 6 <= this.icn.length;) { this.icnOffs.push(p); const h = 1 + this.icn[p], w = 1 + this.icn[p + 1]; p += 6 + w * h * 8; }
+    this.fntOffs = [];
+    if (this.fnt) for (let p = 0; p + 6 <= this.fnt.length;) { this.fntOffs.push(p); const h = 1 + this.fnt[p], w = 1 + this.fnt[p + 1]; p += 6 + w * h * 8; }
+    this.icnCache = new Map(); this.fntCache = new Map();
+    this.strings = this.G.strings !== undefined ? this.G.strings : (this.G.strings = F['flashback'] && typeof FBEXE !== 'undefined' ? FBEXE.strings(F['flashback']) : null);
+    this.ui = null; this.storyText = null;
+  },
+  setUiPalettes() {
+    // slot 0xE: text colours (REminiscence Video::_textPal), 0xE7 is yellow on Amiga; slot 0xF: grey ramp for the inventory frame
+    const T = [0x000, 0x111, 0x222, 0xEEF, 0xF00, 0xFF0, 0xEA0, 0xFB0, 0xEA0, 0xEA0, 0xAAA, 0x0F0, 0xCCC, 0xDDF, 0xEEE, 0xEEE];
+    for (let i = 0; i < 16; i++) this.pal[0xe0 + i] = FB.amigaColor(T[i], false);
+    this.pal[0xe7] = 0xff00eeee;
+    const S = [0,0,0, 0x1F,0x17,0x2B, 0x2B,0x1F,0x37, 0x37,0x2B,0x47, 0x43,0x37,0x53, 0x4F,0x43,0x63, 0x5F,0x53,0x6F, 0x6F,0x63,0x7F,
+      0x7F,0x73,0x8B, 0x8F,0x87,0x9B, 0x9F,0x97,0xA7, 0xAF,0xA7,0xB3, 0xBF,0xBB,0xBF, 0xCF,0xCF,0xCF, 0x00,0x33,0x00, 0x17,0x0F,0x1F];
+    for (let i = 0; i < 16; i++) this.pal[0xf0 + i] = 0xff000000 | (S[i * 3 + 2] << 16) | (S[i * 3 + 1] << 8) | S[i * 3];
+  },
+  decodeIcn(src, offs, cache, num) {
+    let r = cache.get(num); if (r) return r;
+    const p = offs[num]; if (p === undefined) return null;
+    const h = 1 + src[p], w = 1 + src[p + 1];
+    r = { w: w * 16, h, px: FB.planar16(w, h, 4, src, p + 6) }; cache.set(num, r); return r;
+  },
+  drawIcon(num, x, y, colMask) {
+    const D = this.front; let px = null, pw = 16;
+    if (num === 76) { px = new Uint8Array(256); for (let i = 0; i < 3; i++) { px[i] = px[15 * 16 + 15 - i] = 1; px[i * 16] = px[(15 - i) * 16 + 15] = 1; } }
+    else if (num === 77 || num === 78) { const ic = this.icn && this.decodeIcn(this.icn, this.icnOffs, this.icnCache, num === 77 ? 35 : 36); if (ic) { px = ic.px; pw = ic.w; } }
+    else if (num > 30) { px = new Uint8Array(256).fill(5); }   // Amiga: inventory background tiles are a flat colour
+    else { const ic = this.icn && this.decodeIcn(this.icn, this.icnOffs, this.icnCache, num); if (ic) { px = ic.px; pw = ic.w; } }
+    if (!px) return;
+    const cm = colMask << 4;
+    for (let j = 0; j < 16; j++) {
+      const yy = y + j; if (yy < 0 || yy >= 224) continue;
+      for (let i = 0; i < 16; i++) { const c = px[j * pw + i], xx = x + i; if (c && xx >= 0 && xx < 256) D[yy * 256 + xx] = c | cm; }
+    }
+  },
+  drawChar(x, y, col, ch) {
+    if (!this.fnt || ch < 32) return;
+    const g = this.decodeIcn(this.fnt, this.fntOffs, this.fntCache, ch - 32); if (!g) return;
+    const D = this.front;
+    for (let j = 0; j < 8; j++) { const yy = y + j; if (yy < 0 || yy >= 224) continue;
+      for (let i = 0; i < 8; i++) { const xx = x + i; if (g.px[j * g.w + i] && xx >= 0 && xx < 256) D[yy * 256 + xx] = col; } }
+  },
+  // draws until NUL / 0x0A / 0x0B; returns index of the terminator
+  drawString(s, p, x, y, col) {
+    let n = 0;
+    while (p < s.length) { const c = s[p]; if (c === 0 || c === 0xa || c === 0xb) break; this.drawChar(x + n * 8, y, col, c); p++; n++; }
+    return p;
+  },
+  drawAscii(t, x, y, col) { for (let i = 0; i < t.length; i++) this.drawChar(x + i * 8, y, col, t.charCodeAt(i)); },
+  lineLen(s, p) { let n = 0; while (p + n < s.length && s[p + n] && s[p + n] !== 0xa && s[p + n] !== 0xb) n++; return n; },
+  getTextString(num) {
+    const t = this.res.tbn; if (!t) return null;
+    const o = FB.be16(t, num * 2); if (o >= t.length) return null;
+    let e = o; while (e < t.length && t[e]) e++;
+    return t.subarray(o, e);
+  },
+  drawCenteredTbn(num, cx, y, col) {
+    const s = this.getTextString(num); if (!s) return;
+    this.drawString(s, 0, ((cx - s.length * 8) / 2) | 0, y, col);
+  },
+  drawCurrentInventoryItem() {
+    const src = this.pgeLive[0].current_inventory_PGE;
+    if (src !== 0xff) this.drawIcon(this.res.pgeInit[src].icon_num, 232, 8, 0xa);
+  },
+  drawLevelTexts() {
+    const out = { pge: this.pgeLive[0] };
+    let obj = this.col_findCurrentCollidingObject(this.pgeLive[0], 3, 0xff, 0xff, out);
+    if (obj === 0) obj = this.col_findCurrentCollidingObject(out.pge, 0xff, 5, 9, out);
+    if (obj > 0) {
+      if (this.textToDisplay === 0xffff) {
+        const icon = obj - 1;
+        this.drawIcon(icon, 80, 8, 0xa);
+        this.drawCenteredTbn(out.pge.init.text_num, 176, 26, 0xe6);
+        if (icon === 2 && this.saveStateCompleted) { const t = 'COMPLETED'; this.drawAscii(t, ((176 - t.length * 8) / 2) | 0, 34, 0xe6); }
+      } else this.currentInventoryIconNum = obj - 1;
+    }
+    this.saveStateCompleted = false;
+  },
+
+  // ---- story dialogue (modal; advanced by the inventory/next key)
+  storyBegin() {
+    const s = this.strings && this.strings[this.textToDisplay];
+    if (!s) { this.textToDisplay = 0xffff; return false; }
+    this.story = { s, p: 0, col: 0xe8, saved: this.front.slice(0) };
+    this.storyDraw(); return true;
+  },
+  storyDraw() {
+    const st = this.story, s = st.s;
+    this.front.set(st.saved);
+    this.drawIcon(this.currentInventoryIconNum | 0, 80, 8, 0xa);
+    let p = st.p, y = 26;
+    if (s[p] === 0xff) { st.col = s[p + 2] === 1 ? 0xe9 : 0xeb; p += 3; }
+    for (;;) {
+      const len = this.lineLen(s, p);
+      p = this.drawString(s, p, ((176 - len * 8) / 2) | 0, y, st.col);
+      if (p >= s.length || s[p] === 0 || s[p] === 0xb) break;
+      p++; y += 8;
+    }
+    st.end = p;
+  },
+  storyNext() {   // returns false when the dialogue is over
+    const st = this.story; if (!st) return false;
+    const p = st.end;
+    if (p >= st.s.length || st.s[p] === 0) { this.front.set(st.saved); this.story = null; this.textToDisplay = 0xffff; return false; }
+    st.p = p + 1; this.storyDraw(); return true;
+  },
+
+  // ---- inventory (modal)
+  invOpen() {
+    const pge = this.pgeLive[0];
+    if (!(pge.life > 0 && pge.current_inventory_PGE !== 0xff)) return false;
+    const items = [];
+    for (let n = pge.current_inventory_PGE; n !== 0xff; n = this.pgeLive[n].next_inventory_PGE)
+      items.push({ icon: this.res.pgeInit[n].icon_num, init: this.res.pgeInit[n], live: this.pgeLive[n] });
+    this.inv = { items, cur: 0, line: 0, lines: ((items.length - 1) / 4 | 0) + 1, score: false, saved: this.front.slice(0) };
+    this.invDraw(); return true;
+  },
+  invDraw() {
+    const v = this.inv; this.front.set(v.saved);
+    let n = 31;
+    for (let y = 140; y < 140 + 80; y += 16) for (let x = 56; x < 56 + 144; x += 16) this.drawIcon(n++, x, y, 0xf);
+    const D = this.front, oc = 0xe7;
+    for (let x = 57; x < 56 + 143; x++) { D[140 * 256 + x] = oc; D[219 * 256 + x] = oc; }
+    for (let y = 141; y < 219; y++) { D[y * 256 + 56] = oc; D[y * 256 + 56 + 143] = oc; }
+    if (!v.score) {
+      let ix = 72;
+      for (let i = 0; i < 4; i++) {
+        const k = v.line * 4 + i, it = v.items[k]; if (!it) break;
+        this.drawIcon(it.icon, ix, 157, 0xa);
+        if (v.cur === k) {
+          this.drawIcon(76, ix, 157, 0xa);
+          this.drawCenteredTbn(it.init.text_num, 256, 189, 0xed);
+          if (it.init.init_flags & 4) { const t = String(it.live.life); this.drawAscii(t, ((256 - t.length * 8) / 2) | 0, 197, 0xed); }
+        }
+        ix += 32;
+      }
+      if (v.line !== v.lines - 1) this.drawIcon(77, 120, 143, 0xa);
+      if (v.line !== 0) this.drawIcon(78, 120, 176, 0xa);
+    } else {
+      const t1 = 'SCORE ' + String(this.score).padStart(8, '0'), t2 = 'LEVEL:' + ['EASY', 'NORMAL', 'EXPERT'][this.skill | 0];
+      this.drawAscii(t1, (((114 - t1.length * 8) / 2) | 0) + 72, 158, 0xe5);
+      this.drawAscii(t2, (((114 - t2.length * 8) / 2) | 0) + 72, 166, 0xe5);
+    }
+  },
+  invKey(k) {   // k: 'up','down','left','right','enter'
+    const v = this.inv; if (!v) return;
+    if (k === 'up' && v.line < v.lines - 1) { v.line++; v.cur = v.line * 4; }
+    else if (k === 'down' && v.line > 0) { v.line--; v.cur = v.line * 4; }
+    else if (k === 'left' && v.cur > 0 && v.cur % 4 > 0) v.cur--;
+    else if (k === 'right' && v.cur < v.items.length - 1 && v.cur % 4 < 3) v.cur++;
+    else if (k === 'enter') v.score = !v.score;
+    this.invDraw();
+  },
+  invClose() {
+    const v = this.inv; if (!v) return;
+    this.front.set(v.saved);
+    const it = v.items[v.cur]; if (it) this.pge_setCurrentInventoryObject(it.live);
+    this.inv = null;
+  },
+};
+if (typeof FBGame !== 'undefined') Object.assign(FBGame.prototype, UI);
+
+// Flashback: polygon cutscene player (JavaScript port of REminiscence's cutscene.cpp / graphics.cpp,
+// by Gregory Montoir). Cutscene data (cine/*.cmp), captions (frcine.txt), font and music come from the user's disks.
+'use strict';
+const CUT = (() => {
+  const NAMES = ['DEBUT', 'OBJET', 'CARTE', 'GEN', 'CHUTE', 'CODE', 'DESINTEG', 'INTRO1', 'STREM', 'HOLOSEQ', 'CARTEID', 'PONT',
+    'ASC', 'MAP', 'METRO', 'MISSIONS', 'GENMIS', 'MEMO', 'TAXI', 'ACCROCHE', 'VOYAGE', 'TELEPORT', 'LIFT', 'ESPIONS', 'LOG', 'FIN',
+    'GENEXP', 'LOGOS', 'OVER', 'SCORE', 'INTRO2', 'SERRURE', 'HOLOCUBE', 'CHUTE2', 'LOGOSSSI'];
+  const OFFSETS = [
+    0x00,0x00,0x01,0x03,0x01,0x04,0x02,0x00,0x01,0x02,0x03,0x00,0x04,0x00,0xff,0x00,0xff,0x00,0x06,0x00,0x01,0x01,0xff,0x00,0xff,0x00,0x07,0x00,0x03,0x01,0x01,0x0b,
+    0x01,0x05,0x09,0x00,0x01,0x06,0x0a,0x00,0x0b,0x00,0x01,0x0a,0x0c,0x01,0xff,0x02,0xff,0x00,0x0d,0x04,0x0d,0x00,0x0d,0x01,0x0d,0x02,0x0d,0x03,0xff,0x00,0xff,0x01,
+    0x01,0x0c,0x01,0x0d,0x01,0x0e,0x01,0x0f,0x01,0x10,0x0f,0x00,0x0f,0x01,0x0f,0x01,0x0f,0x03,0x0f,0x02,0x0f,0x04,0x01,0x08,0x01,0x07,0x0f,0x05,0xff,0x00,0x04,0x01,
+    0x11,0x00,0x01,0x09,0x12,0x00,0xff,0x00,0x14,0x00,0x15,0x00,0x16,0x00,0x16,0x01,0xff,0x12,0x17,0x00,0x01,0x11,0x18,0x00,0x01,0x13,0x19,0x00,0x1a,0x00,0x19,0x01,
+    0x1b,0x00,0x1c,0x00,0x0f,0x06,0x0f,0x06,0x0f,0x07,0x0f,0x08,0x0f,0x09,0x0f,0x0a,0x1d,0x00,0x1b,0x01];
+  const MUSIC = [
+    0x10,0x7D,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x0F,0x7D,0xFF,0xFF,0xFF,0xFF,0x04,0x73,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00,0x6B,0xFF,0xFF,0xFF,0xFF,
+    0xFF,0xFF,0x0D,0x7D,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x13,0x7D,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,
+    0x13,0x7D,0x13,0x7D,0x13,0x7D,0x13,0x7D,0xFF,0xFF,0x14,0x7D,0x14,0x7D,0x14,0x7D,0x14,0x7D,0x14,0x7D,0x14,0x7D,0x13,0x9B,0x13,0x9B,0x11,0x7D,0xFF,0xFF,0x03,0x78,
+    0x0E,0x7D,0x13,0x7D,0x12,0x6E,0xFF,0xFF,0x06,0x87,0x07,0x7D,0x0A,0x7D,0x0A,0x7D,0xFF,0xFF,0x05,0x7D,0x13,0x7D,0x02,0x7D,0xFF,0xFF,0x09,0x7D,0xFF,0xFF,0x08,0x7D,
+    0x0B,0x7D,0x0C,0x7D,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF];
+  const MODS = ['intro', 'options', 'journal', 'ceinture', 'desinteg', 'reunion', 'voyage', 'level4', 'planetexplo', 'fin', 'ascenseur',
+    'logo', 'game_over', 'holocube', 'memoire', 'chute', 'debut', 'missions', 'taxi', 'donneobj', 'missions2'];
+  const W = 256, H = 224, CRX = 8, CRY = 50, CRW = 240, CRH = 128;
+  const s16 = v => (v << 16) >> 16, s8 = v => (v << 24) >> 24;
+  const SIN = a => s16(Math.trunc(Math.sin(a * Math.PI / 180) * 256)), COS = a => s16(Math.trunc(Math.cos(a * Math.PI / 180) * 256));
+
+  // cutscene ids that have something to show on the Amiga
+  function exists(F, id) {
+    if (id < 0 || id * 2 >= OFFSETS.length) return false;
+    const n = OFFSETS[id * 2]; if (n === 0xff) return false;
+    return !!F[fileName(n)];
+  }
+  // caption files on the disks and the language each one is written in (file names don't always match)
+  function languages(F) {
+    const out = [], fr = /\b(LE|LA|LES|DES|VOUS|EST|UNE|POUR|DANS|AVEC|PAS|JE|NOUS)\b/g, en = /\b(THE|YOU|IS|AND|TO|OF|WITH|YOUR|ARE|WE)\b/g;
+    for (const k of ['engcine.txt', 'frcine.txt', 'gercine.txt', 'spacine.txt', 'itacine.txt']) {
+      const d = F[k]; if (!d) continue;
+      let t = ''; for (let i = 0; i < d.length; i++) t += String.fromCharCode(d[i]);
+      const nf = (t.match(fr) || []).length, ne = (t.match(en) || []).length;
+      let code = k.slice(0, 2); if (code === 'ge') code = 'de'; else if (code === 'sp') code = 'es'; else if (code === 'it') code = 'it';
+      if (code === 'en' || code === 'fr') code = nf > ne ? 'fr' : 'en';
+      if (!out.some(x => x.code === code)) out.push({ code, file: k, data: d });
+    }
+    return out;
+  }
+  const LANG_NAMES = { en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', it: 'Italiano' };
+  function fileName(n) { const nm = n === 7 ? 'INTRO' : n === 10 ? 'SERRURE' : NAMES[n]; return nm.toLowerCase() + '.cmp'; }
+  function loadCMP(d) {
+    const blk = []; let o = 0;
+    for (let i = 0; i < 2; i++) {
+      let ps = FB.be32(d, o) | 0; o += 4;
+      if (ps < 0) { ps = -ps; blk.push(d.slice(o, o + ps)); }
+      else blk.push(FB.unpack(d.subarray(o, o + ps), ps));
+      o += ps;
+    }
+    return { pol: blk[0], cmd: blk[1] };
+  }
+
+  class Cutscene {
+    constructor(G, id, opts = {}) {
+      this.G = G; this.F = G.files; this.id = id; this.opts = opts;
+      this.front = new Uint8Array(W * H).fill(0xc0); this.back = new Uint8Array(W * H).fill(0xc0); this.aux = new Uint8Array(W * H).fill(0xc0);
+      if (opts.screen) this.front.set(opts.screen);
+      this.pal = new Uint32Array(256); if (opts.pal) this.pal.set(opts.pal);
+      for (let i = 0; i < 32; i++) this.pal[0xc0 + i] = 0xff000000;
+      this.palBuf = new Uint8Array(64); this.newPal = false;
+      this.input = { dirMask: 0, enter: false, space: false, shift: false };
+      this.interrupted = false; this.stop = false; this.done = false; this.wait = 0;
+      // captions
+      const L = languages(this.F), want = opts.lang || 'en';
+      const t = (L.find(x => x.code === want) || L[0] || {}).data;
+      this.cine = [];
+      if (t) { let p = 0; while (p < t.length) { let e = t.indexOf(10, p); if (e < 0) e = t.length; this.cine.push(t.subarray(p, e)); p = e + 1; } }
+      // font
+      this.fnt = this.F['font8.spr']; this.fntOffs = []; this.fntCache = new Map();
+      if (this.fnt) for (let p = 0; p + 6 <= this.fnt.length;) { this.fntOffs.push(p); const h = 1 + this.fnt[p], w = 1 + this.fnt[p + 1]; p += 6 + w * h * 8; }
+      this.music = null;
+      const mn = MUSIC[id * 2];
+      if (mn !== undefined && mn !== 0xff && MODS[mn]) this.music = { file: this.F['music/' + MODS[mn]] || this.F[MODS[mn]], tempo: MUSIC[id * 2 + 1] };
+      this.gen = this.run();
+    }
+    // advance by elapsed ms; returns false once finished
+    step(ms) {
+      if (this.done) return false;
+      this.wait -= ms;
+      let guard = 0;
+      while (this.wait <= 0 && !this.done) {
+        const r = this.gen.next();
+        if (r.done) { this.done = true; break; }
+        this.wait += r.value;
+        if (++guard > 1000) break;
+      }
+      if (this.wait < -200) this.wait = 0;
+      return !this.done;
+    }
+    skip() { this.interrupted = true; }
+
+    *run() {
+      const cutName = OFFSETS[this.id * 2], cutOff = s8(OFFSETS[this.id * 2 + 1]) & 0xffff;
+      if (cutName === 0xff) return;
+      const f = this.F[fileName(cutName)]; if (!f) return;
+      const r = loadCMP(f); this.pol = r.pol; this.cmd = r.cmd;
+      if (this.id === 57) {   // 'espions': caption opcode order fix, as in REminiscence
+        const p = 0x322, c = this.cmd;
+        if (c[p] === 0 && c[p + 1] === 0x18 && c[p + 2] === 0 && c[p + 3] === 0x3a) { c[p] = 6 << 2; c[p + 1] = 0; c[p + 2] = 0x3a; c[p + 3] = 0; }
+      }
+      yield* this.mainLoop(cutOff);
+    }
+    *mainLoop(num) {
+      const c = this.cmd, count = FB.be16(c, 0);
+      this.frameDelay = 5; this.hasAlpha = false; this.clearScreen = 0;
+      this.baseOffset = (count + 1) * 2;
+      const offset = num !== 0 ? FB.be16(c, 2 + num * 2) : 0;
+      this.cmdPtr = this.cmdStart = this.baseOffset + offset;
+      this.paletteNum = -1; this.opsBudget = 0;
+      while (!this.interrupted && !this.stop && this.cmdPtr < c.length) {
+        if (++this.opsBudget > 20000) { this.opsBudget = 0; yield 16; }
+        let op = c[this.cmdPtr++];
+        if (op & 0x80) break;
+        op >>= 2;
+        switch (op) {
+          case 0: case 5: yield* this.op_markCurPos(); break;
+          case 1: this.clearScreen = this.b(); if (this.clearScreen) this.clearBackPage(); break;
+          case 2: this.frameDelay = this.b() * 4; yield this.frameDelay * 16; break;
+          case 3: this.op_drawShape(); break;
+          case 4: this.op_setPalette(); break;
+          case 6: yield* this.op_drawCaptionText(); break;
+          case 7: break;
+          case 8: this.cmdPtr += 3; break;
+          case 9: this.frameDelay = 5; yield* this.updateScreen(); this.clearBackPage(); this.op_handleKeys(); break;
+          case 10: this.op_drawShapeScale(); break;
+          case 11: this.op_drawShapeScaleRotate(); break;
+          case 12: this.back.set(this.front); this.frameDelay = 10; yield* this.updateScreen(); break;
+          case 13: this.op_drawTextAtPos(); break;
+          case 14: this.op_handleKeys(); break;
+          default: return;
+        }
+      }
+    }
+    b() { return this.cmd[this.cmdPtr++]; }
+    w() { const v = FB.be16(this.cmd, this.cmdPtr); this.cmdPtr += 2; return v; }
+    *updateScreen() {
+      this.opsBudget = 0;
+      yield Math.max(0, this.frameDelay - 1) * 16;
+      if (this.newPal) {
+        for (let i = 0; i < 32; i++) this.pal[0xc0 + i] = FB.amigaColor(FB.be16(this.palBuf, i * 2), false);
+        this.newPal = false;
+      }
+      const t = this.front; this.front = this.back; this.back = t;
+    }
+    *op_markCurPos() {
+      this.cmdStart = this.cmdPtr;
+      this.frameDelay = this.id === 0 ? 7 : this.id === 47 ? 6 : 5;
+      yield* this.updateScreen(); this.clearBackPage();
+    }
+    clearBackPage() { if (this.clearScreen === 0) this.back.set(this.aux); else this.back.fill(0xc0); }
+    op_setPalette() {
+      const num = this.b(), palNum = this.b();
+      const off = FB.be16(this.pol, 6) + num * 32;
+      this.palBuf.set(this.pol.subarray(off, off + 32), (palNum ^ 1) ? 32 : 0);
+      this.newPal = true; this.paletteNum = num;
+    }
+    *op_drawCaptionText() {
+      const id = this.w(), y0 = H - 45;
+      for (const pg of [this.aux, this.back, this.front]) pg.fill(0xc0, y0 * W, H * W);
+      if (id !== 0xffff) { const s = this.cine[id]; if (s) { this.drawText(0, 129, s, 0xef, this.back, 1); this.drawText(0, 129, s, 0xef, this.aux, 1); } }
+      else if (this.id === 57) { this.frameDelay = 100; yield 100 * 16; }
+    }
+    op_drawTextAtPos() {
+      const id = this.w();
+      if (id !== 0xffff) {
+        const x = s8(this.b()) * 8, y = s8(this.b()) * 8;
+        const s = this.cine[id & 0xfff];
+        if (s) this.drawText(x, y, s, 0xd0 + (id >> 12), this.back, 2);
+      }
+    }
+    op_handleKeys() {
+      const I = this.input;
+      for (;;) {
+        const m = this.b();
+        if (m === 0xff) return;
+        let ok = true;
+        if (m === 1) ok = !!(I.dirMask & 1); else if (m === 2) ok = !!(I.dirMask & 2); else if (m === 4) ok = !!(I.dirMask & 4);
+        else if (m === 8) ok = !!(I.dirMask & 8); else if (m === 0x80) ok = I.space || I.enter || I.shift;
+        if (ok) break;
+        this.cmdPtr += 2;
+      }
+      I.dirMask = 0; I.enter = I.space = I.shift = false;
+      const n = s16(this.w());
+      if (n < 0) { this.stop = true; return; }
+      this.cmdPtr = this.cmdStart = this.baseOffset + n;
+    }
+    // ---- text
+    glyph(ch) {
+      let g = this.fntCache.get(ch); if (g !== undefined) return g;
+      const p = this.fntOffs[ch - 32]; g = null;
+      if (p !== undefined) { const h = 1 + this.fnt[p], w = 1 + this.fnt[p + 1]; g = { w: w * 16, px: FB.planar16(w, h, 4, this.fnt, p + 6) }; }
+      this.fntCache.set(ch, g); return g;
+    }
+    drawChar(page, x, y, col, ch) {
+      const g = this.glyph(ch); if (!g) return;
+      for (let j = 0; j < 8; j++) { const yy = y + j; if (yy < 0 || yy >= H) continue;
+        for (let i = 0; i < 8; i++) { const xx = x + i; if (xx >= 0 && xx < W && g.px[j * g.w + i]) page[yy * W + xx] = col; } }
+    }
+    drawText(x, y, p, color, page, justify) {   // justify: 0 left, 1 align, 2 center
+      let len = 0; while (len < p.length && p[len] !== 0xa && p[len] !== 0xd && p[len]) len++;
+      const seps = []; let pos = 0, maxl = 0;
+      for (let i = 0; i < len; i++) { if (p[i] === 0x7c) { seps.push(pos); maxl = Math.max(maxl, pos); pos = 0; } else pos++; }
+      seps.push(pos); maxl = Math.max(maxl, pos);
+      let last = 0; if (justify !== 0) last = justify === 2 ? maxl : 30;
+      let si = 0; y += 50; x += 8;
+      let yp = y, xp = x;
+      if (justify !== 0) xp += Math.trunc((last - seps[si++]) / 2) * 8;
+      for (let i = 0; i < len; i++) {
+        const c = p[i];
+        if (c === 0x7c) { yp += 8; xp = x; if (justify !== 0) xp += Math.trunc((last - seps[si++]) / 2) * 8; }
+        else if (c === 0x20) xp += 8;
+        else if (c === 9) {}
+        else { if (c >= 32) this.drawChar(page, xp, yp, color, c); xp += 8; }
+      }
+    }
+    // ---- primitives (coordinates relative to the 240x128 clip window at 8,50)
+    span(y, x1, x2, color, alpha) {
+      if (y < 0 || y >= CRH) return;
+      if (x1 < 0) x1 = 0; if (x2 >= CRW) x2 = CRW - 1; if (x1 > x2) return;
+      const pg = this.back, o = (y + CRY) * W + CRX;
+      if (alpha && color > 0xc7) { const m = color & ~7; for (let x = x1; x <= x2; x++) pg[o + x] |= m; }
+      else pg.fill(color, o + x1, o + x2 + 1);
+    }
+    drawPoint(color, x, y) { if (x >= 0 && x < CRW && y >= 0 && y < CRH) this.back[(y + CRY) * W + x + CRX] = color; }
+    // Graphics::drawEllipse / addEllipseRadius / fillArea, ported as-is
+    drawEllipse(color, alpha, cx, cy, rx, ry) {
+      let flag = false, y = cy - ry; if (y < 0) y = 0;
+      if (y >= CRH || cy + ry < 0) return;
+      const top = y, rows = new Map();
+      const add = (yy, x1, x2) => { if (yy >= 0 && yy <= CRH) { if (x1 < 0) x1 = 0; if (x2 >= CRW) x2 = CRW - 1; rows.set(yy, [x1, x2]); } };
+      let dy = 0;
+      const rxsq2 = rx * rx * 2, rxsq4 = rx * rx * 4, rxsq = rx * rx, rysq = ry * ry, rysq2 = ry * ry * 2, rysq4 = ry * ry * 4;
+      let dx = 0;
+      const bb = rx * ((rysq2 & 0xffff) + (rysq2 >> 16));
+      let a = 2 * bb, ny1, ny2, nx1, nx2;
+      ny1 = ny2 = rysq4 / 2 - a + rxsq; nx1 = nx2 = rxsq2 - bb + rysq;
+      ny1 |= 0; ny2 |= 0;
+      let guard = 0;
+      while (ny2 < 0 && guard++ < 4096) {
+        const x2 = cx + rx, x1 = cx - rx, by = cy + dy, ty = cy - dy;
+        if (x1 !== x2) { add(by, x1, x2); if (ty < by) add(ty, x1, x2); }
+        dy += 1; dx += rxsq4; nx1 = dx;
+        if (nx2 < 0) { nx2 += nx1 + rxsq2; ny2 += nx1; }
+        else { --rx; a -= rysq4; ny1 = a; nx2 += nx1 + rxsq2 - ny1; ny2 += nx1 + rysq2 - ny1; }
+      }
+      guard = 0;
+      while (rx >= 0 && guard++ < 4096) {
+        let flag2 = false;
+        const x2 = cx + rx, x1 = cx - rx, by = cy + dy, ty = cy - dy;
+        if (!flag && x1 !== x2) { flag2 = true; add(by, x1, x2); if (ty < by) add(ty, x1, x2); }
+        if (flag2) flag = true;
+        --rx; a -= rysq4; nx1 = a;
+        if (ny2 < 0) { ++dy; flag = false; dx += rxsq4; ny2 += dx - nx1 + rysq2; ny1 = dx - nx1 + rysq2; }
+        else { ny2 += rysq2 - nx1; ny1 = rysq2 - nx1; }
+      }
+      if (flag) ++dy;
+      while (dy <= ry) { const ty = cy - dy, by = cy + dy; if (ty < by) add(ty, cx, cx); add(by, cx, cx); ++dy; }
+      let end = cy + ry + 1; if (end > CRH) end = CRH;
+      // fillArea: rows top..end-1, stopping at the first row that was never set
+      for (let yy = top; yy < end; yy++) {
+        const r = rows.get(yy); if (!r) break;
+        if (r[0] < 0) break;
+        this.span(yy, r[0], Math.min(CRW - 1, r[1]), color, alpha);
+      }
+    }
+    drawPolygon(color, alpha, pts, n) {
+      let ymin = Infinity, ymax = -Infinity, xmin = Infinity, xmax = -Infinity;
+      for (let i = 0; i < n; i++) { const p = pts[i]; if (p.y < ymin) ymin = p.y; if (p.y > ymax) ymax = p.y; if (p.x < xmin) xmin = p.x; if (p.x > xmax) xmax = p.x; }
+      if (xmax < 0 || xmin >= CRW || ymax < 0 || ymin >= CRH) return;
+      if (ymin === ymax) { this.span(ymin, xmin, xmax, color, alpha); return; }
+      const y0 = Math.max(0, ymin), y1 = Math.min(CRH - 1, ymax);
+      const L = new Int32Array(y1 - y0 + 1).fill(0x7fffffff), R = new Int32Array(y1 - y0 + 1).fill(-0x7fffffff);
+      for (let i = 0; i < n; i++) {
+        const a = pts[i], b = pts[(i + 1) % n];
+        const ya = Math.min(a.y, b.y), yb = Math.max(a.y, b.y);
+        for (let y = Math.max(ya, y0); y <= Math.min(yb, y1); y++) {
+          let xl, xr;
+          if (a.y === b.y) { xl = Math.min(a.x, b.x); xr = Math.max(a.x, b.x); }
+          else {   // cover the edge's whole run within this row (like the original's half-step widening)
+            const t0 = Math.max(ya, y - 0.5), t1 = Math.min(yb, y + 0.5), k = (b.x - a.x) / (b.y - a.y);
+            const x0 = a.x + k * (t0 - a.y), x1 = a.x + k * (t1 - a.y);
+            xl = Math.round(Math.min(x0, x1)); xr = Math.round(Math.max(x0, x1));
+          }
+          const k = y - y0; if (xl < L[k]) L[k] = xl; if (xr > R[k]) R[k] = xr;
+        }
+      }
+      for (let k = 0; k < L.length; k++) if (L[k] <= R[k]) this.span(y0 + k, L[k], R[k], color, alpha);
+    }
+    tables() {
+      const P = this.pol;
+      return { so: FB.be16(P, 2), sd: FB.be16(P, 0xe), vo: FB.be16(P, 0xa), vd: FB.be16(P, 0x12) };
+    }
+    shapeStart(shapeOffset) {
+      const P = this.pol, t = this.tables();
+      return t.sd + FB.be16(P, t.so + (shapeOffset & 0x7ff) * 2);
+    }
+    vertPtr(vo) { const P = this.pol, t = this.tables(); return t.vd + FB.be16(P, t.vo + (vo & 0x3fff) * 2); }
+    op_drawShape() {
+      const P = this.pol;
+      let x = 0, y = 0; const so = this.w();
+      if (so & 0x8000) { x = s16(this.w()); y = s16(this.w()); }
+      let sd = this.shapeStart(so), n = FB.be16(P, sd); sd += 2;
+      while (n--) {
+        const vo = FB.be16(P, sd); sd += 2;
+        const pv = this.vertPtr(vo);
+        let dx = 0, dy = 0;
+        if (vo & 0x8000) { dx = s16(FB.be16(P, sd)); dy = s16(FB.be16(P, sd + 2)); sd += 4; }
+        this.hasAlpha = (vo & 0x4000) !== 0;
+        let color = P[sd++]; if (this.clearScreen === 0) color += 0x10;
+        this.primColor = 0xc0 + color;
+        this.drawShape(pv, x + dx, y + dy);
+      }
+      if (this.clearScreen !== 0) this.aux.set(this.back);
+    }
+    drawShape(d, x, y) {
+      const P = this.pol; let nv = P[d++];
+      if (nv & 0x80) {
+        const px = s16(FB.be16(P, d)) + x, py = s16(FB.be16(P, d + 2)) + y, rx = s16(FB.be16(P, d + 4)), ry = s16(FB.be16(P, d + 6));
+        this.drawEllipse(this.primColor, this.hasAlpha, px, py, rx, ry);
+      } else if (nv === 0) {
+        this.drawPoint(this.primColor, s16(FB.be16(P, d)) + x, s16(FB.be16(P, d + 2)) + y);
+      } else {
+        const pts = [];
+        let ix = s16(FB.be16(P, d)), iy = s16(FB.be16(P, d + 2)); d += 4;
+        pts.push({ x: ix + x, y: iy + y });
+        for (let n = nv - 1; n >= 0; n--) {
+          const dx = s8(P[d++]), dy = s8(P[d++]);
+          if (dy === 0 && n !== 0 && P[d + 1] === 0) ix += dx;
+          else { ix += dx; iy += dy; pts.push({ x: ix + x, y: iy + y }); }
+        }
+        this.drawPolygon(this.primColor, this.hasAlpha, pts, pts.length);
+      }
+    }
+    op_drawShapeScale() {
+      const P = this.pol;
+      this.shapeCount = 0;
+      let x = 0, y = 0; const so = this.w();
+      if (so & 0x8000) { x = s16(this.w()); y = s16(this.w()); }
+      const zoom = (this.w() + 512) & 0xffff;
+      this.ix = this.b(); this.iy = this.b();
+      let sd = this.shapeStart(so), n = FB.be16(P, sd); sd += 2;
+      if (n === 0) return;
+      {
+        const vo = FB.be16(P, sd); let dx = 0, dy = 0;
+        if (vo & 0x8000) { dx = s16(FB.be16(P, sd + 2)); dy = s16(FB.be16(P, sd + 4)); }
+        const p = this.vertPtr(vo) + 1;
+        this.ox = s16(FB.be16(P, p) + dx); this.oy = s16(FB.be16(P, p + 2) + dy);
+      }
+      while (n--) {
+        const vo = FB.be16(P, sd); sd += 2;
+        const pv = this.vertPtr(vo);
+        let dx = 0, dy = 0;
+        if (vo & 0x8000) { dx = s16(FB.be16(P, sd)); dy = s16(FB.be16(P, sd + 2)); sd += 4; }
+        this.hasAlpha = (vo & 0x4000) !== 0;
+        let color = P[sd++]; if (this.clearScreen === 0) color += 0x10;
+        this.primColor = 0xc0 + color;
+        this.drawShapeScale(pv, zoom, dx, dy, x, y, 0, 0);
+        this.shapeCount++;
+      }
+    }
+    // fixed-point helpers mirroring the C int16/uint32 arithmetic
+    r16(v) { return s16((v + 0x8000) >> 16); }
+    drawShapeScale(d, zoom, b, c, dd, e, f, g) {
+      const P = this.pol; let nv = P[d++];
+      const Z = zoom * 128;
+      if (nv & 0x80) {
+        const pts = [];
+        this.cx = s16(b + s16(FB.be16(P, d))); this.cy = s16(c + s16(FB.be16(P, d + 2)));
+        const x = s16(FB.be16(P, d + 4)), y = s16(FB.be16(P, d + 6));
+        const pr = [[0, -y], [-x, y]];
+        if (this.shapeCount === 0) {
+          f = s16(f - (((this.ix - this.ox) * Z + 0x8000) >> 16)); g = s16(g - (((this.iy - this.oy) * Z + 0x8000) >> 16));
+          pts.push({ x: f, y: g }); this.cx16 = f << 16; this.cy16 = g << 16;
+        } else {
+          this.cx16 = (this.px16 + (this.cx - this.px) * Z) | 0; this.cy16 = (this.py16 + (this.cy - this.py) * Z) | 0;
+          pts.push({ x: this.r16(this.cx16), y: this.r16(this.cy16) });
+        }
+        for (const [qx, qy] of pr) {
+          this.cx = s16(this.cx + qx); this.cx16 = (this.cx16 + qx * Z) | 0;
+          this.cy = s16(this.cy + qy); this.cy16 = (this.cy16 + qy * Z) | 0;
+          pts.push({ x: this.r16(this.cx16), y: this.r16(this.cy16) });
+        }
+        this.savePrev();
+        const px = pts[0].x + dd + this.ix, py = pts[0].y + e + this.iy;
+        this.drawEllipse(this.primColor, this.hasAlpha, px, py, s16(pts[0].x - pts[2].x), s16(pts[0].y - pts[1].y));
+      } else if (nv === 0) {
+        let px = this.cx = s16(b + s16(FB.be16(P, d))), py = this.cy = s16(c + s16(FB.be16(P, d + 2)));
+        if (this.shapeCount === 0) {
+          f = s16(f - (((this.ix - px) * Z + 0x8000) >> 16)); g = s16(g - (((this.iy - py) * Z + 0x8000) >> 16));
+          px = f + this.ix + dd; py = g + this.iy + e; this.cx16 = f << 16; this.cy16 = g << 16;
+        } else {
+          this.cx16 = (this.px16 + (px - this.px) * Z) | 0; this.cy16 = (this.py16 + (py - this.py) * Z) | 0;
+          px = this.r16(this.cx16) + this.ix + dd; py = this.r16(this.cy16) + this.iy + e;
+        }
+        this.savePrev();
+        this.drawPoint(this.primColor, px, py);
+      } else {
+        const pts = [];
+        this.cx = s16(s16(FB.be16(P, d)) + b); this.cy = s16(s16(FB.be16(P, d + 2)) + c); d += 4;
+        if (this.shapeCount === 0) {
+          f = s16(f - (((this.ix - this.ox) * Z + 0x8000) >> 16)); g = s16(g - (((this.iy - this.oy) * Z + 0x8000) >> 16));
+          pts.push({ x: f + this.ix + dd, y: g + this.iy + e }); this.cx16 = f << 16; this.cy16 = g << 16;
+        } else {
+          this.cx16 = (this.px16 + (this.cx - this.px) * Z) | 0; this.cy16 = (this.py16 + (this.cy - this.py) * Z) | 0;
+          pts.push({ x: this.r16(this.cx16) + this.ix + dd, y: this.r16(this.cy16) + this.iy + e });
+        }
+        let sx = 0;
+        for (let n = nv - 1; n >= 0; n--) {
+          const ix = s8(P[d++]) + sx, iy = s8(P[d++]);
+          if (iy === 0 && n !== 0 && P[d + 1] === 0) sx = ix;
+          else {
+            sx = 0;
+            this.cx = s16(this.cx + ix); this.cy = s16(this.cy + iy);
+            this.cx16 = (this.cx16 + ix * Z) | 0; this.cy16 = (this.cy16 + iy * Z) | 0;
+            pts.push({ x: this.r16(this.cx16) + this.ix + dd, y: this.r16(this.cy16) + this.iy + e });
+          }
+        }
+        this.savePrev();
+        this.drawPolygon(this.primColor, this.hasAlpha, pts, pts.length);
+      }
+    }
+    savePrev() { this.px = this.cx; this.py = this.cy; this.px16 = this.cx16; this.py16 = this.cy16; }
+    setRotation(a, b, c) {
+      const sa = SIN(a), ca = COS(a), sc = SIN(c), cc = COS(c), sb = SIN(b), cb = COS(b);
+      this.rot = [s16(((ca * cb) >> 8) - ((((cc * sa) >> 8) * sb) >> 8)), s16(((sa * cb) >> 8) + ((((cc * ca) >> 8) * sb) >> 8)),
+        s16((sc * sa) >> 8), s16((-sc * ca) >> 8)];
+    }
+    op_drawShapeScaleRotate() {
+      const P = this.pol;
+      this.shapeCount = 0;
+      let x = 0, y = 0; const so = this.w();
+      if (so & 0x8000) { x = s16(this.w()); y = s16(this.w()); }
+      let zoom = 512; if (so & 0x4000) zoom = (zoom + this.w()) & 0xffff;
+      this.ix = this.b(); this.iy = this.b();
+      const r1 = this.w(); let r2 = 180, r3 = 90;
+      if (so & 0x2000) r2 = this.w(); if (so & 0x1000) r3 = this.w();
+      this.setRotation(r1, r2, r3);
+      let sd = this.shapeStart(so), n = FB.be16(P, sd); sd += 2;
+      while (n--) {
+        const vo = FB.be16(P, sd); sd += 2;
+        const pv = this.vertPtr(vo);
+        let dx = 0, dy = 0;
+        if (vo & 0x8000) { dx = s16(FB.be16(P, sd)); dy = s16(FB.be16(P, sd + 2)); sd += 4; }
+        this.hasAlpha = (vo & 0x4000) !== 0;
+        let color = P[sd++]; if (this.clearScreen === 0) color += 0x10;
+        this.primColor = 0xc0 + color;
+        this.drawShapeScaleRotate(pv, zoom, dx, dy, x, y, 0, 0);
+        this.shapeCount++;
+      }
+    }
+    rx(u, v) { return s16(this.ix + ((this.rot[0] * u + this.rot[1] * v) >> 8)); }
+    ry(u, v) { return s16(this.iy + ((this.rot[2] * u + this.rot[3] * v) >> 8)); }
+    drawShapeScaleRotate(d, zoom, b, c, dd, e, f, g) {
+      const P = this.pol; let nv = P[d++];
+      const Z = zoom * 128;
+      if (nv & 0x80) {
+        const pts = [];
+        const ix0 = s16(b + s16(FB.be16(P, d))), iy0 = s16(c + s16(FB.be16(P, d + 2)));
+        const x = s16(FB.be16(P, d + 4)), y = s16(FB.be16(P, d + 6));
+        const u = this.ix - ix0, v = this.iy - iy0;
+        this.ox = this.cx = this.rx(u, v); this.oy = this.cy = this.ry(u, v);
+        const pr = [[0, -y], [-x, y]];
+        if (this.shapeCount === 0) {
+          f = s16(f - (((this.ix - this.cx) * Z + 0x8000) >> 16)); g = s16(g - (((this.iy - this.cy) * Z + 0x8000) >> 16));
+          pts.push({ x: f, y: g }); this.cx16 = f << 16; this.cy16 = g << 16;
+        } else {
+          this.cx16 = (this.px16 + (this.cx - this.px) * Z) | 0; this.cy16 = (this.py16 + (this.cy - this.py) * Z) | 0;
+          pts.push({ x: this.r16(this.cx16), y: this.r16(this.cy16) });
+        }
+        for (const [qx, qy] of pr) {
+          this.cx = s16(this.cx + qx); this.cx16 = (this.cx16 + qx * Z) | 0;
+          this.cy = s16(this.cy + qy); this.cy16 = (this.cy16 + qy * Z) | 0;
+          pts.push({ x: this.r16(this.cx16), y: this.r16(this.cy16) });
+        }
+        this.savePrev();
+        this.drawEllipse(this.primColor, this.hasAlpha, pts[0].x + dd + this.ix, pts[0].y + e + this.iy, s16(pts[0].x - pts[2].x), s16(pts[0].y - pts[1].y));
+      } else if (nv === 0) {
+        let px = s16(b + s16(FB.be16(P, d))), py = s16(c + s16(FB.be16(P, d + 2)));
+        const u = this.ix - px, v = this.iy - py;
+        this.cx = this.rx(u, v); this.cy = this.ry(u, v);
+        if (this.shapeCount !== 0) {
+          this.cx16 = (this.px16 + (this.cx - this.px) * Z) | 0; this.cy16 = (this.py16 + (this.cy - this.py) * Z) | 0;
+          px = this.r16(this.cx16) + this.ix + dd; py = this.r16(this.cy16) + this.iy + e;
+        } else {
+          f = s16(f - (((this.ix - this.cx) * Z + 0x8000) >> 16)); g = s16(g - (((this.iy - this.cy) * Z + 0x8000) >> 16));
+          this.cx16 = f << 16; this.cy16 = g << 16; px = f + this.ix + dd; py = g + this.iy + e;
+        }
+        this.savePrev();
+        this.drawPoint(this.primColor, px, py);
+      } else {
+        let x = s16(b + s16(FB.be16(P, d))), y = s16(c + s16(FB.be16(P, d + 2))); d += 4;
+        let u = this.ix - x, v = this.iy - y;
+        let a = this.rx(u, v); if (this.shapeCount === 0) this.ox = a;
+        this.cx = a; let lastX = a;
+        a = this.ry(u, v); if (this.shapeCount === 0) this.oy = a;
+        this.cy = a; let lastY = a;
+        let ix = x, iy = y, sx = 0, cnt = nv;
+        const tv = [];
+        for (let n = nv - 1; n >= 0; n--) {
+          x = s8(P[d++]) + sx; y = s8(P[d++]);
+          if (y === 0 && n !== 0 && P[d + 1] === 0) { sx = x; cnt--; }
+          else {
+            ix = s16(ix + x); iy = s16(iy + y); sx = 0;
+            u = this.ix - ix; v = this.iy - iy;
+            a = this.rx(u, v); const tx = s16(a - lastX); lastX = a;
+            a = this.ry(u, v); const ty = s16(a - lastY); lastY = a;
+            tv.push({ x: tx, y: ty });
+          }
+        }
+        const pts = [];
+        if (this.shapeCount === 0) {
+          f = s16(f - (((this.ix - this.ox) * Z + 0x8000) >> 16)); g = s16(g - (((this.iy - this.oy) * Z + 0x8000) >> 16));
+          pts.push({ x: f + this.ix + dd, y: g + this.iy + e }); this.cx16 = f << 16; this.cy16 = g << 16;
+        } else {
+          this.cx16 = (this.px16 + (this.cx - this.px) * Z) | 0; this.cy16 = (this.py16 + (this.cy - this.py) * Z) | 0;
+          pts.push({ x: this.ix + dd + this.r16(this.cx16), y: this.iy + e + this.r16(this.cy16) });
+        }
+        for (let i = 0; i < cnt && i < tv.length; i++) {
+          this.cx = s16(this.cx + tv[i].x); this.cx16 = (this.cx16 + tv[i].x * Z) | 0;
+          this.cy = s16(this.cy + tv[i].y); this.cy16 = (this.cy16 + tv[i].y * Z) | 0;
+          pts.push({ x: dd + this.ix + this.r16(this.cx16), y: e + this.iy + this.r16(this.cy16) });
+        }
+        this.savePrev();
+        this.drawPolygon(this.primColor, this.hasAlpha, pts, pts.length);
+      }
+    }
+  }
+  return { Cutscene, exists, languages, LANG_NAMES, NAMES, OFFSETS, MUSIC, MODS };
+})();
+
+// Flashback room viewer + jukebox (stage 1 of the JavaScript port)
+'use strict';
+const App = { lang: (() => { try { return localStorage.getItem('fb-lang') || 'en'; } catch (e) { return 'en'; } })(), touchMode: (() => { try { return localStorage.getItem('fb-touch') || 'auto'; } catch (e) { return 'auto'; } })(), sfxOn: true, G: null, lvIdx: 0, lv: null, cache: new Map(), room: -1, smooth: true, audio: null, player: null, track: null };
+const $ = id => document.getElementById(id);
+
+// ---- IndexedDB: remember the user's disks
+const DB = {
+  open() { return new Promise((res, rej) => { const r = indexedDB.open('flashback-js', 1); r.onupgradeneeded = () => r.result.createObjectStore('disks'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async put(v) { try { const db = await this.open(); db.transaction('disks', 'readwrite').objectStore('disks').put(v, 'all'); } catch (e) {} },
+  async get() { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('disks').objectStore('disks').get('all'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } },
+  async clear() { try { const db = await this.open(); db.transaction('disks', 'readwrite').objectStore('disks').delete('all'); } catch (e) {} },
+};
+
+async function loadDisks(buffers, remember) {
+  try { App.G = FB.load(buffers); } catch (e) { $('status').textContent = e.message; return; }
+  if (remember) DB.put(buffers);
+  $('intro').style.display = 'none'; $('main').style.display = '';
+  buildTabs(); buildJukebox(); selectLevel(0); buildPlay(); buildSettings();
+}
+
+// ---- room rendering (cached RGBA ImageData, optional Scale4x)
+function roomImage(r) {
+  const key = App.lvIdx + ':' + r; if (App.cache.has(key)) return App.cache.get(key);
+  const x = FB.room(App.lv, r), W = FB.W, H = FB.H;
+  const rgba = new Uint32Array(W * H); for (let i = 0; i < W * H; i++) rgba[i] = x.pal[x.px[i]];
+  const v = { rgba, W, H }; App.cache.set(key, v); return v;
+}
+function scale2x(src, w, h) {
+  const out = new Uint32Array(w * h * 4), W2 = w * 2;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const P = src[y * w + x], A = y > 0 ? src[(y - 1) * w + x] : P, D = y < h - 1 ? src[(y + 1) * w + x] : P;
+    const C = x > 0 ? src[y * w + x - 1] : P, B = x < w - 1 ? src[y * w + x + 1] : P;
+    let e0 = P, e1 = P, e2 = P, e3 = P;
+    if (A !== D && C !== B) { if (C === A) e0 = C; if (A === B) e1 = B; if (C === D) e2 = C; if (D === B) e3 = B; }
+    const o = y * 2 * W2 + x * 2; out[o] = e0; out[o + 1] = e1; out[o + W2] = e2; out[o + W2 + 1] = e3;
+  }
+  return out;
+}
+function drawTo(canvas, img) {
+  let data = img.rgba, w = img.W, h = img.H;
+  if (App.smooth) { data = scale2x(data, w, h); w *= 2; h *= 2; data = scale2x(data, w, h); w *= 2; h *= 2; }
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer), w, h), 0, 0);
+}
+
+// ---- level map: place rooms on a grid by following their up/down/left/right links
+function layout(lv) {
+  const ok = r => r >= 0 && r < 64 && FB.hasRoom(lv, r);
+  // (rooms that decode to an empty screen are left off the map)
+  const L = r => FB.links(lv, r) || {};
+  const referenced = new Set();
+  for (let r = 0; r < 64; r++) if (ok(r)) for (const v of Object.values(L(r))) if (ok(v)) referenced.add(v);
+  const blank = r => { try { const x = FB.room(lv, r).px; for (let i = 0; i < x.length; i += 7) if (x[i]) return false; return true; } catch (e) { return true; } };
+  const rooms = []; for (let r = 0; r < 64; r++) if (ok(r) && (referenced.has(r) || Object.values(L(r)).some(ok)) && !blank(r)) rooms.push(r);
+  const pos = new Map(), used = new Map(); let clusterY = 0;
+  for (const start of rooms) {
+    if (pos.has(start)) continue;
+    const local = new Map([[start, [0, 0]]]), q = [start], lused = new Map([['0,0', start]]);
+    while (q.length) {
+      const r = q.shift(), [x, y] = local.get(r), l = L(r);
+      for (const [k, dx, dy] of [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]]) {
+        const n = l[k]; if (!ok(n) || local.has(n) || pos.has(n)) continue;
+        const key = (x + dx) + ',' + (y + dy); if (lused.has(key)) continue;
+        local.set(n, [x + dx, y + dy]); lused.set(key, n); q.push(n);
+      }
+    }
+    let minX = Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [, [x, y]] of local) { minX = Math.min(minX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+    for (const [r, [x, y]] of local) pos.set(r, [x - minX, y - minY + clusterY]);
+    clusterY += maxY - minY + 2;
+  }
+  return pos;
+}
+
+function buildTabs() {
+  const t = $('tabs'); t.innerHTML = '';
+  FB.LEVELS.forEach((L, i) => { const b = document.createElement('button'); b.textContent = L.title; b.onclick = () => selectLevel(i); t.appendChild(b); });
+}
+function selectLevel(i) {
+  App.lvIdx = i; App.lv = FB.level(App.G, i); App.cache.clear();
+  [...$('tabs').children].forEach((b, k) => b.classList.toggle('on', k === i));
+  const pos = layout(App.lv), map = $('map'); map.innerHTML = '';
+  let maxX = 0, maxY = 0; for (const [, [x, y]] of pos) { maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); }
+  const TW = 128, TH = 112;
+  map.style.width = (maxX + 1) * TW + 'px'; map.style.height = (maxY + 1) * TH + 'px';
+  $('count').textContent = `${pos.size} rooms`;
+  // draw thumbnails progressively so the page stays responsive
+  const list = [...pos.entries()]; let k = 0;
+  const step = () => {
+    const end = Math.min(list.length, k + 6);
+    for (; k < end; k++) {
+      const [r, [x, y]] = list[k], c = document.createElement('canvas'), img = roomImage(r);
+      c.width = img.W; c.height = img.H; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.rgba.buffer.slice(0)), img.W, img.H), 0, 0);
+      c.className = 'thumb'; c.style.left = x * TW + 'px'; c.style.top = y * TH + 'px'; c.title = 'Room ' + r;
+      c.onclick = () => openRoom(r); map.appendChild(c);
+    }
+    if (k < list.length) requestAnimationFrame(step);
+  };
+  step();
+  const m = { 0: 'music/intro', 1: 'music/debut', 2: 'music/reunion', 3: 'music/voyage', 4: 'music/voyage', 5: 'music/level4', 6: 'music/planetexplo' };
+}
+
+function openRoom(r) {
+  App.room = r; $('viewer').style.display = 'flex';
+  drawTo($('big'), roomImage(r));
+  const l = FB.links(App.lv, r) || {}, nm = v => v >= 0 && FB.hasRoom(App.lv, v) ? v : '—';
+  $('roominfo').textContent = `${FB.LEVELS[App.lvIdx].title} · room ${r}   ↑ ${nm(l.up)}  ↓ ${nm(l.down)}  ← ${nm(l.left)}  → ${nm(l.right)}`;
+}
+function moveRoom(dir) {
+  if (App.room < 0) return; const n = (FB.links(App.lv, App.room) || {})[dir];
+  if (n >= 0 && FB.hasRoom(App.lv, n)) openRoom(n);
+}
+function closeRoom() { App.room = -1; $('viewer').style.display = 'none'; }
+
+function buildPlay() {
+  const p = $('playbtns'); p.innerHTML = '';
+  FB.LEVELS.forEach((L, i) => { const b = document.createElement('button'); b.textContent = L.title.replace('Level ', 'L').replace(' — ', ': '); b.onclick = () => Play.start(i); p.appendChild(b); });
+  // one button per distinct cutscene (first id that uses each file/offset)
+  const c = $('cutbtns'); c.innerHTML = ''; const seen = new Set();
+  for (let id = 0; id < CUT.OFFSETS.length / 2; id++) {
+    if (!CUT.exists(App.G.files, id)) continue;
+    const key = CUT.OFFSETS[id * 2] + ':' + CUT.OFFSETS[id * 2 + 1]; if (seen.has(key)) continue; seen.add(key);
+    const b = document.createElement('button');
+    b.textContent = CUT.NAMES[CUT.OFFSETS[id * 2]].toLowerCase() + (CUT.OFFSETS[id * 2 + 1] ? ' ' + CUT.OFFSETS[id * 2 + 1] : '');
+    b.title = 'cutscene 0x' + id.toString(16); b.onclick = () => Play.watch(id); c.appendChild(b);
+  }
+}
+// ---- settings: language, touch, full screen, VR
+function buildSettings() {
+  const L = CUT.languages(App.G.files), sel = $('lang'); sel.innerHTML = '';
+  for (const l of L) { const o = document.createElement('option'); o.value = l.code; o.textContent = CUT.LANG_NAMES[l.code] || l.code; sel.appendChild(o); }
+  if (!L.some(l => l.code === App.lang) && L.length) App.lang = L[0].code;
+  sel.value = App.lang; sel.disabled = L.length < 2;
+  $('langnote').textContent = L.length < 2 ? 'These disks have cutscene captions in one language only. Item names and conversations always use the language of your disks.'
+    : 'Applies to cutscene captions. Item names and conversations use the language of your disks.';
+  let last = 0; try { last = +localStorage.getItem('fb-last') || 0; } catch (e) {}
+  $('contlvl').textContent = '(' + FB.LEVELS[last].title.replace(' — ', ': ') + ')'; App.lastLevel = last;
+}
+function saveLastLevel(i) { App.lastLevel = i; try { localStorage.setItem('fb-last', i); } catch (e) {} if ($('contlvl')) $('contlvl').textContent = '(' + FB.LEVELS[i].title.replace(' — ', ': ') + ')'; }
+function applyTouchMode() {
+  const coarse = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+  document.body.classList.toggle('touch', !!(App.touchMode === 'on' || (App.touchMode === 'auto' && (coarse || App.sawTouch))));
+}
+function toggleFullscreen() {
+  const d = document;
+  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  else { const el = d.documentElement; const r = (el.requestFullscreen || el.webkitRequestFullscreen); if (r) { const p = r.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } }
+}
+// ---- jukebox
+function buildJukebox() {
+  const names = Object.keys(App.G.files).filter(k => k.startsWith('music/')).sort();
+  const j = $('jukebox'); j.innerHTML = '';
+  for (const n of names) {
+    const b = document.createElement('button'); const d = App.G.files[n];
+    let title = ''; for (let i = 0; i < 20 && d[i]; i++) title += String.fromCharCode(d[i]);
+    b.textContent = n.slice(6); b.title = title; b.onclick = () => playTrack(n, b); j.appendChild(b);
+  }
+}
+function ensureAudio() {
+  if (App.audio) return;
+  const ac = new (window.AudioContext || window.webkitAudioContext)(); App.audio = ac;
+  App.player = new ModPlayer.Player(ac.sampleRate);
+  const node = ac.createScriptProcessor(2048, 0, 2);
+  node.onaudioprocess = e => {
+    const L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1); L.fill(0); R.fill(0);
+    App.player.mix(L, R, L.length);
+  };
+  node.connect(ac.destination);
+}
+function playTrack(n, btn) {
+  ensureAudio(); App.audio.resume();
+  if (App.track === n) { App.player.stop(); App.track = null; [...$('jukebox').children].forEach(b => b.classList.remove('on')); return; }
+  App.player.load(App.G.files[n], true); App.track = n;
+  [...$('jukebox').children].forEach(b => b.classList.toggle('on', b === btn));
+}
+
+// ---- wiring
+window.addEventListener('DOMContentLoaded', async () => {
+  $('files').onchange = async e => {
+    const fs = [...e.target.files]; if (!fs.length) return;
+    $('status').textContent = 'Reading disks…';
+    const bufs = await Promise.all(fs.map(f => f.arrayBuffer()));
+    loadDisks(bufs, true);
+  };
+  $('sfx').onchange = e => { App.sfxOn = e.target.checked; };
+  $('smooth').onchange = e => { App.smooth = e.target.checked; if (App.room >= 0) openRoom(App.room); };
+  $('close').onclick = closeRoom;
+  $('newgame').onclick = () => Play.start(0);
+  $('cont').onclick = () => Play.start(App.lastLevel || 0, { intro: false });
+  $('fsbtn').onclick = $('fsbtn2').onclick = $('pfs').onclick = toggleFullscreen;
+  $('lang').onchange = e => { App.lang = e.target.value; try { localStorage.setItem('fb-lang', App.lang); } catch (x) {} };
+  $('touchmode').value = App.touchMode;
+  $('touchmode').onchange = e => { App.touchMode = e.target.value; try { localStorage.setItem('fb-touch', App.touchMode); } catch (x) {} applyTouchMode(); };
+  window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !App.sawTouch) { App.sawTouch = true; applyTouchMode(); } }, true);
+  applyTouchMode();
+  XR.check().then(ok => { if (ok) { $('xrbtn').style.display = ''; $('pxr').style.display = ''; $('xrbtn').textContent = XR.ar ? '🥽 VR / AR' : '🥽 VR'; } });
+  $('xrbtn').onclick = () => { if (!Play.game) Play.start(App.lastLevel || 0, { intro: false }); XR.start(); };
+  $('pxr').onclick = () => XR.active ? XR.stop() : XR.start();
+  $('ppause').onclick = () => { if (Play.game) Play.paused = !Play.paused; };
+  $('pquit').onclick = () => { if (Play.mode === 'cut') Play.held.add('Escape'); else Play.stop(); };
+  $('forget').onclick = async () => { await DB.clear(); location.reload(); };
+  $('viewer').onclick = e => { if (e.target.id === 'viewer') closeRoom(); };
+  window.addEventListener('keydown', e => {
+    if (App.room < 0 || Play.game) return;
+    const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (k) { moveRoom(k); e.preventDefault(); } else if (e.key === 'Escape') closeRoom();
+  });
+  const saved = await DB.get();
+  if (saved && saved.length) { $('status').textContent = 'Loading your saved disks…'; loadDisks(saved, false); }
+});
+
+// Flashback: WebXR (VR headsets and AR passthrough) — the game screen on a floating panel, controllers as a gamepad
+'use strict';
+const XR = {
+  supported: false, ar: false, active: false, session: null, keys: new Set(), prev: {},
+  async check() {
+    if (!navigator.xr) return false;
+    try { this.ar = await navigator.xr.isSessionSupported('immersive-ar'); } catch (e) { this.ar = false; }
+    let vr = false; try { vr = await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) {}
+    this.supported = vr || this.ar; this.vr = vr; return this.supported;
+  },
+  async start() {
+    if (!navigator.xr || this.active) return;
+    const mode = this.vr ? 'immersive-vr' : 'immersive-ar';
+    let s; try { s = await navigator.xr.requestSession(mode, { optionalFeatures: ['local-floor'] }); } catch (e) { alert('Could not start VR/AR: ' + e.message); return; }
+    ensureAudio(); App.audio && App.audio.resume();
+    this.session = s; this.active = true;
+    const gc = document.createElement('canvas'), gl = gc.getContext('webgl', { xrCompatible: true, alpha: true });
+    if (gl.makeXRCompatible) await gl.makeXRCompatible();
+    s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl) });
+    this.gl = gl;
+    this.ref = await s.requestReferenceSpace('local-floor').catch(() => s.requestReferenceSpace('local'));
+    this.setupGL();
+    s.addEventListener('end', () => { this.active = false; this.session = null; this.keys.clear(); });
+    s.addEventListener('select', () => { if (Play.mode === 'cut' || Play.mode === 'story') Play.held.add('Tab'); });
+    s.requestAnimationFrame((t, f) => this.onFrame(t, f));
+  },
+  stop() { if (this.session) this.session.end(); },
+  setupGL() {
+    const gl = this.gl;
+    const vs = 'attribute vec3 p;attribute vec2 uv;uniform mat4 P,V,M;varying vec2 v;void main(){v=uv;gl_Position=P*V*M*vec4(p,1.0);}';
+    const fs = 'precision mediump float;varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}';
+    const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); this.pr = pr;
+    this.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 0, 1, 1, -1, 0, 1, 1, -1, 1, 0, 0, 0, 1, 1, 0, 1, 0]), gl.STATIC_DRAW);
+    this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.W = 2.6; this.H = this.W * 224 / 256; this.pos = [0, 1.5, -2.3];   // a 2.6 m screen, 2.3 m away at eye height
+  },
+  // controllers → the same keys the keyboard uses; edges also go to Play.held for menus/dialogue
+  poll() {
+    const want = new Set();
+    for (const src of this.session.inputSources) {
+      const g = src.gamepad; if (!g) continue;
+      const b = i => !!(g.buttons[i] && g.buttons[i].pressed);
+      const ax = g.axes[2] || g.axes[0] || 0, ay = g.axes[3] || g.axes[1] || 0;
+      if (ax < -0.5) want.add('ArrowLeft'); if (ax > 0.5) want.add('ArrowRight');
+      if (ay < -0.5) want.add('ArrowUp'); if (ay > 0.5) want.add('ArrowDown');
+      if (b(0)) want.add(' ');            // trigger: gun / fire
+      if (b(1)) want.add('Shift');        // grip: run / jump
+      if (b(4)) want.add('Enter');        // A / X: use
+      if (b(5)) want.add('Tab');          // B / Y: inventory / next line
+      const pv = this.prev[src.handedness] || [];
+      if (b(3) && !pv[3]) { this.stop(); return; }   // stick click: leave VR
+      this.prev[src.handedness] = g.buttons.map(x => x.pressed);
+    }
+    for (const k of want) if (!this.keys.has(k)) Play.held.add(k);
+    this.keys = want;
+  },
+  onFrame(t, f) {
+    const s = this.session; if (!s) return; s.requestAnimationFrame((t2, f2) => this.onFrame(t2, f2));
+    this.poll(); if (!this.session) return;
+    if (Play.game) Play.step(performance.now());
+    const gl = this.gl, layer = s.renderState.baseLayer, pose = f.getViewerPose(this.ref); if (!pose) return;
+    gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, $('screen'));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+    gl.clearColor(0, 0, 0, this.vr ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(this.pr);
+    const P = gl.getUniformLocation(this.pr, 'P'), V = gl.getUniformLocation(this.pr, 'V'), M = gl.getUniformLocation(this.pr, 'M');
+    const pl = gl.getAttribLocation(this.pr, 'p'), ul = gl.getAttribLocation(this.pr, 'uv');
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.enableVertexAttribArray(pl); gl.enableVertexAttribArray(ul);
+    gl.vertexAttribPointer(pl, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(ul, 2, gl.FLOAT, false, 20, 12);
+    const [px, py, pz] = this.pos;
+    for (const view of pose.views) {
+      const vp = layer.getViewport(view); gl.viewport(vp.x, vp.y, vp.width, vp.height);
+      gl.uniformMatrix4fv(P, false, view.projectionMatrix); gl.uniformMatrix4fv(V, false, view.transform.inverse.matrix);
+      gl.uniformMatrix4fv(M, false, [this.W / 2, 0, 0, 0, 0, this.H / 2, 0, 0, 0, 0, 1, 0, px, py, pz, 1]);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  },
+};
+
+// Flashback: play mode (stage 2) — runs the game loop at the original 30 frames per second
+'use strict';
+const Play = {
+  game: null, mode: null, held: new Set(), vkeys: new Set(), storyWait: 0, raf: 0, acc: 0, last: 0, keys: new Set(), paused: false, fps: 30, ac: null, sfxGain: 0.6,
+  start(level, opts = {}) {
+    ensureAudio(); if (App.player) App.player.stop();
+    this.game = new FBGame(App.G, { sound: (s, softVol) => this.playSfx(s, softVol) });
+    this.game.loadLevel(level); this.startState = this.game.snapshot(); saveLastLevel(level);
+    $('main').style.display = 'none'; $('play').style.display = 'flex';
+    this.msg(`${FB.LEVELS[level].title}`);
+    cancelAnimationFrame(this.raf); this.last = performance.now(); this.acc = 0; this.paused = false;
+    this.mode = null; this.held.clear();
+    this.raf = requestAnimationFrame(t => this.frame(t));
+    const cuts = []; if (level === 0 && opts.intro !== false) cuts.push(0x0D);
+    if (this.game.levelCutId !== 0xff && !opts.noLevelCut) cuts.push(this.game.levelCutId);
+    this.playCuts(cuts);
+  },
+  // ---- cutscenes
+  watch(id) {   // menu: show one cutscene, then go back to the menu
+    this.start(0, { intro: false, noLevelCut: true });
+    this.playCut(id, () => this.stop());
+  },
+  playCuts(ids, then) {
+    const next = () => { if (!ids.length) { if (then) then(); return; } this.playCut(ids.shift(), next); };
+    next();
+  },
+  playCut(id, then) {
+    const g = this.game;
+    if (typeof CUT === 'undefined' || !CUT.exists(App.G.files, id)) { if (then) then(); return; }
+    const c = new CUT.Cutscene(App.G, id, { pal: g ? g.pal : null, lang: App.lang });
+    this.cut = c; this.cutThen = then || null; this.mode = 'cut'; this.held.clear();
+    ensureAudio();
+    if (App.player) { App.player.stop(); if (c.music && c.music.file) { try { App.player.load(c.music.file, false, c.music.tempo); } catch (e) {} } }
+  },
+  endCut() {
+    const then = this.cutThen; this.cut = null; this.cutThen = null; this.mode = null; this.keys.clear(); this.held.clear();
+    if (App.player) App.player.stop();
+    if (then) then();
+  },
+  stop() { cancelAnimationFrame(this.raf); this.game = null; this.cut = null; this.mode = null; if (App.player) App.player.stop(); $('play').style.display = 'none'; $('main').style.display = ''; },
+  msg(t, ms = 2500) { const m = $('playmsg'); m.textContent = t; m.style.opacity = 1; clearTimeout(this.mt); this.mt = setTimeout(() => m.style.opacity = 0, ms); },
+  readInput() {
+    const g = this.game, pads = (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(p => p && p.mapping !== 'xr-standard');
+    Mouse.update(); const k = { has: x => this.keys.has(x) || this.vkeys.has(x) || XR.keys.has(x) || Mouse.keys.has(x) };
+    let up = k.has('ArrowUp'), down = k.has('ArrowDown'), left = k.has('ArrowLeft'), right = k.has('ArrowRight');
+    let fire = k.has(' '), run = k.has('Shift'), use = k.has('Enter');
+    for (const p of pads) {
+      if (!p) continue; const ax = p.axes || [], b = i => p.buttons[i] && p.buttons[i].pressed;
+      left ||= ax[0] < -0.5 || b(14); right ||= ax[0] > 0.5 || b(15); up ||= ax[1] < -0.5 || b(12); down ||= ax[1] > 0.5 || b(13);
+      fire ||= b(0); run ||= b(2) || b(5); use ||= b(1);
+    }
+    g.input.dirMask = (up ? 1 : 0) | (down ? 2 : 0) | (left ? 4 : 0) | (right ? 8 : 0);
+    g.input.space = fire; g.input.shift = run; g.input.enter = use;
+  },
+  frame(t) {
+    this.raf = requestAnimationFrame(tt => this.frame(tt));
+    if (XR.active) return;        // while in VR/AR the headset's frame loop drives the game
+    this.step(t);
+  },
+  step(t) {
+    const g = this.game; if (!g) return;
+    const dt = Math.min(250, t - this.last);
+    if (this.mode === 'cut' && this.cut) {
+      this.last = t; this.acc = 0;
+      const c = this.cut;
+      if (!this.paused) {
+        this.readInput(); const I = g.input;
+        if (I.dirMask) c.input.dirMask = I.dirMask; if (I.enter) c.input.enter = true; if (I.space) c.input.space = true; if (I.shift) c.input.shift = true;
+        for (const k of ['Tab', 'i', 'I', 'Backspace', 'Escape']) if (this.pressed(k)) c.skip();
+        if (!c.step(dt)) { this.endCut(); return; }
+      }
+      this.draw(c.front, c.pal); return;
+    }
+    this.acc += dt; this.last = t;
+    const step = 1000 / this.fps;
+    while (this.acc >= step) {
+      this.acc -= step;
+      if (this.paused) continue;
+      if (this.modal()) continue;
+      this.readInput(); g.tick();
+      for (const e of g.events.splice(0)) this.event(e);
+      if (this.mode === 'cut') break;
+      if (g.pendingCut !== undefined && g.pendingCut !== 0xffff) { const id = g.pendingCut; g.pendingCut = 0xffff; this.playCut(id); break; }
+    }
+    this.render();
+  },
+  // story dialogue and inventory pause the game; keys are taken on press
+  pressed(k) { if (this.held.has(k)) { this.held.delete(k); return true; } return false; },
+  modal() {
+    const g = this.game, P = k => this.pressed(k);
+    const ks = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ', 'Tab', 'i', 'I', 'Backspace'];
+    const ev = {}; for (const k of ks) ev[k] = P(k);
+    this.padEdges(ev);
+    if (this.mode === 'story') {
+      if (this.storyWait > 0) { this.storyWait--; return true; }
+      if (ev.Tab || ev.i || ev.I || ev.Backspace || ev.Enter || ev[' '] || ev.pad) {
+        if (!g.storyNext()) { this.mode = null; this.keys.delete('Enter'); this.keys.delete(' '); }
+        else this.storyWait = 4;
+      }
+      return this.mode !== null;
+    }
+    if (this.mode === 'inv') {
+      if (ev.Tab || ev.i || ev.I || ev.Backspace || ev.padInv) { g.invClose(); this.mode = null; this.sfxNum(66); return false; }
+      if (ev.ArrowUp || ev.padUp) g.invKey('up'); if (ev.ArrowDown || ev.padDown) g.invKey('down');
+      if (ev.ArrowLeft || ev.padLeft) g.invKey('left'); if (ev.ArrowRight || ev.padRight) g.invKey('right');
+      if (ev.Enter || ev.padA) g.invKey('enter');
+      return true;
+    }
+    if (ev.Tab || ev.i || ev.I || ev.Backspace || ev.padInv) { if (g.invOpen()) { this.mode = 'inv'; this.sfxNum(66); return true; } }
+    return false;
+  },
+  padEdges(ev) {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const cur = {};
+    for (const p of pads.filter(p => p && p.mapping !== 'xr-standard')) { if (!p) continue; const b = i => p.buttons[i] && p.buttons[i].pressed, ax = p.axes || [];
+      cur.padInv ||= b(3) || b(9); cur.padA ||= b(0) || b(1); cur.padUp ||= b(12) || ax[1] < -0.5; cur.padDown ||= b(13) || ax[1] > 0.5;
+      cur.padLeft ||= b(14) || ax[0] < -0.5; cur.padRight ||= b(15) || ax[0] > 0.5; }
+    const old = this.padOld || {};
+    for (const k in cur) if (cur[k] && !old[k]) ev[k] = true;
+    ev.pad = ev.padA || ev.padInv; this.padOld = cur;
+  },
+  sfxNum(n) { const g = this.game; if (g && g.res && g.res.sfx && g.res.sfx[n]) this.playSfx(g.res.sfx[n], 0); },
+  event(e) {
+    const g = this.game;
+    if (e === 'story') { if (g.storyBegin()) { this.mode = 'story'; this.storyWait = 6; } return; }
+    if (e === 'dead') {
+      this.mode = null; g.story = null; g.inv = null; g.textToDisplay = 0xffff; g.pendingCut = 0xffff;
+      const dc = g.deathCutId; g.deathCutId = 0xffff;
+      const back = () => { this.msg('Conrad is dead — back to the last checkpoint'); g.restore(g.checkpoint || this.startState); };
+      if (dc !== undefined && dc !== 0xffff) this.playCut(dc, back); else back();
+    }
+    else if (e === 'level') {
+      const n = g.currentLevel;
+      if (n >= 0 && n < FB.LEVELS.length) {
+        g.loadLevel(n); this.startState = g.snapshot(); g.checkpoint = null; this.msg(FB.LEVELS[n].title); saveLastLevel(n);
+        if (g.levelCutId !== 0xff) this.playCut(g.levelCutId);
+      } else this.playCut(0x3D, () => { this.msg('The end — thanks for playing!', 8000); this.paused = true; });
+    } else if (e === 'saved') this.msg('Checkpoint saved', 1500);
+  },
+  render() { const g = this.game; this.draw(g.front, g.pal); this.hud(); },
+  draw(F, P) {
+    const g = this.game, c = $('screen');
+    let rgba = new Uint32Array(256 * 224);
+    const sh = g.shake || 0; g.shake = 0;
+    for (let i = 0; i < 256 * 224; i++) rgba[i] = P[F[i]] | 0xff000000;
+    let w = 256, h = 224;
+    if (App.smooth) { rgba = scale2x(rgba, w, h); w *= 2; h *= 2; rgba = scale2x(rgba, w, h); w *= 2; h *= 2; }
+    if (c.width !== w) { c.width = w; c.height = h; }
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer), w, h), 0, sh * (w / 256));
+  },
+  hud() {
+    const g = this.game;
+    const conrad = g.pgeLive[0];
+    $('hud').textContent = `Shield ${Math.max(0, conrad.life)}   ·   Room ${g.currentRoom}   ·   Score ${g.score}${this.paused ? '   ·   PAUSED' : ''}`;
+  },
+  playSfx(s, softVol) {
+    const ac = App.audio; if (!ac || !App.sfxOn) return;
+    const buf = ac.createBuffer(1, s.data.length, Math.round(s.rate)); buf.copyToChannel(s.data, 0);
+    const src = ac.createBufferSource(), gn = ac.createGain(); gn.gain.value = this.sfxGain / (1 << (2 * softVol));
+    src.buffer = buf; src.connect(gn); gn.connect(ac.destination); src.start();
+  },
+};
+window.addEventListener('keydown', e => {
+  if (!Play.game) return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Shift', 'Enter', 'Tab', 'i', 'I', 'Backspace'].includes(e.key)) { Play.keys.add(e.key); if (!e.repeat) Play.held.add(e.key); e.preventDefault(); }
+  if (e.key === 'p' || e.key === 'P') { Play.paused = !Play.paused; }
+  if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  if (e.key === 'Escape') { if (Play.mode === 'cut') Play.held.add('Escape'); else Play.stop(); }
+});
+window.addEventListener('keyup', e => { Play.keys.delete(e.key); });
+window.addEventListener('blur', () => Play.keys.clear());
+
+// ---- touch controls: analogue pad (8 directions) + action buttons; tap the picture to skip / continue
+const Touch = {
+  init() {
+    const pad = $('dpad'), knob = pad.querySelector('.knob'); let pid = null;
+    const dirKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+    const set = e => {
+      const r = pad.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
+      const len = Math.hypot(dx, dy); if (len > 1) { dx /= len; dy /= len; }
+      knob.style.transform = `translate(${dx * 70}%, ${dy * 70}%)`;
+      const want = new Set();
+      if (len > 0.3) { const a = Math.atan2(dy, dx) * 180 / Math.PI;   // 8 sectors
+        if (a > -157.5 && a < -22.5) want.add('ArrowUp'); if (a > 22.5 && a < 157.5) want.add('ArrowDown');
+        if (a > 112.5 || a < -112.5) want.add('ArrowLeft'); if (a > -67.5 && a < 67.5) want.add('ArrowRight'); }
+      for (const k of dirKeys) { if (want.has(k) && !Play.vkeys.has(k)) { Play.vkeys.add(k); Play.held.add(k); } if (!want.has(k)) Play.vkeys.delete(k); }
+    };
+    const clear = () => { pid = null; knob.style.transform = ''; for (const k of dirKeys) Play.vkeys.delete(k); };
+    pad.addEventListener('pointerdown', e => { pid = e.pointerId; try { pad.setPointerCapture(pid); } catch (x) {} set(e); e.preventDefault(); });
+    pad.addEventListener('pointermove', e => { if (e.pointerId === pid) set(e); });
+    pad.addEventListener('pointerup', clear); pad.addEventListener('pointercancel', clear);
+    for (const b of $('tbtns').querySelectorAll('button')) {
+      const k = b.dataset.k;
+      const down = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} Play.vkeys.add(k); Play.held.add(k); b.classList.add('on'); ensureAudio(); App.audio && App.audio.resume(); };
+      const up = () => { Play.vkeys.delete(k); b.classList.remove('on'); };
+      b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    }
+    // tap on the picture (touch / pen): skip a cutscene, or continue dialogue; the mouse is handled by Mouse
+    $('screen').addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') return;
+      ensureAudio(); App.audio && App.audio.resume();
+      if (Play.mode === 'cut' || Play.mode === 'story') Play.held.add('Tab');
+    });
+  },
+};
+window.addEventListener('DOMContentLoaded', () => Touch.init());
+
+// ---- mouse: hold left to walk toward the pointer (far = run, above = jump/climb, below = crouch/drop);
+// right = gun / fire, middle = use, wheel = inventory; click items in the inventory; click skips cutscenes / dialogue
+const Mouse = {
+  keys: new Set(), x: 128, y: 112, buttons: 0, inside: false,
+  pos(e) { const r = $('screen').getBoundingClientRect(); this.x = (e.clientX - r.left) * 256 / r.width; this.y = (e.clientY - r.top) * 224 / r.height; },
+  update() {
+    const want = new Set(), g = Play.game;
+    if (g && !Play.mode && this.buttons) {
+      if (this.buttons & 1) {
+        const c = g.pgeLive[0], dx = this.x - (c.pos_x + 8), dy = this.y - (c.pos_y - 34);
+        const up = dy < -42, down = dy > 30;
+        if (dx < -10) want.add('ArrowLeft'); else if (dx > 10) want.add('ArrowRight');
+        if (up) want.add('ArrowUp'); else if (down) want.add('ArrowDown');
+        if (!up && !down && Math.abs(dx) > 80) want.add('Shift');
+      }
+      if (this.buttons & 2) want.add(' ');
+      if (this.buttons & 4) want.add('Enter');
+    }
+    this.keys = want;
+  },
+  invClick() {   // pick an inventory item by clicking it; click the arrows to change row; click outside to close
+    const g = Play.game, v = g && g.inv; if (!v) return;
+    const x = this.x, y = this.y;
+    if (x < 56 || x >= 200 || y < 140 || y >= 220) { Play.held.add('Tab'); return; }
+    if (x >= 120 && x < 136 && y >= 143 && y < 159) { g.invKey('up'); return; }
+    if (x >= 120 && x < 136 && y >= 176 && y < 192) { g.invKey('down'); return; }
+    if (y >= 155 && y < 175) for (let i = 0; i < 4; i++) {
+      const k = v.line * 4 + i, ix = 72 + i * 32;
+      if (v.items[k] && x >= ix - 2 && x < ix + 18) { if (v.cur === k) Play.held.add('Tab'); else { v.cur = k; g.invDraw(); } return; }
+    }
+  },
+  init() {
+    const cv = $('screen');
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse') return;
+      e.preventDefault(); ensureAudio(); App.audio && App.audio.resume();
+      this.pos(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      if (Play.mode === 'cut' || Play.mode === 'story') { Play.held.add('Tab'); return; }
+      if (Play.mode === 'inv') { if (e.button === 0) this.invClick(); else Play.held.add('Tab'); return; }
+      this.buttons = e.buttons;
+      if (e.button === 2) Play.held.add(' '); if (e.button === 1) Play.held.add('Enter');
+    });
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { this.pos(e); this.buttons = e.buttons; } });
+    cv.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') this.buttons = e.buttons; });
+    cv.addEventListener('pointercancel', () => { this.buttons = 0; });
+    window.addEventListener('blur', () => { this.buttons = 0; });
+    cv.addEventListener('auxclick', e => e.preventDefault());
+    cv.addEventListener('wheel', e => {
+      if (!Play.game) return; e.preventDefault();
+      if (this.wt && performance.now() - this.wt < 180) return; this.wt = performance.now();
+      if (Play.mode === 'inv') Play.held.add(e.deltaY < 0 ? 'ArrowUp' : 'ArrowDown');
+      else if (Play.mode === 'cut' || Play.mode === 'story') Play.held.add('Tab');
+      else if (!Play.mode) Play.held.add('Tab');
+    }, { passive: false });
+  },
+};
+window.addEventListener('DOMContentLoaded', () => Mouse.init());
+
+</script>
+<div style="text-align:center;color:#6b7686;font-size:11.5px;padding:14px">JavaScript port based on REminiscence by Gregory Montoir. Personal use: plays your own Flashback Amiga disks; no game data is included in this page.</div>
+<script data-goatcounter="https://gigajunky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
