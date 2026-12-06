@@ -82,18 +82,18 @@
     <div class="note" id="langnote"></div>
   </div></details>
   <details class="sec"><summary>Controls</summary><div class="body note">
-    <b>Keyboard</b>: arrows move · Shift run / jump · Space draw gun / fire · Enter use item · Tab or I inventory and next line of dialogue · P pause · F full screen · Esc skip cutscene / quit.<br>
-    <b>Gamepad</b>: stick or d-pad move · A fire · X / R1 run · B use · Y or Start inventory.<br>
+    <b>Keyboard</b>: arrows move · Shift run / jump · Space draw gun / fire · Enter use item · Tab or I inventory and next line of dialogue · Esc menu (and skips cutscenes) · P pause · F full screen.<br>
+    <b>Gamepad</b>: stick or d-pad move · A fire · X / R1 run · B use · Y or Select inventory · Start menu.<br>
     <b>Mouse</b>: hold the left button to walk toward the pointer (far away = run, above Conrad = jump / climb, below = crouch / drop) · right button draws the gun and fires · middle button uses · wheel opens the inventory (wheel changes row, click an item to pick it, click it again or outside to close) · click skips cutscenes and continues dialogue.<br>
     <b>Touch</b>: on-screen pad on the left, buttons on the right; tap the picture to skip a cutscene or continue dialogue.<br>
-    <b>VR / AR</b>: left or right thumbstick moves · trigger fires · grip runs · A / X use · B / Y inventory · stick click leaves VR.
+    <b>VR / AR</b>: left or right thumbstick moves · trigger fires · grip runs · A / X use · B / Y inventory · left stick click opens the menu · right stick click switches between VR and AR (see your room).
   </div></details>
 </div>
 <div id="play"><div id="hud"></div><canvas id="screen"></canvas><div id="playmsg"></div>
-<div id="ptools"><button id="pfs" title="Full screen">⛶</button><button id="pxr" title="VR / AR" style="display:none">🥽</button><button id="ppause" title="Pause">⏸</button><button id="pquit" title="Quit">✕</button></div>
+<div id="ptools"><button id="pfs" title="Full screen">⛶</button><button id="pxr" title="VR / AR" style="display:none">🥽</button><button id="pmenu" title="Menu (Esc)">☰</button><button id="ppause" title="Pause (P)">⏸</button><button id="pquit" title="Quit to title">✕</button></div>
 <div id="touch"><div id="dpad"><div class="knob"></div></div>
   <div id="tbtns"><button data-k="Tab">INV</button><button data-k="Enter">USE</button><button data-k="Shift">RUN</button><button data-k=" ">GUN</button></div></div>
-<div class="keys">Arrows move · <b>Shift</b> run / jump · <b>Space</b> draw gun / fire · <b>Enter</b> use item · <b>Tab</b>/<b>I</b> inventory &amp; next line of dialogue · <b>P</b> pause · <b>F</b> full screen · <b>Esc</b> quit · gamepads work too</div></div>
+<div class="keys">Arrows move · <b>Shift</b> run / jump · <b>Space</b> draw gun / fire · <b>Enter</b> use item · <b>Tab</b>/<b>I</b> inventory &amp; next line of dialogue · <b>P</b> pause · <b>F</b> full screen · <b>Esc</b> menu · gamepads work too</div></div>
 <div id="viewer"><button class="tool" id="close">Close ✕</button><canvas id="big"></canvas><div id="roominfo"></div></div>
 <script>
 // Flashback (Amiga) data reader — disks, Bytekiller unpacking, level rooms and palettes.
@@ -2697,7 +2697,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 // Flashback: WebXR (VR headsets and AR passthrough) — the game screen on a floating panel, controllers as a gamepad
 'use strict';
 const XR = {
-  supported: false, ar: false, active: false, session: null, keys: new Set(), prev: {},
+  supported: false, ar: false, active: false, session: null, keys: new Set(), prev: {}, passthrough: false, canPassthrough: false,
   async check() {
     if (!navigator.xr) return false;
     try { this.ar = await navigator.xr.isSessionSupported('immersive-ar'); } catch (e) { this.ar = false; }
@@ -2706,8 +2706,11 @@ const XR = {
   },
   async start() {
     if (!navigator.xr || this.active) return;
-    const mode = this.vr ? 'immersive-vr' : 'immersive-ar';
+    // prefer an AR session when the headset has passthrough: it can then switch between VR (opaque) and AR (see your room)
+    const mode = this.ar ? 'immersive-ar' : 'immersive-vr';
     let s; try { s = await navigator.xr.requestSession(mode, { optionalFeatures: ['local-floor'] }); } catch (e) { alert('Could not start VR/AR: ' + e.message); return; }
+    this.canPassthrough = mode === 'immersive-ar' && s.environmentBlendMode !== 'opaque';
+    this.passthrough = !this.vr && this.canPassthrough;   // VR-capable headsets start in VR; AR-only devices start in AR
     ensureAudio(); App.audio && App.audio.resume();
     this.session = s; this.active = true;
     const gc = document.createElement('canvas'), gl = gc.getContext('webgl', { xrCompatible: true, alpha: true });
@@ -2718,9 +2721,14 @@ const XR = {
     this.setupGL();
     s.addEventListener('end', () => { this.active = false; this.session = null; this.keys.clear(); });
     s.addEventListener('select', () => { if (Play.mode === 'cut' || Play.mode === 'story') Play.held.add('Tab'); });
+    Play.msg(this.canPassthrough ? 'Right stick click: switch VR / AR · Left stick click: menu' : 'Left stick click: menu', 5000);
     s.requestAnimationFrame((t, f) => this.onFrame(t, f));
   },
   stop() { if (this.session) this.session.end(); },
+  togglePassthrough() {
+    if (!this.canPassthrough) { Play.msg('This headset has no passthrough view'); return; }
+    this.passthrough = !this.passthrough; Play.msg(this.passthrough ? 'AR: your room is visible' : 'VR view');
+  },
   setupGL() {
     const gl = this.gl;
     const vs = 'attribute vec3 p;attribute vec2 uv;uniform mat4 P,V,M;varying vec2 v;void main(){v=uv;gl_Position=P*V*M*vec4(p,1.0);}';
@@ -2732,6 +2740,11 @@ const XR = {
     this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fvs = 'attribute vec3 p;uniform mat4 P,V;varying vec2 w;void main(){w=p.xz;gl_Position=P*V*vec4(p,1.0);}';
+    const ffs = 'precision mediump float;varying vec2 w;void main(){vec2 g=abs(fract(w)-0.5);float l=smoothstep(0.47,0.5,max(g.x,g.y));float f=exp(-length(w)*0.12);gl_FragColor=vec4(mix(vec3(0.05,0.06,0.08),vec3(0.85,0.65,0.2),l*0.6)*f,1.0);}';
+    const fp = gl.createProgram(); gl.attachShader(fp, sh(gl.VERTEX_SHADER, fvs)); gl.attachShader(fp, sh(gl.FRAGMENT_SHADER, ffs)); gl.linkProgram(fp); this.fp = fp;
+    this.fbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.fbuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-30, 0, -30, 30, 0, -30, -30, 0, 30, 30, 0, 30]), gl.STATIC_DRAW);
     this.W = 2.6; this.H = this.W * 224 / 256; this.pos = [0, 1.5, -2.3];   // a 2.6 m screen, 2.3 m away at eye height
   },
   // controllers → the same keys the keyboard uses; edges also go to Play.held for menus/dialogue
@@ -2748,7 +2761,9 @@ const XR = {
       if (b(4)) want.add('Enter');        // A / X: use
       if (b(5)) want.add('Tab');          // B / Y: inventory / next line
       const pv = this.prev[src.handedness] || [];
-      if (b(3) && !pv[3]) { this.stop(); return; }   // stick click: leave VR
+      if (b(3) && !pv[3]) {   // stick click: left = menu, right = switch VR / AR
+        if (src.handedness === 'right') this.togglePassthrough(); else Play.held.add('Menu');
+      }
       this.prev[src.handedness] = g.buttons.map(x => x.pressed);
     }
     for (const k of want) if (!this.keys.has(k)) Play.held.add(k);
@@ -2761,7 +2776,19 @@ const XR = {
     const gl = this.gl, layer = s.renderState.baseLayer, pose = f.getViewerPose(this.ref); if (!pose) return;
     gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, $('screen'));
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
-    gl.clearColor(0, 0, 0, this.vr ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    const opaque = !this.passthrough;
+    gl.clearColor(0.02, 0.025, 0.035, opaque ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    if (opaque) {   // VR: a dim floor grid so you have a sense of space
+      gl.useProgram(this.fp);
+      const fP = gl.getUniformLocation(this.fp, 'P'), fV = gl.getUniformLocation(this.fp, 'V'), fl = gl.getAttribLocation(this.fp, 'p');
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.fbuf); gl.enableVertexAttribArray(fl); gl.vertexAttribPointer(fl, 3, gl.FLOAT, false, 12, 0);
+      for (const view of pose.views) {
+        const vp = layer.getViewport(view); gl.viewport(vp.x, vp.y, vp.width, vp.height);
+        gl.uniformMatrix4fv(fP, false, view.projectionMatrix); gl.uniformMatrix4fv(fV, false, view.transform.inverse.matrix);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      gl.disableVertexAttribArray(fl);
+    }
     gl.useProgram(this.pr);
     const P = gl.getUniformLocation(this.pr, 'P'), V = gl.getUniformLocation(this.pr, 'V'), M = gl.getUniformLocation(this.pr, 'M');
     const pl = gl.getAttribLocation(this.pr, 'p'), ul = gl.getAttribLocation(this.pr, 'uv');
@@ -2817,7 +2844,7 @@ const Play = {
     if (then) then();
   },
   stop() { cancelAnimationFrame(this.raf); this.game = null; this.cut = null; this.mode = null; if (App.player) App.player.stop(); $('play').style.display = 'none'; $('main').style.display = ''; },
-  msg(t, ms = 2500) { const m = $('playmsg'); m.textContent = t; m.style.opacity = 1; clearTimeout(this.mt); this.mt = setTimeout(() => m.style.opacity = 0, ms); },
+  msg(t, ms = 2500) { Overlay.msg(t, ms); },
   readInput() {
     const g = this.game, pads = (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(p => p && p.mapping !== 'xr-standard');
     Mouse.update(); const k = { has: x => this.keys.has(x) || this.vkeys.has(x) || XR.keys.has(x) || Mouse.keys.has(x) };
@@ -2867,9 +2894,24 @@ const Play = {
   pressed(k) { if (this.held.has(k)) { this.held.delete(k); return true; } return false; },
   modal() {
     const g = this.game, P = k => this.pressed(k);
-    const ks = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ', 'Tab', 'i', 'I', 'Backspace'];
+    const ks = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ', 'Tab', 'i', 'I', 'Backspace', 'Escape', 'Menu'];
     const ev = {}; for (const k of ks) ev[k] = P(k);
     this.padEdges(ev);
+    if (this.mode === 'dead') {
+      const d = this.dead, el = performance.now() - d.t0;
+      if (el > 600 && (ev.Enter || ev[' '] || ev.Tab || ev.Escape || ev.pad || ev.padStart)) d.skip = true;
+      if (el > 2600 || (d.skip && el > 600)) { this.mode = null; this.dead = null; d.done(); }
+      return true;
+    }
+    if (this.mode === 'menu') {
+      const M = Menu;
+      if (ev.Escape || ev.Menu || ev.padStart || ev.padB) M.key(M.help ? 'ok' : 'back');
+      else if (ev.ArrowUp || ev.padUp) M.key('up'); else if (ev.ArrowDown || ev.padDown) M.key('down');
+      else if (ev.ArrowLeft || ev.padLeft) M.key('left'); else if (ev.ArrowRight || ev.padRight) M.key('right');
+      else if (ev.Enter || ev[' '] || ev.padA) M.key('ok');
+      return this.mode === 'menu' || this.mode === 'dead';
+    }
+    if (ev.Escape || ev.Menu || ev.padStart) { Menu.open(); return true; }
     if (this.mode === 'story') {
       if (this.storyWait > 0) { this.storyWait--; return true; }
       if (ev.Tab || ev.i || ev.I || ev.Backspace || ev.Enter || ev[' '] || ev.pad) {
@@ -2892,11 +2934,11 @@ const Play = {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     const cur = {};
     for (const p of pads.filter(p => p && p.mapping !== 'xr-standard')) { if (!p) continue; const b = i => p.buttons[i] && p.buttons[i].pressed, ax = p.axes || [];
-      cur.padInv ||= b(3) || b(9); cur.padA ||= b(0) || b(1); cur.padUp ||= b(12) || ax[1] < -0.5; cur.padDown ||= b(13) || ax[1] > 0.5;
+      cur.padInv ||= b(3) || b(8); cur.padStart ||= b(9); cur.padA ||= b(0); cur.padB ||= b(1); cur.padUp ||= b(12) || ax[1] < -0.5; cur.padDown ||= b(13) || ax[1] > 0.5;
       cur.padLeft ||= b(14) || ax[0] < -0.5; cur.padRight ||= b(15) || ax[0] > 0.5; }
     const old = this.padOld || {};
     for (const k in cur) if (cur[k] && !old[k]) ev[k] = true;
-    ev.pad = ev.padA || ev.padInv; this.padOld = cur;
+    ev.pad = ev.padA || ev.padB || ev.padInv; this.padOld = cur;
   },
   sfxNum(n) { const g = this.game; if (g && g.res && g.res.sfx && g.res.sfx[n]) this.playSfx(g.res.sfx[n], 0); },
   event(e) {
@@ -2905,7 +2947,12 @@ const Play = {
     if (e === 'dead') {
       this.mode = null; g.story = null; g.inv = null; g.textToDisplay = 0xffff; g.pendingCut = 0xffff;
       const dc = g.deathCutId; g.deathCutId = 0xffff;
-      const back = () => { this.msg('Conrad is dead — back to the last checkpoint'); g.restore(g.checkpoint || this.startState); };
+      const back = () => {
+        const cp = !!g.checkpoint;
+        this.mode = 'dead'; this.held.clear();
+        this.dead = { t0: performance.now(), checkpoint: cp, skip: false,
+          done: () => { g.restore(g.checkpoint || this.startState); this.msg(cp ? 'Back at the last checkpoint' : 'Level restarted'); } };
+      };
       if (dc !== undefined && dc !== 0xffff) this.playCut(dc, back); else back();
     }
     else if (e === 'level') {
@@ -2925,7 +2972,9 @@ const Play = {
     let w = 256, h = 224;
     if (App.smooth) { rgba = scale2x(rgba, w, h); w *= 2; h *= 2; rgba = scale2x(rgba, w, h); w *= 2; h *= 2; }
     if (c.width !== w) { c.width = w; c.height = h; }
-    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer), w, h), 0, sh * (w / 256));
+    const ctx = c.getContext('2d');
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer), w, h), 0, sh * (w / 256));
+    Overlay.paint(ctx, w, h);
   },
   hud() {
     const g = this.game;
@@ -2941,10 +2990,17 @@ const Play = {
 };
 window.addEventListener('keydown', e => {
   if (!Play.game) return;
+  if (Play.mode === 'menu') {   // the menu takes keys directly so quick presses are never merged
+    const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', ' ': 'ok', Escape: 'back', Backspace: 'back' }[e.key];
+    if (m) { Menu.key(m); e.preventDefault(); }
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    return;
+  }
+  if (Play.mode === 'dead') { if (Play.dead) Play.dead.skip = true; e.preventDefault(); return; }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Shift', 'Enter', 'Tab', 'i', 'I', 'Backspace'].includes(e.key)) { Play.keys.add(e.key); if (!e.repeat) Play.held.add(e.key); e.preventDefault(); }
-  if (e.key === 'p' || e.key === 'P') { Play.paused = !Play.paused; }
+  if ((e.key === 'p' || e.key === 'P') && Play.mode !== 'menu') { Play.paused = !Play.paused; }
   if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-  if (e.key === 'Escape') { if (Play.mode === 'cut') Play.held.add('Escape'); else Play.stop(); }
+  if (e.key === 'Escape') { if (Play.paused) Play.paused = false; Play.held.add('Escape'); e.preventDefault(); }
 });
 window.addEventListener('keyup', e => { Play.keys.delete(e.key); });
 window.addEventListener('blur', () => Play.keys.clear());
@@ -3045,7 +3101,158 @@ const Mouse = {
 };
 window.addEventListener('DOMContentLoaded', () => Mouse.init());
 
+// Flashback: in-game menu, death screen and messages — all drawn onto the game picture so they also show in VR/AR
+'use strict';
+const Overlay = {
+  text: '', until: 0,
+  msg(t, ms = 2500) { this.text = t; this.until = performance.now() + ms; },
+  font(s, px, bold) { return `${bold ? '700 ' : ''}${Math.round(px * s)}px system-ui, -apple-system, Segoe UI, sans-serif`; },
+  // ctx is the screen canvas, s = canvas pixels per game pixel
+  paint(ctx, w, h) {
+    const s = w / 256, now = performance.now();
+    if (Play.mode === 'menu') { Menu.paint(ctx, s); return; }
+    if (Play.mode === 'dead') { this.paintDead(ctx, s); return; }
+    if (Play.paused) this.banner(ctx, s, 'PAUSED', 'Press P, or open the menu', 1);
+    if (this.text && now < this.until) {
+      const a = Math.min(1, (this.until - now) / 600);
+      ctx.save(); ctx.globalAlpha = a; ctx.font = this.font(s, 9, true); ctx.textAlign = 'center';
+      const tw = ctx.measureText(this.text).width + 16 * s;
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect((w - tw) / 2, 30 * s, tw, 15 * s);
+      ctx.fillStyle = '#ffd860'; ctx.fillText(this.text, w / 2, 41 * s); ctx.restore();
+    }
+  },
+  banner(ctx, s, big, small, a) {
+    const w = 256 * s;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 86 * s, w, 46 * s);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffd860'; ctx.font = this.font(s, 16, true); ctx.fillText(big, w / 2, 108 * s);
+    ctx.fillStyle = '#dfe6ee'; ctx.font = this.font(s, 8); ctx.fillText(small, w / 2, 123 * s); ctx.restore();
+  },
+  paintDead(ctx, s) {
+    const d = Play.dead, t = Math.min(1, (performance.now() - d.t0) / 500);
+    ctx.save(); ctx.fillStyle = `rgba(40,0,0,${0.55 * t})`; ctx.fillRect(0, 0, 256 * s, 224 * s); ctx.restore();
+    this.banner(ctx, s, 'CONRAD IS DEAD', d.checkpoint ? 'Returning to your last checkpoint…' : 'Restarting the level…', t);
+  },
+};
+
+const Menu = {
+  sel: 0, help: false, rows: [],
+  open() {
+    const P = Play; if (!P.game || P.mode === 'cut' || P.mode === 'menu') return;
+    this.prev = P.mode; P.mode = 'menu'; this.sel = 0; this.help = false; this.levelPick = P.game.currentLevel | 0;
+  },
+  close() { const P = Play; if (P.mode === 'menu') P.mode = this.prev || null; this.prev = null; P.keys.clear(); },
+  build() {
+    const P = Play, langs = CUT.languages(App.G.files), xr = XR.active;
+    const onoff = v => v ? 'On' : 'Off';
+    const rows = [
+      { t: 'Resume', go: () => this.close() },
+      { t: 'Restart from checkpoint', go: () => { this.close(); const g = P.game; P.mode = null; g.story = g.inv = null; g.textToDisplay = 0xffff; g.restore(g.checkpoint || P.startState); Overlay.msg(g.checkpoint ? 'Back at the last checkpoint' : 'Level restarted'); } },
+      { t: 'Restart level', go: () => { this.close(); P.mode = null; P.start(P.game.currentLevel, { intro: false }); } },
+      { t: 'Go to level', v: FB.LEVELS[this.levelPick].title.replace('Level ', '').replace(' — ', ' · '),
+        lr: d => { this.levelPick = (this.levelPick + d + FB.LEVELS.length) % FB.LEVELS.length; }, go: () => { this.close(); P.mode = null; P.start(this.levelPick, { intro: false }); } },
+    ];
+    if (langs.length > 1) {
+      const i = Math.max(0, langs.findIndex(l => l.code === App.lang));
+      const setL = d => { App.lang = langs[(i + d + langs.length) % langs.length].code; try { localStorage.setItem('fb-lang', App.lang); } catch (e) {} if ($('lang')) $('lang').value = App.lang; };
+      rows.push({ t: 'Cutscene language', v: CUT.LANG_NAMES[App.lang] || App.lang, lr: setL, go: () => setL(1) });
+    }
+    const tog = (t, get, set) => rows.push({ t, v: onoff(get()), lr: () => set(!get()), go: () => set(!get()) });
+    tog('Sound effects', () => App.sfxOn, v => { App.sfxOn = v; if ($('sfx')) $('sfx').checked = v; });
+    tog('Smooth graphics', () => App.smooth, v => { App.smooth = v; if ($('smooth')) $('smooth').checked = v; });
+    if (!xr) {
+      const modes = ['auto', 'on', 'off'], names = { auto: 'Automatic', on: 'Always', off: 'Hidden' };
+      const setT = d => { App.touchMode = modes[(modes.indexOf(App.touchMode) + d + 3) % 3]; try { localStorage.setItem('fb-touch', App.touchMode); } catch (e) {} if ($('touchmode')) $('touchmode').value = App.touchMode; applyTouchMode(); };
+      rows.push({ t: 'Touch controls', v: names[App.touchMode], lr: setT, go: () => setT(1) });
+      rows.push({ t: 'Full screen', v: onoff(!!(document.fullscreenElement || document.webkitFullscreenElement)), go: () => toggleFullscreen(), lr: () => toggleFullscreen() });
+    }
+    if (xr) {
+      if (XR.canPassthrough) rows.push({ t: 'View', v: XR.passthrough ? 'AR — see your room' : 'VR', lr: () => XR.togglePassthrough(), go: () => XR.togglePassthrough() });
+      rows.push({ t: 'Leave VR', go: () => { this.close(); XR.stop(); } });
+    } else if (XR.supported) rows.push({ t: XR.ar ? 'Enter VR / AR' : 'Enter VR', go: () => { this.close(); XR.start(); } });
+    rows.push({ t: 'Controls', go: () => { this.help = true; } });
+    rows.push({ t: 'Quit to title', go: () => { this.close(); if (XR.active) XR.stop(); P.stop(); } });
+    this.rows = rows; if (this.sel >= rows.length) this.sel = rows.length - 1;
+    return rows;
+  },
+  key(k) {   // 'up','down','left','right','ok','back'
+    if (this.help) { if (k === 'ok' || k === 'back') this.help = false; return; }
+    const rows = this.build();
+    if (k === 'up') this.sel = (this.sel + rows.length - 1) % rows.length;
+    else if (k === 'down') this.sel = (this.sel + 1) % rows.length;
+    else if (k === 'left' || k === 'right') { const r = rows[this.sel]; if (r.lr) r.lr(k === 'left' ? -1 : 1); }
+    else if (k === 'ok') { const r = rows[this.sel]; if (r.go) r.go(); }
+    else if (k === 'back') this.close();
+  },
+  layout() { const n = this.rows.length, rh = 12, top = Math.max(18, (224 - (n * rh + 26)) / 2); return { x: 44, w: 168, top, rh, y0: top + 20 }; },
+  // pointer (mouse/touch) in game coordinates
+  point(gx, gy, click) {
+    if (this.help) { if (click) this.help = false; return; }
+    this.build(); const L = this.layout();
+    if (gx < L.x || gx > L.x + L.w || gy < L.top || gy > L.y0 + this.rows.length * L.rh + 6) { if (click) this.close(); return; }
+    const i = Math.floor((gy - L.y0 + 2) / L.rh); if (i < 0 || i >= this.rows.length) return;
+    this.sel = i; if (!click) return;
+    const r = this.rows[i];
+    if (r.lr && gx > L.x + L.w - 70) r.lr(gx > L.x + L.w - 35 ? 1 : -1); else if (r.go) r.go();
+  },
+  paint(ctx, s) {
+    const rows = this.build(), L = this.layout(), W = 256 * s;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, 224 * s);
+    if (this.help) { this.paintHelp(ctx, s); ctx.restore(); return; }
+    const h = rows.length * L.rh + 28;
+    ctx.fillStyle = 'rgba(16,22,30,.94)'; ctx.strokeStyle = '#e0b040'; ctx.lineWidth = Math.max(1, s);
+    ctx.fillRect(L.x * s, L.top * s, L.w * s, h * s); ctx.strokeRect(L.x * s, L.top * s, L.w * s, h * s);
+    ctx.fillStyle = '#e0b040'; ctx.font = Overlay.font(s, 10, true); ctx.textAlign = 'center';
+    ctx.fillText('FLASHBACK', W / 2, (L.top + 13) * s);
+    ctx.textBaseline = 'middle';
+    rows.forEach((r, i) => {
+      const y = (L.y0 + i * L.rh + L.rh / 2) * s, on = i === this.sel;
+      if (on) { ctx.fillStyle = 'rgba(224,176,64,.22)'; ctx.fillRect((L.x + 4) * s, (L.y0 + i * L.rh) * s, (L.w - 8) * s, L.rh * s); }
+      ctx.font = Overlay.font(s, 8, on); ctx.fillStyle = on ? '#ffd860' : '#dfe6ee';
+      ctx.textAlign = 'left'; ctx.fillText(r.t, (L.x + 10) * s, y);
+      if (r.v !== undefined) { ctx.textAlign = 'right'; ctx.fillStyle = on ? '#ffd860' : '#9aa7b6'; ctx.fillText((r.lr ? '◂ ' : '') + r.v + (r.lr ? ' ▸' : ''), (L.x + L.w - 8) * s, y); }
+    });
+    ctx.restore();
+  },
+  paintHelp(ctx, s) {
+    const lines = XR.active ? [
+      'Thumbstick: move · Trigger: gun / fire',
+      'Grip: run / jump · A or X: use item',
+      'B or Y: inventory, next line of dialogue',
+      'Left stick click: this menu',
+      'Right stick click: switch VR / AR view',
+      'Trigger skips cutscenes',
+    ] : [
+      'Keys: arrows move · Shift run / jump',
+      'Space gun / fire · Enter use item',
+      'Tab or I: inventory, next dialogue line',
+      'Esc: menu (skips cutscenes) · P pause · F full screen',
+      'Mouse: hold left to walk to the pointer,',
+      'right = fire, middle = use, wheel = inventory',
+      'Gamepad: A fire · X/R1 run · B use · Y inventory',
+      'Start: menu · Touch: pad + buttons on screen',
+    ];
+    const W = 256 * s, top = 40, h = lines.length * 11 + 34;
+    ctx.fillStyle = 'rgba(16,22,30,.95)'; ctx.fillRect(16 * s, top * s, 224 * s, h * s);
+    ctx.strokeStyle = '#e0b040'; ctx.strokeRect(16 * s, top * s, 224 * s, h * s);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#e0b040'; ctx.font = Overlay.font(s, 10, true); ctx.fillText('CONTROLS', W / 2, (top + 14) * s);
+    ctx.fillStyle = '#dfe6ee'; ctx.font = Overlay.font(s, 7.5);
+    lines.forEach((l, i) => ctx.fillText(l, W / 2, (top + 28 + i * 11) * s));
+    ctx.fillStyle = '#9aa7b6'; ctx.fillText('press any button to go back', W / 2, (top + h - 5) * s);
+  },
+  init() {
+    const cv = $('screen');
+    const gpos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 256 / r.width, (e.clientY - r.top) * 224 / r.height]; };
+    cv.addEventListener('pointerdown', e => {
+      if (Play.mode === 'menu') { e.stopImmediatePropagation(); e.preventDefault(); const [x, y] = gpos(e); this.point(x, y, true); }
+      else if (Play.mode === 'dead') { e.stopImmediatePropagation(); e.preventDefault(); Play.dead.skip = true; }
+    }, true);
+    cv.addEventListener('pointermove', e => { if (Play.mode === 'menu' && e.pointerType === 'mouse') { const [x, y] = gpos(e); this.point(x, y, false); } });
+    $('pmenu').onclick = () => Play.mode === 'menu' ? this.close() : this.open();
+  },
+};
+window.addEventListener('DOMContentLoaded', () => Menu.init());
+
 </script>
 <div style="text-align:center;color:#6b7686;font-size:11.5px;padding:14px">JavaScript port based on REminiscence by Gregory Montoir. Personal use: plays your own Flashback Amiga disks; no game data is included in this page.</div>
-<script data-goatcounter="https://gigajunky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
