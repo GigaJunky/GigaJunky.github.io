@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.10', W2_BUILT = '2026-12-06';
+const W2_VERSION = '1.0.13', W2_BUILT = '2026-12-06';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3014,6 +3014,7 @@ const UI = {
   img(f) { return this.imgs.get(f) || null; },
   rimg(name) { return this.img(`ui/${this.race}/${name}.png`) || this.img(`ui/human/${name}.png`); },
   fit() {
+    if (typeof XR !== 'undefined' && XR.active && XR.sizeCanvas) { XR.sizeCanvas(); return; }   // VR keeps its own fixed canvas
     const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1, pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     // device pixels per game pixel
     // auto: the largest whole number of screen pixels per game pixel (perfectly sharp, like compiled Wargus);
@@ -3181,12 +3182,52 @@ const UI = {
     if (V.ac) { if (!V.ac.__sfx) { V.ac.__sfx = V.ac.createGain(); V.ac.__sfx.connect(V.ac.destination); } V.ac.__sfx.gain.value = this.opts.soundOn === false ? 0 : this.opts.sound; }
     // focus highlight for gamepad / keyboard navigation
     if (this.focus) { const h = this.hits.find(h => h.id === this.focus); if (h) { ctx.strokeStyle = 'rgba(255,240,150,0.9)'; ctx.lineWidth = 1; ctx.strokeRect(h.x - 1.5, h.y - 1.5, h.w + 3, h.h + 3); } }
+    this.quickBar(ctx);
+    if (this.opts.diag) this.drawDiag(ctx);
     const tl = $('txt'), vf = this.vfont();
     if (vf) { this.drawText(tl); } else if (tl.style.display !== 'none') tl.style.display = 'none';
     if (!vf) this.drawCursor(ctx);
     if (glf) { Filter.present(this.low); return; }
     if (this.K) { const m = this.cv.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.imageSmoothingEnabled = true; m.imageSmoothingQuality = 'high'; m.drawImage(this.off, 0, 0, this.W * this.K, this.H * this.K, 0, 0, this.W * this.s, this.H * this.s); }
     if (typeof Filter !== 'undefined') Filter.present(this.cv);
+  },
+  // quick buttons in the top-right corner (touch screens and VR/AR): full screen, AR/VR view, leave VR
+  quickW: 0,
+  quickBar(ctx) {
+    this.quickW = 0;
+    const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0, xr = typeof XR !== 'undefined' && XR.active;
+    if (this.opts.quickBar === false || !(touch || xr)) return;
+    const items = [];
+    if (xr) { if (XR.canPassthrough) items.push([XR.passthrough ? 'VR view' : 'AR view', () => XR.togglePassthrough()]); items.push(['Leave', () => XR.stop()]); }
+    else {
+      if (typeof XR !== 'undefined' && XR.supported) items.push([XR.ar ? 'AR' : 'VR', () => XR.start()]);
+      if (document.fullscreenEnabled || document.documentElement.requestFullscreen) items.push([document.fullscreenElement ? 'Window' : 'Full screen', () => toggleFullscreen()]);
+    }
+    let x = this.W - 2; const y = 1, h = 16;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const [label, fn] = items[i], w = this.textW(label, 'small') + 12; x -= w; const id = 'qb' + i, hot = this.hover === id;
+      ctx.fillStyle = hot ? 'rgba(90,40,16,0.95)' : 'rgba(20,16,10,0.85)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      this.text(label, x + w / 2, y + 4, 'small', hot ? 'white' : 'yellow', 'center'); this.hit(x, y, w, h, fn, { id, nav: false }); x -= 3;
+    }
+    this.quickW = this.W - x;
+  },
+  // screen and touch information, to track down layout problems on a particular device
+  drawDiag(ctx) {
+    const r = this.cv.getBoundingClientRect(), vv = window.visualViewport, L = this.lastRaw, f = n => Math.round(n * 10) / 10;
+    const lines = [
+      `window ${innerWidth}x${innerHeight}  dpr ${f(devicePixelRatio)}  screen ${screen.width}x${screen.height}`,
+      vv ? `visual ${f(vv.width)}x${f(vv.height)}  scale ${f(vv.scale)}  offset ${f(vv.offsetLeft)},${f(vv.offsetTop)}` : 'no visualViewport',
+      `canvas ${this.cv.width}x${this.cv.height} at ${f(r.left)},${f(r.top)} size ${f(r.width)}x${f(r.height)}`,
+      `game ${this.W}x${this.H}  scale ${f(this.s)}  K ${this.K}  font ${this.opts.font || 'bitmap'}  filter ${this.opts.filter || 'sharp'}`,
+      L ? `last ${L.type} at ${f(L.x)},${f(L.y)} -> game ${f(this.ptr.x)},${f(this.ptr.y)}` : 'touch the screen to test',
+      navigator.userAgent.replace(/^Mozilla\/5.0 /, '').slice(0, 110),
+    ];
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0, 0, Math.min(this.W, 470), lines.length * 12 + 6);
+    lines.forEach((l, i) => this.text(l, 4, 3 + i * 12, 'small', i === 4 ? 'yellow' : 'white'));
+    // where the game thinks the last touch was
+    const x = this.ptr.x, y = this.ptr.y; ctx.strokeStyle = '#ff3030'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x - 12, y + 0.5); ctx.lineTo(x + 12, y + 0.5); ctx.moveTo(x + 0.5, y - 12); ctx.lineTo(x + 0.5, y + 12); ctx.stroke();
+    ctx.strokeRect(x - 4.5, y - 4.5, 9, 9); ctx.restore();
   },
   // the text layer: a full-resolution canvas over the picture; WC2 colours as a top-to-bottom gradient with a dark shadow
   drawText(tl) {
@@ -3256,7 +3297,7 @@ const UI = {
     const cv = this.cv; let touches = new Map(), pinch = null, longT = null;
     cv.addEventListener('contextmenu', e => e.preventDefault());
     const locked = () => document.pointerLockElement === cv;
-    cv.addEventListener('pointerdown', e => {
+    cv.addEventListener('pointerdown', e => { this.lastRaw = { x: e.clientX, y: e.clientY, type: e.pointerType };
       e.preventDefault(); if (!locked()) cv.setPointerCapture(e.pointerId);
       if (e.pointerType === 'mouse' && this.opts.grabMouse && this.screen === Game && !locked() && cv.requestPointerLock) { const [lx, ly] = this.toLogical(e.clientX, e.clientY); this.ptr.x = lx; this.ptr.y = ly; try { cv.requestPointerLock(); } catch (er) {} }
       const [x, y] = locked() ? [this.ptr.x, this.ptr.y] : this.toLogical(e.clientX, e.clientY); this.ptr.type = e.pointerType; this.virtualCursor = false;
@@ -3463,19 +3504,31 @@ const XR = {
   async start() {
     if (!navigator.xr || this.active) return;
     const mode = this.ar ? 'immersive-ar' : 'immersive-vr';
-    let s; try { s = await navigator.xr.requestSession(mode, { optionalFeatures: ['local-floor'] }); } catch (e) { UI.msg('Could not start VR/AR: ' + e.message, 6000); return; }
+    let s; try { s = await navigator.xr.requestSession(mode, { optionalFeatures: ['local-floor', 'layers'] }); } catch (e) { UI.msg('Could not start VR/AR: ' + e.message, 6000); return; }
     this.canPassthrough = mode === 'immersive-ar' && s.environmentBlendMode !== 'opaque';
-    this.passthrough = !this.vr && this.canPassthrough;
+    this.passthrough = this.canPassthrough && UI.opts.xrView !== 'vr';   // AR (your room visible) unless VR was chosen last time
     audio(); this.session = s; this.active = true;
     // WebGL2 where possible (mipmaps for any texture size); the layer at the headset's full panel resolution
     const gc = document.createElement('canvas'), gl = gc.getContext('webgl2', { xrCompatible: true, alpha: true }) || gc.getContext('webgl', { xrCompatible: true, alpha: true });
     if (gl.makeXRCompatible) await gl.makeXRCompatible();
     let scale = 1; try { scale = Math.min(2, Math.max(1, XRWebGLLayer.getNativeFramebufferScaleFactor(s) || 1)); } catch (e) {}
-    s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl, { framebufferScaleFactor: scale, antialias: true }) }); this.gl = gl;
-    this.gl2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+    this.gl = gl; this.gl2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
     this.ref = await s.requestReferenceSpace('local-floor').catch(() => s.requestReferenceSpace('local'));
     this.setupGL();
+    // Best: a quad layer (WebXR Layers): the headset shows the game screen itself, sampled once at full sharpness.
+    // Otherwise the screen is drawn into the 3D view as before.
+    this.glb = null;
+    if (this.gl2 && UI.opts.vrLayer !== false && typeof XRWebGLBinding !== 'undefined' && (!s.enabledFeatures || s.enabledFeatures.includes('layers'))) {
+      try {
+        const glb = new XRWebGLBinding(s, gl);
+        const proj = glb.createProjectionLayer({ textureType: 'texture', depthFormat: gl.DEPTH_COMPONENT24, scaleFactor: scale });
+        const quad = glb.createQuadLayer({ space: this.ref, viewPixelWidth: UI.cv.width, viewPixelHeight: UI.cv.height, layout: 'mono', width: this.W, height: this.H,
+          transform: new XRRigidTransform({ x: this.pos[0], y: this.pos[1], z: this.pos[2] }) });
+        s.updateRenderState({ layers: [proj, quad] }); this.glb = glb; this.proj = proj; this.quad = quad; this.fb = gl.createFramebuffer();
+      } catch (e) { console.warn('XR layers', e); this.glb = null; }
+    }
+    if (!this.glb) s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl, { framebufferScaleFactor: scale, antialias: true }) });
     s.addEventListener('end', () => { this.active = false; this.session = null; UI.virtualCursor = false; UI.fit(); });
     s.addEventListener('selectstart', e => { this.hand = e.inputSource.handedness; if (this.hit) UI.down(this.hit[0], this.hit[1], 0); });
     s.addEventListener('selectend', e => { if (this.hit) UI.up(this.hit[0], this.hit[1], 0); });
@@ -3485,7 +3538,7 @@ const XR = {
     s.requestAnimationFrame((t, f) => this.onFrame(t, f));
   },
   stop() { if (this.session) this.session.end(); },
-  togglePassthrough() { if (!this.canPassthrough) { UI.msg('This headset has no passthrough view'); return; } this.passthrough = !this.passthrough; UI.msg(this.passthrough ? 'AR: your room is visible' : 'VR view'); },
+  togglePassthrough() { if (!this.canPassthrough) { UI.msg('This headset has no passthrough view'); return; } this.passthrough = !this.passthrough; UI.opts.xrView = this.passthrough ? 'ar' : 'vr'; UI.save(); UI.msg(this.passthrough ? 'AR: your room is visible' : 'VR view'); },
   setupGL() {
     const gl = this.gl;
     const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return o; };
@@ -3504,8 +3557,14 @@ const XR = {
     // the screen: 3.2 m wide, 2.6 m away at eye height (about 63 degrees across); drawn at 1920x1200 while in VR,
     // which is about the headset's own detail over that angle
     this.W = 3.2; this.pos = [0, 1.45, -2.6];
-    UI.cv.width = 1920; UI.cv.height = 1200; UI.s = 3; UI.K = 0; UI.ctx = UI.cv.getContext('2d'); UI.dpr = 1; UI.W = 640; UI.H = 400; if (UI.screen && UI.screen.resize) UI.screen.resize();
-    this.H = this.W * UI.H / UI.W;
+    this.sizeCanvas(); this.H = this.W * UI.H / UI.W;
+  },
+  // while in VR the game canvas has a fixed size and shape (16:10) whatever the browser window does
+  sizeCanvas() {
+    const cv = UI.cv; if (cv.width !== 1920 || cv.height !== 1200) { cv.width = 1920; cv.height = 1200; }
+    UI.s = 3; UI.K = 0; UI.ctx = cv.getContext('2d'); UI.dpr = 1; UI.W = 640; UI.H = 400;
+    const tl = document.getElementById('txt'); if (tl && (tl.width !== 1920 || tl.height !== 1200)) { tl.width = 1920; tl.height = 1200; }
+    if (UI.screen && UI.screen.resize) UI.screen.resize();
   },
   // controller rays → the point on the screen they hit (in UI coordinates)
   ray(f) {
@@ -3540,28 +3599,48 @@ const XR = {
     if (r && r.uv[0] >= 0 && r.uv[0] <= 1 && r.uv[1] >= 0 && r.uv[1] <= 1) { this.hit = [r.uv[0] * UI.W, r.uv[1] * UI.H]; UI.move(this.hit[0], this.hit[1]); } else UI.ptr.inside = false;
     this.poll(f);
     const dt = Math.min(100, t - (this.last || t)); this.last = t; UI.render(dt);
-    const gl = this.gl, layer = s.renderState.baseLayer, pose = f.getViewerPose(this.ref); if (!pose) return;
+    // vector-font text lives on its own canvas: copy it into the picture the headset shows
+    if (UI.vfont && UI.vfont()) { const tl = document.getElementById('txt'); if (tl && tl.width) { const c = UI.cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(tl, 0, 0, UI.cv.width, UI.cv.height); } }
+    const gl = this.gl, pose = f.getViewerPose(this.ref); if (!pose) return;
+    const opaque = !this.passthrough;
+    if (this.glb) {
+      const q = this.glb.getSubImage(this.quad, f);
+      gl.bindTexture(gl.TEXTURE_2D, q.colorTexture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, UI.opts.vrFlip !== true);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, UI.cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb);
+      for (const view of pose.views) {
+        const sub = this.glb.getViewSubImage(this.proj, view), vp = sub.viewport;
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sub.colorTexture, 0);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sub.depthStencilTexture || null, 0);
+        gl.viewport(vp.x, vp.y, vp.width, vp.height); gl.enable(gl.SCISSOR_TEST); gl.scissor(vp.x, vp.y, vp.width, vp.height);
+        gl.clearColor(0.02, 0.025, 0.035, opaque ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+        this.drawView(view, r, opaque, false);
+      }
+      return;
+    }
+    const layer = s.renderState.baseLayer;
     gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, UI.cv); if (this.gl2) gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
-    const opaque = !this.passthrough;
-    gl.clearColor(0.02, 0.025, 0.035, opaque ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
-    for (const view of pose.views) {
-      const vp = layer.getViewport(view); gl.viewport(vp.x, vp.y, vp.width, vp.height);
-      const Pm = view.projectionMatrix, Vm = view.transform.inverse.matrix;
-      if (opaque) { gl.useProgram(this.fp); const fl = gl.getAttribLocation(this.fp, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, this.fbuf); gl.enableVertexAttribArray(fl); gl.vertexAttribPointer(fl, 3, gl.FLOAT, false, 12, 0);
-        gl.uniformMatrix4fv(gl.getUniformLocation(this.fp, 'P'), false, Pm); gl.uniformMatrix4fv(gl.getUniformLocation(this.fp, 'V'), false, Vm); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(fl); }
-      gl.useProgram(this.pr);
+    gl.clearColor(0.02, 0.025, 0.035, opaque ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    for (const view of pose.views) { const vp = layer.getViewport(view); gl.viewport(vp.x, vp.y, vp.width, vp.height); this.drawView(view, r, opaque, true); }
+  },
+  // the floor grid, the game screen (unless the headset shows it as a layer) and the pointer ray, for one eye
+  drawView(view, r, opaque, withScreen) {
+    const gl = this.gl, Pm = view.projectionMatrix, Vm = view.transform.inverse.matrix; gl.enable(gl.DEPTH_TEST);
+    if (opaque) { gl.useProgram(this.fp); const fl = gl.getAttribLocation(this.fp, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, this.fbuf); gl.enableVertexAttribArray(fl); gl.vertexAttribPointer(fl, 3, gl.FLOAT, false, 12, 0);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.fp, 'P'), false, Pm); gl.uniformMatrix4fv(gl.getUniformLocation(this.fp, 'V'), false, Vm); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(fl); }
+    if (withScreen) {
+      gl.useProgram(this.pr); gl.bindTexture(gl.TEXTURE_2D, this.tex);
       const pl = gl.getAttribLocation(this.pr, 'p'), ul = gl.getAttribLocation(this.pr, 'uv');
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.enableVertexAttribArray(pl); gl.enableVertexAttribArray(ul);
       gl.vertexAttribPointer(pl, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(ul, 2, gl.FLOAT, false, 20, 12);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'P'), false, Pm); gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'V'), false, Vm);
       const [px, py, pz] = this.pos; gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'M'), false, [this.W / 2, 0, 0, 0, 0, this.H / 2, 0, 0, 0, 0, 1, 0, px, py, pz, 1]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(pl); gl.disableVertexAttribArray(ul);
-      // the pointer ray
-      if (r) { gl.useProgram(this.lp); const ll = gl.getAttribLocation(this.lp, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, this.lbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...r.o, ...r.p]), gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(ll); gl.vertexAttribPointer(ll, 3, gl.FLOAT, false, 12, 0); gl.uniformMatrix4fv(gl.getUniformLocation(this.lp, 'P'), false, Pm); gl.uniformMatrix4fv(gl.getUniformLocation(this.lp, 'V'), false, Vm);
-        gl.uniform4f(gl.getUniformLocation(this.lp, 'c'), 1, 0.85, 0.3, 0.9); gl.drawArrays(gl.LINES, 0, 2); gl.disableVertexAttribArray(ll); }
     }
+    if (r) { gl.useProgram(this.lp); const ll = gl.getAttribLocation(this.lp, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, this.lbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...r.o, ...r.p]), gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(ll); gl.vertexAttribPointer(ll, 3, gl.FLOAT, false, 12, 0); gl.uniformMatrix4fv(gl.getUniformLocation(this.lp, 'P'), false, Pm); gl.uniformMatrix4fv(gl.getUniformLocation(this.lp, 'V'), false, Vm);
+      gl.uniform4f(gl.getUniformLocation(this.lp, 'c'), 1, 0.85, 0.3, 0.9); gl.drawArrays(gl.LINES, 0, 2); gl.disableVertexAttribArray(ll); }
   },
 };
 
@@ -3593,7 +3672,7 @@ const MainMenu = {
       ['~!Options', 'o', () => UI.push(OptionsScreen)],
       ['~!Map Viewer', 'm', () => showViewer()],
     ];
-    if (XR.supported) items.push([XR.ar && XR.vr ? 'Enter ~!VR / AR' : XR.ar ? 'Enter ~!AR' : 'Enter ~!VR', 'v', () => XR.start()]);
+    if (XR.supported) items.push([XR.ar && XR.vr ? 'Enter ~!AR / VR' : XR.ar ? 'Enter ~!AR' : 'Enter ~!VR', 'v', () => XR.start()]);
     const step = items.length > 7 ? 30 : 33; for (const [t, k, fn] of items) { UI.button(x, y, t, fn, { key: k }); y += step; }
     // smaller buttons along the bottom
     const yb = oy + 400;
@@ -3602,7 +3681,7 @@ const MainMenu = {
     UI.button(ox + 380, yb, '~!Data file', () => ask('Forget the remembered Warcraft II data and choose another zip?', () => { Store.del('zip'); location.reload(); }, '~!Forget data'), { key: 'd', size: 'small' });
     UI.text('Warcraft II JS by BitJunky and Claude, based on Stratagus and Wargus (GPL-2)', UI.W / 2, UI.H - 30, 'small', 'white', 'center');
     const site = 'Get the latest version: gigajunky.github.io/ai', sw = UI.textW(site, 'small');
-    UI.text(`Version ${W2_VERSION}`, UI.W - 8, 6, 'small', 'white', 'right');
+    UI.text(`Version ${W2_VERSION}`, UI.W - 8 - UI.quickW, 6, 'small', 'white', 'right');
     UI.text(site, UI.W / 2, UI.H - 15, 'small', UI.hover === 'site' ? 'white' : 'yellow', 'center');
     UI.hit(UI.W / 2 - sw / 2 - 4, UI.H - 18, sw + 8, 16, () => window.open('https://gigajunky.github.io/ai/', '_blank', 'noopener'), { id: 'site' });
   },
@@ -3757,6 +3836,12 @@ const VideoScreen = {
     UI.picker(x, y, w, 'Screen size', sizes, cur, v => { o.uiScale = v; UI.save(); UI.fit(); }); y += 28;
     if (UI.monitor) { UI.text('(the display filter fills the screen; choose Sharp pixels to use these sizes)', x + w / 2, y - 6, 'small', 'white', 'center'); y += 8; }
     UI.checkbox(x, y, 'Show the intro videos at start-up', o.intro !== false, v => { o.intro = v; UI.save(); }); y += 26;
+    UI.checkbox(x, y, 'Quick buttons in the corner (touch screens, VR)', o.quickBar !== false, v => { o.quickBar = v; UI.save(); }); y += 26;
+    UI.checkbox(x, y, 'Show screen and touch info (for problems)', !!o.diag, v => { o.diag = v; UI.save(); }); y += 26;
+    if (XR.supported) {
+      UI.picker(x, y, w, 'VR screen', [['layer', 'Sharp (headset layer)'], ['3d', 'Standard']], o.vrLayer === false ? '3d' : 'layer', v => { o.vrLayer = v === 'layer'; UI.save(); UI.msg('Used the next time you enter VR'); }); y += 26;
+      UI.checkbox(x, y, 'VR: turn the screen over (if it shows upside down)', !!o.vrFlip, v => { o.vrFlip = v; UI.save(); }); y += 26;
+    }
     UI.picker(x, y, w, 'Text font', Object.entries(UI.FONTS).map(([k, f]) => [k, f.name]), o.font || 'bitmap', v => { o.font = v; UI.save(); UI.loadFont(v); }); y += 40;
     UI.button(x, y, document.fullscreenElement ? 'Leave ~!full screen' : '~!Full screen', () => toggleFullscreen(), { key: 'f', size: 'medium' });
     if (XR.supported) UI.button(x + 170, y, XR.active ? 'Leave VR' : 'VR / AR', () => XR.active ? XR.stop() : XR.start(), { size: 'small' });
@@ -4199,6 +4284,9 @@ function setPageMode(mode) {
   $('app').style.display = mode === 'viewer' ? 'none' : 'block';
   $('viewerpage').style.display = mode === 'viewer' ? '' : 'none';
   document.body.classList.toggle('app', mode !== 'viewer');
+  const vm = document.querySelector('meta[name=viewport]');
+  if (vm) vm.setAttribute('content', mode === 'viewer' ? 'width=device-width,initial-scale=1' : 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
+  if (typeof UI !== 'undefined' && UI.cv) setTimeout(() => UI.fit(), 50);
 }
 function showViewer() { Music.stop(); setPageMode('viewer'); fitCanvas(); if (!V.map) { const maps = V.game.maps(); const pick = maps.find(m => /skirmish/.test(m.group)) || maps[0]; if (pick) selectMap(pick.path); } }
 
@@ -5030,9 +5118,9 @@ const Game = {
     // resources (gold, lumber, oil icons from ui/gold,wood,oil,mana.png; food; score)
     const ri = UI.img('ui/gold,wood,oil,mana.png'), food = UI.img('ui/food.png');
     [['gold', 0, 176], ['wood', 1, 176 + 75], ['oil', 2, 176 + 150]].forEach(([k, f, x]) => { if (ri) ctx.drawImage(ri.canvas, 0, f * 14, 14, 14, x, 0, 14, 14); UI.text(String(me[k] | 0), x + 18, 1, 'game', 'white'); });
-    if (food) ctx.drawImage(food.canvas, 0, 0, 14, 14, W - 16 - 154, 0, 14, 14);
-    UI.text(`${me.demand}/${me.supply}`, W - 16 - 154 + 18, 1, 'game', me.demand >= me.supply ? 'red' : 'white');
-    UI.text(`${Math.floor(g.cycle / 1800)}:${String(Math.floor(g.cycle / 30) % 60).padStart(2, '0')}`, W - 16 - 70, 1, 'game', 'white');
+    if (food) ctx.drawImage(food.canvas, 0, 0, 14, 14, W - 16 - 154 - UI.quickW, 0, 14, 14);
+    UI.text(`${me.demand}/${me.supply}`, W - 16 - 154 - UI.quickW + 18, 1, 'game', me.demand >= me.supply ? 'red' : 'white');
+    UI.text(`${Math.floor(g.cycle / 1800)}:${String(Math.floor(g.cycle / 30) % 60).padStart(2, '0')}`, W - 16 - 70 - UI.quickW, 1, 'game', 'white');
     // pause and speed: small buttons in the status line
     this.drawMinimap(ctx);
     this.drawInfo(ctx);
