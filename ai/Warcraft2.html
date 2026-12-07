@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.17', W2_BUILT = '2026-12-07';
+const W2_VERSION = '1.0.19', W2_BUILT = '2026-12-07';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -1032,7 +1032,12 @@ const W2 = (() => {
       }
       return out.sort((a, b) => a.group.localeCompare(b.group) || a.file.localeCompare(b.file, undefined, { numeric: true }));
     }
+    // loading a map runs its scripts; their CreateUnit etc. must build the new map, not go to a game that is still running
     async loadMap(path) {
+      const rt = this.db.rt; this.db.rt = null;
+      try { return await this.loadMapNow(path); } finally { if (this.db.rt === null) this.db.rt = rt; }
+    }
+    async loadMapNow(path) {
       const db = this.db;
       db.map = { path, units: [], players: {}, w: 0, h: 0 };
       for (const ext of ['.smp', '.sms']) { const t = await this.fs.readText(path + ext); if (t === null) throw new Error('missing ' + path + ext); }
@@ -3592,7 +3597,9 @@ const XR = {
   },
   grabMove(f, dt) {
     const G = this.grab, sp = G.src.gripSpace || G.src.targetRaySpace, pose = sp && f.getPose(sp, this.ref); if (!pose) return;
-    const g = G.src.gamepad, ax = g ? g.axes[2] || 0 : 0, ay = g ? g.axes[3] || 0 : 0, k = dt / 1000;
+    // either controller's stick works: whichever is pushed further
+    let ax = 0, ay = 0; const k = dt / 1000;
+    for (const s2 of this.session ? this.session.inputSources : [G.src]) { const g = s2.gamepad; if (!g) continue; const x = g.axes[2] || 0, y = g.axes[3] || 0; if (Math.abs(x) > Math.abs(ax)) ax = x; if (Math.abs(y) > Math.abs(ay)) ay = y; }
     if (Math.abs(ay) > 0.2) { const L = Math.hypot(...G.relP), nl = Math.max(0.4, Math.min(8, L * (1 - ay * 1.2 * k))); G.relP = G.relP.map(v => v * nl / (L || 1)); }
     if (Math.abs(ax) > 0.2) { this.W = Math.max(0.5, Math.min(8, this.W * (1 + ax * 1.2 * k))); this.H = this.W * UI.H / UI.W; }
     const cq = Q.of(pose.transform.orientation), cp = Q.pt(pose.transform.position), o = Q.rot(cq, G.relP);
@@ -3634,7 +3641,7 @@ const XR = {
       if (b(5) && !pv[5]) this.bDown[h] = performance.now();
       if (b(5) && this.bDown[h] && !this.grab && performance.now() - this.bDown[h] > 300) { this.grabStart(src, f); this.bDown[h] = 0; UI.msg('Moving the screen: stick up / down = farther / closer, left / right = smaller / bigger', 4000); }
       if (!b(5) && pv[5]) { if (grabbing) this.grab = null; else if (this.bDown[h] && UI.screen && UI.screen.game) UI.screen.togglePause(); this.bDown[h] = 0; }
-      if (grabbing) { this.prev[h] = g.buttons.map(x => x.pressed); continue; }
+      if (this.grab) { this.prev[h] = g.buttons.map(x => x.pressed); continue; }   // while the screen is held, sticks move it instead of the map
       if ((Math.abs(ax) > 0.25 || Math.abs(ay) > 0.25) && UI.screen && UI.screen.padScroll) UI.screen.padScroll(ax * 16, ay * 16);
       else if (UI.screen && !UI.screen.game && Math.abs(ay) > 0.6 && !this.navT) { const h = UI.findHit(UI.ptr.x, UI.ptr.y, 'wheel'); if (h) h.wheel(ay); this.navT = 12; }
       if (this.navT) this.navT--;
@@ -4143,7 +4150,7 @@ const HELP = [
   ]],
   ['VR and AR', [
     ['Trigger', 'Click (point the controller ray)'], ['Grip', 'Right click (commands)'], ['Stick', 'Scroll the map'], ['A / X', 'Game menu'],
-    ['B / Y (press)', 'Pause'], ['B / Y (hold)', 'Grab the screen: move and tilt it with your hand'], ['Stick while holding', 'Up / down: farther / closer; left / right: bigger / smaller'],
+    ['B / Y (press)', 'Pause'], ['B / Y (hold)', 'Grab the screen: move and tilt it with your hand'], ['Either stick while holding', 'Up / down: farther / closer; left / right: bigger / smaller'],
     ['Center button', 'Put the screen in front of where you look'], ['Right stick click', 'VR view / AR view'],
   ]],
   ['Replays', [
@@ -4857,7 +4864,7 @@ const Game = {
     this.zoom = 1; UI.race = g.players[g.human].race === 'orc' ? 'orc' : 'human'; this.miniDirty = true; this.minimapImg = null; this.tileAvg = null;
     this.speed = UI.opts.speed || 1;
   },
-  restart() { if (this.replay) { this.playReplay(this.replay.rec); return; } const o = this.opts; if (o && o.mp) { UI.set(MPMenu); return; } if (o && o.campaign) { Campaign.run(o.campaign.c, o.campaign.i); return; } V.game.loadMap(this.mapPath).then(m => this.start(m, o)); },
+  restart() { if (this.replay) { this.playReplay(this.replay.rec); return; } const o = this.opts; if (o && o.mp) { UI.set(MPMenu); return; } if (o && o.campaign) { Campaign.run(o.campaign.c, o.campaign.i); return; } const path = this.mapPath; this.stop(); V.game.loadMap(path).then(m => this.start(m, o)); },
   stop() { if (!this.replay) this.saveReplay(); this.result = null; this.rec = null; this.replay = null; if (this.g && this.g.aiMgr) this.g.aiMgr.stop(); V.db.rt = null; this.g = null; Music.stop(); },
   msg(t, ms) { UI.msg(t, ms); },
   // ---------------- layout (Wargus 640x480 layout, stretched to the window) ----------------
