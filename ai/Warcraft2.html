@@ -5673,4 +5673,5 @@ function luaToJS(t) { if (!t || typeof t.get !== 'function') return t; const o =
 function jsToLua(t, o) { for (const k in o) { const key = k.startsWith('#') ? +k.slice(1) : k, v = o[k]; if (v && typeof v === 'object') { let sub = t.get(key); if (!sub || typeof sub.get !== 'function') { sub = new Lua.LuaTable(); t.set(key, sub); } jsToLua(sub, v); } else t.set(key, v); } }
 
 </script>
+<script data-goatcounter="https://gigajunky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
