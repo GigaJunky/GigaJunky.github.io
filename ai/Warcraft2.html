@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.14', W2_BUILT = '2026-12-06';
+const W2_VERSION = '1.0.16', W2_BUILT = '2026-12-07';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3529,7 +3529,7 @@ const XR = {
       } catch (e) { console.warn('XR layers', e); this.glb = null; }
     }
     if (!this.glb) s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl, { framebufferScaleFactor: scale, antialias: true }) });
-    s.addEventListener('end', () => { this.active = false; this.session = null; UI.virtualCursor = false; UI.fit(); });
+    s.addEventListener('end', () => { this.inVR = null; this.active = false; this.session = null; UI.virtualCursor = false; UI.fit(); });
     s.addEventListener('selectstart', e => { this.hand = e.inputSource.handedness; if (this.hit) UI.down(this.hit[0], this.hit[1], 0); });
     s.addEventListener('selectend', e => { if (this.hit) UI.up(this.hit[0], this.hit[1], 0); });
     s.addEventListener('squeezestart', e => { this.hand = e.inputSource.handedness; if (this.hit) { UI.down(this.hit[0], this.hit[1], 2); UI.up(this.hit[0], this.hit[1], 2); } });
@@ -3559,6 +3559,7 @@ const XR = {
     this.sizeCanvas(); this.applySize();
   },
   // the floating screen: width in metres and distance; medium (about 44 degrees across) fits in view without turning your head
+  RES: { '768': [768, 480], '1024': [1024, 640], '1280': [1280, 800] },
   SIZES: { small: ['Small', 1.8, 3.0], medium: ['Medium', 2.4, 3.0], large: ['Large', 3.2, 2.6] },
   size() { return this.SIZES[UI.opts.vrSize] ? UI.opts.vrSize : 'medium'; },
   nextSize() { const k = Object.keys(this.SIZES), i = k.indexOf(this.size()); UI.opts.vrSize = k[(i + 1) % k.length]; UI.save(); this.applySize(); },
@@ -3568,9 +3569,12 @@ const XR = {
   },
   // while in VR the game canvas has a fixed size and shape (16:10) whatever the browser window does
   sizeCanvas() {
-    const cv = UI.cv, CW = 1280, CH = 800; if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
-    UI.s = 2; UI.dpr = 1; UI.W = 640; UI.H = 400;
-    if (UI.opts.vrSmooth) { UI.K = 1; UI.off = UI.off || document.createElement('canvas'); UI.off.width = 640; UI.off.height = 400; UI.ctx = UI.off.getContext('2d'); }
+    // game pixels in VR, 16:10 like the floating screen (at least 480 high: the side panel needs it); drawn at twice that.
+    // The size is fixed while in VR (the headset layer was made for it); a new choice applies the next time you enter VR.
+    const [GW, GH] = this.inVR || this.RES[UI.opts.vrRes] || this.RES['768']; this.inVR = [GW, GH];
+    const cv = UI.cv, CW = GW * 2, CH = GH * 2; if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
+    UI.s = 2; UI.dpr = 1; UI.W = GW; UI.H = GH;
+    if (UI.opts.vrSmooth) { UI.K = 1; UI.off = UI.off || document.createElement('canvas'); UI.off.width = GW; UI.off.height = GH; UI.ctx = UI.off.getContext('2d'); }
     else { UI.K = 0; UI.ctx = cv.getContext('2d'); }
     const tl = document.getElementById('txt'); if (tl && (tl.width !== CW || tl.height !== CH)) { tl.width = CW; tl.height = CH; }
     if (UI.screen && UI.screen.resize) UI.screen.resize();
@@ -3850,6 +3854,7 @@ const VideoScreen = {
     if (XR.supported) {
       UI.picker(x, y, w, 'VR screen', [['layer', 'Sharp (headset layer)'], ['3d', 'Standard']], o.vrLayer === false ? '3d' : 'layer', v => { o.vrLayer = v === 'layer'; UI.save(); UI.msg('Used the next time you enter VR'); }); y += 26;
       UI.picker(x, y, w, 'VR screen size', Object.entries(XR.SIZES).map(([k, v]) => [k, v[0]]), XR.size(), v => { o.vrSize = v; UI.save(); XR.applySize(); }); y += 26;
+      UI.picker(x, y, w, 'VR resolution', [['768', '768 x 480'], ['1024', '1024 x 640'], ['1280', '1280 x 800 (slower)']], XR.RES[o.vrRes] ? o.vrRes : '768', v => { o.vrRes = v; UI.save(); if (XR.active) UI.msg('Used the next time you enter VR'); }); y += 26;
       UI.picker(x, y, w, 'VR picture', [[false, 'Sharp pixels'], [true, 'Smooth']], !!o.vrSmooth, v => { o.vrSmooth = v; UI.save(); if (XR.active) XR.sizeCanvas(); }); y += 26;
       UI.checkbox(x, y, 'VR: turn the screen over (if it shows upside down)', !!o.vrFlip, v => { o.vrFlip = v; UI.save(); }); y += 26;
     }
