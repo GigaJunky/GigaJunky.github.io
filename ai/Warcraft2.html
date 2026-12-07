@@ -27,9 +27,9 @@
   #music button { background:#222833; color:var(--ink); border:0; border-radius:4px; padding:4px 9px; margin:2px; cursor:pointer; font-size:12.5px; }
   #music button.on { background:var(--acc); color:#111; }
   #app { position:fixed; inset:0; background:#000; display:none; z-index:20; touch-action:none; }
-  #screen, #crt { position:absolute; left:0; top:0; width:100vw; height:100vh; display:block; touch-action:none; cursor:none; image-rendering:pixelated; }
+  #screen, #crt { position:absolute; left:0; top:0; width:100%; height:100%; display:block; touch-action:none; cursor:none; image-rendering:pixelated; }
   #crt { pointer-events:none; display:none; }
-  #txt { position:absolute; left:0; top:0; width:100vw; height:100vh; pointer-events:none; display:none; }
+  #txt { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; display:none; }
   body.app { overflow:hidden; }
   .w2dlg { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:60; display:flex; align-items:center; justify-content:center; }
   .w2dlg .box { background:#1b1712; border:2px solid #a08850; border-radius:6px; padding:14px; width:min(560px,92vw); color:#f0d070; font:15px Georgia,serif; display:flex; flex-direction:column; gap:8px; }
@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.9', W2_BUILT = '2026-12-06';
+const W2_VERSION = '1.0.10', W2_BUILT = '2026-12-06';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3007,6 +3007,7 @@ const UI = {
     this.font('large-title', 'ui/fonts/large_episode_titles.png', 52, 50); this.font('small-title', 'ui/fonts/small_episode_titles.png', 32, 35);
     this.loadFont(this.opts.font);
     this.setupInput(); this.fit(); addEventListener('resize', () => this.fit());
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (Math.round(visualViewport.height) !== Math.round(parseFloat(this.cv.style.height))) this.fit(); });   // address bar showing / hiding
     this.last = performance.now(); requestAnimationFrame(t => this.frame(t));
   },
   async load(f) { if (this.imgs.has(f)) return this.imgs.get(f); const im = await W2.loadImage(V.fs, f).catch(() => null); this.imgs.set(f, im); return im; },
@@ -3025,7 +3026,10 @@ const UI = {
     if (Math.abs(T - Math.round(T)) < 0.04 && T > 1) T = Math.round(T);
     this.pw = pw; this.ph = ph; this.Tfit = Tfit; this.monitor = monitor;
     this.dpr = 1; this.s = T; this.W = Math.floor(pw / T); this.H = Math.floor(ph / T);
-    this.cv.width = pw; this.cv.height = ph; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+    this.cv.width = pw; this.cv.height = ph;
+    // every layer (picture, text, monitor filter) gets exactly the same size: on phones and tablets 100vh is taller than
+    // the visible area while the address bar shows, which slid the text layer down
+    for (const el of [this.cv, document.getElementById('txt'), document.getElementById('crt')]) if (el) { el.style.width = w + 'px'; el.style.height = h + 'px'; }
     // sharp scaling: at a fractional scale, draw at the next whole scale with hard pixels, then shrink that smoothly to the screen
     this.K = Number.isInteger(T) || T < 1 ? 0 : Math.ceil(T);
     if (this.K) { this.off = this.off || document.createElement('canvas'); this.off.width = this.W * this.K; this.off.height = this.H * this.K; this.ctx = this.off.getContext('2d'); }
@@ -3463,9 +3467,13 @@ const XR = {
     this.canPassthrough = mode === 'immersive-ar' && s.environmentBlendMode !== 'opaque';
     this.passthrough = !this.vr && this.canPassthrough;
     audio(); this.session = s; this.active = true;
-    const gc = document.createElement('canvas'), gl = gc.getContext('webgl', { xrCompatible: true, alpha: true });
+    // WebGL2 where possible (mipmaps for any texture size); the layer at the headset's full panel resolution
+    const gc = document.createElement('canvas'), gl = gc.getContext('webgl2', { xrCompatible: true, alpha: true }) || gc.getContext('webgl', { xrCompatible: true, alpha: true });
     if (gl.makeXRCompatible) await gl.makeXRCompatible();
-    s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl) }); this.gl = gl;
+    let scale = 1; try { scale = Math.min(2, Math.max(1, XRWebGLLayer.getNativeFramebufferScaleFactor(s) || 1)); } catch (e) {}
+    s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl, { framebufferScaleFactor: scale, antialias: true }) }); this.gl = gl;
+    this.gl2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+    this.aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
     this.ref = await s.requestReferenceSpace('local-floor').catch(() => s.requestReferenceSpace('local'));
     this.setupGL();
     s.addEventListener('end', () => { this.active = false; this.session = null; UI.virtualCursor = false; UI.fit(); });
@@ -3486,15 +3494,17 @@ const XR = {
     this.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 0, 1, 1, -1, 0, 1, 1, -1, 1, 0, 0, 0, 1, 1, 0, 1, 0]), gl.STATIC_DRAW);
     this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, this.gl2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (this.aniso) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.fp = prog('attribute vec3 p;uniform mat4 P,V;varying vec2 w;void main(){w=p.xz;gl_Position=P*V*vec4(p,1.0);}', 'precision mediump float;varying vec2 w;void main(){vec2 g=abs(fract(w)-0.5);float l=smoothstep(0.47,0.5,max(g.x,g.y));float f=exp(-length(w)*0.12);gl_FragColor=vec4(mix(vec3(0.05,0.06,0.08),vec3(0.85,0.65,0.2),l*0.6)*f,1.0);}');
     this.fbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.fbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-30, 0, -30, 30, 0, -30, -30, 0, 30, 30, 0, 30]), gl.STATIC_DRAW);
     this.lp = prog('attribute vec3 p;uniform mat4 P,V;void main(){gl_Position=P*V*vec4(p,1.0);}', 'precision mediump float;uniform vec4 c;void main(){gl_FragColor=c;}');
     this.lbuf = gl.createBuffer();
-    // the screen: 3.2 m wide, 2.6 m away at eye height; the canvas is drawn at a fixed 1280x800 while in VR
+    // the screen: 3.2 m wide, 2.6 m away at eye height (about 63 degrees across); drawn at 1920x1200 while in VR,
+    // which is about the headset's own detail over that angle
     this.W = 3.2; this.pos = [0, 1.45, -2.6];
-    UI.cv.width = 1280; UI.cv.height = 800; UI.s = 2; UI.K = 0; UI.ctx = UI.cv.getContext('2d'); UI.dpr = 1; UI.W = 640; UI.H = 400; if (UI.screen && UI.screen.resize) UI.screen.resize();
+    UI.cv.width = 1920; UI.cv.height = 1200; UI.s = 3; UI.K = 0; UI.ctx = UI.cv.getContext('2d'); UI.dpr = 1; UI.W = 640; UI.H = 400; if (UI.screen && UI.screen.resize) UI.screen.resize();
     this.H = this.W * UI.H / UI.W;
   },
   // controller rays → the point on the screen they hit (in UI coordinates)
@@ -3531,7 +3541,7 @@ const XR = {
     this.poll(f);
     const dt = Math.min(100, t - (this.last || t)); this.last = t; UI.render(dt);
     const gl = this.gl, layer = s.renderState.baseLayer, pose = f.getViewerPose(this.ref); if (!pose) return;
-    gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, UI.cv);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, UI.cv); if (this.gl2) gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
     const opaque = !this.passthrough;
     gl.clearColor(0.02, 0.025, 0.035, opaque ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
@@ -5506,5 +5516,4 @@ function luaToJS(t) { if (!t || typeof t.get !== 'function') return t; const o =
 function jsToLua(t, o) { for (const k in o) { const key = k.startsWith('#') ? +k.slice(1) : k, v = o[k]; if (v && typeof v === 'object') { let sub = t.get(key); if (!sub || typeof sub.get !== 'function') { sub = new Lua.LuaTable(); t.set(key, sub); } jsToLua(sub, v); } else t.set(key, v); } }
 
 </script>
-<script data-goatcounter="https://gigajunky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
