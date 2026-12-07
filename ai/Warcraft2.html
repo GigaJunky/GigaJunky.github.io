@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.13', W2_BUILT = '2026-12-06';
+const W2_VERSION = '1.0.14', W2_BUILT = '2026-12-06';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -2975,7 +2975,7 @@ const UI = {
     try { const ff = new FontFace(f.family, `url(${f.url})`, { weight: String(f.weight) }); await ff.load(); document.fonts.add(ff); f.ok = true; }
     catch (e) { f.ok = false; this.msg(`Could not load the ${f.name.replace(/ \(.*/, '')} font (offline?) — using the system serif`, 5000); }
   },
-  vfont() { if (this.opts.font === 'bitmap' || !this.opts.font || XR.active) return null; const f = this.FONTS[this.opts.font]; if (!f) return null; return f.url && !f.ok ? this.FONTS.serif : f; },
+  vfont() { if (this.opts.font === 'bitmap' || !this.opts.font) return null; const f = this.FONTS[this.opts.font]; if (!f) return null; return f.url && !f.ok ? this.FONTS.serif : f; },
   vcss(font) { const f = this.vfont(); return `${f.weight} ${((this.SIZES[font] || 12) * (f.k || 1)).toFixed(2)}px ${f.family.includes(',') ? f.family : '"' + f.family + '"'}`; },
   clip(x, y, w, h) { this.ctx.save(); this.ctx.beginPath(); this.ctx.rect(x, y, w, h); this.ctx.clip(); this.clipR = [x, y, w, h]; },
   unclip() { this.ctx.restore(); this.clipR = null; },
@@ -3198,7 +3198,7 @@ const UI = {
     const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0, xr = typeof XR !== 'undefined' && XR.active;
     if (this.opts.quickBar === false || !(touch || xr)) return;
     const items = [];
-    if (xr) { if (XR.canPassthrough) items.push([XR.passthrough ? 'VR view' : 'AR view', () => XR.togglePassthrough()]); items.push(['Leave', () => XR.stop()]); }
+    if (xr) { items.push([`Size: ${XR.SIZES[XR.size()][0]}`, () => XR.nextSize()]); if (XR.canPassthrough) items.push([XR.passthrough ? 'VR view' : 'AR view', () => XR.togglePassthrough()]); items.push(['Leave', () => XR.stop()]); }
     else {
       if (typeof XR !== 'undefined' && XR.supported) items.push([XR.ar ? 'AR' : 'VR', () => XR.start()]);
       if (document.fullscreenEnabled || document.documentElement.requestFullscreen) items.push([document.fullscreenElement ? 'Window' : 'Full screen', () => toggleFullscreen()]);
@@ -3556,14 +3556,23 @@ const XR = {
     this.lbuf = gl.createBuffer();
     // the screen: 3.2 m wide, 2.6 m away at eye height (about 63 degrees across); drawn at 1920x1200 while in VR,
     // which is about the headset's own detail over that angle
-    this.W = 3.2; this.pos = [0, 1.45, -2.6];
-    this.sizeCanvas(); this.H = this.W * UI.H / UI.W;
+    this.sizeCanvas(); this.applySize();
+  },
+  // the floating screen: width in metres and distance; medium (about 44 degrees across) fits in view without turning your head
+  SIZES: { small: ['Small', 1.8, 3.0], medium: ['Medium', 2.4, 3.0], large: ['Large', 3.2, 2.6] },
+  size() { return this.SIZES[UI.opts.vrSize] ? UI.opts.vrSize : 'medium'; },
+  nextSize() { const k = Object.keys(this.SIZES), i = k.indexOf(this.size()); UI.opts.vrSize = k[(i + 1) % k.length]; UI.save(); this.applySize(); },
+  applySize() {
+    const [, w, d] = this.SIZES[this.size()]; this.W = w; this.H = this.W * UI.H / UI.W; this.pos = [0, 1.5, -d];
+    if (this.quad) { try { this.quad.width = this.W; this.quad.height = this.H; this.quad.transform = new XRRigidTransform({ x: this.pos[0], y: this.pos[1], z: this.pos[2] }); } catch (e) {} }
   },
   // while in VR the game canvas has a fixed size and shape (16:10) whatever the browser window does
   sizeCanvas() {
-    const cv = UI.cv; if (cv.width !== 1920 || cv.height !== 1200) { cv.width = 1920; cv.height = 1200; }
-    UI.s = 3; UI.K = 0; UI.ctx = cv.getContext('2d'); UI.dpr = 1; UI.W = 640; UI.H = 400;
-    const tl = document.getElementById('txt'); if (tl && (tl.width !== 1920 || tl.height !== 1200)) { tl.width = 1920; tl.height = 1200; }
+    const cv = UI.cv, CW = 1280, CH = 800; if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
+    UI.s = 2; UI.dpr = 1; UI.W = 640; UI.H = 400;
+    if (UI.opts.vrSmooth) { UI.K = 1; UI.off = UI.off || document.createElement('canvas'); UI.off.width = 640; UI.off.height = 400; UI.ctx = UI.off.getContext('2d'); }
+    else { UI.K = 0; UI.ctx = cv.getContext('2d'); }
+    const tl = document.getElementById('txt'); if (tl && (tl.width !== CW || tl.height !== CH)) { tl.width = CW; tl.height = CH; }
     if (UI.screen && UI.screen.resize) UI.screen.resize();
   },
   // controller rays → the point on the screen they hit (in UI coordinates)
@@ -3840,6 +3849,8 @@ const VideoScreen = {
     UI.checkbox(x, y, 'Show screen and touch info (for problems)', !!o.diag, v => { o.diag = v; UI.save(); }); y += 26;
     if (XR.supported) {
       UI.picker(x, y, w, 'VR screen', [['layer', 'Sharp (headset layer)'], ['3d', 'Standard']], o.vrLayer === false ? '3d' : 'layer', v => { o.vrLayer = v === 'layer'; UI.save(); UI.msg('Used the next time you enter VR'); }); y += 26;
+      UI.picker(x, y, w, 'VR screen size', Object.entries(XR.SIZES).map(([k, v]) => [k, v[0]]), XR.size(), v => { o.vrSize = v; UI.save(); XR.applySize(); }); y += 26;
+      UI.picker(x, y, w, 'VR picture', [[false, 'Sharp pixels'], [true, 'Smooth']], !!o.vrSmooth, v => { o.vrSmooth = v; UI.save(); if (XR.active) XR.sizeCanvas(); }); y += 26;
       UI.checkbox(x, y, 'VR: turn the screen over (if it shows upside down)', !!o.vrFlip, v => { o.vrFlip = v; UI.save(); }); y += 26;
     }
     UI.picker(x, y, w, 'Text font', Object.entries(UI.FONTS).map(([k, f]) => [k, f.name]), o.font || 'bitmap', v => { o.font = v; UI.save(); UI.loadFont(v); }); y += 40;
