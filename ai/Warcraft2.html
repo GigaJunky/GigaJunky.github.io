@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.16', W2_BUILT = '2026-12-07';
+const W2_VERSION = '1.0.17', W2_BUILT = '2026-12-07';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3198,7 +3198,7 @@ const UI = {
     const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0, xr = typeof XR !== 'undefined' && XR.active;
     if (this.opts.quickBar === false || !(touch || xr)) return;
     const items = [];
-    if (xr) { items.push([`Size: ${XR.SIZES[XR.size()][0]}`, () => XR.nextSize()]); if (XR.canPassthrough) items.push([XR.passthrough ? 'VR view' : 'AR view', () => XR.togglePassthrough()]); items.push(['Leave', () => XR.stop()]); }
+    if (xr) { items.push(['Center', () => { XR.wantCenter = true; }]); items.push([`Size: ${XR.SIZES[XR.size()][0]}`, () => XR.nextSize()]); if (XR.canPassthrough) items.push([XR.passthrough ? 'VR view' : 'AR view', () => XR.togglePassthrough()]); items.push(['Leave', () => XR.stop()]); }
     else {
       if (typeof XR !== 'undefined' && XR.supported) items.push([XR.ar ? 'AR' : 'VR', () => XR.start()]);
       if (document.fullscreenEnabled || document.documentElement.requestFullscreen) items.push([document.fullscreenElement ? 'Window' : 'Full screen', () => toggleFullscreen()]);
@@ -3493,6 +3493,13 @@ const Filter = {
 // Warcraft II JS: WebXR (VR headsets and AR passthrough). The whole screen (menus, briefings, the game and its panel)
 // floats in front of you; either controller's ray is the mouse pointer (trigger = left button, grip = right button).
 'use strict';
+// small quaternion helpers ([x, y, z, w])
+const Q = {
+  mul: (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]],
+  inv: q => [-q[0], -q[1], -q[2], q[3]],
+  rot: (q, v) => { const p = Q.mul(Q.mul(q, [v[0], v[1], v[2], 0]), Q.inv(q)); return [p[0], p[1], p[2]]; },
+  of: o => [o.x, o.y, o.z, o.w], pt: p => [p.x, p.y, p.z],
+};
 const XR = {
   supported: false, ar: false, vr: false, active: false, session: null, passthrough: false, canPassthrough: false, prev: {}, hand: 'right',
   async check() {
@@ -3524,12 +3531,12 @@ const XR = {
         const glb = new XRWebGLBinding(s, gl);
         const proj = glb.createProjectionLayer({ textureType: 'texture', depthFormat: gl.DEPTH_COMPONENT24, scaleFactor: scale });
         const quad = glb.createQuadLayer({ space: this.ref, viewPixelWidth: UI.cv.width, viewPixelHeight: UI.cv.height, layout: 'mono', width: this.W, height: this.H,
-          transform: new XRRigidTransform({ x: this.pos[0], y: this.pos[1], z: this.pos[2] }) });
+          transform: new XRRigidTransform({ x: this.pos[0], y: this.pos[1], z: this.pos[2] }, { x: this.rot[0], y: this.rot[1], z: this.rot[2], w: this.rot[3] }) });
         s.updateRenderState({ layers: [proj, quad] }); this.glb = glb; this.proj = proj; this.quad = quad; this.fb = gl.createFramebuffer();
       } catch (e) { console.warn('XR layers', e); this.glb = null; }
     }
     if (!this.glb) s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl, { framebufferScaleFactor: scale, antialias: true }) });
-    s.addEventListener('end', () => { this.inVR = null; this.active = false; this.session = null; UI.virtualCursor = false; UI.fit(); });
+    s.addEventListener('end', () => { this.inVR = null; this.placed = false; this.grab = null; this.active = false; this.session = null; UI.virtualCursor = false; UI.fit(); });
     s.addEventListener('selectstart', e => { this.hand = e.inputSource.handedness; if (this.hit) UI.down(this.hit[0], this.hit[1], 0); });
     s.addEventListener('selectend', e => { if (this.hit) UI.up(this.hit[0], this.hit[1], 0); });
     s.addEventListener('squeezestart', e => { this.hand = e.inputSource.handedness; if (this.hit) { UI.down(this.hit[0], this.hit[1], 2); UI.up(this.hit[0], this.hit[1], 2); } });
@@ -3564,8 +3571,32 @@ const XR = {
   size() { return this.SIZES[UI.opts.vrSize] ? UI.opts.vrSize : 'medium'; },
   nextSize() { const k = Object.keys(this.SIZES), i = k.indexOf(this.size()); UI.opts.vrSize = k[(i + 1) % k.length]; UI.save(); this.applySize(); },
   applySize() {
-    const [, w, d] = this.SIZES[this.size()]; this.W = w; this.H = this.W * UI.H / UI.W; this.pos = [0, 1.5, -d];
-    if (this.quad) { try { this.quad.width = this.W; this.quad.height = this.H; this.quad.transform = new XRRigidTransform({ x: this.pos[0], y: this.pos[1], z: this.pos[2] }); } catch (e) {} }
+    const [, w, d] = this.SIZES[this.size()]; this.W = w; this.H = this.W * UI.H / UI.W;
+    if (!this.placed) { this.pos = [0, 1.5, -d]; this.rot = [0, 0, 0, 1]; }
+    this.syncQuad();
+  },
+  syncQuad() {
+    if (!this.quad) return;
+    try { this.quad.width = this.W; this.quad.height = this.H; this.quad.transform = new XRRigidTransform({ x: this.pos[0], y: this.pos[1], z: this.pos[2] }, { x: this.rot[0], y: this.rot[1], z: this.rot[2], w: this.rot[3] }); } catch (e) {}
+  },
+  // put the screen straight in front of where you are looking (handy lying down)
+  center(f) {
+    const vp = f.getViewerPose(this.ref); if (!vp) return; const T = vp.transform, hq = Q.of(T.orientation), hp = Q.pt(T.position), d = this.SIZES[this.size()][2];
+    const fw = Q.rot(hq, [0, 0, -d]); this.pos = [hp[0] + fw[0], hp[1] + fw[1], hp[2] + fw[2]]; this.rot = hq; this.placed = true; this.syncQuad();
+  },
+  // hold B or Y: the screen moves and turns with that controller, like holding a picture; its stick pushes / pulls (up / down) and resizes (left / right)
+  grabStart(src, f) {
+    const sp = src.gripSpace || src.targetRaySpace, pose = sp && f.getPose(sp, this.ref); if (!pose) return;
+    const cq = Q.of(pose.transform.orientation), cp = Q.pt(pose.transform.position), iq = Q.inv(cq);
+    this.grab = { src, relQ: Q.mul(iq, this.rot), relP: Q.rot(iq, [this.pos[0] - cp[0], this.pos[1] - cp[1], this.pos[2] - cp[2]]) }; this.placed = true;
+  },
+  grabMove(f, dt) {
+    const G = this.grab, sp = G.src.gripSpace || G.src.targetRaySpace, pose = sp && f.getPose(sp, this.ref); if (!pose) return;
+    const g = G.src.gamepad, ax = g ? g.axes[2] || 0 : 0, ay = g ? g.axes[3] || 0 : 0, k = dt / 1000;
+    if (Math.abs(ay) > 0.2) { const L = Math.hypot(...G.relP), nl = Math.max(0.4, Math.min(8, L * (1 - ay * 1.2 * k))); G.relP = G.relP.map(v => v * nl / (L || 1)); }
+    if (Math.abs(ax) > 0.2) { this.W = Math.max(0.5, Math.min(8, this.W * (1 + ax * 1.2 * k))); this.H = this.W * UI.H / UI.W; }
+    const cq = Q.of(pose.transform.orientation), cp = Q.pt(pose.transform.position), o = Q.rot(cq, G.relP);
+    this.rot = Q.mul(cq, G.relQ); this.pos = [cp[0] + o[0], cp[1] + o[1], cp[2] + o[2]]; this.syncQuad();
   },
   // while in VR the game canvas has a fixed size and shape (16:10) whatever the browser window does
   sizeCanvas() {
@@ -3585,9 +3616,11 @@ const XR = {
     for (const src of this.session.inputSources) {
       if (!src.targetRaySpace) continue; const pose = f.getPose(src.targetRaySpace, this.ref); if (!pose) continue;
       const m = pose.transform.matrix, o = [m[12], m[13], m[14]], d = [-m[8], -m[9], -m[10]];
-      if (Math.abs(d[2]) < 1e-4) continue; const t = (this.pos[2] - o[2]) / d[2]; if (t <= 0) continue;
-      const hx = o[0] + d[0] * t, hy = o[1] + d[1] * t, u = (hx - this.pos[0]) / this.W + 0.5, v = 0.5 - (hy - this.pos[1]) / this.H;
-      const hit = { src, o, p: [hx, hy, this.pos[2]], uv: [u, v] };
+      // into the screen's own frame: the screen is the plane z = 0 there, facing +z
+      const iq = Q.inv(this.rot), lo = Q.rot(iq, [o[0] - this.pos[0], o[1] - this.pos[1], o[2] - this.pos[2]]), ld = Q.rot(iq, d);
+      if (Math.abs(ld[2]) < 1e-4) continue; const t = -lo[2] / ld[2]; if (t <= 0) continue;
+      const hx = lo[0] + ld[0] * t, hy = lo[1] + ld[1] * t, u = hx / this.W + 0.5, v = 0.5 - hy / this.H;
+      const hit = { src, o, p: [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t], uv: [u, v] };
       if (!best || src.handedness === this.hand) best = hit;
     }
     return best;
@@ -3596,12 +3629,16 @@ const XR = {
     for (const src of this.session.inputSources) {
       const g = src.gamepad; if (!g) continue;
       const b = i => !!(g.buttons[i] && g.buttons[i].pressed), pv = this.prev[src.handedness] || [], edge = i => b(i) && !pv[i];
-      const ax = g.axes[2] || 0, ay = g.axes[3] || 0;
+      const ax = g.axes[2] || 0, ay = g.axes[3] || 0, grabbing = this.grab && this.grab.src === src;
+      const h = src.handedness; this.bDown = this.bDown || {};
+      if (b(5) && !pv[5]) this.bDown[h] = performance.now();
+      if (b(5) && this.bDown[h] && !this.grab && performance.now() - this.bDown[h] > 300) { this.grabStart(src, f); this.bDown[h] = 0; UI.msg('Moving the screen: stick up / down = farther / closer, left / right = smaller / bigger', 4000); }
+      if (!b(5) && pv[5]) { if (grabbing) this.grab = null; else if (this.bDown[h] && UI.screen && UI.screen.game) UI.screen.togglePause(); this.bDown[h] = 0; }
+      if (grabbing) { this.prev[h] = g.buttons.map(x => x.pressed); continue; }
       if ((Math.abs(ax) > 0.25 || Math.abs(ay) > 0.25) && UI.screen && UI.screen.padScroll) UI.screen.padScroll(ax * 16, ay * 16);
       else if (UI.screen && !UI.screen.game && Math.abs(ay) > 0.6 && !this.navT) { const h = UI.findHit(UI.ptr.x, UI.ptr.y, 'wheel'); if (h) h.wheel(ay); this.navT = 12; }
       if (this.navT) this.navT--;
       if (edge(4)) { if (UI.screen && UI.screen.game) UI.screen.openMenu(); else if (UI.screen && UI.screen.back) UI.screen.back(); }
-      if (edge(5) && UI.screen && UI.screen.game) UI.screen.togglePause();
       if (edge(3)) { if (src.handedness === 'right') this.togglePassthrough(); else if (UI.screen && UI.screen.idleWorker) UI.screen.idleWorker(); }
       this.prev[src.handedness] = g.buttons.map(x => x.pressed);
     }
@@ -3611,7 +3648,10 @@ const XR = {
     const r = this.ray(f); this.hit = null;
     if (r && r.uv[0] >= 0 && r.uv[0] <= 1 && r.uv[1] >= 0 && r.uv[1] <= 1) { this.hit = [r.uv[0] * UI.W, r.uv[1] * UI.H]; UI.move(this.hit[0], this.hit[1]); } else UI.ptr.inside = false;
     this.poll(f);
-    const dt = Math.min(100, t - (this.last || t)); this.last = t; UI.render(dt);
+    const dt = Math.min(100, t - (this.last || t)); this.last = t;
+    if (this.grab) this.grabMove(f, dt);
+    if (this.wantCenter) { this.wantCenter = false; this.center(f); }
+    UI.render(dt);
     // vector-font text lives on its own canvas: copy it into the picture the headset shows
     if (UI.vfont && UI.vfont()) { const tl = document.getElementById('txt'); if (tl && tl.width) { const c = UI.cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(tl, 0, 0, UI.cv.width, UI.cv.height); } }
     const gl = this.gl, pose = f.getViewerPose(this.ref); if (!pose) return;
@@ -3648,7 +3688,8 @@ const XR = {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.enableVertexAttribArray(pl); gl.enableVertexAttribArray(ul);
       gl.vertexAttribPointer(pl, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(ul, 2, gl.FLOAT, false, 20, 12);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'P'), false, Pm); gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'V'), false, Vm);
-      const [px, py, pz] = this.pos; gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'M'), false, [this.W / 2, 0, 0, 0, 0, this.H / 2, 0, 0, 0, 0, 1, 0, px, py, pz, 1]);
+      const [px, py, pz] = this.pos, X = Q.rot(this.rot, [this.W / 2, 0, 0]), Y = Q.rot(this.rot, [0, this.H / 2, 0]), Z = Q.rot(this.rot, [0, 0, 1]);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'M'), false, [...X, 0, ...Y, 0, ...Z, 0, px, py, pz, 1]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(pl); gl.disableVertexAttribArray(ul);
     }
     if (r) { gl.useProgram(this.lp); const ll = gl.getAttribLocation(this.lp, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, this.lbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...r.o, ...r.p]), gl.DYNAMIC_DRAW);
@@ -4099,6 +4140,11 @@ const HELP = [
     ['Left click', 'Select a unit or press a button'], ['Drag', 'Select units in a box'], ['Right click', 'Move, attack or gather'],
     ['Shift + right click', 'Queue the order after the current one'], ['Shift + click', 'Add to or remove from the selection'], ['Double click', 'Select all units of that type on screen'],
     ['Long press', 'Right click (touch screens)'], ['Pinch / wheel', 'Zoom'], ['Minimap', 'Click to look there; right click to send units'],
+  ]],
+  ['VR and AR', [
+    ['Trigger', 'Click (point the controller ray)'], ['Grip', 'Right click (commands)'], ['Stick', 'Scroll the map'], ['A / X', 'Game menu'],
+    ['B / Y (press)', 'Pause'], ['B / Y (hold)', 'Grab the screen: move and tilt it with your hand'], ['Stick while holding', 'Up / down: farther / closer; left / right: bigger / smaller'],
+    ['Center button', 'Put the screen in front of where you look'], ['Right stick click', 'VR view / AR view'],
   ]],
   ['Replays', [
     ['Space', 'Pause / play'], ['+  and  -', 'Replay speed (half to 16 times)'], ['V', 'All players or one player\'s view'], ['F', 'Fog of war on / off'], ['F10', 'Restart or leave the replay'],
