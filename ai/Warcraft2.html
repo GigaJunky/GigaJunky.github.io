@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.34', W2_BUILT = '2026-12-07';
+const W2_VERSION = '1.0.35', W2_BUILT = '2026-12-07';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -4861,7 +4861,68 @@ function gameHash(g) {
 
 // ======================= screens: multiplayer menu and lobby =======================
 // a small HTML dialog for text (names, codes); everything else is drawn on the canvas
+// in VR / AR the page can't be seen, so the same dialog is drawn on the game screen with its own keyboard; the headset's
+// keyboard and a real keyboard work too (through a hidden text box)
+class TextEntryScreen {
+  constructor(title, value, o, ok) { this.overlay = true; this.title = title; this.val = value || ''; this.o = o; this.ok = ok; this.shift = !!o.upper; this.copied = false;
+    const inp = this.inp = document.createElement('input'); Object.assign(inp.style, { position: 'fixed', left: '-10000px', top: '0', width: '200px' });
+    inp.autocapitalize = 'off'; inp.autocomplete = 'off';
+    inp.addEventListener('input', () => { if (inp.value) { this.val += inp.value; inp.value = ''; } });
+    inp.addEventListener('keydown', e => { e.stopPropagation(); if (this.key(e)) e.preventDefault(); });
+    document.body.appendChild(inp); setTimeout(() => { try { inp.focus(); } catch (e) {} }, 30);
+  }
+  done(v) { this.inp.remove(); if (UI.screen === this) UI.pop(); this.ok(v); }
+  back() { this.done(null); }
+  submit() { this.done(this.o.noInput ? true : this.val.trim()); }
+  type(ch) { if (!this.o.noInput) this.val += ch; }
+  key(e) {
+    if (e.key === 'Enter' && !(e.shiftKey && this.o.area)) { this.submit(); return true; }
+    if (e.key === 'Escape') { this.back(); return true; }
+    if (e.key === 'Backspace') { this.val = this.val.slice(0, -1); return true; }
+    if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && e.target !== this.inp) { this.type(e.key); return true; }
+    if ((e.key === 'v' || e.key === 'V') && (e.ctrlKey || e.metaKey) && e.target !== this.inp) { this.paste(); return true; }
+    return false;   // letters typed into the hidden text box arrive through its input event
+  }
+  async paste() { try { const t = await navigator.clipboard.readText(); if (t) this.type(t.trim()); } catch (e) { UI.msg('Pasting is not allowed here'); } }
+  draw(ctx) {
+    const [ox, oy] = UI.frame640(), x = ox + 16, y = oy + 16, w = 608, h = 448;
+    ctx.fillStyle = 'rgba(12,10,8,0.96)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    let ty = y + 12; for (const l of UI.wrap(this.title, 'game', w - 32).slice(0, 4)) { UI.text(l, x + 16, ty, 'game', 'yellow'); ty += 16; }
+    if (this.o.show) {   // a code to send: the start of it, and a Copy button
+      const lines = UI.wrap(this.o.show.length > 160 ? this.o.show.slice(0, 157) + '...' : this.o.show, 'small', w - 140); ty += 4;
+      for (const l of lines.slice(0, 3)) { UI.text(l, x + 16, ty, 'small', 'white'); ty += 10; }
+      UI.button(x + w - 116, ty - 30, this.copied ? 'Copied' : 'Copy', () => { navigator.clipboard && navigator.clipboard.writeText(this.o.show).then(() => { this.copied = true; }, () => UI.msg('Copying is not allowed here')); }, { size: 'small' });
+      ty += 6;
+    }
+    if (!this.o.noInput) {   // the text box, with a blinking caret; long text shows its end
+      ty += 4; ctx.fillStyle = '#000'; ctx.fillRect(x + 16, ty, w - 32, 24); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 1; ctx.strokeRect(x + 16.5, ty + 0.5, w - 33, 23);
+      let t = this.val; while (t.length && UI.textW(t, 'game') > w - 56) t = t.slice(1);
+      const caret = (performance.now() / 500 | 0) % 2 ? '_' : ' ';
+      UI.text(t || '', x + 24, ty + 6, 'game', 'white'); UI.text(caret, x + 24 + UI.textW(t, 'game'), ty + 6, 'game', 'white');
+      if (!t && this.o.placeholder) UI.text(this.o.placeholder, x + 34, ty + 6, 'game', 'grey');
+      ty += 32;
+      // the keyboard
+      const rows = this.shift ? ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM-_.'] : ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm-_.'];
+      const kw = 48, kh = 30, gap = 6;
+      rows.forEach((r, ri) => { const rx = x + (w - (r.length * (kw + gap) - gap)) / 2;
+        [...r].forEach((ch, i) => this.keyBtn(ctx, rx + i * (kw + gap), ty + ri * (kh + gap), kw, kh, ch, () => this.type(ch))); });
+      ty += 4 * (kh + gap);
+      const sp = [['Shift', 80, () => { this.shift = !this.shift; }, this.shift], ['Space', 160, () => this.type(' ')], ['Back', 80, () => { this.val = this.val.slice(0, -1); }], ['Paste', 80, () => this.paste()], ['Clear', 80, () => { this.val = ''; }]];
+      let sx = x + (w - (sp.reduce((a, b) => a + b[1] + gap, 0) - gap)) / 2;
+      for (const [l, bw, fn, on] of sp) { this.keyBtn(ctx, sx, ty, bw, kh, l, fn, on); sx += bw + gap; }
+    }
+    UI.button(x + w - 16 - 106 * 2 - 8, y + h - 34, this.o.okText || 'OK', () => this.submit(), { size: 'small' });
+    UI.button(x + w - 16 - 106, y + h - 34, 'Cancel', () => this.back(), { size: 'small' });
+  }
+  keyBtn(ctx, x, y, w, h, label, fn, on) {
+    const id = 'vk' + label + x + '_' + y, hot = UI.hover === id;
+    ctx.fillStyle = on ? 'rgba(120,60,20,0.95)' : hot ? 'rgba(90,40,16,0.95)' : 'rgba(30,26,40,0.95)'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#a08850'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    UI.text(label, x + w / 2, y + h / 2 - 6, 'game', hot ? 'white' : 'yellow', 'center'); UI.hit(x, y, w, h, fn, { id, nav: false });
+  }
+}
 function askText(title, value = '', o = {}) {
+  if (typeof XR !== 'undefined' && XR.active) return new Promise(ok => UI.push(new TextEntryScreen(title, value, o, ok)));
   return new Promise(ok => {
     const d = document.createElement('div'); d.className = 'w2dlg';
     d.innerHTML = `<div class="box"><div class="t"></div>${o.show ? '<textarea class="show" readonly></textarea><button class="copy">Copy</button>' : ''}${o.noInput ? '' : (o.area ? '<textarea class="in"></textarea>' : '<input class="in">')}<div class="row"><button class="ok">${o.okText || 'OK'}</button><button class="no">Cancel</button></div></div>`;
@@ -4883,7 +4944,7 @@ const MPMenu = {
     UI.text('Multiplayer', ox + 320, oy + 104 + 36 + 8, 'large', 'yellow', 'center');
     if (this.busy) { UI.text(this.busy, ox + 320, y + 8, 'large', 'white', 'center'); UI.button(x, y + 200, '~!Cancel', () => { this.busy = null; Net.reset(); }, { key: 'escape' }); return; }
     UI.button(x, y, '~!Host game (room code)', () => this.run(async () => { await Net.host('room'); UI.set(new LobbyScreen()); }, 'Opening a room…'), { key: 'h' }); y += 36;
-    UI.button(x, y, '~!Join game (room code)', async () => { const c = await askText('Room code from the host:', '', { placeholder: 'e.g. K7Q2M' }); if (c) this.run(async () => { await Net.joinRoom(c); UI.set(new LobbyScreen()); }, 'Joining…'); }, { key: 'j' }); y += 36;
+    UI.button(x, y, '~!Join game (room code)', async () => { const c = await askText('Room code from the host:', '', { placeholder: 'e.g. K7Q2M', upper: true }); if (c) this.run(async () => { await Net.joinRoom(c); UI.set(new LobbyScreen()); }, 'Joining…'); }, { key: 'j' }); y += 36;
     UI.button(x, y, 'Host with ~!invite codes', () => this.run(async () => { await Net.host('invite'); UI.set(new LobbyScreen()); }), { key: 'i' }); y += 36;
     UI.button(x, y, 'Join with invite ~!code', async () => { const c = await askText('Paste the invite code the host sent you:', '', { area: true }); if (!c) return; this.run(async () => { const ans = await Net.answerInvite(c); UI.set(new LobbyScreen()); await askText('Send this answer code back to the host. You join as soon as they paste it.', '', { show: ans, noInput: true, okText: 'Done' }); }, 'Connecting…'); }, { key: 'c' }); y += 36;
     UI.button(x, y, `Your ~!name: ${Net.name()}`, async () => { const n = await askText('Your name:', Net.name()); if (n) { UI.opts.playerName = n.slice(0, 20); UI.save(); } }, { key: 'n' }); y += 36;
