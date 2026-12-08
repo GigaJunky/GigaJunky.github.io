@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.25', W2_BUILT = '2026-12-07';
+const W2_VERSION = '1.0.26', W2_BUILT = '2026-12-07';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3040,6 +3040,7 @@ const UI = {
     this.K = Number.isInteger(T) || T < 1 ? 0 : Math.ceil(T);
     if (this.K) { this.off = this.off || document.createElement('canvas'); this.off.width = this.W * this.K; this.off.height = this.H * this.K; this.ctx = this.off.getContext('2d'); }
     else this.ctx = this.cv.getContext('2d');
+    if (this.vz.z !== 1) this.setZoom(this.vz.z, this.vz.x, this.vz.y);
     if (this.screen && this.screen.resize) this.screen.resize();
   },
   // ---------- bitmap fonts (Stratagus CFont: a grid of glyphs from ' ', palette indices 0..6 recoloured per font colour) ----------
@@ -3220,6 +3221,18 @@ const UI = {
     c.fillStyle = 'rgba(255,240,150,0.9)'; c.fillRect(px / 2 - 1.5 * dpr, px / 2 - 1.5 * dpr, 3 * dpr, 3 * dpr);   // where the finger points
   },
   closeLoupe() { this.loupe = null; const lc = $('loupe'); if (lc) lc.style.display = 'none'; },
+  // pinch to zoom the whole screen (touch screens): the picture, text and filter layers are scaled together with CSS,
+  // and toLogical() reads the scaled rectangle, so touches still land on the right buttons
+  vz: { z: 1, x: 0, y: 0 },
+  setZoom(z, x, y) {
+    const w = innerWidth, h = innerHeight; z = Math.max(1, Math.min(5, z));
+    if (z < 1.03) { z = 1; x = 0; y = 0; }
+    x = Math.min(0, Math.max(w - w * z, x)); y = Math.min(0, Math.max(h - h * z, y));
+    this.vz = { z, x, y };
+    const tf = z === 1 ? '' : `translate(${x}px,${y}px) scale(${z})`;
+    for (const el of [this.cv, document.getElementById('txt'), document.getElementById('crt')]) if (el) { el.style.transformOrigin = '0 0'; el.style.transform = tf; }
+  },
+  unzoom() { this.setZoom(1, 0, 0); },
   // quick buttons in the top-right corner (touch screens and VR/AR): full screen, AR/VR view, leave VR
   quickW: 0,
   quickBar(ctx) {
@@ -3229,6 +3242,7 @@ const UI = {
     const items = [];
     if (xr) { items.push(['Center', () => { XR.wantCenter = true; }]); items.push([`Size: ${XR.SIZES[XR.size()][0]}`, () => XR.nextSize()]); if (XR.canPassthrough) items.push([XR.passthrough ? 'VR view' : 'AR view', () => XR.togglePassthrough()]); items.push(['Leave', () => XR.stop()]); }
     else {
+      if (this.vz.z > 1) items.push([`Zoom ${this.vz.z.toFixed(1)}x: reset`, () => this.unzoom(), true]);
       if (this.screen === Game && Game.g && touch) items.push([Game.selMode ? 'Box select: on' : 'Box select', () => Game.toggleSelMode(), Game.selMode]);
       if (typeof XR !== 'undefined' && XR.supported) items.push([XR.ar ? 'AR' : 'VR', () => XR.start()]);
       if (document.fullscreenEnabled || document.documentElement.requestFullscreen) items.push([document.fullscreenElement ? 'Window' : 'Full screen', () => toggleFullscreen()]);
@@ -3332,8 +3346,14 @@ const UI = {
       if (e.pointerType === 'mouse' && this.opts.grabMouse && this.screen === Game && !locked() && cv.requestPointerLock) { const [lx, ly] = this.toLogical(e.clientX, e.clientY); this.ptr.x = lx; this.ptr.y = ly; try { cv.requestPointerLock(); } catch (er) {} }
       const [x, y] = locked() ? [this.ptr.x, this.ptr.y] : this.toLogical(e.clientX, e.clientY); this.ptr.type = e.pointerType; this.virtualCursor = false;
       if (e.pointerType === 'touch') {
-        touches.set(e.pointerId, { x, y, sx: x, sy: y, t: performance.now() });
-        if (touches.size === 2) { this.closeLoupe(); const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; clearTimeout(longT); if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); return; }
+        touches.set(e.pointerId, { x, y, sx: x, sy: y, t: performance.now(), px: e.clientX, py: e.clientY });
+        if (touches.size === 2) { this.closeLoupe(); const [a, b] = [...touches.values()]; a.pinched = b.pinched = true; this.ptr.down = false; this.pressed = null;
+          pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, pd: Math.hypot(a.px - b.px, a.py - b.py), pcx: (a.px + b.px) / 2, pcy: (a.py + b.py) / 2, t: performance.now(), moved: 0 };
+          // two fingers on the battlefield zoom the map; anywhere else (menus, panels, minimap) they zoom the whole screen
+          const onMap = this.screen === Game && Game.g && this.screen.pinch && Game.inMap(pinch.cx, pinch.cy);
+          pinch.screen = !onMap && this.opts.pinchZoom !== false;
+          clearTimeout(longT); if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); return; }
+        if (touches.size > 2) return;
         // long press = right click
         const h0 = this.findHit(x, y, null), onMap = this.screen === Game && Game.g && Game.inMap(x, y) && !(h0 && (h0.fn || h0.rfn));
         if (!onMap && !(h0 && h0.drag) && this.opts.loupe !== false) {
@@ -3348,15 +3368,21 @@ const UI = {
       const k = (this.cv.width / this.cv.getBoundingClientRect().width) / this.s;
       const [x, y] = locked() ? [Math.max(0, Math.min(this.W - 1, this.ptr.x + e.movementX * k)), Math.max(0, Math.min(this.H - 1, this.ptr.y + e.movementY * k))] : this.toLogical(e.clientX, e.clientY); this.ptr.type = e.pointerType;
       if (e.pointerType === 'touch') {
-        const t = touches.get(e.pointerId); if (!t) return; t.x = x; t.y = y;
+        const t = touches.get(e.pointerId); if (!t) return; t.x = x; t.y = y; t.px = e.clientX; t.py = e.clientY;
         if (t.loupe) { this.loupe.cx = e.clientX; this.loupe.cy = e.clientY; this.ptr.x = x; this.ptr.y = y; const h = this.findHit(x, y, null); this.hover = h ? h.id : null; return; }
+        if (touches.size >= 2 && pinch && pinch.screen) { const [a, b] = [...touches.values()], pd = Math.hypot(a.px - b.px, a.py - b.py), pcx = (a.px + b.px) / 2, pcy = (a.py + b.py) / 2;
+          const v = this.vz, z = Math.max(1, Math.min(5, v.z * pd / Math.max(1, pinch.pd))), ux = (pinch.pcx - v.x) / v.z, uy = (pinch.pcy - v.y) / v.z;
+          pinch.moved += Math.abs(pd - pinch.pd) + Math.abs(pcx - pinch.pcx) + Math.abs(pcy - pinch.pcy);
+          this.setZoom(z, pcx - ux * z, pcy - uy * z); pinch.pd = pd; pinch.pcx = pcx; pinch.pcy = pcy; return; }
         if (touches.size === 2 && pinch) { const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (this.screen && this.screen.pinch) this.screen.pinch(d / pinch.d, (a.x + b.x) / 2 - pinch.cx, (a.y + b.y) / 2 - pinch.cy, pinch); pinch.d = d; pinch.cx = (a.x + b.x) / 2; pinch.cy = (a.y + b.y) / 2; return; }
+        if (touches.size > 1) return;
       }
       this.move(x, y, e);
     });
     const end = e => {
       const [x, y] = locked() ? [this.ptr.x, this.ptr.y] : this.toLogical(e.clientX, e.clientY);
-      if (e.pointerType === 'touch') { const t = touches.get(e.pointerId); touches.delete(e.pointerId); clearTimeout(longT); if (touches.size < 2) pinch = null;
+      if (e.pointerType === 'touch') { const t = touches.get(e.pointerId); touches.delete(e.pointerId); clearTimeout(longT);
+        if (touches.size < 2 && pinch) { if (pinch.screen && this.vz.z > 1 && pinch.moved < 14 && performance.now() - pinch.t < 350) this.unzoom(); pinch = null; }   // a quick two-finger tap resets the zoom
         if (t && t.loupe) { this.closeLoupe(); this.ptr.down = false; this.pressed = null; const h = this.findHit(x, y, null); if (h && h.fn && !h.disabled) { playClick(); h.fn(); } return; } if (!t || t.long || t.pinched) { this.ptr.down = false; this.pressed = null; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); return; } }
       this.up(x, y, e.button === 2 ? 2 : e.button === 1 ? 1 : 0, e);
       if (e.pointerType === 'touch') this.ptr.inside = false;
@@ -3939,10 +3965,11 @@ const VideoScreen = {
     const cur = sizes.some(c => c[0] === String(o.uiScale || 'auto')) ? String(o.uiScale || 'auto') : String(maxK);
     UI.picker(x, y, w, 'Screen size', sizes, cur, v => { o.uiScale = v; UI.save(); UI.fit(); }); y += 28;
     if (UI.monitor) { UI.text('(the display filter fills the screen; choose Sharp pixels to use these sizes)', x + w / 2, y - 6, 'small', 'white', 'center'); y += 8; }
-    UI.checkbox(x, y, 'Show the intro videos at start-up', o.intro !== false, v => { o.intro = v; UI.save(); }); y += 26;
-    UI.checkbox(x, y, 'Quick buttons in the corner (touch screens, VR)', o.quickBar !== false, v => { o.quickBar = v; UI.save(); }); y += 26;
-    UI.checkbox(x, y, 'Magnifier: touch and hold on buttons (touch screens)', o.loupe !== false, v => { o.loupe = v; UI.save(); }); y += 26;
-    UI.checkbox(x, y, 'Show screen and touch info (for problems)', !!o.diag, v => { o.diag = v; UI.save(); }); y += 26;
+    UI.checkbox(x, y, 'Show the intro videos at start-up', o.intro !== false, v => { o.intro = v; UI.save(); }); y += 22;
+    UI.checkbox(x, y, 'Quick buttons in the corner (touch screens, VR)', o.quickBar !== false, v => { o.quickBar = v; UI.save(); }); y += 22;
+    UI.checkbox(x, y, 'Magnifier: touch and hold on buttons (touch screens)', o.loupe !== false, v => { o.loupe = v; UI.save(); }); y += 22;
+    UI.checkbox(x, y, 'Pinch to zoom the screen (two-finger tap resets)', o.pinchZoom !== false, v => { o.pinchZoom = v; if (!v) UI.unzoom(); UI.save(); }); y += 22;
+    UI.checkbox(x, y, 'Show screen and touch info (for problems)', !!o.diag, v => { o.diag = v; UI.save(); }); y += 22;
     if (XR.supported) {
       UI.picker(x, y, w, 'VR screen', [['layer', 'Sharp (headset layer)'], ['3d', 'Standard']], o.vrLayer === false ? '3d' : 'layer', v => { o.vrLayer = v === 'layer'; UI.save(); UI.msg('Used the next time you enter VR'); }); y += 26;
       UI.picker(x, y, w, 'VR screen size', Object.entries(XR.SIZES).map(([k, v]) => [k, v[0]]), XR.size(), v => { o.vrSize = v; UI.save(); XR.applySize(); }); y += 26;
