@@ -45,7 +45,7 @@
 <div id="viewerpage">
 <header><h1>WARCRAFT II <span>JS · map viewer</span><button class="tool" id="backmenu" style="display:none">◀ Main menu</button></h1><div class="sub">A JavaScript port that runs from your own Wargus-extracted Warcraft II data</div></header>
 <div id="intro">
-  <p>Select your <code>data_Wargus.zip</code> (Warcraft II + Beyond the Dark Portal, made from your own disc with the <a href="Warcraft2-Converter.html" style="color:var(--acc)">disc converter</a> or extracted with Wargus's wartool). It's read in your browser and remembered here; nothing is uploaded and no game data is included in this page. The Wargus scripts inside it are converted from Lua to JavaScript as they load.</p>
+  <p>Select your <code>data_Wargus.zip</code> (Warcraft II + Beyond the Dark Portal, extracted with Wargus's wartool). It's read in your browser and remembered here; nothing is uploaded and no game data is included in this page. The Wargus scripts inside it are converted from Lua to JavaScript as they load.</p>
   <label class="btn">Choose data_Wargus.zip…<input id="zip" type="file" accept=".zip"></label>
   <div id="status"></div>
 </div>
@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.19', W2_BUILT = '2026-12-07';
+const W2_VERSION = '1.0.25', W2_BUILT = '2026-12-07';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3192,10 +3192,34 @@ const UI = {
     const tl = $('txt'), vf = this.vfont();
     if (vf) { this.drawText(tl); } else if (tl.style.display !== 'none') tl.style.display = 'none';
     if (!vf) this.drawCursor(ctx);
+    if (this.loupe) this.drawLoupe(glf ? this.low : this.K ? this.off : this.cv, vf ? tl : null);
     if (glf) { Filter.present(this.low); return; }
     if (this.K) { const m = this.cv.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.imageSmoothingEnabled = true; m.imageSmoothingQuality = 'high'; m.drawImage(this.off, 0, 0, this.W * this.K, this.H * this.K, 0, 0, this.W * this.s, this.H * this.s); }
     if (typeof Filter !== 'undefined') Filter.present(this.cv);
   },
+  leaveMode() { return this.opts.onLeave || (this.opts.pauseOnLeave === false ? 'run' : 'pause'); },
+  // silence music and sound while the window is not active
+  muteAll(on) {
+    this.muted = on;
+    try { if (V.ac) on ? V.ac.suspend() : V.ac.resume(); } catch (e) {}
+    if (Music.el) { if (on) Music.el.pause(); else Music.el.play().catch(() => {}); }
+  },
+  // the magnifier: a round, enlarged view of what is under the finger, floating above it
+  drawLoupe(pic, text) {
+    let lc = $('loupe');
+    if (!lc) { lc = document.createElement('canvas'); lc.id = 'loupe'; Object.assign(lc.style, { position: 'fixed', zIndex: 40, pointerEvents: 'none', borderRadius: '50%', boxShadow: '0 4px 18px rgba(0,0,0,0.7)' }); document.body.appendChild(lc); }
+    const L = Math.round(Math.min(170, Math.min(innerWidth, innerHeight) * 0.42)), dpr = devicePixelRatio || 1, px = Math.round(L * dpr);
+    if (lc.width !== px) { lc.width = lc.height = px; lc.style.width = lc.style.height = L + 'px'; }
+    const { cx, cy } = this.loupe; let top = cy - L * 1.05 - 20; if (top < 4) top = Math.min(innerHeight - L - 4, cy + 40);
+    lc.style.left = Math.max(4, Math.min(innerWidth - L - 4, cx - L / 2)) + 'px'; lc.style.top = top + 'px'; lc.style.display = 'block';
+    const r = this.cv.getBoundingClientRect(), cssPerLogical = r.width / this.W, region = L / 2.5 / cssPerLogical;   // logical pixels shown: 2.5 times larger
+    const c = lc.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, px, px); c.save(); c.beginPath(); c.arc(px / 2, px / 2, px / 2 - 1, 0, Math.PI * 2); c.clip();
+    c.fillStyle = '#000'; c.fillRect(0, 0, px, px); c.imageSmoothingEnabled = false;
+    for (const src of [pic, text]) { if (!src) continue; const k = src.width / this.W; c.drawImage(src, (this.ptr.x - region / 2) * k, (this.ptr.y - region / 2) * k, region * k, region * k, 0, 0, px, px); }
+    c.restore(); c.strokeStyle = '#c9a24a'; c.lineWidth = 3 * dpr; c.beginPath(); c.arc(px / 2, px / 2, px / 2 - 1.5 * dpr, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = 'rgba(255,240,150,0.9)'; c.fillRect(px / 2 - 1.5 * dpr, px / 2 - 1.5 * dpr, 3 * dpr, 3 * dpr);   // where the finger points
+  },
+  closeLoupe() { this.loupe = null; const lc = $('loupe'); if (lc) lc.style.display = 'none'; },
   // quick buttons in the top-right corner (touch screens and VR/AR): full screen, AR/VR view, leave VR
   quickW: 0,
   quickBar(ctx) {
@@ -3205,12 +3229,13 @@ const UI = {
     const items = [];
     if (xr) { items.push(['Center', () => { XR.wantCenter = true; }]); items.push([`Size: ${XR.SIZES[XR.size()][0]}`, () => XR.nextSize()]); if (XR.canPassthrough) items.push([XR.passthrough ? 'VR view' : 'AR view', () => XR.togglePassthrough()]); items.push(['Leave', () => XR.stop()]); }
     else {
+      if (this.screen === Game && Game.g && touch) items.push([Game.selMode ? 'Box select: on' : 'Box select', () => Game.toggleSelMode(), Game.selMode]);
       if (typeof XR !== 'undefined' && XR.supported) items.push([XR.ar ? 'AR' : 'VR', () => XR.start()]);
       if (document.fullscreenEnabled || document.documentElement.requestFullscreen) items.push([document.fullscreenElement ? 'Window' : 'Full screen', () => toggleFullscreen()]);
     }
     let x = this.W - 2; const y = 1, h = 16;
     for (let i = items.length - 1; i >= 0; i--) {
-      const [label, fn] = items[i], w = this.textW(label, 'small') + 12; x -= w; const id = 'qb' + i, hot = this.hover === id;
+      const [label, fn, on] = items[i], w = this.textW(label, 'small') + 12; x -= w; const id = 'qb' + i, hot = this.hover === id || on;
       ctx.fillStyle = hot ? 'rgba(90,40,16,0.95)' : 'rgba(20,16,10,0.85)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
       this.text(label, x + w / 2, y + 4, 'small', hot ? 'white' : 'yellow', 'center'); this.hit(x, y, w, h, fn, { id, nav: false }); x -= 3;
     }
@@ -3308,9 +3333,14 @@ const UI = {
       const [x, y] = locked() ? [this.ptr.x, this.ptr.y] : this.toLogical(e.clientX, e.clientY); this.ptr.type = e.pointerType; this.virtualCursor = false;
       if (e.pointerType === 'touch') {
         touches.set(e.pointerId, { x, y, sx: x, sy: y, t: performance.now() });
-        if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; clearTimeout(longT); if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); return; }
+        if (touches.size === 2) { this.closeLoupe(); const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; clearTimeout(longT); if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); return; }
         // long press = right click
-        clearTimeout(longT); longT = setTimeout(() => { const t = touches.get(e.pointerId); if (t && Math.hypot(t.x - t.sx, t.y - t.sy) < 10 && touches.size === 1) { t.long = true; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); this.down(t.x, t.y, 2, e); this.up(t.x, t.y, 2, e); if (navigator.vibrate) navigator.vibrate(25); } }, 450);
+        const h0 = this.findHit(x, y, null), onMap = this.screen === Game && Game.g && Game.inMap(x, y) && !(h0 && (h0.fn || h0.rfn));
+        if (!onMap && !(h0 && h0.drag) && this.opts.loupe !== false) {
+          // touch and hold on menus and panels: a magnifier above the finger; slide to a button and lift to press it
+          clearTimeout(longT); longT = setTimeout(() => { const t = touches.get(e.pointerId); if (t && Math.hypot(t.x - t.sx, t.y - t.sy) < 10 && touches.size === 1) { t.loupe = true; this.loupe = { cx: e.clientX, cy: e.clientY }; this.pressed = null; if (navigator.vibrate) navigator.vibrate(15); } }, 300);
+        } else
+        clearTimeout(longT), longT = setTimeout(() => { const t = touches.get(e.pointerId); if (t && Math.hypot(t.x - t.sx, t.y - t.sy) < 10 && touches.size === 1) { t.long = true; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); this.down(t.x, t.y, 2, e); this.up(t.x, t.y, 2, e); if (navigator.vibrate) navigator.vibrate(25); } }, 450);
       }
       this.down(x, y, e.button === 2 ? 2 : e.button === 1 ? 1 : 0, e);
     });
@@ -3319,21 +3349,31 @@ const UI = {
       const [x, y] = locked() ? [Math.max(0, Math.min(this.W - 1, this.ptr.x + e.movementX * k)), Math.max(0, Math.min(this.H - 1, this.ptr.y + e.movementY * k))] : this.toLogical(e.clientX, e.clientY); this.ptr.type = e.pointerType;
       if (e.pointerType === 'touch') {
         const t = touches.get(e.pointerId); if (!t) return; t.x = x; t.y = y;
+        if (t.loupe) { this.loupe.cx = e.clientX; this.loupe.cy = e.clientY; this.ptr.x = x; this.ptr.y = y; const h = this.findHit(x, y, null); this.hover = h ? h.id : null; return; }
         if (touches.size === 2 && pinch) { const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (this.screen && this.screen.pinch) this.screen.pinch(d / pinch.d, (a.x + b.x) / 2 - pinch.cx, (a.y + b.y) / 2 - pinch.cy, pinch); pinch.d = d; pinch.cx = (a.x + b.x) / 2; pinch.cy = (a.y + b.y) / 2; return; }
       }
       this.move(x, y, e);
     });
     const end = e => {
       const [x, y] = locked() ? [this.ptr.x, this.ptr.y] : this.toLogical(e.clientX, e.clientY);
-      if (e.pointerType === 'touch') { const t = touches.get(e.pointerId); touches.delete(e.pointerId); clearTimeout(longT); if (touches.size < 2) pinch = null; if (!t || t.long || t.pinched) { this.ptr.down = false; this.pressed = null; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); return; } }
+      if (e.pointerType === 'touch') { const t = touches.get(e.pointerId); touches.delete(e.pointerId); clearTimeout(longT); if (touches.size < 2) pinch = null;
+        if (t && t.loupe) { this.closeLoupe(); this.ptr.down = false; this.pressed = null; const h = this.findHit(x, y, null); if (h && h.fn && !h.disabled) { playClick(); h.fn(); } return; } if (!t || t.long || t.pinched) { this.ptr.down = false; this.pressed = null; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); return; } }
       this.up(x, y, e.button === 2 ? 2 : e.button === 1 ? 1 : 0, e);
       if (e.pointerType === 'touch') this.ptr.inside = false;
     };
-    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', e => { touches.delete(e.pointerId); pinch = null; this.ptr.down = false; this.pressed = null; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); });
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', e => { this.closeLoupe(); touches.delete(e.pointerId); pinch = null; this.ptr.down = false; this.pressed = null; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); });
     cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !locked()) this.ptr.inside = false; });
     // pause on leave: the game pauses when the window loses focus and resumes when it comes back
-    const leave = () => { if (this.screen === Game && Game.g && !Net.game && this.opts.pauseOnLeave !== false && !Game.paused) { Game.paused = true; Game.autoPaused = true; } };
-    const back = () => { if (Game.autoPaused) { Game.autoPaused = false; if (this.screen === Game) Game.paused = false; } };
+    const leave = () => {
+      if (this.screen === Game && Game.g && !Net.game && this.leaveMode() === 'pause' && !Game.paused) { Game.paused = true; Game.autoPaused = true; }
+      if (this.opts.muteOnLeave) this.muteAll(true);
+    };
+    const back = () => { if (Game.autoPaused) { Game.autoPaused = false; if (this.screen === Game) Game.paused = false; } if (this.muted) this.muteAll(false); };
+    // "run in background": browsers stop drawing hidden tabs, so a worker timer keeps the game going (multiplayer has its own)
+    try {
+      const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' }))); let last = performance.now();
+      w.onmessage = () => { const t = performance.now(), dt = Math.min(250, t - last); last = t; if (document.hidden && Game.g && !Net.game && this.leaveMode() === 'background' && this.stack.concat(this.screen).includes(Game)) Game.update(dt); };
+    } catch (e) {}
     addEventListener('blur', leave); addEventListener('focus', back);
     document.addEventListener('visibilitychange', () => document.hidden ? leave() : back());
     addEventListener('pagehide', () => { if (Game.g && !Game.replay) Game.saveReplay(); });   // closing the tab keeps the replay
@@ -3365,7 +3405,7 @@ const Music = {
     if (UI.opts.musicOn === false) { this.stop(); return; }
     if (this.cur === file && this.el && !this.el.paused) return;
     this.stop(); this.cur = file; const d = await V.fs.read(file); if (!d || this.cur !== file) return;
-    const el = new Audio(URL.createObjectURL(new Blob([d], { type: 'audio/ogg' }))); el.loop = loop; el.volume = UI.opts.music; if (onend) el.onended = onend; this.el = el; el.play().catch(() => {});
+    const el = new Audio(URL.createObjectURL(new Blob([d], { type: 'audio/ogg' }))); el.loop = loop; el.volume = UI.opts.music; if (onend) el.onended = onend; this.el = el; el.play().catch(() => {}); if (UI.muted) el.pause();
   },
   stop() { if (this.el) { this.el.pause(); this.el = null; } this.cur = null; },
   volume(v) { if (this.el) this.el.volume = v; },
@@ -3868,7 +3908,7 @@ const PrefsScreen = {
     cb(7, 'Show orders', 'showOrders', true);
     cb(8, 'Mirrored buildings', 'fancyBuildings', false);
     cb(9, 'Show messages', 'showMessages', true);
-    cb(10, 'Pause on leave', 'pauseOnLeave', true);
+    cb(10, 'Mute when not active', 'muteOnLeave', false);
     cb(11, 'Enhanced effects', 'effects', true);
     cb(12, 'Deselect in mines', 'deselectMine', false);
     cb(13, 'Fog of War', 'fog', true);
@@ -3878,6 +3918,9 @@ const PrefsScreen = {
     UI.picker(x + 205, y + 28 + 19, 140, '', [['rectangle', 'rectangle'], ['alpha-rectangle', 'alpha-rect.'], ['circle', 'circle'], ['alpha-circle', 'alpha-circle'], ['corners', 'corners'], ['ellipse', 'ellipse']], o.selStyle || 'corners', v => { o.selStyle = v; UI.save(); });
     UI.text('Fog of War type:', x + 205, y + 28 + 19 * 3, 'game', 'yellow');
     UI.picker(x + 205, y + 28 + 19 * 4, 140, '', [['enhanced', 'enhanced'], ['tiled', 'tiled']], o.fogType || 'enhanced', v => { o.fogType = v; UI.save(); });
+    UI.text('When not active:', x + 205, y + 28 + 19 * 6, 'game', 'yellow');
+    UI.picker(x + 205, y + 28 + 19 * 7, 140, '', [['pause', 'pause game'], ['run', 'keep running'], ['background', 'run in backgr.']], UI.leaveMode(), v => { o.onLeave = v; UI.save(); });
+    UI.text('(multiplayer always keeps running)', x + 205, y + 28 + 19 * 8 + 4, 'small', 'white');
     UI.button(x + 206, y + 352 - 40, '~!OK', () => this.back(), { key: 'o', size: 'small' });
   },
   key(e) { if (e.key === 'Escape') { this.back(); return true; } },
@@ -3898,6 +3941,7 @@ const VideoScreen = {
     if (UI.monitor) { UI.text('(the display filter fills the screen; choose Sharp pixels to use these sizes)', x + w / 2, y - 6, 'small', 'white', 'center'); y += 8; }
     UI.checkbox(x, y, 'Show the intro videos at start-up', o.intro !== false, v => { o.intro = v; UI.save(); }); y += 26;
     UI.checkbox(x, y, 'Quick buttons in the corner (touch screens, VR)', o.quickBar !== false, v => { o.quickBar = v; UI.save(); }); y += 26;
+    UI.checkbox(x, y, 'Magnifier: touch and hold on buttons (touch screens)', o.loupe !== false, v => { o.loupe = v; UI.save(); }); y += 26;
     UI.checkbox(x, y, 'Show screen and touch info (for problems)', !!o.diag, v => { o.diag = v; UI.save(); }); y += 26;
     if (XR.supported) {
       UI.picker(x, y, w, 'VR screen', [['layer', 'Sharp (headset layer)'], ['3d', 'Standard']], o.vrLayer === false ? '3d' : 'layer', v => { o.vrLayer = v === 'layer'; UI.save(); UI.msg('Used the next time you enter VR'); }); y += 26;
@@ -4146,7 +4190,7 @@ const HELP = [
   ['Mouse and touch', [
     ['Left click', 'Select a unit or press a button'], ['Drag', 'Select units in a box'], ['Right click', 'Move, attack or gather'],
     ['Shift + right click', 'Queue the order after the current one'], ['Shift + click', 'Add to or remove from the selection'], ['Double click', 'Select all units of that type on screen'],
-    ['Long press', 'Right click (touch screens)'], ['Pinch / wheel', 'Zoom'], ['Minimap', 'Click to look there; right click to send units'],
+    ['Long press', 'Right click (touch screens)'], ['Touch and hold a button', 'Magnifier: slide to the button you want and lift to press it'], ['Tap / double tap', 'Select a unit / all of its type on screen (touch)'], ['Box select button', 'Touch: drag selects a box, taps add or remove units, two fingers scroll'], ['Pinch / wheel', 'Zoom'], ['Minimap', 'Click to look there; right click to send units'],
   ]],
   ['VR and AR', [
     ['Trigger', 'Click (point the controller ray)'], ['Grip', 'Right click (commands)'], ['Stick', 'Scroll the map'], ['A / X', 'Game menu'],
@@ -5510,6 +5554,7 @@ const Game = {
     const touch = ev && ev.pointerType === 'touch';
     if (btn === 2) { if (this.mode) this.mode = null; else this.rightClick(x, y, ev && ev.shiftKey); return; }
     if (btn === 1) { this.pan = { x, y, cam: { ...this.cam } }; return; }
+    if (touch && this.selMode && !this.mode) { this.box = { x0: x, y0: y, x1: x, y1: y, shift: false, touch: true }; return; }
     if (touch) { this.touch = { x, y, cam: { ...this.cam }, moved: false, t: performance.now() }; return; }
     if (this.mode) { this.targetClick(x, y, ev && ev.shiftKey); return; }
     this.box = { x0: x, y0: y, x1: x, y1: y, shift: ev && ev.shiftKey };
@@ -5533,10 +5578,11 @@ const Game = {
       return;
     }
     if (!this.box) return; const b = this.box; this.box = null;
-    if (Math.abs(b.x1 - b.x0) < 4 && Math.abs(b.y1 - b.y0) < 4) { const now = performance.now(), u = this.unitAt(x, y); this.clickSelect(x, y, b.shift, now - (this.lastClick || 0) < 350 && u && this.sel.length === 1 && this.sel[0] === u); this.lastClick = now; }
+    if (Math.abs(b.x1 - b.x0) < 4 && Math.abs(b.y1 - b.y0) < 4) { const now = performance.now(), u = this.unitAt(x, y); this.clickSelect(x, y, b.shift || b.touch, now - (this.lastClick || 0) < 350 && u && this.sel.length === 1 && this.sel[0] === u); this.lastClick = now; }
     else this.boxSelect(b, b.shift);
   },
   touchCancel() { this.touch = null; this.box = null; },
+  toggleSelMode() { this.selMode = !this.selMode; this.msg(this.selMode ? 'Box select on: drag to select, tap to add or remove; two fingers scroll' : 'Box select off: drag scrolls the map', 4000); },
   pinch(f, dx, dy, p) { const [wx, wy] = this.toWorld(p.cx, p.cy); this.zoom = Math.max(0.5, Math.min(3, this.zoom * f)); this.cam.x = wx - (p.cx - this.mx0) / this.zoom / 32 - dx / 32 / this.zoom; this.cam.y = wy - (p.cy - this.my0) / this.zoom / 32 - dy / 32 / this.zoom; this.clampCam(); this.touch = null; },
   wheel(x, y, d) { if (!this.inMap(x, y)) return; const [wx, wy] = this.toWorld(x, y); this.zoom = Math.max(0.5, Math.min(3, this.zoom * (d < 0 ? 1.12 : 1 / 1.12))); this.cam.x = wx - (x - this.mx0) / this.zoom / 32; this.cam.y = wy - (y - this.my0) / this.zoom / 32; this.clampCam(); },
   padScroll(dx, dy) { const s = 0.02 * (UI.opts.scroll || 1) / this.zoom; this.cam.x += dx * s; this.cam.y += dy * s; this.clampCam(); },
@@ -5673,5 +5719,4 @@ function luaToJS(t) { if (!t || typeof t.get !== 'function') return t; const o =
 function jsToLua(t, o) { for (const k in o) { const key = k.startsWith('#') ? +k.slice(1) : k, v = o[k]; if (v && typeof v === 'object') { let sub = t.get(key); if (!sub || typeof sub.get !== 'function') { sub = new Lua.LuaTable(); t.set(key, sub); } jsToLua(sub, v); } else t.set(key, v); } }
 
 </script>
-<script data-goatcounter="https://gigajunky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
