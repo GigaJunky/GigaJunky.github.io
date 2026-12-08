@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.35', W2_BUILT = '2026-12-07';
+const W2_VERSION = '1.0.37', W2_BUILT = '2026-12-08';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -1378,7 +1378,7 @@ const Sim = (() => {
       this.units = []; this.byId = new Map(); this.nextId = 1; this.missiles = []; this.events = [];
       this.human = opts.human ?? 0; this.mp = opts.mp || null; if (opts.seed) this.rand = opts.seed & 0x7fffffff;
       // terrain flags per tile
-      const N = this.W * this.H; this.flags = new Array(N); this.tileIdx = Int32Array.from(map.tiles); this.wood = new Int16Array(N);
+      const N = this.W * this.H; this.flags = new Array(N); this.tileIdx = Int32Array.from(map.tiles); this.wood = new Int16Array(N); this.wallHp = new Int16Array(N);
       for (let i = 0; i < N; i++) { const t = map.tileset.tiles[map.tiles[i]]; this.flags[i] = new Set(t ? t.flags : []); if (this.flags[i].has('forest')) this.wood[i] = map.values[i] || 100; }
       this.pass = new Uint8Array(N); for (let i = 0; i < N; i++) this.setPass(i);
       this.ground = new Int32Array(N); this.air = new Int32Array(N); this.sea = new Int32Array(N);
@@ -1528,11 +1528,12 @@ const Sim = (() => {
     }
     // ---------------- pathfinding: A* over tiles to any tile within `range` of a goal rectangle ----------------
     findPath(u, gx, gy, gw, gh, range, maxNodes = 9000) {
-      const W = this.W, H = this.H, t = u.type, L = this.layerOf(t);
+      const W = this.W, H = this.H, t = u.type, L = this.layerOf(t), avoid = (u.stuck || 0) >= 4;
       const ok = (x, y) => {
         for (let j = 0; j < u.h; j++) for (let i = 0; i < u.w; i++) {
           if (!this.terrainOK(t, x + i, y + j)) return false;
-          const o = L[(y + j) * W + x + i]; if (o && o !== u.id) { const b = this.byId.get(o); if (!b || b.type.Building || !b.order || b.order.kind === 'harvest' && b.hidden) return false; }
+          const o = L[(y + j) * W + x + i]; if (o && o !== u.id) { const b = this.byId.get(o); if (!b || b.type.Building || !b.order || b.order.kind === 'harvest' && b.hidden) return false;
+            if (avoid && Math.max(Math.abs(b.x - u.x), Math.abs(b.y - u.y)) <= 2) return false; }   // stuck behind moving units: go around the ones close by
           if (L === this.sea && this.ground[(y + j) * W + x + i]) return false;
         }
         return true;
@@ -1561,7 +1562,7 @@ const Sim = (() => {
           if (ng < g.get(k)) { g.set(k, ng); came[k] = cur; open.push([ng + hf(nx, ny), k]); let i = open.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (open[p][0] <= open[i][0]) break; [open[p], open[i]] = [open[i], open[p]]; i = p; } }
         }
       }
-      if (best === start) return null;
+      if (best === start || bestH > 0 && bestH >= hf(u.x, u.y)) return null;   // can't get any closer (e.g. the spot is taken): don't wander around it
       const path = []; for (let k = best; k !== start; k = came[k]) path.push([k % W, (k / W) | 0]);
       return path.reverse();
     }
@@ -1578,15 +1579,16 @@ const Sim = (() => {
       if (u.ix || u.iy) { this.doMoveAnim(u); return 'moving'; }
       if (this.rectDist(u.x, u.y, u.w, u.h, gx, gy, gw, gh) <= range) { u.path = null; return 'arrived'; }
       // spread path searches over cycles: a fixed budget of search nodes per cycle (the same on every computer, for multiplayer)
-      if ((!u.path || !u.path.length || u.repath <= 0) && this.pathWork > 40000) { u.repath = 0; return 'moving'; }
-      if (!u.path || !u.path.length || u.repath-- <= 0) { u.path = this.findPath(u, gx, gy, gw, gh, range); u.repath = 40; if (!u.path) { u.stuck = (u.stuck || 0) + 3; return u.stuck > 8 ? 'blocked' : 'moving'; } if (!u.path.length) return 'arrived'; }
+      if ((!u.path || !u.path.length || u.repath <= 0) && this.pathWork > 40000) { u.repath = 0; if (u.anim && u.anim.name === 'Move' && !u.anim.unbreakable) this.setAnim(u, 'Still'); return 'moving'; }
+      if (!u.path || !u.path.length || u.repath-- <= 0) { u.path = this.findPath(u, gx, gy, gw, gh, range); u.repath = 40; if (!u.path) { u.stuck = (u.stuck || 0) + 3; if (u.anim && u.anim.name === 'Move' && !u.anim.unbreakable) this.setAnim(u, 'Still'); return u.stuck > 8 ? 'blocked' : 'moving'; } if (!u.path.length) return 'arrived'; }
       const [nx, ny] = u.path[0], dx = nx - u.x, dy = ny - u.y;
       u.dir = dirTo(dx, dy);
       if (!this.canStand(u.type, nx, ny, u) && (u.stuck || 0) >= 2 && u.w === 1 && u.h === 1 && this.terrainOK(u.type, nx, ny)) {
         // a friendly unit in the way: swap places with it (keeps narrow gaps from deadlocking)
         const L = this.layerOf(u.type), b = this.byId.get(L[ny * this.W + nx]);
-        if (b && b !== u && b.player === u.player && !b.type.Building && !b.hidden && !b.dying && b.w === 1 && b.h === 1 && !b.ix && !b.iy && !(b.anim && b.anim.unbreakable) && this.terrainOK(b.type, u.x, u.y)) {
-          this.occupy(u, false); this.occupy(b, false);
+        if (b && b !== u && b.player === u.player && !b.type.Building && !b.hidden && !b.dying && b.w === 1 && b.h === 1 && !b.ix && !b.iy && !(b.anim && b.anim.unbreakable) && this.terrainOK(b.type, u.x, u.y)
+          && (!b.order || (b.stuck || 0) >= 2) && !(this.cycle - (b.swapT || -99) < 30) && !(this.cycle - (u.swapT || -99) < 8)) {   // only with a unit standing still or stuck itself, and not back and forth
+          this.occupy(u, false); this.occupy(b, false); u.swapT = b.swapT = this.cycle;
           b.x = u.x; b.y = u.y;
           b.ix = (nx - b.x) * 32; b.iy = (ny - b.y) * 32; b.dir = dirTo(b.x - nx, b.y - ny); b.path = null; b.wait = 0;
           u.x = nx; u.y = ny; u.ix = -dx * 32; u.iy = -dy * 32; u.stuck = 0; u.path.shift();
@@ -1648,9 +1650,9 @@ const Sim = (() => {
     fire(u, target) {
       const mt = this.db.missiles[u.type.Missile];
       const sx = (u.x + u.w / 2) * 32 + u.ix, sy = (u.y + u.h / 2) * 32 + u.iy, tx = (target.x + target.w / 2) * 32 + target.ix, ty = (target.y + target.h / 2) * 32 + target.iy;
-      if (!mt || mt.Class === 'missile-class-none' || !mt.File) { this.damage(u, target); return; }
+      if (!mt || mt.Class === 'missile-class-none' || !mt.File) { if (target.wall != null) this.hitWall(target.wall, u); else if (!target.ground) this.damage(u, target); return; }
       const speed = Math.max(4, mt.Speed || 16), dist = hyp(tx - sx, ty - sy);
-      this.missiles.push({ type: mt, x: sx, y: sy, sx, sy, tx, ty, steps: Math.max(1, Math.ceil(dist / speed)), step: 0, source: u.id, target: target.id, frame: 0, splash: mt.Class === 'missile-class-parabolic' || /cannon|rock|catapult/.test(u.type.Missile), owner: u.player });
+      this.missiles.push({ type: mt, x: sx, y: sy, sx, sy, tx, ty, steps: Math.max(1, Math.ceil(dist / speed)), step: 0, source: u.id, target: target.id, wall: target.wall, frame: 0, splash: mt.Class === 'missile-class-parabolic' || /cannon|rock|catapult/.test(u.type.Missile), owner: u.player });
     }
     stepMissiles() {
       for (const m of this.missiles) {
@@ -1661,6 +1663,8 @@ const Sim = (() => {
           const tgt = this.byId.get(m.target);
           if (m.splash) { const tx = Math.floor(m.tx / 32), ty = Math.floor(m.ty / 32); for (const v of this.units.slice()) if (!v.dying && !v.hidden && this.rectDist(tx, ty, 1, 1, v.x, v.y, v.w, v.h) <= 0) this.damage(src.type ? src : null, v); }
           else if (tgt && !tgt.dying) this.damage(src.type ? src : null, tgt);
+          if (m.wall != null) this.hitWall(m.wall, src.type ? src : null);
+          else if (m.splash) { const k = Math.floor(m.ty / 32) * this.W + Math.floor(m.tx / 32); if (k >= 0 && k < this.W * this.H && this.isWall(k)) this.hitWall(k, src.type ? src : null); }
           if (m.type.ImpactSound) this.events.push({ kind: 'sound', name: m.type.ImpactSound, x: m.tx, y: m.ty });
           const imp = m.type.ImpactMissile && this.db.missiles[m.type.ImpactMissile];
           if (imp && imp.File) this.effects.push({ type: imp, x: m.tx, y: m.ty, t: 0 });
@@ -1698,21 +1702,32 @@ const Sim = (() => {
     }
     idle(u) {
       const ev = {}; this.stepAnim(u, ev);
+      if (!u.type.Building && u.type.RandomMovementProbability && (this.cycle + u.id) % 5 === 0) this.moveRandomly(u);
       if (u.type.Building) { this.stepBuilding(u); }
       if (u.type.CanAttack && !u.type.Building && (this.cycle + u.id) % 15 === 0) this.scanEnemies(u, false);
       if (u.type.Building && u.type.CanAttack && (this.cycle + u.id) % 10 === 0) this.towerShoot(u);
+    }
+    // critters (sheep, pigs, seals...) wander, as Stratagus does: now and then a step in a random direction
+    moveRandomly(u) {
+      const t = u.type; if (this.rnd() % 100 > t.RandomMovementProbability) return;
+      const d = this.rnd() >> 12 & 15; if (d > 7) return;
+      const k = t.RandomMovementDistance || 1, x = u.x + DX[d] * k, y = u.y + DY[d] * k;
+      if (x < 0 || y < 0 || x + u.w > this.W || y + u.h > this.H || !this.canStand(t, x, y, u)) return;
+      this.command(u, { kind: 'move', x, y });
     }
     // look for an enemy in reaction range; attack it
     scanEnemies(u, moving) {
       if (!u.type.CanAttack) return false;
       const pl = this.players[u.player]; if (pl.type === 'neutral') return false;
-      const range = Math.max(u.type.MaxAttackRange || 1, pl.ai ? (u.type.ComputerReactionRange || 6) : (u.type.PersonReactionRange || 4));
+      const range = Math.max(u.type.MaxAttackRange || 1, pl.ai ? (u.type.ComputerReactionRange || 6) : (u.type.PersonReactionRange || 4)), smart = pl.ai && this.aiMgr && this.aiMgr.isSmart && this.aiMgr.isSmart(u.player) && !this.simpleTarget;
       let best = null, bd = 1e9;
       for (const v of this.near(u, range + 4)) {
         if (v.dying || v.hidden || v.type.Vanishes || !this.enemies(u.player, v.player)) continue;
         if (!this.canTarget(u, v)) continue;
         const d = this.distTo(u, v); if (d > range) continue;
-        const score = this.simpleTarget ? d * 10 : d * 10 + (v.type.Building ? 40 : 0) - (v.type.CanAttack ? 25 : 0) - (v.order && v.order.target === u.id ? 15 : 0); if (score < bd) { bd = score; best = v; }
+        let score = this.simpleTarget ? d * 10 : d * 10 + (v.type.Building ? 40 : 0) - (v.type.CanAttack ? 25 : 0) - (v.order && v.order.target === u.id ? 15 : 0);
+        if (smart) score -= 20 * (1 - v.hp / Math.max(1, v.type.HitPoints || 1)) + (this.cycle - (v.lastHit || -99) < 30 ? 10 : 0) + (v.type.CanAttack && !v.type.Building && v.type.MaxAttackRange > 1 ? 8 : 0);   // "smarter" computer: finish off the weak, gang up, archers first
+        if (score < bd) { bd = score; best = v; }
       }
       if (best) { const prev = u.order; u.order = { kind: 'attack', target: best.id, auto: true, resume: prev && prev.kind !== 'attack' ? prev : null }; u.path = null; return true; }
       return false;
@@ -1736,7 +1751,7 @@ const Sim = (() => {
       return at.CanTargetLand !== false;
     }
     doAttack(u, o) {
-      const t = this.byId.get(o.target);
+      const t = o.wall ? this.wallAt(o.wall[0], o.wall[1]) : o.ground ? { x: o.ground[0], y: o.ground[1], w: 1, h: 1, ix: 0, iy: 0, ground: true, type: {} } : this.byId.get(o.target);
       if (!t || t.dying || t.hidden) { const r = o.resume; this.next(u); if (r) u.order = r; return; }
       const range = u.type.MaxAttackRange || 1, d = this.distTo(u, t);
       if (d > range || u.ix || u.iy) {
@@ -1819,6 +1834,49 @@ const Sim = (() => {
       const k = y * this.W + x; this.wood[k] = 0; this.flags[k] = new Set(['land', 'no-building']); this.setPass(k);
       const rt = this.map.tileset.special['removed-tree']; if (rt !== undefined) this.tileIdx[k] = -1 - rt;   // negative = direct graphic number
       this.terrainChanged = true;
+    }
+    // ---------------- walls (as Stratagus map_wall.cpp): 40 hit points, armor 20; damaged at half, rubble at 0 ----------------
+    isWall(k) { return this.flags[k].has('wall'); }
+    wallAt(x, y) { if (x < 0 || y < 0 || x >= this.W || y >= this.H) return null; const k = y * this.W + x; return this.isWall(k) ? { x, y, w: 1, h: 1, ix: 0, iy: 0, wall: k, type: {} } : null; }
+    wallMaxHp(k) { const t = this.db.unitTypes[this.flags[k].has('human') ? 'unit-human-wall' : 'unit-orc-wall']; return t && t.HitPoints || 40; }
+    hitWall(k, attacker) {
+      if (!this.isWall(k)) return;
+      const human = this.flags[k].has('human'), wt = this.db.unitTypes[human ? 'unit-human-wall' : 'unit-orc-wall'] || {}, max = this.wallMaxHp(k);
+      if (!this.wallHp[k]) this.wallHp[k] = this.wallGroup(this.tileIdx[k]).state === 1 ? max >> 1 : max;
+      const at = attacker ? attacker.type : {}, up = attacker ? this.players[attacker.player].bonus || {} : {};
+      let dmg = Math.max((at.BasicDamage || 0) + (up.damage || 0) - (wt.Armor != null ? wt.Armor : 20), 1) + (at.PiercingDamage || 0) + (up.pierce || 0); dmg -= this.rnd() % ((dmg + 2) >> 1);
+      this.wallHp[k] -= Math.max(0, dmg);
+      if (this.wallHp[k] <= 0) { this.wallHp[k] = 0; this.removeWall(k); this.events.push({ kind: 'sound', name: 'building destroyed', x: (k % this.W) * 32 + 16, y: ((k / this.W) | 0) * 32 + 16 }); }
+      else this.fixWall(k);
+    }
+    // where a tile number sits in its slot: which group (0 whole, 1 damaged, 2 rubble) and which picture in that group
+    wallGroup(ti) {
+      const ts = this.map.tileset, base = ti & ~15; let st = 0, v = 0, state = 0, pos = 0;
+      for (let i = 0; i < 16; i++) { const e = ts.tiles[base + i]; if (!e) break; if (base + i === ti) { state = st; pos = v; break; } if (e.g === 0) { st++; v = 0; } else v++; }
+      return { state, pos };
+    }
+    wallTile(slot, state, pos) {
+      const ts = this.map.tileset, groups = [[]]; for (let i = 0; i < 16; i++) { const e = ts.tiles[slot + i]; if (!e) break; if (e.g === 0) groups.push([]); else groups[groups.length - 1].push(slot + i); }
+      const g = groups[state] || groups[0]; return g.length ? g[Math.min(pos, g.length - 1)] : slot;
+    }
+    wallSlot(x, y, human) {
+      const T = [0x090, 0x830, 0x810, 0x850, 0x800, 0x840, 0x820, 0x860, 0x870, 0x8B0, 0x890, 0x8D0, 0x880, 0x8C0, 0x8A0, 0x0B0];
+      let f = 0; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy], i) => { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= this.W || ny >= this.H) f |= 1 << i; else { const n = ny * this.W + nx; if (this.isWall(n) && this.flags[n].has('human') === human) f |= 1 << i; } });
+      const s = T[f]; return human ? s : s < 0x100 ? s + 0x10 : s + 0x100;
+    }
+    // the picture for a wall tile from its neighbours and its hit points
+    fixWall(k) {
+      const x = k % this.W, y = (k / this.W) | 0, human = this.flags[k].has('human'), ti = this.tileIdx[k];
+      if (!this.isWall(k)) return;
+      const pos = ti >= 0 ? this.wallGroup(ti).pos : 0, hp = this.wallHp[k], max = this.wallMaxHp(k);
+      const state = hp ? (hp <= max >> 1 ? 1 : 0) : (ti >= 0 ? this.wallGroup(ti).state : 0);
+      this.tileIdx[k] = this.wallTile(this.wallSlot(x, y, human), state, pos); this.terrainChanged = true;
+    }
+    removeWall(k) {
+      const x = k % this.W, y = (k / this.W) | 0, human = this.flags[k].has('human'), ti = this.tileIdx[k], pos = ti >= 0 ? this.wallGroup(ti).pos : 0;
+      this.flags[k] = new Set(['land']); this.setPass(k); this.regions = null;   // the way through is open now
+      this.tileIdx[k] = this.wallTile(this.wallSlot(x, y, human), 2, pos); this.terrainChanged = true;
+      for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < this.W && ny < this.H) this.fixWall(ny * this.W + nx); }
     }
     stepHidden(u) {
       if (u.phase === 'aboard') { const t = this.byId.get(u.inside); if (!t || t.dying) this.kill(u); return; }
@@ -2436,6 +2494,10 @@ const SimAI = (() => {
   class Manager {
     constructor(g, env, opts = {}) {
       this.g = g; this.db = g.db; this.env = env; this.players = new Map(); this.cur = null; this.log = [];
+      // "Smarter" AI style (experimental): the same Wargus scripts, better aim in fights (see Sim.scanEnemies).
+      // Gathering before an attack, keeping together and retreating are written but off: in test games they didn't help.
+      // smartOnly: a set of players, for testing one style against the other
+      this.smart = opts.style === 'smart'; this.smartOnly = opts.smartOnly || null; this.parts = opts.parts || {};
       // who builds / trains / upgrades / researches what (from the button definitions, like Stratagus's AiHelpers)
       this.makers = { build: {}, train: {}, upgrade: {}, research: {} };
       for (const b of this.db.buttons) {
@@ -2460,6 +2522,7 @@ const SimAI = (() => {
       }
     }
     has(p) { return this.players.has(p); }
+    isSmart(p) { return this.smartOnly ? this.smartOnly.has(p) : this.smart; }
     // a player who left a multiplayer game: the computer takes over
     addPlayer(p) { if (this.players.has(p)) return; const fn = this.db.aiFns['wc2-land-attack'] || Object.values(this.db.aiFns)[0]; if (fn) this.players.set(p, this.newPlayer(p, fn, 'wc2-land-attack')); }
     stop() { if (this.db.rt === this.rtApi) this.db.rt = null; }
@@ -2847,8 +2910,10 @@ const SimAI = (() => {
       const units = []; let types = [];
       for (const f of list) { const F = A.forces[f]; if (!F) continue; units.push(...F.units.filter(u => !u.dying)); types = types.concat(F.types); F.units = []; F.types = []; F.completed = false; }
       if (!units.length) return;
-      const atk = { from: list[0], units, types, state: 'plan', goal: at || null, since: this.g.cycle, fixed: !!at };
-      A.attacks.push(atk); this.planAttack(A, atk);
+      const atk = { from: list[0], units, types, state: 'plan', goal: at || null, since: this.g.cycle, fixed: !!at, start: units.filter(u => this.aggressive(u)).length };
+      A.attacks.push(atk);
+      if (this.isSmart(A.p) && this.parts.gather && this.gather(A, atk)) return;
+      this.planAttack(A, atk);
     }
     release(A, atk) {
       A.attacks.splice(A.attacks.indexOf(atk), 1);
@@ -2869,6 +2934,31 @@ const SimAI = (() => {
       return best || bestAny;
     }
     nearestEnemyBuilding(A, from) { let best = null, bd = 1e9; for (const v of this.g.units) { if (v.dying || v.hidden || !v.type.Building || v.type.Vanishes || !this.g.enemies(A.p, v.player)) continue; const d = hyp(v.x - from.x, v.y - from.y); if (d < bd) { bd = d; best = v; } } return best; }
+    // the force can't walk to the enemy: find the wall in the way (Stratagus AiFindWall) — searching the land the leader can
+    // walk on, the wall next to it that is closest to the target
+    findWall(leader, target) {
+      const g = this.g, W = g.W, H = g.H, t = leader.type, seen = new Uint8Array(W * H), q = [leader.y * W + leader.x]; seen[q[0]] = 1;
+      let best = null, bd = 1e9;
+      for (let qi = 0; qi < q.length && qi < 20000; qi++) {
+        const k = q[qi], x = k % W, y = (k / W) | 0;
+        for (let d = 0; d < 8; d++) {
+          const nx = x + [0, 1, 1, 1, 0, -1, -1, -1][d], ny = y + [-1, -1, 0, 1, 1, 1, 0, -1][d]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const n = ny * W + nx; if (seen[n]) continue; seen[n] = 1;
+          if (g.isWall(n)) { const dd = Math.max(Math.abs(nx - target.x), Math.abs(ny - target.y)); if (dd < bd) { bd = dd; best = [nx, ny]; } continue; }
+          if (g.terrainOK(t, nx, ny)) q.push(n);
+        }
+      }
+      return best;
+    }
+    // "Smarter": meet up first, then go together
+    gather(A, atk) {
+      const f = atk.units.filter(u => this.aggressive(u) && !u.hidden && this.landish(u)); if (f.length < 3) return false;
+      const cx = f.reduce((s, u) => s + u.x, 0) / f.length, cy = f.reduce((s, u) => s + u.y, 0) / f.length;
+      const c = f.reduce((b, u) => Math.abs(u.x - cx) + Math.abs(u.y - cy) < Math.abs(b.x - cx) + Math.abs(b.y - cy) ? u : b, f[0]);
+      atk.state = 'gather'; atk.meet = [c.x, c.y]; atk.since = this.g.cycle;
+      for (const u of f) if (u !== c) this.g.command(u, { kind: 'move', x: c.x, y: c.y });
+      return true;
+    }
     planAttack(A, atk) {
       const g = this.g; atk.units = atk.units.filter(u => !u.dying && !u.removed && u.player === A.p);
       const fighters = atk.units.filter(u => this.aggressive(u));
@@ -2884,6 +2974,11 @@ const SimAI = (() => {
       const trans = atk.units.filter(u => u.type.MaxOnBoard);
       const target = this.nearestEnemyBuilding(A, leader) || null;
       if (trans.length && target && atk.units.some(u => this.landish(u))) { atk.state = 'boarding'; atk.goal = [target.x, target.y]; atk.since = g.cycle; return; }
+      // walled in (or walled out): break through the nearest wall on the way
+      if (target && this.landish(leader) && !leader.hidden) {
+        const w = this.findWall(leader, target);
+        if (w) { atk.state = 'wall'; atk.wall = w; atk.since = g.cycle; for (const u of atk.units) if (!u.hidden && this.aggressive(u)) g.command(u, { kind: 'attack', wall: w }); return; }
+      }
       this.release(A, atk);
     }
     forceManager(A) {
@@ -2893,11 +2988,34 @@ const SimAI = (() => {
         if (!atk.units.length) { A.attacks.splice(A.attacks.indexOf(atk), 1); continue; }
         if (atk.state === 'boarding') { this.boarding(A, atk); continue; }
         if (atk.state === 'sailing') { this.sailing(A, atk); continue; }
+        if (atk.state === 'gather') {
+          const f = atk.units.filter(u => this.aggressive(u) && !u.hidden && this.landish(u)), m = atk.meet;
+          const there = f.filter(u => Math.max(Math.abs(u.x - m[0]), Math.abs(u.y - m[1])) <= 4).length;
+          if (there >= f.length * 0.8 || g.cycle - atk.since > 30 * 25) { atk.state = 'plan'; atk.since = g.cycle; this.planAttack(A, atk); continue; }
+          for (const u of f) if (!u.order && Math.max(Math.abs(u.x - m[0]), Math.abs(u.y - m[1])) > 4) g.command(u, { kind: 'move', x: m[0], y: m[1] });
+          continue;
+        }
+        if (atk.state === 'wall') {
+          const k = atk.wall[1] * g.W + atk.wall[0];
+          if (!g.isWall(k) || g.cycle - atk.since > 30 * 120) { atk.state = 'plan'; atk.fixed = false; atk.since = g.cycle; this.planAttack(A, atk); continue; }
+          for (const u of atk.units) if (!u.hidden && !u.order && this.aggressive(u)) g.command(u, { kind: 'attack', wall: atk.wall });
+          continue;
+        }
+        if (this.isSmart(A.p) && atk.state === 'attacking' && g.cycle % 30 === A.p % 30) {
+          const f = atk.units.filter(u => this.aggressive(u) && !u.hidden);
+          // badly beaten and nothing of theirs close: go home and come back stronger
+          if (this.parts.retreat && atk.start >= 4 && f.length < Math.max(2, atk.start * 0.3) && !f.some(u => g.units.some(v => !v.dying && v.type.Building && g.enemies(A.p, v.player) && Math.max(Math.abs(v.x - u.x), Math.abs(v.y - u.y)) < 10))) { this.release(A, atk); continue; }
+          // keep together: the ones far ahead of the rest wait a little
+          if (this.parts.together && atk.goal && f.length >= 3) {
+            const ds = f.map(u => Math.max(Math.abs(u.x - atk.goal[0]), Math.abs(u.y - atk.goal[1]))).sort((a, b) => a - b), med = ds[ds.length >> 1];
+            for (const u of f) { const d = Math.max(Math.abs(u.x - atk.goal[0]), Math.abs(u.y - atk.goal[1])); if (d > 12 && d < med - 8 && u.order && u.order.kind === 'attack-move') { g.command(u, { kind: 'stop' }); u.aiWait = g.cycle + 60; } }
+          }
+        }
         const idle = atk.units.filter(u => !u.order && !u.hidden);
         if (!atk.units.some(u => this.aggressive(u))) { this.release(A, atk); continue; }
         if (idle.length === atk.units.filter(u => !u.hidden).length && (g.cycle - atk.since > 60)) { atk.since = g.cycle; atk.fixed = false; this.planAttack(A, atk); continue; }
         const leader = atk.units.find(u => this.aggressive(u) && !u.hidden && u.order);
-        for (const u of idle) { const p = leader ? [leader.x, leader.y] : atk.goal; if (p) g.command(u, this.aggressive(u) ? { kind: 'attack-move', x: p[0], y: p[1] } : { kind: 'move', x: p[0], y: p[1] }); }
+        for (const u of idle) { if (u.aiWait > g.cycle) continue; const p = leader ? [leader.x, leader.y] : atk.goal; if (p) g.command(u, this.aggressive(u) ? { kind: 'attack-move', x: p[0], y: p[1] } : { kind: 'move', x: p[0], y: p[1] }); }
       }
       // defenders go back home once the area is clear
       for (const u of this.mine(A.p)) {
@@ -2946,7 +3064,7 @@ const SimAI = (() => {
       if (this.g.cycle - A.lastHelp < 45) return; A.lastHelp = this.g.cycle;
       const g = this.g, R = target.type.Building || this.isWorker(target) ? 18 : 12;
       for (const u of this.mine(A.p)) {
-        if (!this.aggressive(u) || u.hidden || this.isWorker(u) || A.attacks.some(a => a.units.includes(u) && a.state !== 'attacking')) continue;
+        if (!this.aggressive(u) || u.hidden || this.isWorker(u) || A.attacks.some(a => a.units.includes(u) && a.state !== 'attacking' && !(this.isSmart(A.p) && a.state === 'gather'))) continue;
         if (A.attacks.some(a => a.units.includes(u)) && u.order) continue;
         if (Math.max(Math.abs(u.x - target.x), Math.abs(u.y - target.y)) > R) continue;
         if (u.order && u.order.kind === 'attack') continue;
@@ -3916,8 +4034,9 @@ class SkirmishScreen {
     UI.picker(rx, y, w, 'Resources', [['default', 'Map default'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], o.resources, v => { o.resources = v; UI.save(); }); y += 26;
     UI.picker(rx, y, w, 'Opponents', [[false, 'Allied against you'], [true, 'Free for all']], o.ffa, v => { o.ffa = v; UI.save(); }); y += 26;
     UI.picker(rx, y, w, 'Difficulty', [[1, 'Easy'], [2, 'Fairly easy'], [3, 'Normal'], [4, 'Hard'], [5, 'Very hard']], o.difficulty, v => { o.difficulty = v; UI.save(); }); y += 26;
+    UI.picker(rx, y, w, 'Computer', [['wargus', 'Wargus'], ['smart', 'Smarter']], o.aiStyle || 'wargus', v => { o.aiStyle = v; UI.save(); }); y += 26;
     UI.picker(rx, y, w, 'Game speed', [[0.75, 'Slow'], [1, 'Normal'], [1.5, 'Fast'], [2, 'Faster'], [3, 'Fastest']], o.speed, v => { o.speed = v; UI.save(); }); y += 26;
-    UI.button(ox + 336, oy + 404, '~!Start Game', () => { if (this.map) Game.start(this.map, { human: this.slot, race: o.race, resources: o.resources, ffa: o.ffa, difficulty: o.difficulty }); }, { key: 's', disabled: !this.map, size: 'medium' });
+    UI.button(ox + 336, oy + 404, '~!Start Game', () => { if (this.map) Game.start(this.map, { human: this.slot, race: o.race, resources: o.resources, ffa: o.ffa, difficulty: o.difficulty, aiStyle: o.aiStyle }); }, { key: 's', disabled: !this.map, size: 'medium' });
     UI.button(ox + 512 - 6, oy + 404, '~!Cancel', () => this.back(), { key: 'escape', size: 'small' });
     if (this.loading && (!m || m.path !== this.loading)) UI.text('Loading…', ox + 400, oy + 100, 'game', 'white');
   }
@@ -4103,7 +4222,7 @@ const Campaign = {
     else if (st.kind === 'map') {
       UI.set(new WaitScreen('Loading ' + st.title + '…'));
       const m = await V.game.loadMap(st.path);
-      const go = () => Game.start(m, { campaign: { c, i, step: st }, difficulty: UI.opts.difficulty, race: c.race });
+      const go = () => Game.start(m, { campaign: { c, i, step: st }, difficulty: UI.opts.difficulty, aiStyle: UI.opts.aiStyle, race: c.race });
       if (m.briefing) UI.set(new BriefingScreen(m, m.briefing, c.race, go)); else go();
     }
   },
@@ -4980,6 +5099,7 @@ class LobbyScreen {
     let y = oy + 140; const pk = (label, choices, cur, f) => { if (host) UI.picker(ox + 266, y, 368, label, choices, cur, f); else { UI.text(label, ox + 266, y + 3, 'game', 'yellow'); UI.text((choices.find(c => c[0] === cur) || ['', ''])[1], ox + 386, y + 3, 'game', 'white'); } y += 24; };
     pk('Resources', [['default', 'Map default'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], L.res, v => { Net.lobby.res = v; Net.sendLobby(); });
     pk('AI difficulty', [[1, 'Easy'], [2, 'Fairly easy'], [3, 'Normal'], [4, 'Hard'], [5, 'Very hard']], L.diff, v => { Net.lobby.diff = v; Net.sendLobby(); });
+    pk('Computer', [['wargus', 'Wargus'], ['smart', 'Smarter']], L.aiStyle || 'wargus', v => { Net.lobby.aiStyle = v; Net.sendLobby(); });
     pk('Game speed', [[0.75, 'Slow'], [1, 'Normal'], [1.5, 'Fast'], [2, 'Faster']], L.speed, v => { Net.lobby.speed = v; Net.sendLobby(); });
     pk('Auto targeting', [[false, 'Normal'], [true, 'Simplified']], L.simple, v => { Net.lobby.simple = v; Net.sendLobby(); });
     // players: name, race, team; the host chooses open / computer / closed for free slots
@@ -5036,11 +5156,11 @@ const Game = {
     const seed = opts.seed || 1 + Math.floor(Math.random() * 2147483000);
     const g = new Sim.Game(V.db, m, { human, ffa: !!opts.ffa, seed }); this.g = g;
     if (m.triggers) m.triggers.forEach((t, i) => t.idx = i);
-    try { g.aiMgr = new SimAI.Manager(g, V.game.env, { difficulty: opts.difficulty || 3, seed }); } catch (e) { console.warn('AI', e); g.aiMgr = null; }
+    try { g.aiMgr = new SimAI.Manager(g, V.game.env, { difficulty: opts.difficulty || 3, seed, style: opts.aiStyle }); } catch (e) { console.warn('AI', e); g.aiMgr = null; }
     const campRace = opts.campaign ? opts.campaign.c.race : opts.campRace; if (campRace) g.players[human].race = campRace;
     if (!opts.replay) {
       const title = (m.briefing && m.briefing.title) || m.path.split('/').pop().replace(/\.(smp|sms)$/, '').replace(/-/g, ' ');
-      this.rec = { v: 1, kind: 'sp', map: m.path, title, seed, human, opts: { human: opts.human, race: opts.race, resources: opts.resources, difficulty: opts.difficulty, ffa: opts.ffa, campRace }, simple: !!UI.opts.simpleTarget, actions: [], hashes: {}, sig: dataSignature(), ver: W2_VERSION };
+      this.rec = { v: 1, kind: 'sp', map: m.path, title, seed, human, opts: { human: opts.human, race: opts.race, resources: opts.resources, difficulty: opts.difficulty, aiStyle: opts.aiStyle, ffa: opts.ffa, campRace }, simple: !!UI.opts.simpleTarget, actions: [], hashes: {}, sig: dataSignature(), ver: W2_VERSION };
     }
     await this.preload();
     this.setup();
@@ -5058,10 +5178,10 @@ const Game = {
     GS.Resources = { low: 1, medium: 2, high: 3 }[L.res] || -1;
     let m; try { m = await V.game.loadMap(L.map); } finally { for (const pr of set) pr.Race = -1; GS.Resources = -1; }
     const mp = { slots: {} }; for (const s of L.slots) mp.slots[s.p] = { kind: s.kind === 'human' ? 'human' : s.kind === 'computer' ? 'computer' : 'none', team: s.team | 0 };
-    this.opts = { mp: true, difficulty: L.diff }; this.mapPath = m.path;
+    this.opts = { mp: true, difficulty: L.diff, aiStyle: L.aiStyle }; this.mapPath = m.path;
     const g = new Sim.Game(V.db, m, { human: you, mp, seed }); this.g = g; g.simpleTarget = !!L.simple;
     if (!this.loadingReplay) this.rec = { v: 1, kind: 'mp', L: JSON.parse(JSON.stringify(L)), title: m.path.split('/').pop().replace(/\.(smp|sms)$/, '').replace(/-/g, ' '), seed, human: you, simple: !!L.simple, actions: [], hashes: {}, sig: dataSignature(), ver: W2_VERSION };
-    g.aiMgr = new SimAI.Manager(g, V.game.env, { difficulty: L.diff || 3, seed });
+    g.aiMgr = new SimAI.Manager(g, V.game.env, { difficulty: L.diff || 3, seed, style: L.aiStyle });
     await this.preload(); this.setup(); this.speed = L.speed || 1; this.turnK = -1;
     UI.set(this);
     const st = g.players[you].start || (g.units.find(u => u.player === you) || { x: m.w / 2, y: m.h / 2 });
@@ -5665,6 +5785,7 @@ const Game = {
     for (const u of units) {
       if (u.type.Building) continue; let o;
       if (target && target !== u && g.enemies(u.player, target.player) && u.type.CanAttack) { o = { kind: 'attack', target: target.id }; attack = true; }
+      else if (!target && u.type.CanAttack && g.isWall(k) && g.flags[k].has('human') !== (g.players[u.player].race === 'human')) { o = { kind: 'attack', wall: [tx, ty] }; attack = true; }   // the other side's wall
       else if (target && target.player === u.player && target.type.MaxOnBoard && u.type.Type === 'land' && !u.type.Building) o = { kind: 'board', target: target.id };
       else if (u.type.MaxOnBoard && (u.cargo || []).length && (g.pass[k] & 1)) o = { kind: 'unload', x: tx, y: ty };
       else if (target && u.type.CanGatherResources && target.type.GivesResource && target.type.CanHarvest && u.type.CanGatherResources.some(r => W2.kv(r)['resource-id'] === target.type.GivesResource)) o = { kind: 'harvest', res: target.type.GivesResource, target: target.id };
@@ -5699,7 +5820,9 @@ const Game = {
     if (mode.kind === 'rally') { this.exec({ a: 'rally', ids: units.map(u => u.id), x: tx, y: ty }); this.msg('Rally point set'); this.mode = null; return; }
     for (const u of units) {
       if (u.type.Building) continue;
-      if (mode.kind === 'attack') this.cmd(u, target && g.enemies(u.player, target.player) ? { kind: 'attack', target: target.id } : { kind: 'attack-move', x: tx, y: ty }, queue);
+      const wall = !target && tx >= 0 && ty >= 0 && tx < g.W && ty < g.H && g.isWall(ty * g.W + tx);
+      if (mode.kind === 'attack') this.cmd(u, target && g.enemies(u.player, target.player) ? { kind: 'attack', target: target.id } : wall && u.type.CanAttack ? { kind: 'attack', wall: [tx, ty] } : { kind: 'attack-move', x: tx, y: ty }, queue);
+      else if (mode.kind === 'attack-ground') this.cmd(u, wall ? { kind: 'attack', wall: [tx, ty] } : { kind: 'attack', ground: [tx, ty] }, queue);
       else if (mode.kind === 'patrol') this.cmd(u, { kind: 'patrol', x: tx, y: ty, fx: u.x, fy: u.y }, queue);
       else if (mode.kind === 'harvest') { if (target && target.type.GivesResource) this.cmd(u, { kind: 'harvest', res: target.type.GivesResource, target: target.id }, queue); else if (g.wood[ty * g.W + tx]) this.cmd(u, { kind: 'harvest', res: 'wood', at: [tx, ty] }, queue); }
       else this.cmd(u, { kind: 'move', x: tx, y: ty }, queue);
@@ -5906,7 +6029,7 @@ const Game = {
     if (g.spells) g.spells.fx = d.fx || [];
     // triggers that had already fired are not run again
     if (m.triggers) { m.triggers.forEach((t, i) => t.idx = i); if (d.triggers) m.triggers.splice(0, m.triggers.length, ...m.triggers.filter(t => d.triggers.includes(t.idx))); }
-    g.aiMgr = new SimAI.Manager(g, V.game.env, { difficulty: o.difficulty || 3 });
+    g.aiMgr = new SimAI.Manager(g, V.game.env, { difficulty: o.difficulty || 3, style: o.aiStyle });
     if (d.ai) for (const A of d.ai.players) { const cur = g.aiMgr.players.get(A.p); if (!cur) continue; Object.assign(cur, A, { fn: cur.fn, forces: A.forces.map(F => ({ ...F, units: F.units.map(id => g.byId.get(id)).filter(Boolean) })), attacks: A.attacks.map(a => ({ ...a, units: a.units.map(id => g.byId.get(id)).filter(Boolean) })), bad: new Set(A.bad || []) }); }
     if (d.luaAI) try { jsToLua(V.game.env.G.get('stratagus').get('gameData').get('AIState'), d.luaAI); } catch (e) {}
     this.g = g; await this.preload(); this.setup(); this.cam = d.cam || this.cam;
