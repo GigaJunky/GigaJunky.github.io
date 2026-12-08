@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.33', W2_BUILT = '2026-12-07';
+const W2_VERSION = '1.0.34', W2_BUILT = '2026-12-07';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3779,7 +3779,7 @@ const XR = {
   onFrame(t, f) {
     const s = this.session; if (!s) return; s.requestAnimationFrame((t2, f2) => this.onFrame(t2, f2));
     const r = this.ray(f); this.hit = null;
-    if (r && r.uv[0] >= 0 && r.uv[0] <= 1 && r.uv[1] >= 0 && r.uv[1] <= 1) { this.hit = [r.uv[0] * UI.W, r.uv[1] * UI.H]; UI.move(this.hit[0], this.hit[1]); } else UI.ptr.inside = false;
+    if (r && r.uv[0] >= 0 && r.uv[0] <= 1 && r.uv[1] >= 0 && r.uv[1] <= 1) { this.hit = [r.uv[0] * UI.W, r.uv[1] * UI.H]; UI.ptr.type = 'xr'; UI.ptr.inside = true; UI.move(this.hit[0], this.hit[1]); }   // the controller is the pointer, even after the page was touched outside VR else UI.ptr.inside = false;
     this.poll(f);
     const dt = Math.min(100, t - (this.last || t)); this.last = t;
     if (this.grab) this.grabMove(f, dt);
@@ -4222,22 +4222,39 @@ async function playVideo(file, done) {
   if (!d) { done(); return; }
   const silent = needClick();
   const url = URL.createObjectURL(silent && !nativeOgg() ? oggWithoutSound(d) : new Blob([d], { type: 'video/ogg' })), box = document.createElement('div');
-  Object.assign(box.style, { position: 'fixed', inset: '0', background: '#000', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' });
+  // in VR / AR the page itself can't be seen: the video plays hidden and each frame is drawn on the game screen instead,
+  // where the controller (trigger) or any key skips it
+  const inXR = typeof XR !== 'undefined' && XR.active;
+  if (inXR) Object.assign(box.style, { position: 'fixed', left: '-10000px', top: '0', width: '640px', height: '480px', overflow: 'hidden', pointerEvents: 'none' });
+  else Object.assign(box.style, { position: 'fixed', inset: '0', background: '#000', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' });
   const hint = document.createElement('div'); hint.textContent = 'Loading video…'; Object.assign(hint.style, { position: 'absolute', bottom: '12px', width: '100%', textAlign: 'center', color: '#a08850', font: '14px Georgia,serif', pointerEvents: 'none' });
   box.appendChild(hint); document.body.appendChild(box); Music.stop();
   let v = null, fin = false, last = -1, still = 0, watch = 0, started = false, waited = 0;
-  const end = () => { if (fin) return; fin = true; clearInterval(watch); try { v && v.pause && v.pause(); } catch (e) {} try { v && v.stop && v.stop(); } catch (e) {} box.remove(); URL.revokeObjectURL(url); removeEventListener('keydown', key, true); done(); };
+  const scr = inXR ? {
+    draw(ctx) {
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, UI.W, UI.H);
+      const el = v && (v.tagName === 'VIDEO' ? v : v.querySelector && v.querySelector('canvas')), vw = el && (el.videoWidth || el.width), vh = el && (el.videoHeight || el.height);
+      if (vw && vh) { const k = Math.min(UI.W / vw, UI.H / vh), w = vw * k, h = vh * k; try { ctx.imageSmoothingEnabled = true; ctx.drawImage(el, (UI.W - w) / 2, (UI.H - h) / 2, w, h); ctx.imageSmoothingEnabled = false; } catch (e) {} }
+      if (hint.textContent) UI.text(hint.textContent, UI.W / 2, UI.H - 20, 'game', 'yellow', 'center');
+      UI.hit(0, 0, UI.W, UI.H, () => this.click(), { id: 'video', nav: false });
+    },
+    click() { if (box.onclick) box.onclick(); },
+    key() { return false; },
+  } : null;
+  if (scr) UI.push(scr);
+  const end = () => { if (fin) return; fin = true; clearInterval(watch); try { v && v.pause && v.pause(); } catch (e) {} try { v && v.stop && v.stop(); } catch (e) {} box.remove(); URL.revokeObjectURL(url); removeEventListener('keydown', key, true); if (scr && UI.screen === scr) UI.pop(); done(); };
   const key = e => { if (['Escape', 'Enter', ' '].includes(e.key) || e.key.length === 1) { e.preventDefault(); e.stopImmediatePropagation(); end(); } };
   addEventListener('keydown', key, true); box.onclick = end;
   // the browser may refuse to start sound before the player has clicked: then ask for a click
-  const start = () => { const r = v.play(); if (r && r.catch) r.catch(e => { if (e && e.name === 'NotAllowedError' && v.tagName === 'VIDEO' && !v.muted) { v.muted = true; start(); return; } if (e && e.name === 'NotAllowedError') { hint.textContent = 'Click to play the video (any key skips it)'; box.onclick = () => { box.onclick = end; hint.textContent = ''; v.play().catch(end); }; } else end(); }); };
+  const start = () => { const r = v.play(); if (r && r.catch) r.catch(e => { if (e && e.name === 'NotAllowedError' && v.tagName === 'VIDEO' && !v.muted) { v.muted = true; start(); return; } if (e && e.name === 'NotAllowedError') { hint.textContent = inXR ? 'Pull the trigger to play the video (again to skip)' : 'Click to play the video (any key skips it)'; box.onclick = () => { box.onclick = end; hint.textContent = ''; v.play().catch(end); }; } else end(); }); };
   const size = el => Object.assign(el.style, { width: '100%', height: '100%', objectFit: 'contain' });
   try {
     if (nativeOgg()) { v = document.createElement('video'); v.src = url; v.playsInline = true; v.muted = silent; size(v); v.onended = end; v.onerror = end; v.onplaying = () => { hint.textContent = ''; started = true; }; box.appendChild(v); start(); }
     else {
       await loadOgv(); if (fin) return;
       const ac = typeof audio === 'function' ? audio() : null;
-      v = new OGVPlayer(silent ? { base: OGV_BASE, worker: false } : { base: OGV_BASE, worker: false, audioContext: ac || undefined, audioDestination: ac ? (ac.__sfx || ac.destination) : undefined });
+      const vo = { base: OGV_BASE, worker: false }; if (inXR) vo.webGL = false;   // a plain 2D canvas can be copied to the VR screen
+      v = new OGVPlayer(silent ? vo : Object.assign(vo, { audioContext: ac || undefined, audioDestination: ac ? (ac.__sfx || ac.destination) : undefined }));
       size(v); v.addEventListener('ended', end); v.addEventListener('error', end); v.addEventListener('playing', () => { hint.textContent = ''; started = true; });
       v.src = url; box.appendChild(v); start();
     }
