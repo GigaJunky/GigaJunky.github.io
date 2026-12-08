@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Warcraft II JS</title>
 <style>
   :root { --bg:#0d0f12; --panel:#161a20; --ink:#e7e1d1; --dim:#8b8676; --acc:#d9a740; }
@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.26', W2_BUILT = '2026-12-07';
+const W2_VERSION = '1.0.33', W2_BUILT = '2026-12-07';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3066,11 +3066,14 @@ const UI = {
     ctx.putImageData(id, 0, 0); return f.tinted[color] = c;
   },
   // ~< ~> switch to the reverse colour, ~! highlights the next letter (the hotkey)
-  textW(str, font = 'game') {
-    if (this.vfont() && this.textLayer) { const m = this.mctx || (this.mctx = document.createElement('canvas').getContext('2d')); m.font = this.vcss(font); return m.measureText(String(str).replace(/~[<>!]/g, '')).width; }
-    const f = this.fonts[font]; if (!f) return str.length * 7; let w = 0; str = String(str).replace(/~[<>!]/g, ''); for (const ch of str) { const c = ch.charCodeAt(0) - 32; w += c >= 0 && c < f.widths.length ? f.widths[c] : f.widths[0]; } return w; },
+  // with a vector font, text is never wider than the original bitmap text: a wider font (Cinzel) is squeezed to fit,
+  // so menus and buttons keep the original layout
+  textW(str, font = 'game') { const b = this.bitmapW(str, font); if (this.vfont() && this.textLayer) { const v = this.vectorW(str, font); return this.fonts[font] ? Math.min(v, b) : v; } return b; },
+  vectorW(str, font) { const m = this.mctx || (this.mctx = document.createElement('canvas').getContext('2d')); m.font = this.vcss(font); return m.measureText(String(str).replace(/~[<>!]/g, '')).width; },
+  bitmapW(str, font = 'game') {
+    const f = this.fonts[font]; if (!f) return String(str).length * 7; let w = 0; str = String(str).replace(/~[<>!]/g, ''); for (const ch of str) { const c = ch.charCodeAt(0) - 32; w += c >= 0 && c < f.widths.length ? f.widths[c] : f.widths[0]; } return w; },
   text(str, x, y, font = 'game', color = 'yellow', align = 'left', rev = 'white') {
-    if (this.vfont() && this.textLayer) { str = String(str); const w = this.textW(str, font); this.tq.push({ str, x: align === 'center' ? x - w / 2 : align === 'right' ? x - w : x, y, font, color, rev, clip: this.clipR }); return w; }
+    if (this.vfont() && this.textLayer) { str = String(str); const w = this.textW(str, font), vw = this.vectorW(str, font); this.tq.push({ str, x: align === 'center' ? x - w / 2 : align === 'right' ? x - w : x, y, font, color, rev, clip: this.clipR, k: vw > w + 0.5 ? w / vw : 1 }); return w; }
     const f = this.fonts[font], ctx = this.ctx; str = String(str); if (!f) { ctx.fillStyle = '#ff0'; ctx.font = '12px sans-serif'; ctx.fillText(str, x, y + 12); return 0; }
     const w = this.textW(str, font); if (align === 'center') x -= w / 2; else if (align === 'right') x -= w;
     let cur = color, hot = false; x = Math.round(x); y = Math.round(y);
@@ -3093,6 +3096,23 @@ const UI = {
     return out;
   },
   // ---------- widgets (immediate mode: drawn every frame, click areas registered while drawing) ----------
+  // draw part of the frame M times larger: coordinates inside are in the smaller (W/M x H/M) space, and the buttons,
+  // sliders and text it adds are scaled back afterwards, so pointer handling needs no change
+  scaled(M, draw) {
+    if (!(M > 1.001)) return draw();
+    const ctx = this.ctx, W = this.W, H = this.H, qw = this.quickW, h0 = this.hits.length, t0 = this.tq.length, m = ctx.getTransform();
+    ctx.save(); ctx.setTransform(m.a * M, 0, 0, m.d * M, 0, 0); this.W = W / M; this.H = H / M; this.quickW = qw / M;
+    try { draw(); } finally {
+      this.W = W; this.H = H; this.quickW = qw; ctx.restore();
+      for (let i = h0; i < this.hits.length; i++) { const h = this.hits[i]; h.x *= M; h.y *= M; h.w *= M; h.h *= M; if (h.drag) { const d = h.drag; h.drag = px => d(px / M); } }
+      for (let i = t0; i < this.tq.length; i++) { const t = this.tq[i]; t.m = (t.m || 1) * M; }
+    }
+  },
+  // how much larger menus are drawn: the 640x480 menu always fills the screen, whatever the screen size setting
+  menuScale() {
+    if (typeof XR !== 'undefined' && XR.active) return 1;
+    const M = Math.min(this.W / 640, this.H / 480); return M > 1.02 ? M : 1;
+  },
   hit(x, y, w, h, fn, o = {}) { const id = o.id || `${x | 0},${y | 0},${w},${h}`; this.hits.push({ x, y, w, h, fn, id, rfn: o.rfn, key: o.key, disabled: o.disabled, nav: o.nav !== false }); return id; },
   over(x, y, w, h) { const p = this.ptr; return p.inside && p.x >= x && p.y >= y && p.x < x + w && p.y < y + h; },
   button(x, y, label, fn, o = {}) {
@@ -3179,11 +3199,21 @@ const UI = {
     const gameBelow = scr !== Game && this.stack.includes(Game) && Game.g;
     if (gameBelow) { this.textLayer = false; try { Game.draw(ctx, true); } finally { this.textLayer = true; } this.hits = []; ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 0, this.W, this.H); }
     else if (scr.overlay && this.stack.length) { this.textLayer = false; try { this.stack[this.stack.length - 1].draw(ctx, true); } finally { this.textLayer = true; } this.hits = []; ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 0, this.W, this.H); }
-    scr.draw(ctx, false);
+    if (scr === Game) scr.draw(ctx, false); else this.scaled(this.menuScale(), () => scr.draw(ctx, false));
     // messages
     const now = performance.now(); this.msgs = this.msgs.filter(m => m.until > now);
     const ms = gameBelow ? Game : scr.overlay && this.stack.length ? this.stack[this.stack.length - 1] : scr, my = ms.msgY !== undefined ? ms.msgY : 8, mx = ms.msgX !== undefined ? ms.msgX : 8;
-    if (!(ms.game && this.opts.showMessages === false)) this.msgs.forEach((m, i) => this.text(m.t, mx, my + i * 15, 'game', 'yellow'));
+    // on touch screens messages are drawn large enough to read (about 14 points), wrapped to the screen width
+    if (!(ms.game && this.opts.showMessages === false) && this.msgs.length) {
+      const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0;
+      const Qm = touch && !(typeof XR !== 'undefined' && XR.active) ? Math.max(1, 14 / (10 * this.s / (devicePixelRatio || 1))) : 1;
+      this.scaled(Qm, () => { const x0 = mx / Qm, maxW = this.W - x0 - 8; let y = my / Qm + (Qm > 1 && this.quickH && x0 + 300 > this.W - this.quickW / Qm ? this.quickH / Qm : 0);
+        for (const m of this.msgs) {
+          const words = String(m.t).split(' '); let line = '';
+          for (const w of words) { const t = line ? line + ' ' + w : w; if (line && this.textW(t, 'game') > maxW) { this.text(line, x0, y, 'game', 'yellow'); y += 15; line = w; } else line = t; }
+          if (line) { this.text(line, x0, y, 'game', 'yellow'); y += 15; }
+        } });
+    }
     // sound effects volume (Wargus "Effects volume" / sound on)
     if (V.ac) { if (!V.ac.__sfx) { V.ac.__sfx = V.ac.createGain(); V.ac.__sfx.connect(V.ac.destination); } V.ac.__sfx.gain.value = this.opts.soundOn === false ? 0 : this.opts.sound; }
     // focus highlight for gamepad / keyboard navigation
@@ -3243,17 +3273,28 @@ const UI = {
     if (xr) { items.push(['Center', () => { XR.wantCenter = true; }]); items.push([`Size: ${XR.SIZES[XR.size()][0]}`, () => XR.nextSize()]); if (XR.canPassthrough) items.push([XR.passthrough ? 'VR view' : 'AR view', () => XR.togglePassthrough()]); items.push(['Leave', () => XR.stop()]); }
     else {
       if (this.vz.z > 1) items.push([`Zoom ${this.vz.z.toFixed(1)}x: reset`, () => this.unzoom(), true]);
-      if (this.screen === Game && Game.g && touch) items.push([Game.selMode ? 'Box select: on' : 'Box select', () => Game.toggleSelMode(), Game.selMode]);
       if (typeof XR !== 'undefined' && XR.supported) items.push([XR.ar ? 'AR' : 'VR', () => XR.start()]);
-      if (document.fullscreenEnabled || document.documentElement.requestFullscreen) items.push([document.fullscreenElement ? 'Window' : 'Full screen', () => toggleFullscreen()]);
+      items.push([fsElement() ? '@win' : '@full', () => toggleFullscreen()]);
     }
-    let x = this.W - 2; const y = 1, h = 16;
+    // touch: about 30 screen points high, and when not full screen a little below the top edge (away from the browser's bar)
+    const dpr = devicePixelRatio || 1, Q = xr || !touch ? 1 : Math.max(1, 30 / (16 * this.s / dpr));
+    const top = xr || fsElement() || !touch ? 1 : Math.round(10 * dpr / this.s / Q);
+    let x;
+    this.scaled(Q, () => { x = this.W - 2; const y = top, h = 16;
     for (let i = items.length - 1; i >= 0; i--) {
-      const [label, fn, on] = items[i], w = this.textW(label, 'small') + 12; x -= w; const id = 'qb' + i, hot = this.hover === id || on;
+      const [label, fn, on] = items[i], icon = label[0] === '@', w = icon ? 22 : this.textW(label, 'small') + 12; x -= w; const id = 'qb' + i, hot = this.hover === id || on;
       ctx.fillStyle = hot ? 'rgba(90,40,16,0.95)' : 'rgba(20,16,10,0.85)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      if (icon) {   // full screen: four corners pointing out; window: pointing in
+        const cx = x + w / 2, cy = y + h / 2, r = 5, k = 3, out = label === '@full'; ctx.strokeStyle = hot ? '#fff' : '#f0d060'; ctx.lineWidth = 1.5; ctx.beginPath();
+        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const px = cx + sx * r, py = cy + sy * r * 0.8;
+          const vx = out ? px : px - sx * k, vy = out ? py : py - sy * k, ax = out ? -sx * k : sx * k, ay = out ? -sy * k : sy * k;
+          ctx.moveTo(vx + ax, vy); ctx.lineTo(vx, vy); ctx.lineTo(vx, vy + ay); }
+        ctx.stroke();
+      } else
       this.text(label, x + w / 2, y + 4, 'small', hot ? 'white' : 'yellow', 'center'); this.hit(x, y, w, h, fn, { id, nav: false }); x -= 3;
     }
-    this.quickW = this.W - x;
+    x = this.W - x; });
+    this.quickW = x * Q; this.quickH = (top + 17) * Q;
   },
   // screen and touch information, to track down layout problems on a particular device
   drawDiag(ctx) {
@@ -3280,7 +3321,7 @@ const UI = {
     c.setTransform(this.s, 0, 0, this.s, 0, 0); c.textBaseline = 'alphabetic';
     const grad = (name, y, px) => { const cols = this.colors[name] || this.colors.yellow, g = c.createLinearGradient(0, y - px * 0.8, 0, y); const a = cols[1] || cols[0], b = cols[3] || cols[2] || a; g.addColorStop(0, `rgb(${a})`); g.addColorStop(1, `rgb(${b})`); return g; };
     for (const t of this.tq) {
-      c.save(); if (t.clip) { c.beginPath(); c.rect(...t.clip); c.clip(); }
+      c.save(); if (t.m) c.setTransform(this.s * t.m, 0, 0, this.s * t.m, 0, 0); if (t.clip) { c.beginPath(); c.rect(...t.clip); c.clip(); } if (t.k < 1) { c.translate(t.x, 0); c.scale(t.k, 1); c.translate(-t.x, 0); }
       c.font = this.vcss(t.font); const px = (this.SIZES[t.font] || 12) * ((this.vfont().k) || 1);
       const bh = (this.fonts[t.font] ? this.fonts[t.font].h : px + 2), base = t.y + bh / 2 + px * 0.36;
       let x = t.x, cur = t.color, hot = false; const s = t.str; let buf = '';
@@ -3359,7 +3400,7 @@ const UI = {
         if (!onMap && !(h0 && h0.drag) && this.opts.loupe !== false) {
           // touch and hold on menus and panels: a magnifier above the finger; slide to a button and lift to press it
           clearTimeout(longT); longT = setTimeout(() => { const t = touches.get(e.pointerId); if (t && Math.hypot(t.x - t.sx, t.y - t.sy) < 10 && touches.size === 1) { t.loupe = true; this.loupe = { cx: e.clientX, cy: e.clientY }; this.pressed = null; if (navigator.vibrate) navigator.vibrate(15); } }, 300);
-        } else
+        } else if (!(onMap && this.screen.holdSelect))   // the game handles touch-and-hold on the map itself (drag to select)
         clearTimeout(longT), longT = setTimeout(() => { const t = touches.get(e.pointerId); if (t && Math.hypot(t.x - t.sx, t.y - t.sy) < 10 && touches.size === 1) { t.long = true; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); this.down(t.x, t.y, 2, e); this.up(t.x, t.y, 2, e); if (navigator.vibrate) navigator.vibrate(25); } }, 450);
       }
       this.down(x, y, e.button === 2 ? 2 : e.button === 1 ? 1 : 0, e);
@@ -3374,7 +3415,7 @@ const UI = {
           const v = this.vz, z = Math.max(1, Math.min(5, v.z * pd / Math.max(1, pinch.pd))), ux = (pinch.pcx - v.x) / v.z, uy = (pinch.pcy - v.y) / v.z;
           pinch.moved += Math.abs(pd - pinch.pd) + Math.abs(pcx - pinch.pcx) + Math.abs(pcy - pinch.pcy);
           this.setZoom(z, pcx - ux * z, pcy - uy * z); pinch.pd = pd; pinch.pcx = pcx; pinch.pcy = pcy; return; }
-        if (touches.size === 2 && pinch) { const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (this.screen && this.screen.pinch) this.screen.pinch(d / pinch.d, (a.x + b.x) / 2 - pinch.cx, (a.y + b.y) / 2 - pinch.cy, pinch); pinch.d = d; pinch.cx = (a.x + b.x) / 2; pinch.cy = (a.y + b.y) / 2; return; }
+        if (touches.size === 2 && pinch) { const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y), pcx = (a.px + b.px) / 2, pcy = (a.py + b.py) / 2, pd = Math.hypot(a.px - b.px, a.py - b.py); pinch.moved += Math.abs(pd - pinch.pd) + Math.abs(pcx - pinch.pcx) + Math.abs(pcy - pinch.pcy); pinch.pd = pd; pinch.pcx = pcx; pinch.pcy = pcy; if (this.screen && this.screen.pinch) this.screen.pinch(d / pinch.d, (a.x + b.x) / 2 - pinch.cx, (a.y + b.y) / 2 - pinch.cy, pinch); pinch.d = d; pinch.cx = (a.x + b.x) / 2; pinch.cy = (a.y + b.y) / 2; return; }
         if (touches.size > 1) return;
       }
       this.move(x, y, e);
@@ -3382,7 +3423,13 @@ const UI = {
     const end = e => {
       const [x, y] = locked() ? [this.ptr.x, this.ptr.y] : this.toLogical(e.clientX, e.clientY);
       if (e.pointerType === 'touch') { const t = touches.get(e.pointerId); touches.delete(e.pointerId); clearTimeout(longT);
-        if (touches.size < 2 && pinch) { if (pinch.screen && this.vz.z > 1 && pinch.moved < 14 && performance.now() - pinch.t < 350) this.unzoom(); pinch = null; }   // a quick two-finger tap resets the zoom
+        if (touches.size < 2 && pinch) {   // a quick two-finger tap resets the zoom; two of them in a row switch full screen on or off
+          const now = performance.now();
+          if (pinch.moved < 14 && now - pinch.t < 350) {
+            if (now - (this.lastTwoTap || 0) < 500) { this.lastTwoTap = 0; toggleFullscreen(); }
+            else { this.lastTwoTap = now; if (pinch.screen && this.vz.z > 1) this.unzoom(); }
+          }
+          pinch = null; }
         if (t && t.loupe) { this.closeLoupe(); this.ptr.down = false; this.pressed = null; const h = this.findHit(x, y, null); if (h && h.fn && !h.disabled) { playClick(); h.fn(); } return; } if (!t || t.long || t.pinched) { this.ptr.down = false; this.pressed = null; if (this.screen && this.screen.touchCancel) this.screen.touchCancel(); return; } }
       this.up(x, y, e.button === 2 ? 2 : e.button === 1 ? 1 : 0, e);
       if (e.pointerType === 'touch') this.ptr.inside = false;
@@ -3422,7 +3469,20 @@ const UI = {
   },
 };
 function playClick() { }
-function toggleFullscreen() { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else el.requestFullscreen().then(() => setTimeout(() => UI.fit(), 120)).catch(() => {}); }
+// full screen, with the older webkit names (iPad Safari); iPhones have no full screen for pages (use Add to Home Screen),
+// and a page shown inside a frame that doesn't allow it can't go full screen either: say so instead of doing nothing
+function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function fsAvailable() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); }
+function toggleFullscreen() {
+  const el = document.documentElement, after = () => setTimeout(() => UI.fit(), 150);
+  const why = () => /iPhone|iPod/.test(navigator.userAgent) ? 'iPhones cannot show web pages full screen: use Share, Add to Home Screen' : window.top !== window ? 'Full screen is blocked here: open the game page directly in the browser' : 'This browser did not allow full screen';
+  try {
+    if (fsElement()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); after(); return; }
+    if (!fsAvailable()) { UI.msg(why()); return; }
+    const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    if (r && r.then) r.then(after, () => UI.msg(why())); else after();
+  } catch (e) { UI.msg(why()); }
+}
 
 // ======================= music and sounds =======================
 const Music = {
@@ -3806,11 +3866,14 @@ const MainMenu = {
     UI.button(ox + 152, yb, '~!Help', () => UI.push(new HelpScreen()), { key: 'h', size: 'small' });
     UI.button(ox + 266, yb, 'C~!redits', () => UI.push(new CreditsScreen()), { key: 'r', size: 'small' });
     UI.button(ox + 380, yb, '~!Data file', () => ask('Forget the remembered Warcraft II data and choose another zip?', () => { Store.del('zip'); location.reload(); }, '~!Forget data'), { key: 'd', size: 'small' });
-    UI.text('Warcraft II JS by BitJunky and Claude, based on Stratagus and Wargus (GPL-2)', UI.W / 2, UI.H - 30, 'small', 'white', 'center');
-    const site = 'Get the latest version: gigajunky.github.io/ai', sw = UI.textW(site, 'small');
-    UI.text(`Version ${W2_VERSION}`, UI.W - 8 - UI.quickW, 6, 'small', 'white', 'right');
-    UI.text(site, UI.W / 2, UI.H - 15, 'small', UI.hover === 'site' ? 'white' : 'yellow', 'center');
-    UI.hit(UI.W / 2 - sw / 2 - 4, UI.H - 18, sw + 8, 16, () => window.open('https://gigajunky.github.io/ai/', '_blank', 'noopener'), { id: 'site' });
+    // credits and the website along the bottom, in the largest font that fits; the version in the bottom-right corner
+    const fit = (t, maxW) => ['large', 'game', 'small'].find(f => UI.textW(t, f) <= maxW) || 'small';
+    const ver = `v${W2_VERSION}`, vw = UI.textW(ver, 'large'), cr = 'Warcraft II JS by BitJunky and Claude, based on Stratagus and Wargus (GPL-2)';
+    UI.text(cr, UI.W / 2, UI.H - 41, fit(cr, UI.W - 12), 'white', 'center');
+    const site = 'Get the latest version: gigajunky.github.io/ai', sf = fit(site, UI.W - 2 * vw - 32), sw = UI.textW(site, sf);
+    UI.text(site, UI.W / 2, UI.H - 19, sf, UI.hover === 'site' ? 'white' : 'yellow', 'center');
+    UI.hit(UI.W / 2 - sw / 2 - 4, UI.H - 21, sw + 8, 20, () => window.open('https://gigajunky.github.io/ai/', '_blank', 'noopener'), { id: 'site' });
+    UI.text(ver, UI.W - 6, UI.H - 19, 'large', 'white', 'right');
   },
 };
 
@@ -3970,16 +4033,24 @@ const VideoScreen = {
     UI.checkbox(x, y, 'Magnifier: touch and hold on buttons (touch screens)', o.loupe !== false, v => { o.loupe = v; UI.save(); }); y += 22;
     UI.checkbox(x, y, 'Pinch to zoom the screen (two-finger tap resets)', o.pinchZoom !== false, v => { o.pinchZoom = v; if (!v) UI.unzoom(); UI.save(); }); y += 22;
     UI.checkbox(x, y, 'Show screen and touch info (for problems)', !!o.diag, v => { o.diag = v; UI.save(); }); y += 22;
-    if (XR.supported) {
-      UI.picker(x, y, w, 'VR screen', [['layer', 'Sharp (headset layer)'], ['3d', 'Standard']], o.vrLayer === false ? '3d' : 'layer', v => { o.vrLayer = v === 'layer'; UI.save(); UI.msg('Used the next time you enter VR'); }); y += 26;
-      UI.picker(x, y, w, 'VR screen size', Object.entries(XR.SIZES).map(([k, v]) => [k, v[0]]), XR.size(), v => { o.vrSize = v; UI.save(); XR.applySize(); }); y += 26;
-      UI.picker(x, y, w, 'VR resolution', [['768', '768 x 480'], ['1024', '1024 x 640'], ['1280', '1280 x 800 (slower)']], XR.RES[o.vrRes] ? o.vrRes : '768', v => { o.vrRes = v; UI.save(); if (XR.active) UI.msg('Used the next time you enter VR'); }); y += 26;
-      UI.picker(x, y, w, 'VR picture', [[false, 'Sharp pixels'], [true, 'Smooth']], !!o.vrSmooth, v => { o.vrSmooth = v; UI.save(); if (XR.active) XR.sizeCanvas(); }); y += 26;
-      UI.checkbox(x, y, 'VR: turn the screen over (if it shows upside down)', !!o.vrFlip, v => { o.vrFlip = v; UI.save(); }); y += 26;
-    }
     UI.picker(x, y, w, 'Text font', Object.entries(UI.FONTS).map(([k, f]) => [k, f.name]), o.font || 'bitmap', v => { o.font = v; UI.save(); UI.loadFont(v); }); y += 40;
-    UI.button(x, y, document.fullscreenElement ? 'Leave ~!full screen' : '~!Full screen', () => toggleFullscreen(), { key: 'f', size: 'medium' });
-    if (XR.supported) UI.button(x + 170, y, XR.active ? 'Leave VR' : 'VR / AR', () => XR.active ? XR.stop() : XR.start(), { size: 'small' });
+    UI.button(x, y, fsElement() ? 'Leave ~!full screen' : '~!Full screen', () => toggleFullscreen(), { key: 'f', size: 'medium' });
+    if (XR.supported) { UI.button(x + 170, y, XR.active ? 'Leave VR' : 'VR / AR', () => XR.active ? XR.stop() : XR.start(), { size: 'small' }); UI.button(x, y + 32, 'VR ~!settings', () => UI.push(VRScreen), { key: 'v', size: 'small' }); }
+    UI.button(ox + 144 + 206, oy + 64 + 352 - 40, '~!OK', () => this.back(), { key: 'o', size: 'small' });
+  },
+  key(e) { if (e.key === 'Escape') { this.back(); return true; } },
+};
+
+const VRScreen = {
+  back() { UI.pop(); },
+  draw(ctx) {
+    optBg(ctx); const [ox, oy] = UI.frame640(), o = UI.opts, x = ox + 160, w = 320; let y = oy + 110;
+    UI.panel(5, ox + 144, oy + 64); UI.text('VR Options', ox + 320, oy + 75, 'large', 'yellow', 'center');
+    UI.picker(x, y, w, 'VR screen', [['layer', 'Sharp (headset layer)'], ['3d', 'Standard']], o.vrLayer === false ? '3d' : 'layer', v => { o.vrLayer = v === 'layer'; UI.save(); UI.msg('Used the next time you enter VR'); }); y += 26;
+    UI.picker(x, y, w, 'VR screen size', Object.entries(XR.SIZES).map(([k, v]) => [k, v[0]]), XR.size(), v => { o.vrSize = v; UI.save(); XR.applySize(); }); y += 26;
+    UI.picker(x, y, w, 'VR resolution', [['768', '768 x 480'], ['1024', '1024 x 640'], ['1280', '1280 x 800 (slower)']], XR.RES[o.vrRes] ? o.vrRes : '768', v => { o.vrRes = v; UI.save(); if (XR.active) UI.msg('Used the next time you enter VR'); }); y += 26;
+    UI.picker(x, y, w, 'VR picture', [[false, 'Sharp pixels'], [true, 'Smooth']], !!o.vrSmooth, v => { o.vrSmooth = v; UI.save(); if (XR.active) XR.sizeCanvas(); }); y += 26;
+    UI.checkbox(x, y, 'VR: turn the screen over (if it shows upside down)', !!o.vrFlip, v => { o.vrFlip = v; UI.save(); }); y += 26;
     UI.button(ox + 144 + 206, oy + 64 + 352 - 40, '~!OK', () => this.back(), { key: 'o', size: 'small' });
   },
   key(e) { if (e.key === 'Escape') { this.back(); return true; } },
@@ -4210,14 +4281,14 @@ async function runIntro() {
 // ---------- help: the keys ----------
 const HELP = [
   ['In a game', [
-    ['F10 or Esc', 'Game menu (Esc first cancels targeting)'], ['F1', 'This help'], ['Arrow keys', 'Scroll the map'], ['Ctrl+P or Pause', 'Pause / resume'],
+    ['F10 or Esc', 'Game menu (Esc first cancels targeting)'], ['F1', 'This help'], ['Arrow keys', 'Scroll the map'], ['P, Alt+P or Pause', 'Pause / resume (use Alt+P when the selected unit has Patrol)'],
     ['+  and  -', 'Game speed'], ['.  or  Ctrl+I', 'Select an idle worker'], ['Ctrl+1 to 9', 'Make the selected units a group'],
     ['1 to 9', 'Select a group (twice quickly: jump to it)'], ['Command letters', 'The highlighted letter on each button'], ['Enter', 'Chat (multiplayer)'],
   ]],
   ['Mouse and touch', [
     ['Left click', 'Select a unit or press a button'], ['Drag', 'Select units in a box'], ['Right click', 'Move, attack or gather'],
     ['Shift + right click', 'Queue the order after the current one'], ['Shift + click', 'Add to or remove from the selection'], ['Double click', 'Select all units of that type on screen'],
-    ['Long press', 'Right click (touch screens)'], ['Touch and hold a button', 'Magnifier: slide to the button you want and lift to press it'], ['Tap / double tap', 'Select a unit / all of its type on screen (touch)'], ['Box select button', 'Touch: drag selects a box, taps add or remove units, two fingers scroll'], ['Pinch / wheel', 'Zoom'], ['Minimap', 'Click to look there; right click to send units'],
+    ['Touch and hold, then drag', 'Select everything in a box (touch screens)'], ['Touch and hold, then lift', 'Right click: an order (touch screens)'], ['Touch and hold a button', 'Magnifier: slide to the button you want and lift to press it'], ['Tap / double tap', 'Select a unit / all of its type on screen (touch)'], ['Drag', 'Scroll the map (touch)'], ['Pinch / wheel', 'Zoom'], ['Two-finger tap', 'Reset the screen zoom (touch)'], ['Two-finger double tap', 'Full screen on / off (touch)'], ['Minimap', 'Click to look there; right click to send units'],
   ]],
   ['VR and AR', [
     ['Trigger', 'Click (point the controller ray)'], ['Grip', 'Right click (commands)'], ['Stick', 'Scroll the map'], ['A / X', 'Game menu'],
@@ -5054,6 +5125,7 @@ const Game = {
   },
   draw(ctx, under) {
     const g = this.g; if (!g) return;
+    if (!under) this.holdCheck();
     this.drawMap(ctx);
     this.drawPanel(ctx, under);
     if (this.replay && !under) this.drawReplayBar();
@@ -5269,8 +5341,17 @@ const Game = {
     UI.clip(176, H - 16, W - 16 - 104 - 40 - 176, 16);
     UI.text(this.hint || (this.mode ? this.modeHint() : ''), 178, H - 14, 'game', 'white'); UI.unclip();
     const sx = W - 16 - 104;
-    UI.button(sx, H - 17, this.paused ? '~!Resume' : '~!Pause', () => this.togglePause(), { size: 'thin-small', key: 'Pause', id: 'pausebtn' });
-    UI.text(`x${this.speed}`, sx - 4, H - 14, 'game', 'yellow', 'right');
+    UI.button(sx, H - 17, this.paused ? 'Resume' : '~!Pause', () => this.togglePause(), { size: 'thin-small', key: 'Pause', id: 'pausebtn' });
+    // the speed: tap it for a list of speeds
+    { const lab = `x${this.speed}`, lw = UI.textW(lab, 'game') + 8; UI.text(lab, sx - 4, H - 14, 'game', UI.hover === 'speedbtn' || this.speedPick ? 'white' : 'yellow', 'right');
+      UI.hit(sx - lw - 2, H - 17, lw + 2, 17, () => { this.speedPick = !this.speedPick; }, { id: 'speedbtn', nav: false });
+      if (this.speedPick) {
+        const S = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], rh = 16, bw = 56, bx = sx - bw, by = H - 19 - S.length * rh;
+        ctx.fillStyle = 'rgba(16,12,8,0.94)'; ctx.fillRect(bx, by, bw, S.length * rh); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, S.length * rh - 1);
+        S.forEach((v, i) => { const y = by + i * rh, id = 'spd' + v, cur = v === this.speed;
+          if (UI.hover === id) { ctx.fillStyle = 'rgba(90,40,16,0.95)'; ctx.fillRect(bx + 1, y + 1, bw - 2, rh - 2); }
+          UI.text(`x${v}`, bx + bw / 2, y + 3, 'game', cur ? 'white' : 'yellow', 'center'); UI.hit(bx, y, bw, rh, () => { this.speedPick = false; this.setSpeed(v); }, { id, nav: false }); });
+      } }
   },
   modeHint() { const m = this.mode; return { build: `Choose where to build the ${m.type ? m.type.Name : ''} (right-click or Esc cancels)`, move: 'Move: choose a destination', attack: 'Attack: choose a target', patrol: 'Patrol: choose a point', harvest: 'Harvest: choose a gold mine or trees', cast: `Cast ${m.spell ? m.spell.name : ''}: choose a target`, unload: 'Unload: choose a shore', rally: 'Set the rally point' }[m.kind] || ''; },
   drawMinimap(ctx) {
@@ -5571,6 +5652,7 @@ const Game = {
   // ---------------- input (from UI) ----------------
   down(x, y, btn, ev) {
     const g = this.g; if (!g) return;
+    if (this.speedPick) { this.speedPick = false; return; }
     const mb = this.miniBox;
     if (mb && x >= 24 && y >= 26 && x < 152 && y < 154) {
       const tx = (x - mb.ox) / mb.sc, ty = (y - mb.oy) / mb.sc;
@@ -5590,6 +5672,7 @@ const Game = {
     const g = this.g; if (!g) return;
     if (this.miniDrag && UI.ptr.down) { const mb = this.miniBox; this.centerOn((x - mb.ox) / mb.sc, (y - mb.oy) / mb.sc); return; }
     if (this.pan) { this.cam.x = this.pan.cam.x - (x - this.pan.x) / 32 / this.zoom; this.cam.y = this.pan.cam.y - (y - this.pan.y) / 32 / this.zoom; this.clampCam(); return; }
+    if (this.touch && this.touch.hold) { if (this.box) { this.box.x1 = x; this.box.y1 = y; } return; }
     if (this.touch) { const t = this.touch, dx = x - t.x, dy = y - t.y; if (Math.hypot(dx, dy) > 8) t.moved = true; if (t.moved) { this.cam.x = t.cam.x - dx / 32 / this.zoom; this.cam.y = t.cam.y - dy / 32 / this.zoom; this.clampCam(); } return; }
     if (this.box) { this.box.x1 = x; this.box.y1 = y; }
   },
@@ -5597,7 +5680,11 @@ const Game = {
     const g = this.g; if (!g) return;
     this.miniDrag = false; if (this.pan) { this.pan = null; return; }
     if (this.touch) {   // a tap: select (or give an order when units of mine are selected and the tap is elsewhere)
-      const t = this.touch; this.touch = null; if (t.moved) return;
+      const t = this.touch; this.touch = null;
+      if (t.hold) { const b = this.box; this.box = null;
+        if (b && (Math.abs(b.x1 - b.x0) >= 6 || Math.abs(b.y1 - b.y0) >= 6)) { this.boxSelect(b, this.multi); return; }
+        if (navigator.vibrate) navigator.vibrate(25); if (this.mode) this.mode = null; else this.rightClick(t.x, t.y, false); return; }
+      if (t.moved) return;
       if (this.mode) { this.targetClick(x, y, false); return; }
       const u = this.unitAt(x, y), now = performance.now(), dbl = now - (this.lastTap || 0) < 350 && u && this.sel[0] === u; this.lastTap = now;
       if (u && (u.player === g.human || !this.myUnits().length)) this.clickSelect(x, y, this.multi, dbl);
@@ -5609,6 +5696,12 @@ const Game = {
     else this.boxSelect(b, b.shift);
   },
   touchCancel() { this.touch = null; this.box = null; },
+  // touch and hold on the map, then drag: a selection box; hold and lift without moving: the long press (an order, like a right click)
+  holdSelect: true,
+  holdCheck() {
+    const t = this.touch; if (!t || t.moved || t.hold || this.mode || performance.now() - t.t < 300) return;
+    t.hold = true; this.box = { x0: t.x, y0: t.y, x1: t.x, y1: t.y, shift: false, touch: true, hold: true }; if (navigator.vibrate) navigator.vibrate(15);
+  },
   toggleSelMode() { this.selMode = !this.selMode; this.msg(this.selMode ? 'Box select on: drag to select, tap to add or remove; two fingers scroll' : 'Box select off: drag scrolls the map', 4000); },
   pinch(f, dx, dy, p) { const [wx, wy] = this.toWorld(p.cx, p.cy); this.zoom = Math.max(0.5, Math.min(3, this.zoom * f)); this.cam.x = wx - (p.cx - this.mx0) / this.zoom / 32 - dx / 32 / this.zoom; this.cam.y = wy - (p.cy - this.my0) / this.zoom / 32 - dy / 32 / this.zoom; this.clampCam(); this.touch = null; },
   wheel(x, y, d) { if (!this.inMap(x, y)) return; const [wx, wy] = this.toWorld(x, y); this.zoom = Math.max(0.5, Math.min(3, this.zoom * (d < 0 ? 1.12 : 1 / 1.12))); this.cam.x = wx - (x - this.mx0) / this.zoom / 32; this.cam.y = wy - (y - this.my0) / this.zoom / 32; this.clampCam(); },
@@ -5638,22 +5731,25 @@ const Game = {
     if (e.key === 'F1') { UI.push(new HelpScreen()); return true; }
     if (e.key === 'F10' || e.key === 'Escape' && !this.mode && !this.level) { this.openMenu(); return true; }
     if (e.key === 'Escape') { if (this.mode) this.mode = null; else this.level = 0; return true; }
-    if (e.key === 'Pause' || e.key === 'p' && e.ctrlKey) { this.togglePause(); return true; }
+    if (e.key === 'Pause' || (e.key === 'p' || e.key === 'P') && (e.ctrlKey || e.altKey)) { this.togglePause(); return true; }
     if (e.key === 'F11' && false) return true;
     if (e.key === 'Enter' && Net.game) { askText('Message to all players:').then(t => { if (t) Net.sendChat(t); }); return true; }
     if ((e.key === '+' || e.key === '=' || e.key === '-') && Net.game && Net.role !== 'host') { this.msg('Only the host can change the speed'); return true; }
-    if (e.key === '+' || e.key === '=') { this.speed = Math.min(3, this.speed + 0.25); if (Net.game) Net.speed(this.speed); this.msg('Speed x' + this.speed); return true; }
-    if (e.key === '-') { this.speed = Math.max(0.5, this.speed - 0.25); if (Net.game) Net.speed(this.speed); this.msg('Speed x' + this.speed); return true; }
+    if (e.key === '+' || e.key === '=') { this.setSpeed(Math.min(3, this.speed + 0.25)); return true; }
+    if (e.key === '-') { this.setSpeed(Math.max(0.5, this.speed - 0.25)); return true; }
     if (e.key === '.' || e.key === 'i' && e.ctrlKey) { this.idleWorker(); return true; }
     if (/^[0-9]$/.test(e.key)) {
       if (e.ctrlKey || e.altKey) { this.groups[e.key] = this.myUnits().slice(); this.msg('Group ' + e.key + ' set'); }
       else if (this.groups[e.key]) { this.sel = this.groups[e.key].filter(u => !u.dying); if (this.sel[0] && performance.now() - (this.lastGroup || 0) < 400 && this.lastGroupKey === e.key) this.centerOn(this.sel[0].x, this.sel[0].y); this.lastGroup = performance.now(); this.lastGroupKey = e.key; this.level = 0; }
       return true;
     }
-    const u = this.myUnits()[0]; if (!u || e.ctrlKey || e.metaKey) return false;
+    const u = this.myUnits()[0], plainP = (e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (!u || e.ctrlKey || e.metaKey) { if (plainP) { this.togglePause(); return true; } return false; }
     const b = this.buttonsFor(u).find(b => b.Key && b.Key.toLowerCase() === e.key.toLowerCase()); if (b) { this.doButton(b); return true; }
+    if (plainP) { this.togglePause(); return true; }   // P pauses, unless the selected unit has a P command (Patrol): then Alt+P or Pause
     return false;
   },
+  setSpeed(v) { if (Net.game && Net.role !== 'host') { this.msg('Only the host can change the speed'); return; } this.speed = v; if (Net.game) Net.speed(v); this.msg('Speed x' + v); },
   togglePause() { if (this.result) return; if (Net.game) Net.pause(!this.paused); else this.paused = !this.paused; },
   openMenu() { if (!Net.game) this.paused = true; UI.push(GameMenu); },
   resume() { if (!Net.game) this.paused = false; },
