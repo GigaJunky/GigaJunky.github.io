@@ -1,5 +1,45 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StarCraft JS data tool 1.6.0</title>
+<!doctype html>
+<!--
+StarCraft JS — an unofficial, fan-made browser engine for StarCraft and StarCraft: Brood War.
+Not affiliated with, endorsed or sponsored by Blizzard Entertainment.
+
+Created by GigaJunky with Claude (Anthropic). Latest version: https://gigajunky.github.io/ai/StarCraft.html
+
+StarCraft, Brood War and Blizzard Entertainment are trademarks or registered trademarks of
+Blizzard Entertainment, Inc. All of the game's content (graphics, sounds, music, voices, maps,
+missions, cutscenes, text and data) belongs to Blizzard Entertainment and is NOT included in this
+file: it is read at run time from your own copy of the game (StarDat.mpq, BrooDat.mpq, the CDs,
+or a data file you make yourself from them with StarCraft-Tool.html). Please own the game.
+
+This file contains code ported from, or including, the following works, under their licenses:
+
+== StormLib (MPQ Huffman and ADPCM decompression, MPQ file-key detection) ==
+StormLib - Copyright (c) 1999-2013 Ladislav Zezula
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Thanks also to the Stargus / Wargus project, whose list of file names helped locate files
+on the StarCraft CDs (no code was taken from it), and to the OpenBW project, which was used
+only as a reference (no code was taken from it).
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarCraft JS data tool 1.7.2</title>
 <style>
 body{background:#0b0d12;color:#cfd6e0;font:14px system-ui,sans-serif;margin:0;padding:20px;max-width:760px}
 h1{font-size:20px;color:#8fd0ff;margin:0 0 4px}p{color:#9aa4b2;margin:6px 0 14px}
@@ -11,7 +51,8 @@ button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
 #log{height:220px;overflow:auto;font:12px ui-monospace,monospace;background:#090b10;border-radius:6px;padding:8px}
 .err{color:#ff8a80}.ok{color:#9be59b}a{color:#8fd0ff}
 </style></head><body>
-<h1>StarCraft JS data tool <small style="color:#6b7686">1.6.0</small></h1>
+<h1>StarCraft JS data tool <small style="color:#6b7686">1.7.2</small></h1>
+<p style="color:#9aa4b2">By GigaJunky with Claude (Anthropic) · <a href="https://gigajunky.github.io/ai/StarCraft-Tool.html" target="_blank">latest version</a></p>
 <p>Makes one data file, <b>starcraft-data.zip</b>, with everything the game needs: the game archives, maps, campaign missions with their voices, music, and cutscenes (converted to WebM so any modern browser can play them). Nothing leaves your computer.</p>
 <div class="box"><b>1. Your StarCraft folder</b> (with StarDat.mpq, BrooDat.mpq, Patch_rt.mpq and the maps folder)<br>
 <label class="btn">Choose folder<input type="file" id="folder" webkitdirectory multiple></label></div>

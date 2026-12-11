@@ -1,4 +1,92 @@
 <!DOCTYPE html>
+<!--
+StarCraft JS — an unofficial, fan-made browser engine for StarCraft and StarCraft: Brood War.
+Not affiliated with, endorsed or sponsored by Blizzard Entertainment.
+
+Created by GigaJunky with Claude (Anthropic). Latest version: https://gigajunky.github.io/ai/StarCraft.html
+
+StarCraft, Brood War and Blizzard Entertainment are trademarks or registered trademarks of
+Blizzard Entertainment, Inc. All of the game's content (graphics, sounds, music, voices, maps,
+missions, cutscenes, text and data) belongs to Blizzard Entertainment and is NOT included in this
+file: it is read at run time from your own copy of the game (StarDat.mpq, BrooDat.mpq, the CDs,
+or a data file you make yourself from them with StarCraft-Tool.html). Please own the game.
+
+This file contains code ported from, or including, the following works, under their licenses:
+
+== StormLib (MPQ Huffman and ADPCM decompression, MPQ file-key detection) ==
+StormLib - Copyright (c) 1999-2013 Ladislav Zezula
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+== DejaVu Sans Condensed font (embedded, subset) ==
+Copyright: Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. 
+Bitstream Vera is a trademark of Bitstream, Inc.
+DejaVu changes are in public domain.
+License: bitstream-vera
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the fonts accompanying this license ("Fonts") and associated
+documentation files (the "Font Software"), to reproduce and distribute the
+Font Software, including without limitation the rights to use, copy, merge,
+publish, distribute, and/or sell copies of the Font Software, and to permit
+persons to whom the Font Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright and trademark notices and this permission notice shall
+be included in all copies of one or more of the Font Software typefaces.
+
+The Font Software may be modified, altered, or added to, and in particular
+the designs of glyphs or characters in the Fonts may be modified and
+additional glyphs or characters may be added to the Fonts, only if the fonts
+are renamed to names not containing either the words "Bitstream" or the word
+"Vera".
+
+This License becomes null and void to the extent applicable to Fonts or Font
+Software that has been modified and is distributed under the "Bitstream
+Vera" names.
+
+The Font Software may be sold as part of a larger software package but no
+copy of one or more of the Font Software typefaces may be sold by itself.
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT,
+TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME
+FOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING
+ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE
+FONT SOFTWARE.
+
+Except as contained in this notice, the names of Gnome, the Gnome
+Foundation, and Bitstream Inc., shall not be used in advertising or
+otherwise to promote the sale, use or other dealings in this Font Software
+without prior written authorization from the Gnome Foundation or Bitstream
+Inc., respectively. For further information, contact: fonts at gnome dot
+org.
+
+== PeerJS (loaded from a CDN only for multiplayer room codes) ==
+PeerJS — Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com — MIT License.
+
+Thanks also to the Stargus / Wargus project, whose list of file names helped locate files
+on the StarCraft CDs (no code was taken from it), and to the OpenBW project, which was used
+only as a reference (no code was taken from it).
+-->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StarCraft JS</title>
 <style>
@@ -25,7 +113,7 @@ body.play.menu #menubtn{display:block}
 </style></head>
 <body>
 <button id="menubtn" title="Back to the game">✕</button>
-<div id="bar"><b style="color:#6cf">StarCraft JS</b> <span id="ver">1.7.0</span> <button id="hidebar" style="display:none">Hide menu</button> <button id="fullbtn" title="Full screen">Full screen</button>
+<div id="bar"><b style="color:#6cf">StarCraft JS</b> <span id="ver">1.7.3</span> <a href="https://gigajunky.github.io/ai/StarCraft.html" target="_blank" style="color:#8cf;font-size:12px" title="Get the latest version">latest</a> <button id="hidebar" style="display:none">Hide menu</button> <button id="fullbtn" title="Full screen">Full screen</button>
   <select id="maps"></select> <span id="camprow" style="display:none">Campaign: <select id="missions"></select> <button id="playmission">Play mission</button> <button id="exportmissions" title="Save the CD missions' map files to one file (to help fix problems)">Save mission files</button> | </span><select id="mode" title="Game type"><option value="auto">Auto</option><option value="melee">Melee</option><option value="ums">Use map settings</option></select> <select id="race" title="Your race"><option value="1">Terran</option><option value="2">Protoss</option><option value="0">Zerg</option></select> vs <select id="opps" title="Computer opponents"><option value="1">1 computer</option><option value="2">2 computers</option><option value="3">3 computers</option><option value="7">all start locations</option></select> <select id="opprace" title="Their race"><option value="r">Random</option><option value="1">Terran</option><option value="2">Protoss</option><option value="0">Zerg</option></select> <select id="vol" title="Sound volume"><option value="0">Sound off</option><option value="0.25">Sound low</option><option value="0.5" selected>Sound medium</option><option value="1">Sound high</option></select> <select id="mvol" title="Music volume"><option value="0">Music off</option><option value="0.2">Music low</option><option value="0.4" selected>Music medium</option><option value="0.8">Music high</option></select> <button id="newgame">Start game</button> <span id="mapname"></span> <label class="btn" title="Add the CDs for music and the campaigns: pick the StarCraft and Brood War CD images (.iso), or install.exe from the CDs">Add CDs<input id="musicfiles" type="file" multiple accept=".iso,.exe,.wav" style="display:none"></label> <label class="btn" title="Load starcraft-data.zip made with StarCraft-Tool.html">Load data file<input id="datafile2" type="file" accept=".zip" style="display:none"></label> <span id="movierow" style="display:none"><select id="movies" title="Cutscenes"></select> <button id="playmovie">Watch</button></span> <button id="mpbtn" title="Play against people on other computers">Multiplayer</button> <button id="savebtn" title="Save this game (Ctrl+S)">Save game</button> <button id="loadbtn" title="Load a saved game">Load game</button> <button id="storagebtn" title="What the page keeps in the browser">Storage</button> <button id="forget">Forget game files</button><span id="status"></span></div>
 <div id="setup" style="display:none">
   <h1>StarCraft in the browser</h1>
@@ -62,6 +150,7 @@ body.play.menu #menubtn{display:block}
 // MPQ archive reader (StarCraft / Brood War): hash and block tables, file decryption, and the
 // decompressors those archives use (PKWARE implode, zlib, bzip2 is not used by SC 1.16, Huffman + ADPCM for sounds).
 // Works in the browser and in Node. Written from the public MPQ format documentation.
+const DOCS = {"readme": "# StarCraft JS\n\nAn unofficial, fan-made browser engine for **StarCraft** and **StarCraft: Brood War**: single-player skirmish, the original and Brood War campaigns (with briefings, voices and cutscenes), saved games, and multiplayer between browsers. It runs on PCs and phones.\n\n**Created by GigaJunky with Claude (Anthropic).** Get the latest version at **https://gigajunky.github.io/ai/StarCraft.html**.\n\n> Not affiliated with, endorsed or sponsored by Blizzard Entertainment. StarCraft, Brood War and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.\n\n## You need your own copy of the game\n\nThese pages contain **no** Blizzard content. Every picture, sound, voice, music track, map, mission and cutscene is read, while you play, from your own StarCraft files:\n\n- the StarCraft folder (`StarDat.mpq`, `BrooDat.mpq`, `Patch_rt.mpq` and the `maps` folder), and optionally\n- the StarCraft and Brood War CDs (the `.iso` images or `INSTALL.EXE`) for the campaigns, music and cutscenes, or\n- `starcraft-data.zip`, a single data file you make yourself with **StarCraft-Tool.html**.\n\nPlease don't share the game files or `starcraft-data.zip`: they are Blizzard's game. Share only the two HTML pages.\n\n## Files\n\n| File | What it is |\n| --- | --- |\n| `StarCraft.html` | The game. Open it in Chrome, Edge or Firefox (desktop or phone). |\n| `StarCraft-Tool.html` | Makes `starcraft-data.zip` from your StarCraft folder and CDs, converting music, voices and cutscenes to WebM. Use Chrome or Edge on a computer. |\n\n## Getting started\n\n1. Open `StarCraft.html` and choose your StarCraft folder, or load `starcraft-data.zip`.\n2. The game starts with the logo, title and main menu. **Single Player** leads to the registry and the campaigns; **Play Custom** (or **Game Setup** in the in-game menu, F10) picks skirmish maps and opponents.\n3. **Multiplayer**: one player hosts with a room code (needs internet) or invite codes (no server); the others join. Everyone needs the game files on their own computer; the host's map is sent to everyone.\n\nIn a game: F10 or the console's Menu button opens the game menu (save, load, options, sound, game setup, full screen). The mouse wheel zooms, the middle button drags the map, and the speed button sits left of the minerals.\n\n## Credits\n\n- **Blizzard Entertainment**: StarCraft and StarCraft: Brood War, and all of their content.\n- **GigaJunky** and **Claude (Anthropic)**: the engine, menus, multiplayer and data tool.\n- **StormLib** by Ladislav Zezula (MIT License): the MPQ Huffman and ADPCM decompression and the MPQ file-key detection are ports of its code.\n- **DejaVu Sans Condensed** (Bitstream Vera / DejaVu fonts license): the text font, embedded in `StarCraft.html`.\n- **PeerJS** (MIT License): loaded from a CDN only for multiplayer room codes.\n- Thanks to the **Stargus / Wargus** project, whose list of file names helped locate files on the CDs (no code was taken from it), and to the **OpenBW** project, used only as a reference (no code was taken from it).\n\nThe full license texts are in the comment at the top of `StarCraft.html` and in `LICENSE-THIRD-PARTY.txt`.\n", "licenses": "StarCraft JS \u2014 an unofficial, fan-made browser engine for StarCraft and StarCraft: Brood War.\nNot affiliated with, endorsed or sponsored by Blizzard Entertainment.\n\nCreated by GigaJunky with Claude (Anthropic). Latest version: https://gigajunky.github.io/ai/StarCraft.html\n\nStarCraft, Brood War and Blizzard Entertainment are trademarks or registered trademarks of\nBlizzard Entertainment, Inc. All of the game's content (graphics, sounds, music, voices, maps,\nmissions, cutscenes, text and data) belongs to Blizzard Entertainment and is NOT included in this\nfile: it is read at run time from your own copy of the game (StarDat.mpq, BrooDat.mpq, the CDs,\nor a data file you make yourself from them with StarCraft-Tool.html). Please own the game.\n\nThis file contains code ported from, or including, the following works, under their licenses:\n\n== StormLib (MPQ Huffman and ADPCM decompression, MPQ file-key detection) ==\nStormLib - Copyright (c) 1999-2013 Ladislav Zezula\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n\n== DejaVu Sans Condensed font (embedded, subset) ==\nCopyright: Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. \nBitstream Vera is a trademark of Bitstream, Inc.\nDejaVu changes are in public domain.\nLicense: bitstream-vera\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof the fonts accompanying this license (\"Fonts\") and associated\ndocumentation files (the \"Font Software\"), to reproduce and distribute the\nFont Software, including without limitation the rights to use, copy, merge,\npublish, distribute, and/or sell copies of the Font Software, and to permit\npersons to whom the Font Software is furnished to do so, subject to the\nfollowing conditions:\n\nThe above copyright and trademark notices and this permission notice shall\nbe included in all copies of one or more of the Font Software typefaces.\n\nThe Font Software may be modified, altered, or added to, and in particular\nthe designs of glyphs or characters in the Fonts may be modified and\nadditional glyphs or characters may be added to the Fonts, only if the fonts\nare renamed to names not containing either the words \"Bitstream\" or the word\n\"Vera\".\n\nThis License becomes null and void to the extent applicable to Fonts or Font\nSoftware that has been modified and is distributed under the \"Bitstream\nVera\" names.\n\nThe Font Software may be sold as part of a larger software package but no\ncopy of one or more of the Font Software typefaces may be sold by itself.\n\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\nOR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT,\nTRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME\nFOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING\nANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES,\nWHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF\nTHE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE\nFONT SOFTWARE.\n\nExcept as contained in this notice, the names of Gnome, the Gnome\nFoundation, and Bitstream Inc., shall not be used in advertising or\notherwise to promote the sale, use or other dealings in this Font Software\nwithout prior written authorization from the Gnome Foundation or Bitstream\nInc., respectively. For further information, contact: fonts at gnome dot\norg.\n\n== PeerJS (loaded from a CDN only for multiplayer room codes) ==\nPeerJS \u2014 Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com \u2014 MIT License.\n\nThanks also to the Stargus / Wargus project, whose list of file names helped locate files\non the StarCraft CDs (no code was taken from it), and to the OpenBW project, which was used\nonly as a reference (no code was taken from it).\n"};
 'use strict';
 const MPQ = (() => {
   // ---------- crypto ----------
@@ -5338,6 +5427,11 @@ addEventListener('load', () => App.init());
 // Layouts come from rez\glu*.bin; pictures and animations from glue\*. Nothing is drawn here that isn't in your files.
 'use strict';
 const Glue = {
+  ABOUT: ['StarCraft JS', '', 'An unofficial, fan-made browser engine for', 'StarCraft and StarCraft: Brood War.', 'Not affiliated with or endorsed by Blizzard Entertainment.', '',
+    'StarCraft and Brood War are trademarks of Blizzard Entertainment, Inc.', 'All game content belongs to Blizzard Entertainment and is read', 'from your own copy of the game; none of it is in this file.', '',
+    'Created by GigaJunky with Claude (Anthropic)', 'Latest version: gigajunky.github.io/ai/StarCraft.html', '', 'MPQ decompression ported from StormLib', 'by Ladislav Zezula (MIT License)', '',
+    'Text font: DejaVu Sans Condensed', '(Bitstream Vera / DejaVu fonts license)', '', 'Multiplayer room codes: PeerJS (MIT License)', '',
+    'Thanks to the Stargus / Wargus project (CD file names)', 'and the OpenBW project (used as a reference only)', '', 'Licenses: see the notes at the top of StarCraft.html', ''],
   open: false, screen: null, items: [], layers: [], hover: null, cache: new Map(), smks: new Map(),
   // ---------------- files ----------------
   read(n) { try { const b = App.read(n); if (b) return b; } catch (e) {} return null; },
@@ -5385,7 +5479,7 @@ const Glue = {
     this.show(); await this.go('title');
   },
   async go(name) {
-    this.screen = name; this.items = []; this.hover = null; this.t0 = performance.now(); this.bg = null; this.layers = []; this.anims = [];
+    this.closeDoc(); this.screen = name; this.items = []; this.hover = null; this.t0 = performance.now(); this.bg = null; this.layers = []; this.anims = [];
     const B = this.bin.bind(this);
     if (name === 'title') { this.bg = await this.pcx('glue\\title\\title.pcx'); this.titleUntil = performance.now() + 6000; Music.playOnce && Music.playOnce('title'); return; }
     if (name === 'main') {
@@ -5396,7 +5490,7 @@ const Glue = {
         if (it.type === 14) { const a = ANIM[it.id], btn = { id: it.id, x: it.x, y: it.y, w: it.w, h: it.h, text: this.clean(it.raw.slice(1)), hot: it.raw[0], off: it.id === 5 };
           if (a) { btn.anim = await this.smk(`glue\\mainmenu\\${a}.smk`); btn.animOn = await this.smk(`glue\\mainmenu\\${a}on.smk`); btn.big = true; }
           this.items.push(btn); }
-        if (it.type === 11 && it.id === 10) this.version = { x: it.x, y: it.y, w: it.w, h: it.h };
+        if (it.type === 11 && it.id === 10) { this.version = { x: it.x, y: it.y, w: it.w, h: it.h }; this.items.push({ id: 'about', x: it.x + it.w - 200, y: it.y - 2, w: 200, h: it.h + 4, text: '', invisible: true }); }
       }
       return;
     }
@@ -5424,8 +5518,9 @@ const Glue = {
       }
       return;
     }
+    if (name === 'about') { this.bg = await this.pcx('glue\\palmm\\backgnd.pcx'); this.items = [{ id: 'readme', x: 70, y: 440, w: 150, h: 26, text: 'Read Me', hot: 'r', panel: true }, { id: 'licenses', x: 245, y: 440, w: 150, h: 26, text: 'Licenses', hot: 'l', panel: true }, { id: 'back', x: 420, y: 440, w: 150, h: 26, text: 'Ok', hot: 'o', panel: true }]; return; }
     if (name === 'credits') {
-      this.bg = await this.pcx('glue\\palmm\\backgnd.pcx'); let txt = '';
+      this.bg = await this.pcx('glue\\palmm\\backgnd.pcx'); let txt = this.ABOUT.join('\n') + '\n\n\n';
       for (const n of ['rez\\crdt_lst.txt', 'rez\\crdt_exp.txt']) { const b = this.read(n); if (b) txt += new TextDecoder('latin1').decode(b) + '\n\n\n'; }
       this.credits = txt.split(/\r?\n/).filter(l => !/^<(page|screen|fade|comment)/i.test(l)).map(l => l.replace(/<[^>]*>/g, '').trimEnd()); return;
     }
@@ -5437,19 +5532,20 @@ const Glue = {
     if (this.screen === 'title') { if (now > this.titleUntil) this.go('main'); if (!this.bg) { this.text(ctx, 'StarCraft', 320, 220, 'center', '#fcfc38', 28); } this.text(ctx, 'Click to continue', 320, 462, 'center', '#9cc09c', 12); return; }
     for (const L of this.layers) ctx.drawImage(L.img, L.x, L.y);
     for (const b of this.items) {
-      const hot = this.hover === b.id && !b.off;
+      if (b.invisible) continue; const hot = this.hover === b.id && !b.off;
       if (b.anim) { const f = b.anim.frames[Math.floor((now - this.t0) / b.anim.ms) % b.anim.frames.length]; ctx.drawImage(f, b.x, b.y); if (hot && b.animOn) { const g = b.animOn.frames[Math.floor((now - this.t0) / b.animOn.ms) % b.animOn.frames.length]; ctx.drawImage(g, b.x, b.y); } }
       if (b.panel) { const L = this.dlgs(); if (L) { L.panel(ctx, b.x - 8, b.y - 2, b.w + 16, b.h + 4); } }
       const tx = b.big ? b.x + b.w / 2 : b.x + b.w / 2, ty = b.big ? (this.screen === 'main' ? b.y + b.h - 20 : b.y + b.h - 34) : b.y + b.h / 2;
       this.text(ctx, b.text, tx, ty, 'center', b.off ? '#6c6c6c' : hot ? '#fcfc80' : '#10fc18', b.big ? 15 : 13, b.hot);
       if (b.sub) this.text(ctx, b.sub, tx, ty + 16, 'center', '#9cc09c', 11);
     }
-    if (this.screen === 'main' && this.version) this.text(ctx, 'StarCraft JS ' + (document.getElementById('ver') || {}).textContent, this.version.x + this.version.w, this.version.y + 7, 'right', '#9cc09c', 11);
+    if (this.screen === 'main' && this.version) this.text(ctx, 'StarCraft JS ' + (document.getElementById('ver') || {}).textContent + '  —  About', this.version.x + this.version.w, this.version.y + 7, 'right', this.hover === 'about' ? '#fcfc80' : '#9cc09c', 11);
     if (this.screen === 'login') {
       if (this.title) this.text(ctx, this.title.text, this.title.x + 4, this.title.y + 15, 'left', '#fcfc38', 20);
       const L = this.list; if (L) { this.ids.forEach((n, i) => { const y = L.y + 4 + i * 18; if (y > L.y + L.h - 16) return; if (i === this.sel) { ctx.fillStyle = 'rgba(40,120,40,.55)'; ctx.fillRect(L.x, y - 1, L.w, 17); } this.text(ctx, n, L.x + 6, y + 8, 'left', i === this.sel ? '#fcfc80' : '#10fc18', 13); });
         if (!this.ids.length) this.text(ctx, 'Click "New ID" to make your player ID', L.x + 6, L.y + 12, 'left', '#9cc09c', 12); }
     }
+    if (this.screen === 'about') { ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(60, 24, 520, 404); this.ABOUT.forEach((l, i) => this.text(ctx, l, 320, 44 + i * 15, 'center', i === 0 ? '#fcfc38' : '#d8f0d0', i === 0 ? 18 : 12)); }
     if (this.screen === 'credits') {
       const LH = 18, off = (now - this.t0) / 40, y0 = 480 - off;
       this.credits.forEach((l, i) => { const y = y0 + i * LH; if (y < -20 || y > 500) return; this.text(ctx, l, 320, y, 'center', i % 7 === 0 ? '#fcfc38' : '#d8f0d0', 13); });
@@ -5470,11 +5566,12 @@ const Glue = {
     const k = e.key.toLowerCase();
     if (this.screen === 'title') { this.go('main'); return; }
     if (this.screen === 'credits') { if (k === 'escape' || k === 'enter' || k === ' ') this.go('main'); return; }
+    if (this.screen === 'about') { if (this.docEl) { if (k === 'escape') this.closeDoc(); return; } if (k === 'r') this.doc('readme'); else if (k === 'l') this.doc('licenses'); else if (k === 'escape' || k === 'enter' || k === 'o' || k === ' ') this.go('main'); return; }
     if (k === 'escape') { this.back(); return; }
     if (this.screen === 'login') { if (k === 'arrowdown') this.sel = Math.min(this.ids.length - 1, this.sel + 1); if (k === 'arrowup') this.sel = Math.max(0, this.sel - 1); if (k === 'enter') this.act(4); }
     const b = this.items.find(b => b.hot && b.hot.toLowerCase() === k && !b.off); if (b) this.act(b.id);
   },
-  back() { const prev = { main: null, login: 'main', expansion: 'login', campaign: this.both() ? 'expansion' : 'login', credits: 'main' }[this.screen]; if (prev) this.go(prev); else this.hide(); },
+  back() { const prev = { about: 'main', main: null, login: 'main', expansion: 'login', campaign: this.both() ? 'expansion' : 'login', credits: 'main' }[this.screen]; if (prev) this.go(prev); else this.hide(); },
   click(x, y) {
     if (this.screen === 'title') { this.go('main'); return; }
     if (this.screen === 'credits') { this.go('main'); return; }
@@ -5490,6 +5587,7 @@ const Glue = {
       else if (id === 2) this.hide();
       else if (id === 8) { const f = Cutscenes.has('starxintr') && this.bwIntro ? 'starxintr' : Cutscenes.has('starintr') ? 'starintr' : Cutscenes.has('starxintr') ? 'starxintr' : null; if (f) { const w = this.wrap; w.style.display = 'none'; Cutscenes.play(f).then(() => { if (this.wrap) w.style.display = 'flex'; }); } }
       else if (id === 9) this.go('credits');
+      else if (id === 'about') this.go('about');
       return;
     }
     if (s === 'login') {
@@ -5499,6 +5597,7 @@ const Glue = {
       else if (id === 7) { const n = this.ids[this.sel]; if (n && confirm(`Delete the player ID "${n}"?`)) { this.ids.splice(this.sel, 1); this.saveIds(); this.sel = Math.max(0, this.sel - 1); } }
       return;
     }
+    if (s === 'about') { if (id === 'readme' || id === 'licenses') this.doc(id); else this.go('main'); return; }
     if (s === 'expansion') { if (id === 'back') this.go('login'); else { this.bw = id === 'bw'; this.go('campaign'); } return; }
     if (s === 'campaign') {
       if (id === 9) { this.back(); return; }
@@ -5511,6 +5610,19 @@ const Glue = {
       const next = list.find(m => !Progress.done(m)) || list[0]; this.hide(); App.loadMap(next.key);
     }
   },
+  // the read-me and the license texts, kept inside this page
+  doc(which) {
+    if (typeof DOCS === 'undefined') return; this.closeDoc(); const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const md = s => esc(s).split('\n').map(l => /^### /.test(l) ? `<h4>${l.slice(4)}</h4>` : /^## /.test(l) ? `<h3>${l.slice(3)}</h3>` : /^# /.test(l) ? `<h2>${l.slice(2)}</h2>` : /^&gt; /.test(l) ? `<blockquote>${l.slice(5)}</blockquote>` : /^\| *-/.test(l) ? '' : /^\|/.test(l) ? `<div class="row">${l.split('|').slice(1, -1).map(c => `<span>${c.trim()}</span>`).join('')}</div>` : /^- /.test(l) ? `<li>${l.slice(2)}</li>` : l.trim() ? `<p>${l}</p>` : '')
+      .join('').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank">$1</a>');
+    const d = this.docEl = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:4% 6%;z-index:60;background:rgba(4,8,14,.97);border:1px solid #4c7aa4;color:#d8f0d0;font:14px/1.5 SCFont,Arial,sans-serif;display:flex;flex-direction:column';
+    d.innerHTML = `<style>.scdoc h2,.scdoc h3{color:#fcfc38;margin:.6em 0 .3em}.scdoc a{color:#8cf}.scdoc code{color:#fcfc80}.scdoc .row{display:flex;gap:14px}.scdoc .row span:first-child{min-width:170px;color:#fcfc80}.scdoc blockquote{color:#9cc09c;margin:.4em 0 .4em 1em}.scdoc li{margin-left:1.2em}</style>
+      <div class="scdoc" style="flex:1;overflow:auto;padding:14px 20px">${which === 'readme' ? md(DOCS.readme) : '<pre style="white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;color:#d8f0d0">' + esc(DOCS.licenses) + '</pre>'}</div>
+      <div style="padding:8px;text-align:center;border-top:1px solid #2c4a64"><button style="font:bold 14px SCFont,Arial;padding:6px 30px;background:#0c1828;color:#10fc18;border:1px solid #4c7aa4;cursor:pointer">Close</button></div>`;
+    d.querySelector('button').onclick = () => this.closeDoc(); d.onpointerdown = e => e.stopPropagation(); document.body.appendChild(d);
+  },
+  closeDoc() { if (this.docEl) { this.docEl.remove(); this.docEl = null; } },
   loadIds() { try { return JSON.parse(localStorage.getItem('sc-ids') || '[]'); } catch (e) { return []; } },
   saveIds() { try { localStorage.setItem('sc-ids', JSON.stringify(this.ids)); } catch (e) {} },
   newId() { const n = (prompt('Your new player ID:', '') || '').trim().slice(0, 20); if (!n) return; if (!this.ids.includes(n)) this.ids.push(n); this.sel = this.ids.indexOf(n); this.saveIds(); },
