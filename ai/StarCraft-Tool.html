@@ -1,0 +1,1031 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarCraft JS data tool 1.6.0</title>
+<style>
+body{background:#0b0d12;color:#cfd6e0;font:14px system-ui,sans-serif;margin:0;padding:20px;max-width:760px}
+h1{font-size:20px;color:#8fd0ff;margin:0 0 4px}p{color:#9aa4b2;margin:6px 0 14px}
+.box{background:#141822;border:1px solid #263042;border-radius:8px;padding:14px;margin-bottom:12px}
+label.btn,button{display:inline-block;background:#1f3b5c;color:#e6f1ff;border:1px solid #3a6a9a;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit;margin:4px 6px 4px 0}
+button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
+#summary div{margin:3px 0}.opts label{display:block;margin:4px 0}
+#barw{height:10px;background:#1b2130;border-radius:5px;overflow:hidden;margin:8px 0}#bar{height:100%;width:0;background:#3fa0ff;transition:width .2s}
+#log{height:220px;overflow:auto;font:12px ui-monospace,monospace;background:#090b10;border-radius:6px;padding:8px}
+.err{color:#ff8a80}.ok{color:#9be59b}a{color:#8fd0ff}
+</style></head><body>
+<h1>StarCraft JS data tool <small style="color:#6b7686">1.6.0</small></h1>
+<p>Makes one data file, <b>starcraft-data.zip</b>, with everything the game needs: the game archives, maps, campaign missions with their voices, music, and cutscenes (converted to WebM so any modern browser can play them). Nothing leaves your computer.</p>
+<div class="box"><b>1. Your StarCraft folder</b> (with StarDat.mpq, BrooDat.mpq, Patch_rt.mpq and the maps folder)<br>
+<label class="btn">Choose folder<input type="file" id="folder" webkitdirectory multiple></label></div>
+<div class="box"><b>2. The CDs</b> (StarCraft and Brood War: the .iso images, or INSTALL.EXE from each CD) for campaigns, music and cutscenes<br>
+<label class="btn">Add CDs<input type="file" id="cdfiles" accept=".iso,.exe" multiple></label></div>
+<div class="box"><div id="summary"></div>
+<div class="opts" style="margin-top:10px">
+<label><input type="checkbox" id="o-camp" checked> Campaign missions</label>
+<label><input type="checkbox" id="o-voices" checked> Mission voices</label>
+<label><input type="checkbox" id="o-music" checked> Music</label>
+<label><input type="checkbox" id="o-video" checked> Cutscenes (slowest part)</label>
+<label>Cutscene quality <select id="o-quality"><option value="0.6">Smaller</option><option value="1" selected>Normal</option><option value="1.8">Best</option></select></label>
+</div>
+<button id="sample" style="display:none" title="Saves one original cutscene file, to help check the converter">Save a sample cutscene (.smk)</button><br><button id="build" disabled>3. Make starcraft-data.zip</button> <a id="download" style="display:none">Download again</a>
+<div id="barw"><div id="bar"></div></div><div id="step"></div></div>
+<div id="log"></div>
+<script>// MPQ archive reader (StarCraft / Brood War): hash and block tables, file decryption, and the
+// decompressors those archives use (PKWARE implode, zlib, bzip2 is not used by SC 1.16, Huffman + ADPCM for sounds).
+// Works in the browser and in Node. Written from the public MPQ format documentation.
+'use strict';
+const MPQ = (() => {
+  // ---------- crypto ----------
+  const CT = new Uint32Array(0x500);
+  (() => { let seed = 0x00100001;
+    for (let i = 0; i < 0x100; i++) for (let j = 0, k = i; j < 5; j++, k += 0x100) {
+      seed = (seed * 125 + 3) % 0x2AAAAB; const a = (seed & 0xFFFF) << 16;
+      seed = (seed * 125 + 3) % 0x2AAAAB; CT[k] = (a | (seed & 0xFFFF)) >>> 0; } })();
+  function hash(str, type) {
+    let s1 = 0x7FED7FED, s2 = 0xEEEEEEEE;
+    for (let i = 0; i < str.length; i++) {
+      let ch = str.charCodeAt(i); if (ch >= 97 && ch <= 122) ch -= 32;
+      s1 = (CT[type * 256 + ch] ^ ((s1 + s2) >>> 0)) >>> 0;
+      s2 = (ch + s1 + s2 + (s2 << 5) + 3) >>> 0;
+    }
+    return s1 >>> 0;
+  }
+  function decrypt(u32, key) {   // in place, Uint32Array
+    let s2 = 0xEEEEEEEE; key >>>= 0;
+    for (let i = 0; i < u32.length; i++) {
+      s2 = (s2 + CT[0x400 + (key & 0xFF)]) >>> 0;
+      const v = u32[i], d = (v ^ ((key + s2) >>> 0)) >>> 0; u32[i] = d;
+      key = ((((~key) << 0x15) + 0x11111111) >>> 0 | (key >>> 0x0B)) >>> 0;
+      s2 = (d + s2 + (s2 << 5) + 3) >>> 0;
+    }
+  }
+  function decryptBytes(bytes, key) {   // whole dwords only; the tail stays as it is
+    const n = bytes.length >> 2; if (!n) return;
+    const tmp = new Uint32Array(n); const dv = new DataView(bytes.buffer, bytes.byteOffset, n * 4);
+    for (let i = 0; i < n; i++) tmp[i] = dv.getUint32(i * 4, true);
+    decrypt(tmp, key); for (let i = 0; i < n; i++) dv.setUint32(i * 4, tmp[i], true);
+  }
+  const FLAG = { IMPLODE: 0x100, COMPRESS: 0x200, ENCRYPTED: 0x10000, FIX_KEY: 0x20000, SINGLE: 0x1000000, EXISTS: 0x80000000 };
+  return { CT, hash, decrypt, decryptBytes, FLAG };
+})();
+if (typeof module !== 'undefined') module.exports = MPQ;
+
+// ---------- PKWARE Data Compression Library "explode" (MPQ implode, flag 0x100 and compression type 0x08) ----------
+MPQ.explode = function (src, outLen) {
+  const out = new Uint8Array(outLen); let op = 0;
+  if (src.length < 4) return out.subarray(0, 0);
+  const ctype = src[0], dictBits = src[1]; let bitBuf = src[2], bits = 8, ip = 3;
+  const need = n => { while (bits < n) { bitBuf |= (ip < src.length ? src[ip++] : 0) << bits; bits += 8; } };
+  const get = n => { need(n); const v = bitBuf & ((1 << n) - 1); bitBuf >>>= n; bits -= n; return v; };
+  // decode tables (from the PKWARE DCL format)
+  const LenBits = [3,2,3,3,4,4,4,5,5,5,5,6,6,6,7,7], LenCode = [5,3,1,6,10,2,12,20,4,24,8,48,16,32,64,0];
+  const ExLenBits = [0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,8], LenBase = [0,1,2,3,4,5,6,7,8,10,14,22,38,70,134,262];
+  const DistBits = [2,4,4,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8];
+  const DistCode = [0x03,0x0D,0x05,0x19,0x09,0x11,0x01,0x3E,0x1E,0x2E,0x0E,0x36,0x16,0x26,0x06,0x3A,0x1A,0x2A,0x0A,0x32,0x12,0x22,0x42,0x02,0x7C,0x3C,0x5C,0x1C,0x6C,0x2C,0x4C,0x0C,0x74,0x34,0x54,0x14,0x64,0x24,0x44,0x04,0x78,0x38,0x58,0x18,0x68,0x28,0x48,0x08,0xF0,0x70,0xB0,0x30,0xD0,0x50,0x90,0x10,0xE0,0x60,0xA0,0x20,0xC0,0x40,0x80,0x00];
+  // lookup by reading bits LSB-first: build maps code(reversed as stored) -> index
+  const mk = (codes, lens) => { const m = new Map(); codes.forEach((c, i) => m.set(lens[i] * 1024 + c, i)); return m; };
+  const lenMap = mk(LenCode, LenBits), distMap = mk(DistCode, DistBits);
+  const decodeWith = (map, maxBits) => { let code = 0; for (let n = 1; n <= maxBits; n++) { need(n); code = bitBuf & ((1 << n) - 1); const v = map.get(n * 1024 + code); if (v !== undefined) { bitBuf >>>= n; bits -= n; return v; } } throw new Error('explode: bad code'); };
+  if (ctype === 1) throw new Error('explode: ASCII mode not supported');
+  while (op < outLen) {
+    if (get(1)) {   // match
+      const li = decodeWith(lenMap, 7); let len = LenBase[li] + get(ExLenBits[li]) + 2;
+      if (len === 519) break;   // end of stream
+      const di = decodeWith(distMap, 8), extra = len === 2 ? 2 : dictBits;
+      const dist = ((di << extra) | get(extra)) + 1;
+      for (let k = 0; k < len && op < outLen; k++, op++) out[op] = out[op - dist];
+    } else out[op++] = get(8);
+  }
+  return out.subarray(0, op);
+};
+
+// ---------- zlib inflate (compression type 0x02), small synchronous version ----------
+MPQ.inflate = function (src, outLen) {
+  let ip = 2, bitBuf = 0, bits = 0;   // skip the 2-byte zlib header
+  const out = new Uint8Array(outLen); let op = 0;
+  const get = n => { while (bits < n) { bitBuf |= src[ip++] << bits; bits += 8; } const v = bitBuf & ((1 << n) - 1); bitBuf >>>= n; bits -= n; return v; };
+  const build = lens => {   // canonical Huffman: counts + symbols
+    const count = new Uint16Array(16), sym = new Uint16Array(lens.length), offs = new Uint16Array(16);
+    for (const l of lens) count[l]++; count[0] = 0;
+    for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    lens.forEach((l, s) => { if (l) sym[offs[l]++] = s; });
+    return { count, sym };
+  };
+  const decode = h => { let code = 0, first = 0, index = 0;
+    for (let len = 1; len < 16; len++) { code |= get(1); const c = h.count[len]; if (code - c < first) return h.sym[index + (code - first)]; index += c; first += c; first <<= 1; code <<= 1; }
+    throw new Error('inflate: bad code'); };
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  let fixedL, fixedD;
+  for (;;) {
+    const last = get(1), type = get(2);
+    if (type === 0) { bitBuf = 0; bits = 0; const len = src[ip] | src[ip + 1] << 8; ip += 4; out.set(src.subarray(ip, ip + len), op); op += len; ip += len; }
+    else {
+      let lh, dh;
+      if (type === 1) { if (!fixedL) { const l = new Array(288); for (let i = 0; i < 288; i++) l[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8; fixedL = build(l); fixedD = build(new Array(30).fill(5)); } lh = fixedL; dh = fixedD; }
+      else {
+        const nl = get(5) + 257, nd = get(5) + 1, nc = get(4) + 4, ord = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15], cl = new Array(19).fill(0);
+        for (let i = 0; i < nc; i++) cl[ord[i]] = get(3);
+        const ch = build(cl), lens = [];
+        while (lens.length < nl + nd) { const s = decode(ch);
+          if (s < 16) lens.push(s); else if (s === 16) { const p = lens[lens.length - 1]; for (let r = get(2) + 3; r--;) lens.push(p); }
+          else if (s === 17) for (let r = get(3) + 3; r--;) lens.push(0); else for (let r = get(7) + 11; r--;) lens.push(0); }
+        lh = build(lens.slice(0, nl)); dh = build(lens.slice(nl));
+      }
+      for (;;) { const s = decode(lh); if (s < 256) out[op++] = s; else if (s === 256) break;
+        else { const li = s - 257, len = LB[li] + get(LE[li]), di = decode(dh), dist = DB[di] + get(DE[di]); for (let k = 0; k < len; k++, op++) out[op] = out[op - dist]; } }
+    }
+    if (last) break;
+  }
+  return out.subarray(0, op);
+};
+
+// ---------- archive ----------
+MPQ.Archive = class {
+  constructor(bytes, name = '') {
+    this.name = name; this.b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const dv = this.dv = new DataView(this.b.buffer, this.b.byteOffset, this.b.length);
+    let off = -1; for (let o = 0; o + 32 <= this.b.length; o += 512) if (dv.getUint32(o, true) === 0x1A51504D) { off = o; break; }
+    if (off < 0) throw new Error('not an MPQ archive: ' + name);
+    this.base = off;
+    this.sectorSize = 512 << dv.getUint16(off + 14, true);
+    const hashPos = dv.getUint32(off + 16, true), blockPos = dv.getUint32(off + 20, true);
+    const hashN = dv.getUint32(off + 24, true), blockN = dv.getUint32(off + 28, true);
+    const table = (pos, n, key) => { const t = new Uint32Array(n * 4); const p = off + pos;
+      for (let i = 0; i < n * 4; i++) t[i] = p + i * 4 + 4 <= this.b.length ? dv.getUint32(p + i * 4, true) : 0;
+      MPQ.decrypt(t, MPQ.hash(key, 3)); return t; };
+    this.hashT = table(hashPos, hashN, '(hash table)'); this.hashN = hashN;
+    // some protected maps claim more blocks than fit: clamp
+    const fit = Math.max(0, Math.floor((this.b.length - off - blockPos) / 16));
+    this.blockN = Math.min(blockN, fit); this.blockT = table(blockPos, this.blockN, '(block table)');
+  }
+  find(name) {
+    const n = name.replace(/\//g, '\\'), h0 = MPQ.hash(n, 0) % this.hashN, ha = MPQ.hash(n, 1), hb = MPQ.hash(n, 2), T = this.hashT;
+    for (let i = h0, c = 0; c < this.hashN; i = (i + 1) % this.hashN, c++) {
+      const bi = T[i * 4 + 3]; if (bi === 0xFFFFFFFF) return -1;
+      if (T[i * 4] === ha && T[i * 4 + 1] === hb && bi !== 0xFFFFFFFE && bi < this.blockN) return bi;
+    }
+    return -1;
+  }
+  has(name) { const bi = this.find(name); return bi >= 0 && (this.blockT[bi * 4 + 3] & MPQ.FLAG.EXISTS) !== 0; }
+  read(name) {
+    const bi = this.find(name); if (bi < 0) return null;
+    return this.readBlock(bi, name);
+  }
+  // read a file by its block number; without a name, an encrypted file's key is worked out from its sector table
+  readBlock(bi, name = null) {
+    const B = this.blockT, pos = this.base + B[bi * 4], csize = B[bi * 4 + 1], fsize = B[bi * 4 + 2], flags = B[bi * 4 + 3];
+    if (!(flags & MPQ.FLAG.EXISTS)) return null;
+    let key = 0;
+    if (flags & MPQ.FLAG.ENCRYPTED) {
+      if (name) { const base = name.replace(/\//g, '\\').split('\\').pop(); key = MPQ.hash(base, 3); if (flags & MPQ.FLAG.FIX_KEY) key = ((key + B[bi * 4]) ^ fsize) >>> 0; }
+      else { if ((flags & MPQ.FLAG.SINGLE) || !(flags & (MPQ.FLAG.IMPLODE | MPQ.FLAG.COMPRESS))) return null;
+        const ns = Math.ceil(fsize / this.sectorSize); key = MPQ.keyFromSectorTable(this.dv.getUint32(pos, true), this.dv.getUint32(pos + 4, true), (ns + 1) * 4, this.sectorSize); if (!key) return null; }
+    }
+    const compressed = flags & (MPQ.FLAG.IMPLODE | MPQ.FLAG.COMPRESS);
+    if (flags & MPQ.FLAG.SINGLE) {
+      const d = Uint8Array.prototype.slice.call(this.b, pos, pos + csize); if (key) MPQ.decryptBytes(d, key);
+      return compressed && csize < fsize ? MPQ.unpack(d, fsize, flags) : d;
+    }
+    const ss = this.sectorSize, ns = Math.ceil(fsize / ss), out = new Uint8Array(fsize);
+    if (!compressed) {
+      for (let s = 0; s < ns; s++) { const n = Math.min(ss, fsize - s * ss), d = Uint8Array.prototype.slice.call(this.b, pos + s * ss, pos + s * ss + n); if (key) MPQ.decryptBytes(d, (key + s) >>> 0); out.set(d, s * ss); }
+      return out;
+    }
+    const offs = new Uint32Array(ns + 1); for (let i = 0; i <= ns; i++) offs[i] = this.dv.getUint32(pos + i * 4, true);
+    if (key) MPQ.decrypt(offs, (key - 1) >>> 0);
+    for (let s = 0; s < ns; s++) {
+      const n = Math.min(ss, fsize - s * ss); let d = Uint8Array.prototype.slice.call(this.b, pos + offs[s], pos + offs[s + 1]);
+      if (key) MPQ.decryptBytes(d, (key + s) >>> 0);
+      if (d.length < n) d = MPQ.unpack(d, n, flags);
+      out.set(d.subarray(0, n), s * ss);
+    }
+    return out;
+  }
+};
+// decompress one sector or single-unit file
+MPQ.unpack = function (d, n, flags) {
+  if (flags & MPQ.FLAG.IMPLODE) return MPQ.explode(d, n);
+  const mask = d[0]; let x = d.subarray(1);
+  if (mask & 0x10) x = MPQ.bunzip2(x, n);
+  if (mask & 0x08) x = MPQ.explode(x, n);
+  if (mask & 0x02) x = MPQ.inflate(x, n);
+  if (mask & 0x01) x = MPQ.huffman(x, n);
+  if (mask & 0x80) x = MPQ.adpcm(x, n, 2); else if (mask & 0x40) x = MPQ.adpcm(x, n, 1);
+  return x;
+};
+// several archives searched in order (patch first, like the game: Patch_rt, BrooDat, StarDat)
+MPQ.Set = class { constructor(list) { this.list = list; } read(name) { for (const a of this.list) { const d = a.read(name); if (d) return d; } return null; } has(name) { return this.list.some(a => a.has(name)); } };
+
+// ---------- Huffman (compression type 0x01) and ADPCM (0x40 mono, 0x80 stereo), used for the game's sounds ----------
+// Ported from StormLib (huff.cpp, adpcm.cpp) by Ladislav Zezula, MIT License, Copyright (c) 1999-2013 Ladislav Zezula.
+MPQ.HUFF_TABLES = (() => { const s = 'CgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlQWFg0MCAYFBgUGAwQEAwUOCxQTEwkLBgUEAwIDAgICDQcJBgYEAwIEAwMDAwMCAgkGBAQEBAMCAwICAgIDAgQIAwQHCQUDAwMDAgICAwICAwICAgICAgICAQEBAgECAgYKCAgGBwQDBAQCAgQCAwMEAwcHCQYEAwMCAQICAgICCgICAwICAQECAgIGAwUCAwIBAQEBAQEBAQEBAgMBAQECAQEBAQEBAgQEBAcJCAwCAQEBAQEBAQEBAQEBAgEBAwQBAgQFAQEBAQEBAQIBAQEEAQEBAQECAQEBAQEBAQEBAgEBAQEBAQEDAQEBAQEBAQIBAQEBAQECAgEBAgICBksAAAAAAAAAAAADJwAAIwAAAAAAAAAAAAAAAAAAAAAAAP8BAQEBAQEBAgIBAQYOEAQGCAUEBAMDAgIDAwEBAgEBAQQCBAICAgEBBAEBAgMDAgMBAwYEAQEBAQEBAgECAQEBKQcWEkAKChElAQMXECYqEAEjIy8QBgcCCQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wsHBQsCAgIGAgIBBAIBAwkBAQEDBAEBAgEBAQIBAQEFAQEBDQEBAQEBAQEBAQEBAgEBAwEBAQEBAQECAQEBAQoEAgEGAwIBAQEBAQMBAQEFAgMEAwMDAgEBAQIBAgMDAQMBAQIFAQEEAwUBAwEDAwIBBAMKBgEBAQEBAQEBAQECAgEKAgUBAQIHAhcBBQEBDgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBgIBBAUBAQIBAQEBAgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQcBAQIBAQEBAgEBAQEBAQECAQEBAQEBEf/7mJqEhWNkPj4iIhMTGBcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/8Z2empual5OTjI6GiICCfHxyc2lrX2BVVkpLQEE3Ny8vJychIRscFxcTExAQDQ0LCwkJCAgHBwYFBQQEBBkYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw8v1Qf979yEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL/M8kD9fPciAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB6RgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMPZ7z35fOke/avxLPxb/hcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC92ew99X3oHfuu8Cz7XP8YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6xdoz423YGOWU2iPfStEQ7q/kLOpa3hX0h+kh9kP8EgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsMfYM+Nr1hjnldgj20nQEemy4ivoXN0V8YfnIPdE/xMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF+eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', b = typeof atob !== 'undefined' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : Uint8Array.from(Buffer.from(s, 'base64')); const t = []; for (let i = 0; i < 9; i++) t.push(b.subarray(i * 256, i * 256 + 256)); return t; })();
+MPQ.huffman = function (src, outLen) {
+  // bit reader (LSB first)
+  let ip = 0, bitBuf = 0, bits = 0;
+  const get1 = () => { if (!bits) { if (ip >= src.length) return -1; bitBuf = src[ip++]; bits = 8; } const v = bitBuf & 1; bitBuf >>>= 1; bits--; return v; };
+  const get8 = () => { if (bits < 8) { if (ip >= src.length) return -1; bitBuf |= src[ip++] << bits; bits += 8; } const v = bitBuf & 0xff; bitBuf >>>= 8; bits -= 8; return v; };
+  // the tree: items in a list sorted by weight (head.next = heaviest), each with parent and lower-weight child
+  const head = { next: null, prev: null }; head.next = head.prev = head;
+  const items = []; const byByte = new Array(258).fill(null);
+  const remove = it => { if (it.next) { it.prev.next = it.next; it.next.prev = it.prev; it.next = it.prev = null; } };
+  const link = (a, b) => { b.next = a.next; b.prev = a.next.prev; a.next.prev = b; a.next = b; };
+  const insert = (it, after, at) => { remove(it); at = at || head; if (after) link(at, it); else link(at.prev, it); };
+  const higherOrEqual = (it, w) => { if (it) while (it !== head) { if (it.weight >= w) return it; it = it.prev; } return head; };
+  const create = (value, weight, after) => { if (items.length >= 515) return null; const it = { value, weight, parent: null, lo: null, next: null, prev: null }; items.push(it); insert(it, after, null); return it; };
+  const fixup = (it, max) => { if (it.weight < max) { const h = higherOrEqual(head.prev, it.weight); remove(it); link(h, it); } else max = it.weight; return max; };
+  const type = get8(); if (type < 0) return new Uint8Array(0);
+  const T = MPQ.HUFF_TABLES[type & 0x0f]; if (!T) throw new Error('huffman: bad data type');
+  let max = 0;
+  for (let i = 0; i < 256; i++) if (T[i]) { const it = byByte[i] = create(i, T[i], true); max = fixup(it, max); }
+  byByte[256] = create(256, 1, false); byByte[257] = create(257, 1, false);
+  let lo = head.prev;
+  while (lo !== head) { const hi = lo.prev; if (hi === head) break; const p = create(0, hi.weight + lo.weight, true); lo.parent = p; hi.parent = p; p.lo = lo; max = fixup(p, max); lo = hi.prev; }
+  const incWeights = it => {
+    for (; it; it = it.parent) {
+      it.weight++;
+      const h = higherOrEqual(it.prev, it.weight), chi = h.next;
+      if (chi !== it) {
+        remove(chi); link(it, chi); remove(it); link(h, it);
+        const clo = chi.parent.lo; let par = it.parent;
+        if (par.lo === it) par.lo = chi;
+        if (clo === chi) chi.parent.lo = it;
+        par = it.parent; it.parent = chi.parent; chi.parent = par;
+      }
+    }
+  };
+  const newBranch = (v1, v2) => { const last = head.prev, hi = create(v1, last.weight, false); if (!hi) return false; hi.parent = last; byByte[v1] = hi; const lo2 = create(v2, 0, false); if (!lo2) return false; lo2.parent = last; last.lo = lo2; byByte[v2] = lo2; incWeights(lo2); return true; };
+  const sparse = (type & 0x0f) === 0, out = new Uint8Array(outLen); let op = 0;
+  for (;;) {
+    let it = head.next; if (it === head) break;
+    while (it.lo) { const b = get1(); if (b < 0) return out.subarray(0, op); it = b ? it.lo.prev : it.lo; }
+    let v = it.value; if (v === 256) break;
+    if (v === 257) { v = get8(); if (v < 0) break; if (!newBranch(head.prev.value, v)) break; if (!sparse) incWeights(byByte[v]); }
+    if (op >= outLen) break;
+    out[op++] = v;
+    if (sparse) incWeights(byByte[v]);
+  }
+  return out.subarray(0, op);
+};
+MPQ.adpcm = function (src, outLen, channels) {
+  const NEXT = [-1, 0, -1, 4, -1, 2, -1, 6, -1, 1, -1, 5, -1, 3, -1, 7, -1, 1, -1, 5, -1, 3, -1, 7, -1, 2, -1, 4, -1, 6, -1, 8];
+  const STEP = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
+  const out = new Uint8Array(outLen); let op = 0, ip = 0;
+  const put = s => { if (op + 2 > outLen) return false; out[op++] = s & 0xff; out[op++] = (s >> 8) & 0xff; return true; };
+  const pred = [0, 0], idx = [0x2c, 0x2c];
+  ip++; const shift = src[ip++];
+  for (let i = 0; i < channels; i++) { if (ip + 2 > src.length) return out.subarray(0, op); let s = src[ip] | src[ip + 1] << 8; if (s & 0x8000) s -= 0x10000; ip += 2; pred[i] = s; if (!put(s)) return out.subarray(0, op); }
+  let ch = channels - 1;
+  while (ip < src.length) {
+    const e = src[ip++]; ch = (ch + 1) % channels;
+    if (e === 0x80) { if (idx[ch]) idx[ch]--; if (!put(pred[ch])) break; }
+    else if (e === 0x81) { idx[ch] = Math.min(0x58, idx[ch] + 8); ch = (ch + 1) % channels; }
+    else {
+      const si = idx[ch], ss = STEP[si]; let diff = ss >> shift;
+      if (e & 1) diff += ss; if (e & 2) diff += ss >> 1; if (e & 4) diff += ss >> 2; if (e & 8) diff += ss >> 3; if (e & 16) diff += ss >> 4; if (e & 32) diff += ss >> 5;
+      let p = pred[ch]; if (e & 0x40) { p -= diff; if (p <= -32768) p = -32768; } else { p += diff; if (p >= 32767) p = 32767; }
+      pred[ch] = p; if (!put(p)) break;
+      idx[ch] = Math.max(0, Math.min(88, si + NEXT[e & 0x1f]));
+    }
+  }
+  return out.subarray(0, op);
+};
+// An archive inside a big file (the CD's install.exe holds the music) read lazily from a Blob, so it never sits in memory whole.
+// Ported from StormLib (SBaseCommon.cpp, DetectFileKeyBySectorSize) by Ladislav Zezula, MIT License:
+// an encrypted file's key from its sector offset table, whose first entry we know.
+MPQ.keyFromSectorTable = function (e0, e1, d0, sectorSize) {
+  const T = MPQ.CT, d1max = (sectorSize + d0) >>> 0, k1k2 = (((e0 ^ d0) >>> 0) - 0xEEEEEEEE) >>> 0;
+  for (let i = 0; i < 0x100; i++) {
+    let k1 = (k1k2 - T[0x400 + i]) >>> 0, k2 = (0xEEEEEEEE + T[0x400 + (k1 & 0xff)]) >>> 0;
+    const b0 = (e0 ^ ((k1 + k2) >>> 0)) >>> 0;
+    if (b0 === d0) {
+      const save = k1;
+      k1 = ((((~k1) << 0x15) + 0x11111111) | (k1 >>> 0x0B)) >>> 0;
+      k2 = (b0 + k2 + (k2 << 5) + 3) >>> 0; k2 = (k2 + T[0x400 + (k1 & 0xff)]) >>> 0;
+      const b1 = (e1 ^ ((k1 + k2) >>> 0)) >>> 0;
+      if (b1 <= d1max) return (save + 1) >>> 0;
+    }
+  }
+  return 0;
+};
+MPQ.BlobArchive = class {
+  static async open(blob, name = '') {
+    const a = new MPQ.BlobArchive(); a.blob = blob; a.name = name;
+    const rd = async (p, n) => new Uint8Array(await blob.slice(p, p + n).arrayBuffer());
+    let off = -1;
+    for (let start = 0; start < Math.min(blob.size, 256 << 20) && off < 0; start += 4 << 20) {
+      const c = await rd(start, 4 << 20), dv = new DataView(c.buffer);
+      for (let o = 0; o + 32 <= c.length; o += 512) if (dv.getUint32(o, true) === 0x1A51504D) { off = start + o; break; }
+    }
+    if (off < 0) throw new Error('no MPQ archive in ' + name);
+    const h = new DataView((await rd(off, 32)).buffer);
+    const hashPos = h.getUint32(16, true), blockPos = h.getUint32(20, true), hashN = h.getUint32(24, true), blockN = h.getUint32(28, true);
+    const table = async (pos, n, key) => { const b = await rd(off + pos, n * 16), t = new Uint32Array(n * 4), dv = new DataView(b.buffer); for (let i = 0; i < n * 4 && i * 4 + 4 <= b.length; i++) t[i] = dv.getUint32(i * 4, true); MPQ.decrypt(t, MPQ.hash(key, 3)); return t; };
+    a.base = off; a.sectorSize = 512 << h.getUint16(14, true);
+    a.hashT = await table(hashPos, hashN, '(hash table)'); a.hashN = hashN; a.blockN = blockN; a.blockT = await table(blockPos, blockN, '(block table)');
+    return a;
+  }
+  find(name) { return MPQ.Archive.prototype.find.call(this, name); }
+  async readBlock(bi, name = null) {
+    const B = this.blockT, start = this.base + B[bi * 4], fsize = B[bi * 4 + 2];
+    const len = Math.max(B[bi * 4 + 1], (Math.ceil(fsize / this.sectorSize) + 1) * 4);
+    const chunk = new Uint8Array(await this.blob.slice(start, start + len).arrayBuffer());
+    const sub = Object.create(MPQ.Archive.prototype);
+    Object.assign(sub, { b: chunk, dv: new DataView(chunk.buffer), base: this.base - start, sectorSize: this.sectorSize, hashT: this.hashT, hashN: this.hashN, blockT: this.blockT, blockN: this.blockN });
+    return sub.readBlock(bi, name);
+  }
+  // the first sector of a file, decompressed (enough to tell what it is), without knowing its name
+  async peekFirst(bi) {
+    const B = this.blockT, flags = B[bi * 4 + 3], fsize = B[bi * 4 + 2], csize = B[bi * 4 + 1], F = MPQ.FLAG;
+    if (!(flags & F.EXISTS) || fsize < 64 || fsize > 8e6) return null;
+    const start = this.base + B[bi * 4], ss = this.sectorSize, rd = async (p, n) => new Uint8Array(await this.blob.slice(p, p + n).arrayBuffer());
+    try {
+      if (flags & F.SINGLE) return csize < (1 << 20) ? await this.readBlock(bi) : null;
+      const comp = flags & (F.IMPLODE | F.COMPRESS), ns = Math.ceil(fsize / ss), n0 = Math.min(ss, fsize);
+      if (!comp) { if (flags & F.ENCRYPTED) return null; return await rd(start, n0); }
+      const head = await rd(start, (ns + 1) * 4), dv = new DataView(head.buffer);
+      const offs = new Uint32Array(Math.min(ns + 1, 2)); offs[0] = dv.getUint32(0, true); offs[1] = dv.getUint32(4, true);
+      let key = 0;
+      if (flags & F.ENCRYPTED) { key = MPQ.keyFromSectorTable(offs[0], offs[1], (ns + 1) * 4, ss); if (!key) return null; MPQ.decrypt(offs, (key - 1) >>> 0); }
+      if (offs[1] <= offs[0] || offs[1] - offs[0] > ss + 64) return null;
+      let d = await rd(start + offs[0], offs[1] - offs[0]); if (key) MPQ.decryptBytes(d, key);
+      if (d.length < n0) d = MPQ.unpack(d, n0, flags);
+      return d;
+    } catch (e) { return null; }
+  }
+  // the first bytes of a file (enough to tell what it is)
+  async peekBlock(bi) {
+    const B = this.blockT, flags = B[bi * 4 + 3], fsize = B[bi * 4 + 2]; if (!(flags & MPQ.FLAG.EXISTS) || !fsize) return null;
+    try { return await this.readBlock(bi); } catch (e) { return null; }
+  }
+  has(name) { return MPQ.Archive.prototype.has.call(this, name); }
+  async read(name) {
+    const bi = this.find(name); if (bi < 0) return null;
+    const B = this.blockT, start = this.base + B[bi * 4], fsize = B[bi * 4 + 2];
+    const len = Math.max(B[bi * 4 + 1], (Math.ceil(fsize / this.sectorSize) + 1) * 4);
+    const chunk = new Uint8Array(await this.blob.slice(start, start + len).arrayBuffer());
+    const sub = Object.create(MPQ.Archive.prototype);
+    Object.assign(sub, { b: chunk, dv: new DataView(chunk.buffer), base: this.base - start, sectorSize: this.sectorSize, hashT: this.hashT, hashN: this.hashN, blockT: this.blockT, blockN: this.blockN });
+    return sub.read(name);
+  }
+};
+// bzip2 (a few BW files use it): Huffman-coded MTF/RLE symbols, then the inverse Burrows-Wheeler transform.
+MPQ.bunzip2 = function (src, outLen) {
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  const bits = n => { let v = 0; while (n > 0) { if (!bitCnt) { if (pos >= src.length) throw new Error('bzip2: truncated'); bitBuf = src[pos++]; bitCnt = 8; } const t = Math.min(n, bitCnt); v = (v << t) | ((bitBuf >> (bitCnt - t)) & ((1 << t) - 1)); bitCnt -= t; n -= t; } return v >>> 0; };
+  if (bits(8) !== 0x42 || bits(8) !== 0x5a || bits(8) !== 0x68) throw new Error('bzip2: bad header');
+  const blockMax = (bits(8) - 0x30) * 100000;
+  const out = new Uint8Array(outLen); let op = 0;
+  const tt = new Uint32Array(blockMax);
+  for (;;) {
+    const m1 = bits(24), m2 = bits(24);
+    if (m1 === 0x177245 && m2 === 0x385090) break;
+    if (m1 !== 0x314159 || m2 !== 0x265359) throw new Error('bzip2: bad block');
+    bits(32); if (bits(1)) throw new Error('bzip2: randomised blocks not supported');
+    const origPtr = bits(24);
+    const used = bits(16), seq = []; for (let i = 0; i < 16; i++) if (used & (0x8000 >> i)) { const b = bits(16); for (let j = 0; j < 16; j++) if (b & (0x8000 >> j)) seq.push(i * 16 + j); }
+    const alpha = seq.length + 2, nGroups = bits(3), nSel = bits(15);
+    const mtfG = [...Array(nGroups).keys()], sel = new Uint8Array(nSel);
+    for (let i = 0; i < nSel; i++) { let j = 0; while (bits(1)) j++; const v = mtfG[j]; mtfG.splice(j, 1); mtfG.unshift(v); sel[i] = v; }
+    const tables = [];
+    for (let g = 0; g < nGroups; g++) {
+      const len = new Uint8Array(alpha); let l = bits(5);
+      for (let s = 0; s < alpha; s++) { while (bits(1)) l += bits(1) ? -1 : 1; len[s] = l; }
+      let minL = 32, maxL = 0; for (const x of len) { if (x < minL) minL = x; if (x > maxL) maxL = x; }
+      // canonical codes: limit[l] = largest code of length l, base to index into perm
+      const perm = [], limit = new Int32Array(maxL + 2), base = new Int32Array(maxL + 2);
+      for (let L = minL; L <= maxL; L++) for (let s = 0; s < alpha; s++) if (len[s] === L) perm.push(s);
+      let code = 0, k = 0;
+      for (let L = minL; L <= maxL; L++) { const cnt = len.reduce((a, x) => a + (x === L ? 1 : 0), 0); base[L] = k - code; code += cnt; k += cnt; limit[L] = code - 1; code <<= 1; }
+      tables.push({ minL, maxL, perm, limit, base });
+    }
+    // decode the symbols into the BWT block
+    const mtf = seq.map((_, i) => i), counts = new Uint32Array(256); let n = 0, gi = 0, left = 0, T = null, run = 0, runW = 1;
+    const flush = () => { if (!run) return; const b = seq[mtf[0]]; counts[b] += run; while (run--) tt[n++] = b; run = 0; runW = 1; };
+    for (;;) {
+      if (!left) { T = tables[sel[gi++]]; left = 50; } left--;
+      let L = T.minL, c = bits(L); while (L <= T.maxL && c > T.limit[L]) { c = (c << 1) | bits(1); L++; }
+      const sym = T.perm[c + T.base[L]];
+      if (sym <= 1) { run += runW << sym; runW <<= 1; continue; }
+      flush();
+      if (sym === alpha - 1) break;
+      const j = sym - 1, v = mtf[j]; mtf.splice(j, 1); mtf.unshift(v); const b = seq[v]; counts[b]++; tt[n++] = b;
+    }
+    // inverse BWT
+    const cum = new Uint32Array(256); for (let i = 0, s = 0; i < 256; i++) { cum[i] = s; s += counts[i]; }
+    for (let i = 0; i < n; i++) { const b = tt[i] & 0xff; tt[cum[b]++] |= i << 8; }
+    let p = tt[origPtr] >>> 8, last = -1, rep = 0;
+    for (let i = 0; i < n; i++) {
+      const e = tt[p]; const b = e & 0xff; p = e >>> 8;
+      if (rep === 4) { for (let r = 0; r < b && op < outLen; r++) out[op++] = last; rep = 0; last = -1; continue; }
+      if (b === last) rep++; else { rep = 1; last = b; }
+      if (op < outLen) out[op++] = b;
+    }
+  }
+  return out.subarray(0, op);
+};
+
+// A CD image (ISO 9660): find a file by name (any directory) and give back its piece of the image.
+MPQ.isoFind = async function (blob, want) {
+  const rd = async (p, n) => new Uint8Array(await blob.slice(p, p + n).arrayBuffer());
+  const pvd = await rd(16 * 2048, 2048); if (String.fromCharCode(...pvd.subarray(1, 6)) !== 'CD001') return null;
+  const u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+  const todo = [[u32(pvd, 156 + 2), u32(pvd, 156 + 10), 0]], seen = new Set();
+  want = want.toUpperCase();
+  while (todo.length) {
+    const [lba, size, depth] = todo.shift(); if (seen.has(lba) || depth > 3) continue; seen.add(lba);
+    const d = await rd(lba * 2048, Math.min(size, 1 << 20));
+    for (let o = 0; o < d.length;) {
+      const len = d[o]; if (!len) { o = (Math.floor(o / 2048) + 1) * 2048; continue; }
+      const ext = u32(d, o + 2), sz = u32(d, o + 10), fl = d[o + 25], nl = d[o + 32];
+      const name = String.fromCharCode(...d.subarray(o + 33, o + 33 + nl)).toUpperCase().replace(/;1$/, '');
+      if (nl === 1 && (d[o + 33] === 0 || d[o + 33] === 1)) { o += len; continue; }
+      if (fl & 2) todo.push([ext, sz, depth + 1]); else if (name === want) return blob.slice(ext * 2048, ext * 2048 + sz);
+      o += len;
+    }
+  }
+  return null;
+};
+
+// a CD's game archive: install.exe itself, or found inside a CD image (.iso)
+MPQ.openCD = async function (blob, name) {
+  let exe = blob;
+  if (blob.size > 40000) { const h = new Uint8Array(await blob.slice(32769, 32774).arrayBuffer()); if (String.fromCharCode(...h) === 'CD001') exe = await MPQ.isoFind(blob, 'INSTALL.EXE'); }
+  if (!exe) throw new Error('no install.exe in ' + name);
+  return MPQ.BlobArchive.open(exe, name);
+};
+MPQ.CHK_TAGS = ['TYPE', 'VER ', 'IVER', 'IVE2', 'VCOD'];
+
+// Zip files: a writer that streams entries out one by one (stored, or deflated with the browser's CompressionStream),
+// and a reader that lists a zip's entries and hands back each one as a slice of the original Blob (nothing is held in memory).
+'use strict';
+(() => {
+  const CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; }
+  const crc32 = (b, c = 0) => { c = ~c >>> 0; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return ~c >>> 0; };
+  const enc = new TextEncoder();
+  const DOSDATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
+  async function deflate(b) {
+    if (typeof CompressionStream === 'undefined') return null;
+    const cs = new CompressionStream('deflate-raw'), w = cs.writable.getWriter(); w.write(b); w.close();
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+  class Writer {
+    // sink(Uint8Array) writes bytes out in order (a file stream, or collecting Blob parts)
+    constructor(sink) { this.sink = sink; this.pos = 0; this.dir = []; }
+    async write(b) { await this.sink(b); this.pos += b.length; }
+    // add a file; compress: try deflate and keep it if it saves space
+    async add(name, data, compress = false) {
+      if (!(data instanceof Uint8Array)) data = new Uint8Array(data);
+      const crc = crc32(data); let method = 0, body = data;
+      if (compress && data.length > 64) { const d = await deflate(data); if (d && d.length < data.length * 0.95) { method = 8; body = d; } }
+      const nm = enc.encode(name.replace(/\\/g, '/')), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true);
+      h.setUint32(14, crc, true); h.setUint32(18, body.length, true); h.setUint32(22, data.length, true); h.setUint16(12, DOSDATE, true); h.setUint16(26, nm.length, true);
+      const offset = this.pos;
+      await this.write(new Uint8Array(h.buffer)); await this.write(nm); await this.write(body);
+      this.dir.push({ nm, crc, csize: body.length, size: data.length, method, offset });
+    }
+    // a big file already on disk (a Blob): stored as it is, copied through in pieces
+    async addBlob(name, blob, onProgress) {
+      const CH = 8 << 20; let crc = 0;
+      for (let p = 0; p < blob.size; p += CH) crc = crc32(new Uint8Array(await blob.slice(p, p + CH).arrayBuffer()), crc);
+      const nm = enc.encode(name.replace(/\\/g, '/')), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+      h.setUint32(14, crc, true); h.setUint32(18, blob.size, true); h.setUint32(22, blob.size, true); h.setUint16(12, DOSDATE, true); h.setUint16(26, nm.length, true);
+      const offset = this.pos; await this.write(new Uint8Array(h.buffer)); await this.write(nm);
+      for (let p = 0; p < blob.size; p += CH) { await this.write(new Uint8Array(await blob.slice(p, p + CH).arrayBuffer())); if (onProgress) onProgress(p / blob.size); }
+      this.dir.push({ nm, crc, csize: blob.size, size: blob.size, method: 0, offset });
+    }
+    async finish() {
+      const start = this.pos;
+      for (const e of this.dir) {
+        const h = new DataView(new ArrayBuffer(46)); h.setUint32(0, 0x02014b50, true); h.setUint16(4, 20, true); h.setUint16(6, 20, true); h.setUint16(8, 0x0800, true); h.setUint16(10, e.method, true); h.setUint16(14, DOSDATE, true);
+        h.setUint32(16, e.crc, true); h.setUint32(20, e.csize, true); h.setUint32(24, e.size, true); h.setUint16(28, e.nm.length, true); h.setUint32(42, e.offset, true);
+        await this.write(new Uint8Array(h.buffer)); await this.write(e.nm);
+      }
+      const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, this.dir.length, true); end.setUint16(10, this.dir.length, true);
+      end.setUint32(12, this.pos - start, true); end.setUint32(16, start, true); await this.write(new Uint8Array(end.buffer));
+    }
+  }
+  // reading: the central directory, then each entry on demand
+  async function open(blob) {
+    const tail = Math.min(blob.size, 65536 + 22), t = new Uint8Array(await blob.slice(blob.size - tail).arrayBuffer()), dv = new DataView(t.buffer);
+    let e = -1; for (let i = t.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('not a zip file');
+    const n = dv.getUint16(e + 10, true), dsize = dv.getUint32(e + 12, true), dpos = dv.getUint32(e + 16, true);
+    const d = new Uint8Array(await blob.slice(dpos, dpos + dsize).arrayBuffer()), dd = new DataView(d.buffer), dec = new TextDecoder();
+    const entries = new Map(); let o = 0;
+    for (let i = 0; i < n; i++) {
+      const method = dd.getUint16(o + 10, true), csize = dd.getUint32(o + 20, true), size = dd.getUint32(o + 24, true), nl = dd.getUint16(o + 28, true), xl = dd.getUint16(o + 30, true), cl = dd.getUint16(o + 32, true), off = dd.getUint32(o + 42, true);
+      const name = dec.decode(d.subarray(o + 46, o + 46 + nl)); entries.set(name.toLowerCase(), { name, method, csize, size, off }); o += 46 + nl + xl + cl;
+    }
+    const dataStart = async ent => { const h = new DataView(await blob.slice(ent.off, ent.off + 30).arrayBuffer()); return ent.off + 30 + h.getUint16(26, true) + h.getUint16(28, true); };
+    return {
+      blob, entries, names: () => [...entries.values()].map(x => x.name),
+      has: name => entries.has(name.toLowerCase()),
+      // a stored entry as a Blob slice (no copying); a deflated one is inflated
+      async blobOf(name, type = '') {
+        const ent = entries.get(name.toLowerCase()); if (!ent) return null; const s = await dataStart(ent);
+        if (ent.method === 0) return blob.slice(s, s + ent.csize, type);
+        const ds = new DecompressionStream('deflate-raw'); return new Blob([await new Response(blob.slice(s, s + ent.csize).stream().pipeThrough(ds)).arrayBuffer()], { type });
+      },
+      async bytes(name) { const b = await this.blobOf(name); return b ? new Uint8Array(await b.arrayBuffer()) : null; },
+    };
+  }
+  const api = { Writer, open, crc32 };
+  if (typeof module !== 'undefined') module.exports = api; else window.ZIP = api;
+})();
+
+// StarCraft data files: maps (CHK), tilesets, string tables, palettes.
+// Formats from public community documentation (Staredit.net wiki, Stargus's startool).
+'use strict';
+const SCData = (() => {
+  const TILESETS = ['badlands', 'platform', 'install', 'ashworld', 'jungle', 'desert', 'ice', 'twilight'];
+  const TILESET_NAMES = ['Badlands', 'Space Platform', 'Installation', 'Ash World', 'Jungle', 'Desert', 'Ice', 'Twilight'];
+  const u16 = (b, o) => b[o] | b[o + 1] << 8, u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+
+  // a string table (.tbl): count, offsets, zero-terminated strings
+  function tbl(bytes) { const n = u16(bytes, 0), out = [];
+    for (let i = 0; i < n; i++) { let o = u16(bytes, 2 + i * 2), s = ''; while (o < bytes.length && bytes[o]) s += String.fromCharCode(bytes[o++]); out.push(s); }
+    return out; }
+
+  // scenario.chk: sections by 4-letter name; later sections of the same name override earlier ones (as the game reads them)
+  function chk(bytes) {
+    const sec = {};
+    for (let o = 0; o + 8 <= bytes.length;) {
+      const name = String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]), len = u32(bytes, o + 4) | 0; o += 8;
+      if (len < 0) { o += len; continue; }   // a negative length (protection trick) jumps back
+      sec[name] = bytes.subarray(o, Math.min(bytes.length, o + len)); o += len;
+    }
+    const dim = sec['DIM '], w = dim ? u16(dim, 0) : 64, h = dim ? u16(dim, 2) : 64;
+    const era = sec['ERA '] ? u16(sec['ERA '], 0) & 7 : 0;
+    const mt = sec.MTXM || sec.TILE, tiles = new Uint16Array(w * h);
+    for (let i = 0; i < w * h && i * 2 + 1 < (mt ? mt.length : 0); i++) tiles[i] = u16(mt, i * 2);
+    // strings (STR): count, offsets
+    const strs = []; if (sec['STR ']) { const s = sec['STR '], n = u16(s, 0); for (let i = 0; i < n; i++) { let p = u16(s, 2 + i * 2), t = ''; while (p < s.length && s[p]) t += String.fromCharCode(s[p++]); strs.push(t); } }
+    const str = i => i > 0 ? strs[i - 1] || '' : '';
+    // units placed on the map: 36 bytes each
+    const units = [];
+    if (sec.UNIT) for (let o = 0; o + 36 <= sec.UNIT.length; o += 36) { const b = sec.UNIT;
+      units.push({ x: u16(b, o + 4), y: u16(b, o + 6), id: u16(b, o + 8), owner: b[o + 16], hp: b[o + 17], shields: b[o + 18], energy: b[o + 19], resources: u32(b, o + 20), hangar: u16(b, o + 24), state: u16(b, o + 26), valid: u16(b, o + 12), validProps: u16(b, o + 14) }); }
+    // player slots: OWNR (controller) and SIDE (race)
+    const owner = sec.OWNR ? [...sec.OWNR.subarray(0, 12)] : [], race = sec.SIDE ? [...sec.SIDE.subarray(0, 12)] : [];
+    const sprp = sec.SPRP ? { name: str(u16(sec.SPRP, 0)), desc: str(u16(sec.SPRP, 2)) } : { name: '', desc: '' };
+    return { sec, w, h, era, tileset: TILESETS[era], tiles, units, owner, race, name: sprp.name, desc: sprp.desc, str };
+  }
+
+  // a tileset: cv5 (tile groups -> megatiles), vx4 (megatile -> 16 minitiles), vr4 (8x8 pixels), wpe (palette)
+  function tileset(read, name) {
+    const cv5 = read(`tileset\\${name}.cv5`), vx4 = read(`tileset\\${name}.vx4`), vr4 = read(`tileset\\${name}.vr4`), wpe = read(`tileset\\${name}.wpe`), vf4 = read(`tileset\\${name}.vf4`);
+    const pal = new Uint8Array(768); for (let i = 0; i < 256; i++) { pal[i * 3] = wpe[i * 4]; pal[i * 3 + 1] = wpe[i * 4 + 1]; pal[i * 3 + 2] = wpe[i * 4 + 2]; }
+    const groups = cv5.length / 52;
+    const mega = (v) => { const g = v >> 4, s = v & 15; return g < groups ? u16(cv5, g * 52 + 20 + s * 2) : 0; };
+    // draw megatile m (32x32) into an indexed buffer at (dx,dy) with stride W
+    const draw = (m, out, W, dx, dy) => {
+      for (let my = 0; my < 4; my++) for (let mx = 0; mx < 4; mx++) {
+        const r = u16(vx4, m * 32 + (my * 4 + mx) * 2), flip = r & 1, mini = r >> 1;
+        for (let py = 0; py < 8; py++) { const row = (dy + my * 8 + py) * W + dx + mx * 8, src = mini * 64 + py * 8;
+          for (let px = 0; px < 8; px++) out[row + px] = vr4[src + (flip ? 7 - px : px)]; }
+      }
+    };
+    // walkability etc. per minitile (vf4: 16 u16 flags per megatile; 1 = walkable, 2 = mid, 4 = high, 8 = blocks view)
+    const miniFlags = (m, i) => vf4 ? u16(vf4, m * 32 + i * 2) : 1;
+    const groupFlags = v => { const g = v >> 4; return g < groups ? u16(cv5, g * 52 + 2) : 0; };
+    return { name, pal, mega, draw, miniFlags, groupFlags, cv5, vx4, vr4 };
+  }
+  return { TILESETS, TILESET_NAMES, tbl, chk, tileset, u16, u32 };
+})();
+if (typeof module !== 'undefined') module.exports = SCData;
+
+// Finding the campaign missions inside a CD's install.exe (shared by the game and the data tool).
+'use strict';
+(() => {
+  const RACES = ['terran', 'zerg', 'protoss'];
+  // the names missions are stored under, in campaign order
+  function names() {
+    const out = [], two = n => String(n).padStart(2, '0');
+    out.push(['Tutorial', 'campaign\\terran\\tutorial\\staredit\\scenario.chk']);
+    for (const r of RACES) for (let n = 1; n <= 10; n++) {
+      out.push([`${r} ${n}`, `campaign\\${r}\\${r}${two(n)}\\staredit\\scenario.chk`]);
+      out.push([`${r} ${n}a`, `campaign\\${r}\\${r}${two(n)}a\\staredit\\scenario.chk`]);
+      out.push([`${r} ${n}b`, `campaign\\${r}\\${r}${two(n)}b\\staredit\\scenario.chk`]);
+      out.push([`BW ${r} ${n}`, `campaign\\exp${r}\\${r}${two(n)}\\staredit\\scenario.chk`]);
+      out.push([`BW ${r} ${n}`, `campaign\\exp${r}\\exp${r}${two(n)}\\staredit\\scenario.chk`]);
+      out.push([`BW ${r} ${n}a`, `campaign\\exp${r}\\${r}${two(n)}a\\staredit\\scenario.chk`]);
+      out.push([`BW ${r} ${n}b`, `campaign\\exp${r}\\${r}${two(n)}b\\staredit\\scenario.chk`]);
+    }
+    return out;
+  }
+  const CHK_TAGS = ['TYPE', 'VER ', 'IVER', 'IVE2', 'VCOD'];
+  // the missions on one CD archive: [{ label, name, bi, title, race }]
+  async function find(a, status) {
+    const list = [];
+    for (const [label, n] of names()) if (a.has(n)) list.push({ label, name: n, bi: a.find(n) });
+    if (!list.length) {   // no names we know: look at every file's first bytes
+      for (let i = 0; i < a.blockN; i++) {
+        if (!(i % 200) && status) status(`Looking for campaign missions on the CD... ${Math.round(i * 100 / a.blockN)}%`);
+        const d = await a.peekFirst(i); if (d && d.length >= 8 && CHK_TAGS.includes(String.fromCharCode(d[0], d[1], d[2], d[3]))) list.push({ label: '', name: null, bi: i });
+      }
+    }
+    for (const m of list) {
+      try { const chk = await a.readBlock(m.bi, m.name); const map = SCData.chk(chk); m.title = (map.name || '').replace(/[\x00-\x1f]/g, ' ').trim(); m.race = map.race[(map.owner.findIndex(o => o === 6 || o === 2) + 12) % 12]; }
+      catch (e) { m.title = '?'; }
+    }
+    return list;
+  }
+  // a mission's folder ("campaign\expprotoss\protoss01") and the sound files its triggers play
+  const missionDir = name => name ? name.replace(/\\staredit\\scenario\.chk$/i, '') : null;
+  function wavNames(map) {
+    const w = map.sec['WAV '], out = new Set(); if (!w) return [];
+    for (let o = 0; o + 4 <= w.length; o += 4) { const id = w[o] | w[o + 1] << 8 | w[o + 2] << 16 | w[o + 3] << 24; if (id) { const s = map.str(id); if (s) out.add(s); } }
+    return [...out];
+  }
+  // what kind of CD this is
+  const cdKind = a => a.has('campaign\\expprotoss\\protoss01\\staredit\\scenario.chk') || a.has('smk\\starxintr.smk') ? 'broodwar' : 'starcraft';
+  const api = { names, find, missionDir, wavNames, cdKind, CHK_TAGS };
+  if (typeof module !== 'undefined') module.exports = api; else window.SCCamp = api;
+})();
+
+// Smacker video (.smk, SMK2/SMK4): the format of StarCraft's cutscenes and unit portraits.
+// Written from the published format description: Huffman-coded 4x4 blocks with a palette, and DPCM audio.
+'use strict';
+(() => {
+  class Bits {   // least significant bit first
+    constructor(b, pos = 0, end = b.length) { this.b = b; this.p = pos; this.end = end; this.bit = 0; }
+    get1() { if (this.p >= this.end) return 0; const v = (this.b[this.p] >> this.bit) & 1; if (++this.bit === 8) { this.bit = 0; this.p++; } return v; }
+    get(n) { let v = 0; for (let i = 0; i < n; i++) v |= this.get1() << i; return v >>> 0; }
+    align() { if (this.bit) { this.bit = 0; this.p++; } }
+  }
+  // a small tree of 8-bit leaves: nodes as [left, right] arrays, leaves as numbers
+  function smallTree(bs) {
+    if (!bs.get1()) return null;
+    const node = () => bs.get1() ? [node(), node()] : bs.get(8);
+    const t = node(); bs.get1(); return t;
+  }
+  const walk = (t, bs) => { while (typeof t !== 'number') t = t[bs.get1()]; return t; };
+  // the "big" tree: 16-bit leaves built from two small trees, with three cached recent values
+  class BigTree {
+    constructor(bs) {
+      this.root = null; this.last = [0, 0, 0];
+      if (!bs.get1()) return;
+      const lo = smallTree(bs), hi = smallTree(bs), esc = [bs.get(16), bs.get(16), bs.get(16)];
+      const leaf = () => { const v = (lo ? walk(lo, bs) : 0) | (hi ? walk(hi, bs) : 0) << 8; for (let k = 0; k < 3; k++) if (v === esc[k]) return { esc: k }; return v; };
+      const node = () => bs.get1() ? [node(), node()] : leaf();
+      this.root = node(); bs.get1();
+    }
+    reset() { this.last[0] = this.last[1] = this.last[2] = 0; }
+    get(bs) {
+      if (!this.root) return 0;
+      let t = this.root; while (Array.isArray(t)) t = t[bs.get1()];
+      const v = typeof t === 'number' ? t : this.last[t.esc];
+      if (this.last[0] !== v) { this.last[2] = this.last[1]; this.last[1] = this.last[0]; this.last[0] = v; }
+      return v;
+    }
+  }
+  const SIZES = []; for (let i = 0; i < 59; i++) SIZES.push(i + 1); SIZES.push(128, 256, 512, 1024, 2048);
+  const PALMAP = new Uint8Array(64); for (let i = 0; i < 64; i++) PALMAP[i] = (i << 2) | (i >> 4);
+
+  class Smacker {
+    constructor(b) {
+      const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), u = o => dv.getUint32(o, true);
+      this.sig = String.fromCharCode(b[0], b[1], b[2], b[3]); if (this.sig !== 'SMK2' && this.sig !== 'SMK4') throw new Error('not a Smacker file');
+      this.b = b; this.w = u(4); this.h = u(8); this.frames = u(12); const rate = dv.getInt32(16, true); this.flags = u(20);
+      this.frameMs = rate > 0 ? rate : rate < 0 ? -rate / 100 : 100;
+      this.audioSize = []; this.audioRate = []; for (let i = 0; i < 7; i++) { this.audioSize.push(u(24 + i * 4)); this.audioRate.push(u(72 + i * 4)); }
+      const treesSize = u(52); this.ring = !!(this.flags & 1);
+      const n = this.frames + (this.ring ? 1 : 0); let o = 104;
+      this.sizes = []; for (let i = 0; i < n; i++) { this.sizes.push(u(o) & ~3); o += 4; }
+      this.types = []; for (let i = 0; i < n; i++) this.types.push(b[o++]);
+      const bs = new Bits(b, o, o + treesSize);
+      this.mmap = new BigTree(bs); this.mclr = new BigTree(bs); this.full = new BigTree(bs); this.type = new BigTree(bs);
+      o += treesSize; this.offsets = []; for (let i = 0; i < n; i++) { this.offsets.push(o); o += this.sizes[i]; }
+      this.pixels = new Uint8Array(this.w * this.h); this.palette = new Uint8Array(768); this.cur = -1;
+      // audio tracks: rate in the low 24 bits; flags: 0x80000000 compressed, 0x40000000 present, 0x20000000 16-bit, 0x10000000 stereo
+      this.tracks = this.audioRate.map(r => ({ present: !!(r & 0x40000000), compressed: !!(r & 0x80000000), bits16: !!(r & 0x20000000), stereo: !!(r & 0x10000000), rate: r & 0xffffff }));
+    }
+    get yScale() { return this.flags & 6 ? 2 : 1; }   // interlaced or doubled: shown at twice the height
+    // decode the next frame into this.pixels / this.palette; returns { audio: [Int16Array per track] }
+    next() {
+      const i = ++this.cur; if (i >= this.frames) return null;
+      const b = this.b; let o = this.offsets[i]; const end = o + this.sizes[i], t = this.types[i], out = { audio: [] };
+      if (t & 1) { const len = b[o] * 4; this.readPalette(o + 1, o + len); o += len; }
+      for (let k = 0; k < 7; k++) if (t & (2 << k)) {
+        const len = b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24;
+        if (this.tracks[k].present) out.audio[k] = this.decodeAudio(k, o + 4, o + len);
+        o += len;
+      }
+      this.decodeVideo(o, end); return out;
+    }
+    readPalette(o, end) {
+      const b = this.b, old = this.palette.slice(), p = this.palette; let i = 0;
+      while (i < 256 && o < end) {
+        const c = b[o++];
+        if (c & 0x80) { const n = (c & 0x7f) + 1; i += n; }   // keep these entries
+        else if (c & 0x40) { const n = (c & 0x3f) + 1, src = b[o++]; for (let k = 0; k < n && i < 256; k++, i++) { p[i * 3] = old[(src + k) * 3]; p[i * 3 + 1] = old[(src + k) * 3 + 1]; p[i * 3 + 2] = old[(src + k) * 3 + 2]; } }
+        else { p[i * 3] = PALMAP[c & 0x3f]; p[i * 3 + 1] = PALMAP[b[o++] & 0x3f]; p[i * 3 + 2] = PALMAP[b[o++] & 0x3f]; i++; }
+      }
+    }
+    decodeVideo(o, end) {
+      const bs = new Bits(this.b, o, end), W = this.w, bw = W >> 2, bh = this.h >> 2, total = bw * bh, px = this.pixels, smk4 = this.sig === 'SMK4';
+      this.mmap.reset(); this.mclr.reset(); this.full.reset(); this.type.reset();
+      let blk = 0;
+      while (blk < total) {
+        const ty = this.type.get(bs), kind = ty & 3; let run = SIZES[(ty >> 2) & 0x3f]; const data = ty >> 8;
+        for (; run > 0 && blk < total; run--, blk++) {
+          const bx = (blk % bw) * 4, by = Math.floor(blk / bw) * 4; let q = by * W + bx;
+          if (kind === 0) {   // two colours and a 16-bit mask
+            const clr = this.mclr.get(bs), hi = clr >> 8, lo = clr & 0xff; let map = this.mmap.get(bs);
+            for (let y = 0; y < 4; y++, q += W) for (let x = 0; x < 4; x++, map >>= 1) px[q + x] = map & 1 ? hi : lo;
+          } else if (kind === 1) {   // full block
+            let mode = 0; if (smk4) { if (bs.get1()) mode = 1; else if (bs.get1()) mode = 2; }
+            if (mode === 0) for (let y = 0; y < 4; y++, q += W) { let c = this.full.get(bs); px[q + 2] = c & 0xff; px[q + 3] = c >> 8; c = this.full.get(bs); px[q] = c & 0xff; px[q + 1] = c >> 8; }
+            else if (mode === 1) for (let y = 0; y < 2; y++, q += 2 * W) {   // double: 2x2 pixels
+              let c = this.full.get(bs); px[q] = px[q + 1] = px[q + W] = px[q + W + 1] = c & 0xff; px[q + 2] = px[q + 3] = px[q + W + 2] = px[q + W + 3] = c >> 8;
+              c = this.full.get(bs); px[q] = px[q + 1] = px[q + W] = px[q + W + 1] = c & 0xff; px[q + 2] = px[q + 3] = px[q + W + 2] = px[q + W + 3] = c >> 8;
+            } else for (let y = 0; y < 2; y++, q += 2 * W) {   // half: each line pair shares a row
+              const c1 = this.full.get(bs), c2 = this.full.get(bs);
+              px[q] = px[q + W] = c1 & 0xff; px[q + 1] = px[q + W + 1] = c1 >> 8; px[q + 2] = px[q + W + 2] = c2 & 0xff; px[q + 3] = px[q + W + 3] = c2 >> 8;
+            }
+          } else if (kind === 3) { for (let y = 0; y < 4; y++, q += W) px[q] = px[q + 1] = px[q + 2] = px[q + 3] = data; }
+          // kind 2: unchanged
+        }
+      }
+    }
+    decodeAudio(k, o, end) {
+      const tr = this.tracks[k], b = this.b;
+      if (!tr.compressed) {   // raw PCM
+        const n = end - o; if (tr.bits16) { const s = new Int16Array(n >> 1); for (let i = 0; i < s.length; i++) s[i] = b[o + i * 2] | (b[o + i * 2 + 1] << 24 >> 16); return s; }
+        const s = new Int16Array(n); for (let i = 0; i < n; i++) s[i] = (b[o + i] - 128) << 8; return s;
+      }
+      const unpacked = b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24, bs = new Bits(b, o + 4, end);
+      if (!bs.get1()) return new Int16Array(0);
+      const stereo = bs.get1(), bits16 = bs.get1(), ch = stereo ? 2 : 1, nTrees = ch * (bits16 ? 2 : 1), trees = [];
+      for (let i = 0; i < nTrees; i++) trees.push(smallTree(bs));
+      const pred = [0, 0], dec = t => t ? walk(t, bs) : 0;
+      if (bits16) { for (let c = ch - 1; c >= 0; c--) { const v = bs.get(8) << 8 | bs.get(8); pred[c] = v << 16 >> 16; } }
+      else { for (let c = ch - 1; c >= 0; c--) pred[c] = bs.get(8); }
+      const count = bits16 ? unpacked >> 1 : unpacked, out = new Int16Array(count); let n = 0;
+      for (let c = 0; c < ch && n < count; c++) out[n++] = bits16 ? pred[c] : (pred[c] - 128) << 8;
+      while (n < count) for (let c = 0; c < ch && n < count; c++) {
+        if (bits16) { const lo = dec(trees[c * 2]), hi = dec(trees[c * 2 + 1]); pred[c] = (pred[c] + ((lo | hi << 8) << 16 >> 16)) << 16 >> 16; out[n++] = pred[c]; }
+        else { pred[c] = (pred[c] + (dec(trees[c]) << 24 >> 24)) & 0xff; out[n++] = (pred[c] - 128) << 8; }
+      }
+      return out;
+    }
+    // the frame as RGBA
+    rgba(into) {
+      const n = this.w * this.h, out = into || new Uint8ClampedArray(n * 4), px = this.pixels, p = this.palette;
+      for (let i = 0; i < n; i++) { const c = px[i] * 3; out[i * 4] = p[c]; out[i * 4 + 1] = p[c + 1]; out[i * 4 + 2] = p[c + 2]; out[i * 4 + 3] = 255; }
+      return out;
+    }
+  }
+  const api = { Smacker };
+  if (typeof module !== 'undefined') module.exports = api; else window.SMK = api;
+})();
+
+// A small WebM (Matroska) writer for VP9 video and Opus audio from the browser's encoders (WebCodecs).
+'use strict';
+(() => {
+  const enc = new TextEncoder();
+  const idBytes = id => { const b = []; for (let v = id; v > 0; v = Math.floor(v / 256)) b.unshift(v & 0xff); return b; };
+  const sizeVint = n => { const b = new Uint8Array(8); b[0] = 0x01; for (let i = 7, v = n; i >= 1; i--, v = Math.floor(v / 256)) b[i] = v & 0xff; return b; };   // always 8 bytes: simple and valid
+  const uint = n => { const b = []; do { b.unshift(n & 0xff); n = Math.floor(n / 256); } while (n > 0); return new Uint8Array(b); };
+  const f64 = x => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, x); return b; };
+  const cat = parts => { let n = 0; for (const p of parts) n += p.length; const o = new Uint8Array(n); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } return o; };
+  const el = (id, body) => { if (typeof body === 'string') body = enc.encode(body); if (Array.isArray(body)) body = cat(body); return cat([new Uint8Array(idBytes(id)), sizeVint(body.length), body]); };
+  const elU = (id, n) => el(id, uint(n)), elF = (id, x) => el(id, f64(x));
+
+  class Muxer {
+    // opts: { video: { width, height } } and/or { audio: { rate, channels, head (OpusHead bytes, optional) } }
+    constructor(opts) { this.opts = opts; this.blocks = []; }
+    addVideo(data, ms, key) { this.blocks.push({ t: 1, ms, key, data }); }
+    addAudio(data, ms) { this.blocks.push({ t: this.opts.video ? 2 : 1, ms, key: true, data }); }
+    finish(durationMs) {
+      const o = this.opts, tracks = [];
+      if (o.video) tracks.push(el(0xAE, [elU(0xD7, 1), elU(0x73C5, 1), elU(0x83, 1), el(0x86, 'V_VP9'), el(0xE0, [elU(0xB0, o.video.width), elU(0xBA, o.video.height)])]));
+      if (o.audio) {
+        const ch = o.audio.channels, head = o.audio.head || (() => { const h = new Uint8Array(19); h.set(enc.encode('OpusHead')); const dv = new DataView(h.buffer); h[8] = 1; h[9] = ch; dv.setUint16(10, 312, true); dv.setUint32(12, 48000, true); return h; })();
+        tracks.push(el(0xAE, [elU(0xD7, o.video ? 2 : 1), elU(0x73C5, o.video ? 2 : 1), elU(0x83, 2), el(0x86, 'A_OPUS'), el(0x63A2, head), elU(0x56AA, 6500000), elU(0x56BB, 80000000),
+          el(0xE1, [elF(0xB5, 48000), elU(0x9F, ch)])]));
+      }
+      const blocks = this.blocks.sort((a, b) => a.ms - b.ms || a.t - b.t), clusters = [];
+      let i = 0;
+      while (i < blocks.length) {   // a cluster every ~2 s (starting on a video keyframe when there is video)
+        const start = Math.round(blocks[i].ms), parts = [elU(0xE7, start)];
+        for (; i < blocks.length; i++) {
+          const b = blocks[i], rel = Math.round(b.ms) - start;
+          if (parts.length > 1 && (rel > 2000 && (!o.video || (b.t === 1 && b.key)) || rel > 30000)) break;
+          const h = new Uint8Array(4); h[0] = 0x80 | b.t; new DataView(h.buffer).setInt16(1, rel); h[3] = b.key ? 0x80 : 0;
+          parts.push(el(0xA3, cat([h, b.data])));
+        }
+        clusters.push(el(0x1F43B675, parts));
+      }
+      const info = el(0x1549A966, [elU(0x2AD7B1, 1000000), el(0x4D80, 'sc-js'), el(0x5741, 'sc-js'), elF(0x4489, durationMs || (blocks.length ? blocks[blocks.length - 1].ms : 0))]);
+      const ebml = el(0x1A45DFA3, [elU(0x4286, 1), elU(0x42F7, 1), elU(0x42F2, 4), elU(0x42F3, 8), el(0x4282, 'webm'), elU(0x4287, 4), elU(0x4285, 2)]);
+      const segment = el(0x18538067, [info, el(0x1654AE6B, tracks), ...clusters]);
+      return cat([ebml, segment]);
+    }
+  }
+
+  // --- encoding helpers (browser only: WebCodecs) ---
+  // PCM (Int16, any rate, interleaved) -> 48 kHz float planes, through an offline audio context
+  async function resample(samples, rate, channels) {
+    const frames = Math.floor(samples.length / channels); if (!frames) return [new Float32Array(0)];
+    const ctx = new OfflineAudioContext(channels, Math.ceil(frames * 48000 / rate), 48000);
+    const buf = ctx.createBuffer(channels, frames, rate);
+    for (let c = 0; c < channels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < frames; i++) d[i] = samples[i * channels + c] / 32768; }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+    const out = await ctx.startRendering(); const planes = []; for (let c = 0; c < channels; c++) planes.push(out.getChannelData(c)); return planes;
+  }
+  // 48 kHz float planes -> Opus packets [{ data, ms }], and the codec header
+  async function encodeOpus(planes, bitrate = 64000) {
+    const ch = planes.length, n = planes[0].length, packets = []; let head = null, err = null;
+    const encd = new AudioEncoder({ output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); packets.push({ data: d, ms: chunk.timestamp / 1000 }); if (meta && meta.decoderConfig && meta.decoderConfig.description && !head) head = new Uint8Array(meta.decoderConfig.description); }, error: e => { err = e; } });
+    encd.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: ch, bitrate });
+    const STEP = 48000;   // a second at a time
+    for (let p = 0; p < n; p += STEP) {
+      const len = Math.min(STEP, n - p), data = new Float32Array(len * ch);
+      for (let c = 0; c < ch; c++) data.set(planes[c].subarray(p, p + len), c * len);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: len, numberOfChannels: ch, timestamp: Math.round(p / 48 * 1000), data });
+      encd.encode(ad); ad.close();
+      if (encd.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 0));
+    }
+    await encd.flush(); encd.close(); if (err) throw err;
+    return { packets, head, channels: ch };
+  }
+  // a sound (Int16 PCM) as an Opus WebM file
+  async function audioWebM(samples, rate, channels, bitrate) {
+    const planes = await resample(samples, rate, channels), { packets, head } = await encodeOpus(planes, bitrate);
+    const m = new Muxer({ audio: { channels, head: head && head.length >= 19 && String.fromCharCode(...head.subarray(0, 8)) === 'OpusHead' ? head : null } });
+    for (const p of packets) m.addAudio(p.data, p.ms);
+    return m.finish(planes[0].length / 48);
+  }
+  // a WAV file's PCM
+  function readWav(b) {
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength); let o = 12, fmt = null, data = null;
+    while (o + 8 <= b.length) { const id = String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]), len = dv.getUint32(o + 4, true);
+      if (id === 'fmt ') fmt = { tag: dv.getUint16(o + 8, true), ch: dv.getUint16(o + 10, true), rate: dv.getUint32(o + 12, true), bits: dv.getUint16(o + 22, true) };
+      else if (id === 'data') data = b.subarray(o + 8, Math.min(b.length, o + 8 + len));
+      o += 8 + len + (len & 1); }
+    if (!fmt || !data || fmt.tag !== 1) return null;
+    let s; if (fmt.bits === 16) { s = new Int16Array(data.length >> 1); for (let i = 0; i < s.length; i++) s[i] = data[i * 2] | (data[i * 2 + 1] << 24 >> 16); }
+    else { s = new Int16Array(data.length); for (let i = 0; i < data.length; i++) s[i] = (data[i] - 128) << 8; }
+    return { samples: s, rate: fmt.rate, channels: fmt.ch };
+  }
+  const api = { Muxer, resample, encodeOpus, audioWebM, readWav };
+  if (typeof module !== 'undefined') module.exports = api; else window.WEBM = api;
+})();
+
+// StarCraft data tool: reads your StarCraft folder and CD images, and writes one data file (starcraft-data.zip) for the game:
+// the game archives and maps as they are, the campaign missions with their voices, the music, and the cutscenes as WebM.
+'use strict';
+const $ = id => document.getElementById(id);
+const MUSIC = ['title', 'terran1', 'terran2', 'terran3', 'terran4', 'terran5', 'terran6', 'terran7', 'zerg1', 'zerg2', 'zerg3', 'zerg4', 'zerg5', 'zerg6', 'zerg7',
+  'protoss1', 'protoss2', 'protoss3', 'protoss4', 'protoss5', 'protoss6', 'protoss7', 'tvict', 'zvict', 'pvict', 'tdefeat', 'zdefeat', 'pdefeat', 'trdyroom', 'zrdyroom', 'prdyroom', 'radiofreezerg'];
+const VIDEOS = ['blizzard', 'starintr', 'starxintr', 'terran1', 'terran2', 'terran3', 'terran4', 'zerg1', 'zerg2', 'zerg3', 'zerg4', 'protoss1', 'protoss2', 'protoss3', 'protoss4',
+  'xterran', 'xzerg', 'xprotoss', 'preterran_1', 'preterran_2', 'preterran_3', 'preterran_4', 'prezerg_1', 'prezerg_2', 'prezerg_3', 'prezerg_4', 'preprotoss_1', 'preprotoss_2', 'preprotoss_3'];
+const GAME_MPQS = ['stardat.mpq', 'broodat.mpq', 'patch_rt.mpq'];
+
+const Tool = {
+  mpqs: {}, maps: [], cds: [],
+  log(t, cls = '') { const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls; $('log').appendChild(d); $('log').scrollTop = 1e9; },
+  progress(frac, label) { $('bar').style.width = Math.round(frac * 100) + '%'; if (label != null) $('step').textContent = label; },
+  summary() {
+    const m = Object.keys(this.mpqs), parts = [];
+    parts.push(m.length === 3 ? '✔ game archives (3)' : `✘ game archives: ${m.length} of 3 (need StarDat.mpq, BrooDat.mpq, Patch_rt.mpq)`);
+    parts.push(`${this.maps.length ? '✔' : '–'} maps: ${this.maps.length}`);
+    parts.push(this.cds.length ? '✔ CDs: ' + this.cds.map(c => c.kind).join(', ') : '– no CDs (no campaigns, music or cutscenes)');
+    $('summary').innerHTML = parts.map(p => `<div>${p}</div>`).join('');
+    $('build').disabled = m.length < 3; $('sample').style.display = this.cds.length ? '' : 'none';
+  },
+  pickFolder(files) {
+    for (const f of files) {
+      const rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/'), low = rel.toLowerCase(), base = low.split('/').pop();
+      if (GAME_MPQS.includes(base)) this.mpqs[base] = f;
+      else if (/\.(scm|scx)$/.test(base) && /(^|\/)maps\//.test(low)) this.maps.push({ path: rel.slice(low.indexOf('maps/')), file: f });
+      else if (base === 'install.exe' && f.size > 50e6) this.addCD(f);
+    }
+    this.log(`Folder: ${Object.keys(this.mpqs).length} game archives, ${this.maps.length} maps.`); this.summary();
+  },
+  async addCD(f) {
+    try {
+      const a = await MPQ.openCD(f, f.name), kind = SCCamp.cdKind(a);
+      if (this.cds.some(c => c.kind === kind)) { this.log(`${f.name}: the ${kind} CD is already added.`); return; }
+      this.cds.push({ a, kind, name: f.name }); this.cds.sort((x, y) => (x.kind === 'broodwar') - (y.kind === 'broodwar'));
+      this.log(`${f.name}: ${kind === 'broodwar' ? 'Brood War' : 'StarCraft'} CD.`);
+    } catch (e) { this.log(`${f.name}: could not open (${e.message})`, 'err'); }
+    this.summary();
+  },
+
+  async build() {
+    const opt = { campaigns: $('o-camp').checked, voices: $('o-voices').checked, music: $('o-music').checked, videos: $('o-video').checked, quality: +$('o-quality').value };
+    if ((opt.music || opt.videos || opt.voices) && (typeof AudioEncoder === 'undefined' || typeof VideoEncoder === 'undefined')) { this.log('This browser cannot convert audio and video (it needs WebCodecs: use Chrome or Edge on a computer).', 'err'); return; }
+    // where to write: straight to a file if the browser allows it, otherwise build it up and download
+    let sink, done, parts = null;
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await showSaveFilePicker({ suggestedName: 'starcraft-data.zip', types: [{ description: 'StarCraft data', accept: { 'application/zip': ['.zip'] } }] });
+        const w = await h.createWritable(); sink = b => w.write(b); done = async () => { await w.close(); return h.name; };
+      } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    if (!sink) { parts = []; sink = b => { parts.push(b); }; done = async () => { const url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' })); const a = $('download'); a.href = url; a.download = 'starcraft-data.zip'; a.style.display = ''; a.click(); return 'starcraft-data.zip'; }; }
+    $('build').disabled = true; const t0 = performance.now();
+    try {
+      const zip = new ZIP.Writer(sink), index = { version: 1, made: new Date().toISOString(), cds: this.cds.map(c => c.kind), missions: [], music: [], videos: [] };
+      // 1. game archives and maps, as they are
+      let k = 0; for (const [n, f] of Object.entries(this.mpqs)) { this.progress(0, `Copying ${f.name}...`); await zip.addBlob('game/' + n, f, p => this.progress((k + p) / 3)); k++; this.log(`Game archive ${f.name}`); }
+      for (let i = 0; i < this.maps.length; i++) { const m = this.maps[i]; if (!(i % 20)) this.progress(i / this.maps.length, `Maps ${i + 1}/${this.maps.length}`); await zip.add(m.path, new Uint8Array(await m.file.arrayBuffer())); }
+      this.log(`${this.maps.length} maps`);
+      // 2. each CD: missions (and their voices), music, cutscenes
+      const haveMusic = new Set(), haveVideo = new Set();
+      for (const cd of this.cds) {
+        const a = cd.a, kind = cd.kind;
+        if (opt.campaigns) {
+          this.progress(0, `${kind}: finding the missions...`);
+          const list = await SCCamp.find(a, s => this.progress(0, s));
+          let voices = 0;
+          for (let i = 0; i < list.length; i++) {
+            const m = list[i], file = `campaign/${kind}/${String(i).padStart(2, '0')}.chk`; this.progress(i / list.length, `${kind}: mission ${i + 1}/${list.length} ${m.title}`);
+            const chk = await a.readBlock(m.bi, m.name); if (!chk) continue;
+            await zip.add(file, chk, true);
+            const dir = SCCamp.missionDir(m.name), entry = { cd: kind, label: m.label, title: m.title, race: m.race, file, dir };
+            if (opt.voices && dir) {
+              const map = SCData.chk(chk);
+              for (const wav of SCCamp.wavNames(map)) {
+                const full = dir + '\\' + wav, b = await a.read(full); if (!b) continue;
+                const pcm = WEBM.readWav(b); if (!pcm) continue;
+                await zip.add(`voices/${full.toLowerCase().replace(/\\/g, '/')}.webm`, await WEBM.audioWebM(pcm.samples, pcm.rate, pcm.channels, 32000)); voices++;
+              }
+            }
+            index.missions.push(entry);
+          }
+          this.log(`${kind}: ${list.length} missions${opt.voices ? `, ${voices} voice files` : ''}`);
+        }
+        if (opt.music) {
+          let n = 0;
+          for (let i = 0; i < MUSIC.length; i++) {
+            const name = MUSIC[i]; if (haveMusic.has(name)) continue; this.progress(i / MUSIC.length, `${kind}: music ${name}`);
+            const b = await a.read(`music\\${name}.wav`); if (!b) continue; const pcm = WEBM.readWav(b); if (!pcm) continue;
+            await zip.add(`music/${name}.webm`, await WEBM.audioWebM(pcm.samples, pcm.rate, pcm.channels, 96000)); haveMusic.add(name); index.music.push(name); n++;
+          }
+          this.log(`${kind}: ${n} music tracks`);
+        }
+        if (opt.videos) {
+          let n = 0;
+          for (let i = 0; i < VIDEOS.length; i++) {
+            const name = VIDEOS[i]; if (haveVideo.has(name)) continue;
+            const b = await a.read(`smk\\${name}.smk`); if (!b) continue;
+            const webm = await smkToWebM(b, opt.quality, p => this.progress((i + p) / VIDEOS.length, `${kind}: cutscene ${name} ${Math.round(p * 100)}%`));
+            await zip.add(`video/${name}.webm`, webm); haveVideo.add(name); index.videos.push(name); n++;
+            this.log(`  cutscene ${name} (${(webm.length / 1e6).toFixed(1)} MB)`);
+          }
+          this.log(`${kind}: ${n} cutscenes`);
+        }
+      }
+      await zip.add('index.json', new TextEncoder().encode(JSON.stringify(index, null, 1)), true);
+      await zip.finish();
+      const name = await done(), mins = ((performance.now() - t0) / 60000).toFixed(1);
+      this.progress(1, `Done: ${name} (${(zip.pos / 1e6).toFixed(0)} MB) in ${mins} min.`);
+      this.log(`Finished: ${name}, ${(zip.pos / 1e6).toFixed(0)} MB. Load it in the game with "Load data file".`, 'ok');
+    } catch (e) { console.error(e); this.log('Failed: ' + e.message, 'err'); }
+    $('build').disabled = false;
+  },
+};
+
+// a Smacker cutscene as WebM: VP9 video (lines doubled where the film is stored interlaced) and Opus audio
+async function smkToWebM(bytes, quality, onProgress) {
+  const s = new SMK.Smacker(bytes), W = s.w, H = s.h * s.yScale, fps = 1000 / s.frameMs;
+  const m = new WEBM.Muxer({ video: { width: W, height: H }, audio: null });
+  const cv = new OffscreenCanvas(W, H), cx = cv.getContext('2d'), small = new OffscreenCanvas(s.w, s.h), sx = small.getContext('2d'); cx.imageSmoothingEnabled = false;
+  const img = new ImageData(s.w, s.h); let err = null;
+  const ve = new VideoEncoder({ output: c => { const d = new Uint8Array(c.byteLength); c.copyTo(d); m.addVideo(d, c.timestamp / 1000, c.type === 'key'); }, error: e => { err = e; } });
+  ve.configure({ codec: 'vp09.00.10.08', width: W, height: H, bitrate: Math.round(W * H * fps * 0.12 * quality), framerate: fps });
+  const tr = s.tracks.findIndex(t => t.present), audio = [];
+  for (let f = 0; f < s.frames; f++) {
+    const r = s.next(); if (!r) break;
+    if (tr >= 0 && r.audio[tr]) audio.push(r.audio[tr]);
+    s.rgba(img.data); sx.putImageData(img, 0, 0); cx.drawImage(small, 0, 0, W, H);
+    const vf = new VideoFrame(cv, { timestamp: Math.round(f * s.frameMs * 1000), duration: Math.round(s.frameMs * 1000) });
+    ve.encode(vf, { keyFrame: f % Math.max(1, Math.round(fps * 2)) === 0 }); vf.close();
+    while (ve.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 1));
+    if (!(f % 10)) onProgress(f / s.frames);
+    if (err) throw err;
+  }
+  await ve.flush(); ve.close(); if (err) throw err;
+  if (tr >= 0 && audio.length) {
+    const t = s.tracks[tr], total = audio.reduce((a, x) => a + x.length, 0), all = new Int16Array(total); let o = 0; for (const x of audio) { all.set(x, o); o += x.length; }
+    const ch = t.stereo ? 2 : 1, planes = await WEBM.resample(all, t.rate || 22050, ch), enc = await WEBM.encodeOpus(planes, 96000);
+    m.opts.audio = { channels: ch, head: enc.head && enc.head.length >= 19 && String.fromCharCode(...enc.head.subarray(0, 8)) === 'OpusHead' ? enc.head : null };
+    for (const p of enc.packets) m.addAudio(p.data, p.ms);
+  }
+  return m.finish(s.frames * s.frameMs);
+}
+
+addEventListener('load', () => {
+  $('folder').onchange = e => Tool.pickFolder([...e.target.files]);
+  $('cdfiles').onchange = async e => { for (const f of e.target.files) await Tool.addCD(f); };
+  $('build').onclick = () => Tool.build();
+  $('sample').onclick = async () => { for (const cd of Tool.cds) for (const n of ['blizzard', 'terran1', 'zerg1']) { const b = await cd.a.read(`smk\\${n}.smk`); if (b) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b])); a.download = n + '.smk'; a.click(); Tool.log(`Saved ${n}.smk (${(b.length / 1e6).toFixed(1)} MB)`); return; } } Tool.log('No cutscene files found on the CDs.', 'err'); };
+  const ok = typeof VideoEncoder !== 'undefined' && typeof AudioEncoder !== 'undefined';
+  if (!ok) Tool.log('Note: this browser cannot convert music and cutscenes (it needs WebCodecs). Chrome or Edge on a computer can.', 'err');
+  Tool.summary();
+});
+</script></body></html>
