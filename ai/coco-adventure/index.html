@@ -32,6 +32,11 @@
   .screen { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 46vh; background: #000; border: 2px solid var(--border); display: flex; justify-content: center; }
   .screen canvas { height: 100%; aspect-ratio: 4 / 3; max-width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
   body.nopic .screen { display: none; }
+  /* Layout: Large picture - the picture fills the window width, the text area shrinks */
+  body.big .wrap { max-width: none; padding: 6px 12px; gap: 6px; }
+  body.big .screen { max-height: 76vh; }
+  body.big #log { min-height: 4.6em; }
+  body.smooth .screen canvas { image-rendering: auto; }
   .scan { pointer-events: none; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.18) 2px 3px); }
   body.noscan .scan { display: none; }
   #log { flex: 1; min-height: 120px; overflow-y: auto; background: var(--panel); border: 2px solid var(--border); padding: 8px 10px; white-space: pre-wrap; word-wrap: break-word; }
@@ -54,6 +59,8 @@
   .quick { display: flex; flex-wrap: wrap; gap: 4px; }
   .quick button { font-size: 18px; padding: 0 8px; min-width: 36px; }
   .quick button.off { opacity: .35; }
+  .ver { color: var(--dim); font-size: 15px; text-align: right; margin-top: -4px; }
+  body[data-theme="coco"] .ver { color: var(--panel); }
 
   dialog { background: var(--panel); color: var(--text); border: 2px solid var(--text); font-family: var(--font); font-size: 20px; width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 16px; }
   dialog::backdrop { background: rgba(0,0,0,.7); }
@@ -81,6 +88,7 @@
     <span class="room" id="roomName">Graphic Adventure Engine</span>
     <span class="stat" id="score"></span>
     <span class="stat moves" id="moves"></span>
+    <button id="artBtn" title="Change the pictures (F2)">ART</button>
     <button id="menuBtn" title="Menu (Esc)">MENU</button>
   </header>
   <div class="screen"><canvas id="pic" width="256" height="192" aria-label="Room picture"></canvas><div class="scan"></div></div>
@@ -90,10 +98,11 @@
     <input id="cmd" autocapitalize="off" spellcheck="false" placeholder="What now?" enterkeyhint="send">
   </form>
   <div class="quick" id="quick"></div>
+  <div class="ver" id="version"></div>
 </div>
 
 <dialog id="menu">
-  <h2>Adventure Library</h2>
+  <h2>Adventure Library <span class="note" id="menuVersion"></span></h2>
   <div class="lib" id="lib"><p class="note">Loading library...</p></div>
 
   <h3>Load from anywhere</h3>
@@ -125,8 +134,15 @@
     <label>Drawing <select id="speed">
       <option value="0">Instant</option><option value="25">Slow (retro)</option><option value="60">Medium</option><option value="140">Fast</option>
     </select></label>
+    <label>Art <select id="picstyle" title="Original: the game's own pictures. Enhanced: the same pictures with dither patterns turned into the colours they imitate, smoothed. Other choices: artwork from the adventure's art folders.">
+      <option value="original">Original</option>
+    </select></label>
     <label><input type="checkbox" id="showPic" checked> Pictures</label>
+    <span class="note" id="artNote" hidden>Opened from disk, so new art folders appear only after running <b>node tools/bundle.js</b>, or open the page from a local web server.</span>
     <label><input type="checkbox" id="scan" checked> Scanlines</label>
+    <label><input type="checkbox" id="anim" checked> Animation</label>
+    <label>Layout <select id="layout"><option value="normal">Normal</option><option value="big">Large picture</option></select></label>
+    <button id="fullscreen">FULL SCREEN</button>
   </div>
   <div class="row" style="margin-top:14px; justify-content:flex-end"><button id="closeMenu">CLOSE</button></div>
 </dialog>

@@ -39,7 +39,7 @@ on the StarCraft CDs (no code was taken from it), and to the OpenBW project, whi
 only as a reference (no code was taken from it).
 -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StarCraft JS data tool 1.7.2</title>
+<title>StarCraft JS data tool 1.7.9</title>
 <style>
 body{background:#0b0d12;color:#cfd6e0;font:14px system-ui,sans-serif;margin:0;padding:20px;max-width:760px}
 h1{font-size:20px;color:#8fd0ff;margin:0 0 4px}p{color:#9aa4b2;margin:6px 0 14px}
@@ -51,7 +51,7 @@ button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
 #log{height:220px;overflow:auto;font:12px ui-monospace,monospace;background:#090b10;border-radius:6px;padding:8px}
 .err{color:#ff8a80}.ok{color:#9be59b}a{color:#8fd0ff}
 </style></head><body>
-<h1>StarCraft JS data tool <small style="color:#6b7686">1.7.2</small></h1>
+<h1>StarCraft JS data tool <small style="color:#6b7686">1.7.9</small></h1>
 <p style="color:#9aa4b2">By GigaJunky with Claude (Anthropic) · <a href="https://gigajunky.github.io/ai/StarCraft-Tool.html" target="_blank">latest version</a></p>
 <p>Makes one data file, <b>starcraft-data.zip</b>, with everything the game needs: the game archives, maps, campaign missions with their voices, music, and cutscenes (converted to WebM so any modern browser can play them). Nothing leaves your computer.</p>
 <div class="box"><b>1. Your StarCraft folder</b> (with StarDat.mpq, BrooDat.mpq, Patch_rt.mpq and the maps folder)<br>
@@ -68,7 +68,7 @@ button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
 </div>
 <button id="sample" style="display:none" title="Saves one original cutscene file, to help check the converter">Save a sample cutscene (.smk)</button><br><button id="build" disabled>3. Make starcraft-data.zip</button> <a id="download" style="display:none">Download again</a>
 <div id="barw"><div id="bar"></div></div><div id="step"></div></div>
-<div id="log"></div>
+<div id="timer" style="font:13px monospace;color:#9ab;margin:4px 0"></div><div id="log"></div>
 <script>// MPQ archive reader (StarCraft / Brood War): hash and block tables, file decryption, and the
 // decompressors those archives use (PKWARE implode, zlib, bzip2 is not used by SC 1.16, Huffman + ADPCM for sounds).
 // Works in the browser and in Node. Written from the public MPQ format documentation.
@@ -915,6 +915,103 @@ if (typeof module !== 'undefined') module.exports = SCData;
   if (typeof module !== 'undefined') module.exports = api; else window.WEBM = api;
 })();
 
+// Blizzard's StarCraft patch installers (e.g. SC-1161.exe / BW-1161.exe), read without running them.
+// The installer holds an MPQ with the new files and a list of 'name in Patch_rt.mpq;name in the installer;language'.
+// Each file starts with a 24-byte header: 0x18, 0x00, 0x04, then 1 for a whole file or 0 for a difference from the
+// file on the CD (CRC-32 and size of that original, new size, a date). A difference has two parts:
+//  - commands: a 16-bit word (top 2 bits the kind, 14 bits a length): 0 = new bytes follow; 1 = copy from the original
+//    after moving by a signed number; 2 = the same, adjusting 16-bit values by the change seen just before (tables of
+//    offsets that shifted); 3 = zeros
+//  - corrections: values added to 16-bit words, sorted by value, each with the places it goes.
+// Worked out from the patch files themselves; written for StarCraft JS.
+'use strict';
+const SCPatch = (() => {
+  const u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0, u16 = (b, o) => b[o] | b[o + 1] << 8;
+  // numbers: 1 byte 0xxxxxxx, 2 bytes 10xxxxxx +8, 3 bytes 110xxxxx +16, 4 bytes 1110xxxx +24, 5 bytes 0xF? +32
+  function num(b, i, signed) {
+    const c = b[i]; let n, v;
+    if (c < 0x80) { n = 7; v = c; i += 1; }
+    else if (c < 0xc0) { n = 14; v = (c & 0x3f) | b[i + 1] << 6; i += 2; }
+    else if (c < 0xe0) { n = 21; v = (c & 0x1f) | b[i + 1] << 5 | b[i + 2] << 13; i += 3; }
+    else if (c < 0xf0) { n = 28; v = (c & 0x0f) | b[i + 1] << 4 | b[i + 2] << 12 | b[i + 3] << 20; i += 4; }
+    else { n = 32; v = u32(b, i + 1); i += 5; }
+    if (signed && n < 32 && v >= 2 ** (n - 1)) v -= 2 ** n; else if (signed && n === 32) v |= 0;
+    return [v, i];
+  }
+  function apply(src, d) {
+    if (d[3] === 1) return d.slice(24);
+    const size = u32(d, 12), la = u32(d, 24), lb = u32(d, 28), A = d.subarray(32, 32 + la), B = d.subarray(32 + la, 32 + la + lb), out = new Uint8Array(size);
+    let i = 0, P = 0, k = 0;
+    while (i < A.length && k < size) {
+      const w = u16(A, i); i += 2; const kind = w >> 14, n = w & 0x3fff;
+      if (kind === 0) { out.set(A.subarray(i, i + n), k); i += n; P += n; k += n; continue; }
+      if (kind !== 3) { let dl; [dl, i] = num(A, i, true); P += dl; }
+      if (kind === 1) out.set(src.subarray(P, P + n), k);
+      else if (kind === 2) {
+        out.set(src.subarray(P, P + n), k);
+        let po = k >= 2 ? u16(out, k - 2) : 0, ps = P >= 2 ? u16(src, P - 2) : 0;
+        for (let j = 0; j + 1 < n; j += 2) {
+          const sw = u16(src, P + j), dl = (sw - ps) & 0xffff;
+          const c = ((po & 0xff) + (dl & 0xff) > 0xff && (sw & 0xff) < (ps & 0xff) && dl < 0x8000) ? 1 : 0;
+          po = (po + dl + (c << 8)) & 0xffff; out[k + j] = po & 0xff; out[k + j + 1] = po >> 8; ps = sw;
+        }
+      }   // kind 3: zeros, already there
+      P += n; k += n;
+    }
+    let j = 0, first = true, val = 0;
+    while (j < B.length) {
+      let dv; [dv, j] = num(B, j, first); if (!first && dv === 0) break;
+      val = (val + dv) & 0xffff; first = false;
+      let pos; [pos, j] = num(B, j, false);
+      for (;;) { if (pos + 1 < size) { const x = (u16(out, pos) + val) & 0xffff; out[pos] = x & 0xff; out[pos + 1] = x >> 8; }
+        let dp; [dp, j] = num(B, j, false); if (!dp) break; pos += dp; }
+    }
+    return out;
+  }
+  // Two files of the 1.16.1 patch use a rare case of kind 2 (offsets at odd places) that isn't worked out yet: their few bytes are set here,
+  // checked by CRC before and after (r: a run of [first place, count, value], stepping by 2)
+  const KNOWN = {
+    'unit\\cmdbtns\\cmdicons.grp': { bad: 2968355325, good: 833537531, r: [[15168, 1, 0], [212578, 1, 1]] },
+    'unit\\wirefram\\tranwire.grp': { bad: 956609066, good: 2309405896, r: [[3162, 11, 3], [3184, 12, 4], [23382, 14, 1], [23410, 15, 2]] },
+  };
+  function known(name, out) {
+    const k = KNOWN[name]; if (!k || crc32(out) !== k.bad) return out;
+    const o = out.slice(); for (const [p, n, v] of k.r) for (let i = 0; i < n; i++) o[p + i * 2] = v;
+    return crc32(o) === k.good ? o : out;
+  }
+  const crc32 = b => { let c = ~0 >>> 0; for (let i = 0; i < b.length; i++) { c ^= b[i]; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; } return ~c >>> 0; };
+  const readBlock = async (a, bi) => await a.readBlock(bi, null);
+  // the list inside the installer: the text file whose lines read 'arr\units.dat;units.dat;0x0'
+  async function list(a) {
+    if (!a.has('prepatch.lst')) return null;
+    for (let bi = 0; bi < a.blockN; bi++) { if (a.blockT[bi * 4 + 2] > 200000) continue; let d = null; try { d = await readBlock(a, bi); } catch (e) {} if (!d) continue;
+      const lines = new TextDecoder('latin1').decode(d).split(/\r?\n/).map(l => l.trim().split(';')).filter(p => p.length >= 2);
+      if (lines.some(p => /^arr\\units\.dat$/i.test(p[0]) && p.length === 3)) return lines.map(p => ({ dest: p[0], src: p[1], lang: (p[2] || '0x0').trim() }));
+    }
+    return null;
+  }
+  // build the patch's game files (what Patch_rt.mpq would hold, English only) and its maps. base(name) reads the CD's own file.
+  async function build(a, entries, base, onProgress = () => {}) {
+    const files = [], maps = [], skipped = [];
+    for (let n = 0; n < entries.length; n++) {
+      const e = entries[n]; onProgress(n / entries.length);
+      if (!/^0x0?$/i.test(e.lang) || /^files\\/i.test(e.dest)) continue;
+      const bi = a.find(e.src); if (bi < 0) { skipped.push(e.dest); continue; }
+      const d = await readBlock(a, bi); if (!d || d[0] !== 0x18 || d[2] !== 4) { skipped.push(e.dest); continue; }
+      let out = null;
+      if (d[3] === 1) out = d.slice(24);
+      else { const want = u32(d, 4), wsize = u32(d, 8); let src = null;
+        for (const s of await base(e.dest)) if (s && s.length === wsize && crc32(s) === want) { src = s; break; }
+        if (src) out = known(e.dest.toLowerCase(), apply(src, d)); }
+      if (!out) { skipped.push(e.dest); continue; }
+      (/^maps\\/i.test(e.dest) ? maps : files).push([e.dest.toLowerCase(), out]);
+    }
+    return { files, maps, skipped };
+  }
+  return { apply, list, build, crc32 };
+})();
+if (typeof module !== 'undefined') module.exports = SCPatch;
+
 // StarCraft data tool: reads your StarCraft folder and CD images, and writes one data file (starcraft-data.zip) for the game:
 // the game archives and maps as they are, the campaign missions with their voices, the music, and the cutscenes as WebM.
 'use strict';
@@ -924,33 +1021,86 @@ const MUSIC = ['title', 'terran1', 'terran2', 'terran3', 'terran4', 'terran5', '
 const VIDEOS = ['blizzard', 'starintr', 'starxintr', 'terran1', 'terran2', 'terran3', 'terran4', 'zerg1', 'zerg2', 'zerg3', 'zerg4', 'protoss1', 'protoss2', 'protoss3', 'protoss4',
   'xterran', 'xzerg', 'xprotoss', 'preterran_1', 'preterran_2', 'preterran_3', 'preterran_4', 'prezerg_1', 'prezerg_2', 'prezerg_3', 'prezerg_4', 'preprotoss_1', 'preprotoss_2', 'preprotoss_3'];
 const GAME_MPQS = ['stardat.mpq', 'broodat.mpq', 'patch_rt.mpq'];
+// Without an installed StarCraft folder, the game files come from the CDs: INSTALL.EXE holds everything StarDat / BrooDat would.
+// These are the files the game reads (the rest of the names come from the game's own tables on the CD).
+const CD_FIXED = ["arr\\portdata.dat", "arr\\portdata.tbl", "cursor\\arrow.grp", "cursor\\drag.grp", "cursor\\illegal.grp", "cursor\\magg.grp", "cursor\\magr.grp", "cursor\\magy.grp", "cursor\\scrolld.grp", "cursor\\scrolldl.grp", "cursor\\scrolldr.grp", "cursor\\scrolll.grp", "cursor\\scrollr.grp", "cursor\\scrollu.grp", "cursor\\scrollul.grp", "cursor\\scrollur.grp", "cursor\\targg.grp", "cursor\\targn.grp", "cursor\\targr.grp", "cursor\\targy.grp", "dlgs\\protoss.grp", "dlgs\\terran.grp", "dlgs\\zerg.grp", "game\\icons.grp", "game\\pconsole.pcx", "game\\tconsole.pcx", "game\\tselect.pcx", "game\\zconsole.pcx", "glue\\campaign\\pbotl.pcx", "glue\\campaign\\pbotr.pcx", "glue\\campaign\\prot.smk", "glue\\campaign\\proton.smk", "glue\\campaign\\terr.smk", "glue\\campaign\\terron.smk", "glue\\campaign\\zerg.smk", "glue\\campaign\\zergon.smk", "glue\\login\\plist.pcx", "glue\\mainmenu\\editor.smk", "glue\\mainmenu\\editoron.smk", "glue\\mainmenu\\etail.pcx", "glue\\mainmenu\\exit.smk", "glue\\mainmenu\\exiton.smk", "glue\\mainmenu\\multi.smk", "glue\\mainmenu\\multion.smk", "glue\\mainmenu\\pcredit.pcx", "glue\\mainmenu\\pintro.pcx", "glue\\mainmenu\\single.smk", "glue\\mainmenu\\singleon.smk", "glue\\palcs\\backgnd.pcx", "glue\\palmm\\backgnd.pcx", "glue\\palnl\\backgnd.pcx", "glue\\palnl\\pcancel.pcx", "glue\\palnl\\pok.pcx", "glue\\palrp\\backgnd.pcx", "glue\\palrt\\backgnd.pcx", "glue\\palrz\\backgnd.pcx", "glue\\readyp\\butprot.pcx", "glue\\readyp\\objprot.pcx", "glue\\readyp\\p1prot.pcx", "glue\\readyp\\p2prot.pcx", "glue\\readyp\\p3prot.pcx", "glue\\readyp\\p4prot.pcx", "glue\\readyp\\pframe1.pcx", "glue\\readyp\\pframe2.pcx", "glue\\readyp\\pframe3.pcx", "glue\\readyp\\pframe4.pcx", "glue\\readyp\\pframeh1.pcx", "glue\\readyp\\pframeh2.pcx", "glue\\readyp\\pframeh3.pcx", "glue\\readyp\\pframeh4.pcx", "glue\\readyt\\butterr.pcx", "glue\\readyt\\objterr.pcx", "glue\\readyt\\p1terr.pcx", "glue\\readyt\\p2terr.pcx", "glue\\readyt\\p3terr.pcx", "glue\\readyt\\p4terr.pcx", "glue\\readyt\\tframe1.pcx", "glue\\readyt\\tframe2.pcx", "glue\\readyt\\tframe3.pcx", "glue\\readyt\\tframe4.pcx", "glue\\readyt\\tframeh1.pcx", "glue\\readyt\\tframeh2.pcx", "glue\\readyt\\tframeh3.pcx", "glue\\readyt\\tframeh4.pcx", "glue\\readyz\\butzerg.pcx", "glue\\readyz\\objzerg.pcx", "glue\\readyz\\p1zerg.pcx", "glue\\readyz\\p2zerg.pcx", "glue\\readyz\\p3zerg.pcx", "glue\\readyz\\p4zerg.pcx", "glue\\readyz\\zframe1.pcx", "glue\\readyz\\zframe2.pcx", "glue\\readyz\\zframe3.pcx", "glue\\readyz\\zframe4.pcx", "glue\\readyz\\zframeh1.pcx", "glue\\readyz\\zframeh2.pcx", "glue\\readyz\\zframeh3.pcx", "glue\\readyz\\zframeh4.pcx", "glue\\title\\title.pcx", "rez\\abrtmenu.bin", "rez\\crdt_exp.txt", "rez\\crdt_lst.txt", "rez\\gamemenu.bin", "rez\\glucmpgn.bin", "rez\\glulogin.bin", "rez\\glumain.bin", "rez\\helpmenu.bin", "rez\\objctdlg.bin", "rez\\options.bin", "rez\\quit2mnu.bin", "rez\\restart.bin", "rez\\snd_dlg.bin"];
+const TILESETS = ['badlands', 'platform', 'install', 'ashworld', 'jungle', 'desert', 'ice', 'twilight'];
+async function cdGameNames(a) {
+  const names = new Set(CD_FIXED), add = n => names.add(n.toLowerCase());
+  for (const k of ['units', 'weapons', 'flingy', 'sprites', 'images', 'upgrades', 'techdata', 'sfxdata', 'portdata', 'mapdata', 'orders']) add(`arr\\${k}.dat`);
+  for (const k of ['images', 'sfxdata', 'portdata', 'mapdata']) add(`arr\\${k}.tbl`);
+  for (const n of ['rez\\stat_txt.tbl', 'scripts\\iscript.bin', 'scripts\\aiscript.bin', 'scripts\\bwscript.bin', 'game\\tunit.pcx', 'game\\tfontgam.pcx', 'game\\tblink.pcx', 'game\\tminimap.pcx', 'unit\\cmdbtns\\cmdicons.grp', 'unit\\cmdbtns\\ticon.pcx', 'unit\\wirefram\\wirefram.grp', 'unit\\wirefram\\grpwire.grp', 'unit\\wirefram\\tranwire.grp']) add(n);
+  for (const ts of TILESETS) { for (const e of ['cv5', 'vf4', 'vr4', 'vx4', 'wpe', 'grp']) add(`tileset\\${ts}.${e}`); for (const p of ['dark', 'ofire', 'gfire', 'bfire', 'bexpl']) add(`tileset\\${ts}\\${p}.pcx`); }
+  const tbl = async n => { const b = await a.read(n); return b ? SCData.tbl(b) : []; };
+  for (const s of await tbl('arr\\images.tbl')) if (s) add('unit\\' + s);
+  for (const s of await tbl('arr\\sfxdata.tbl')) if (s) add('sound\\' + s);
+  for (const s of await tbl('arr\\portdata.tbl')) if (s) for (let n = 0; n < 4; n++) add(`portrait\\${s}${n}.smk`);
+  return [...names];
+}
+// the files above, packed into one file for the data zip: 'SCPK', index size, JSON index [[name, offset, size]], then the files
+async function cdPack(a, onProgress) {
+  return packFiles(a, (await cdGameNames(a)).map(n => [n, n]), onProgress);
+}
+async function packFiles(a, list, onProgress) {
+  const parts = [], index = []; let off = 0, n = 0;
+  for (const [src, name] of list) { let b = null; try { if (a.has(src)) b = await a.read(src); } catch (e) {} if (++n % 100 === 0) onProgress(n / list.length); if (!b) continue; index.push([name.toLowerCase(), off, b.length]); parts.push(b); off += b.length; }
+  const ix = new TextEncoder().encode(JSON.stringify(index)), head = new Uint8Array(12); head.set([83, 67, 80, 75]); new DataView(head.buffer).setUint32(4, 1, true); new DataView(head.buffer).setUint32(8, ix.length, true);
+  return { blob: new Blob([head, ix, ...parts]), files: index.length, bytes: off };
+}
+// the multiplayer maps inside INSTALL.EXE: every embedded file that is itself an MPQ with a scenario
+async function cdMaps(a, onProgress) {
+  const out = [];
+  for (let i = 0; i < a.blockN; i++) { if (!(i % 200)) onProgress(i / a.blockN); let d = null; try { d = await a.peekFirst(i); } catch (e) {} if (!d || d.length < 4 || d[0] !== 77 || d[1] !== 80 || d[2] !== 81 || d[3] !== 26) continue;
+    try { const b = await a.readBlock(i, null); const map = SCData.chk(new MPQ.Archive(b, 'map').read('staredit\\scenario.chk')); const nm = (map.name || 'Map ' + i).replace(/[\x00-\x1f]/g, ' ').replace(/[\\/:*?"<>|]/g, '').trim(); out.push({ name: nm, bytes: b, bw: map.sec && map.sec['TYPE'] && String.fromCharCode(...map.sec['TYPE']).startsWith('RAWB') }); } catch (e) {} }
+  return out;
+}
+
 
 const Tool = {
   mpqs: {}, maps: [], cds: [],
-  log(t, cls = '') { const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls; $('log').appendChild(d); $('log').scrollTop = 1e9; },
+  log(t, cls = '') { const d = document.createElement('div'); if (this.tm && !/^Times:/.test(t)) { const now = performance.now(); t = `[${fmtTime(now - this.tm.t0)}] ${t}  (${fmtTime(now - this.tm.last)})`; this.tm.last = now; } d.textContent = t; if (cls) d.className = cls; $('log').appendChild(d); $('log').scrollTop = 1e9; },
+  // the build's clock: total time, and time per kind of work
+  phase(name) { const tm = this.tm; if (!tm) return; const now = performance.now(); if (tm.cur) tm.cat[tm.cur] = (tm.cat[tm.cur] || 0) + now - tm.since; tm.cur = name; tm.since = now; },
+  clock() { const tm = this.tm; if (!tm) return; const now = performance.now(); $('timer').textContent = `Total ${fmtTime(now - tm.t0)}` + (tm.cur ? ` · ${tm.cur} ${fmtTime(now - tm.since + (tm.cat[tm.cur] || 0))}` : ''); },
   progress(frac, label) { $('bar').style.width = Math.round(frac * 100) + '%'; if (label != null) $('step').textContent = label; },
   summary() {
     const m = Object.keys(this.mpqs), parts = [];
-    parts.push(m.length === 3 ? '✔ game archives (3)' : `✘ game archives: ${m.length} of 3 (need StarDat.mpq, BrooDat.mpq, Patch_rt.mpq)`);
+    // the base game files come from StarDat.mpq or the StarCraft CD; Brood War's (BrooDat.mpq or its CD) only add the expansion on top
+    const has = k => m.includes(k + '.mpq') || this.cds.some(c => c.kind === (k === 'stardat' ? 'starcraft' : 'broodwar'));
+    const ok = this.gameOK = has('stardat'), patch = m.includes('patch_rt.mpq') ? ' + Patch_rt.mpq' : this.patch ? ` + the patch from ${this.patch.name}` : ' (no patch: the game runs as the CD version)';
+    parts.push(ok ? `✔ game files: StarCraft${has('broodat') ? ' + Brood War' : ' (no Brood War)'}${patch}`
+      : `✘ game files: need StarDat.mpq or the StarCraft CD${has('broodat') ? ' (the Brood War CD and BrooDat.mpq only hold the expansion\'s files, not the whole game)' : ''}`);
     parts.push(`${this.maps.length ? '✔' : '–'} maps: ${this.maps.length}`);
     parts.push(this.cds.length ? '✔ CDs: ' + this.cds.map(c => c.kind).join(', ') : '– no CDs (no campaigns, music or cutscenes)');
     $('summary').innerHTML = parts.map(p => `<div>${p}</div>`).join('');
-    $('build').disabled = m.length < 3; $('sample').style.display = this.cds.length ? '' : 'none';
+    $('build').disabled = !ok; $('sample').style.display = this.cds.length ? '' : 'none';
   },
   pickFolder(files) {
     for (const f of files) {
       const rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/'), low = rel.toLowerCase(), base = low.split('/').pop();
       if (GAME_MPQS.includes(base)) this.mpqs[base] = f;
+      else if (base.endsWith('.exe') && /patch|sc-|bw-|1\.1/i.test(base) && f.size < 50e6) this.addPatch(f);
       else if (/\.(scm|scx)$/.test(base) && /(^|\/)maps\//.test(low)) this.maps.push({ path: rel.slice(low.indexOf('maps/')), file: f });
       else if (base === 'install.exe' && f.size > 50e6) this.addCD(f);
     }
     this.log(`Folder: ${Object.keys(this.mpqs).length} game archives, ${this.maps.length} maps.`); this.summary();
   },
+  // the official patch: Patch_rt.mpq itself, or the patch installer it comes in
+  async addPatch(f) {
+    if (/^patch_rt\.mpq$/i.test(f.name)) { this.mpqs['patch_rt.mpq'] = f; this.patch = null; this.log(`${f.name}: the patch.`); this.summary(); return; }
+    try { const a = await MPQ.openCD(f, f.name); for (const n of ['patch_rt.mpq', 'Patch_rt.mpq', 'starcraft\\patch_rt.mpq', 'files\\patch_rt.mpq']) { if (!a.has(n)) continue; const b = await a.read(n); if (b) { this.mpqs['patch_rt.mpq'] = new File([b], 'Patch_rt.mpq'); this.log(`${f.name}: found Patch_rt.mpq inside (${(b.length / 1e6).toFixed(1)} MB).`, 'ok'); this.summary(); return; } }
+      const list = await SCPatch.list(a);
+      if (list) { this.patch = { a, list, name: f.name }; delete this.mpqs['patch_rt.mpq']; this.log(`${f.name}: patch installer (${list.length} entries). Its files are rebuilt from the CD's own files when the data file is made.`, 'ok'); this.summary(); return; }
+      this.log(`${f.name}: no Patch_rt.mpq inside this file.`, 'err'); } catch (e) { this.log(`${f.name}: not a patch this tool can read (${e.message}).`, 'err'); }
+  },
   async addCD(f) {
+    if (/\.mpq$/i.test(f.name) || (f.size < 50e6 && /\.exe$/i.test(f.name))) return this.addPatch(f);
     try {
       const a = await MPQ.openCD(f, f.name), kind = SCCamp.cdKind(a);
       if (this.cds.some(c => c.kind === kind)) { this.log(`${f.name}: the ${kind} CD is already added.`); return; }
-      this.cds.push({ a, kind, name: f.name }); this.cds.sort((x, y) => (x.kind === 'broodwar') - (y.kind === 'broodwar'));
+      // the CD's INSTALL.EXE keeps the game archive itself inside it (files\StarDat.mpq / files\BrooDat.mpq)
+      const want = kind === 'broodwar' ? 'broodat.mpq' : 'stardat.mpq', inner = ['files\\' + want, want, 'starcraft\\' + want].find(n => { try { return a.has(n); } catch (e) { return false; } });
+      this.cds.push({ a, kind, name: f.name, inner }); this.cds.sort((x, y) => (x.kind === 'broodwar') - (y.kind === 'broodwar'));
       this.log(`${f.name}: ${kind === 'broodwar' ? 'Brood War' : 'StarCraft'} CD.`);
     } catch (e) { this.log(`${f.name}: could not open (${e.message})`, 'err'); }
     this.summary();
@@ -968,18 +1118,41 @@ const Tool = {
       } catch (e) { if (e.name === 'AbortError') return; }
     }
     if (!sink) { parts = []; sink = b => { parts.push(b); }; done = async () => { const url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' })); const a = $('download'); a.href = url; a.download = 'starcraft-data.zip'; a.style.display = ''; a.click(); return 'starcraft-data.zip'; }; }
-    $('build').disabled = true; const t0 = performance.now();
+    $('build').disabled = true; const t0 = performance.now(); this.tm = { t0, last: t0, cat: {}, cur: null, since: t0 }; const tick = setInterval(() => this.clock(), 500); this.phase('Game files');
     try {
       const zip = new ZIP.Writer(sink), index = { version: 1, made: new Date().toISOString(), cds: this.cds.map(c => c.kind), missions: [], music: [], videos: [] };
       // 1. game archives and maps, as they are
-      let k = 0; for (const [n, f] of Object.entries(this.mpqs)) { this.progress(0, `Copying ${f.name}...`); await zip.addBlob('game/' + n, f, p => this.progress((k + p) / 3)); k++; this.log(`Game archive ${f.name}`); }
+      let k = 0; for (const [n, f] of Object.entries(this.mpqs)) { this.progress(0, `Copying ${f.name}...`); await zip.addBlob('game/' + n, f, p => this.progress((k + p) / Object.keys(this.mpqs).length)); k++; this.log(`Game archive ${f.name}`); }
+      this.phase('Patch');
+      // the patch installer: whole new files, and differences applied to the CD's (or the folder's) own files
+      if (this.patch && !this.mpqs['patch_rt.mpq']) {
+        const bases = []; for (const k of ['stardat.mpq', 'broodat.mpq']) if (this.mpqs[k]) bases.push(await MPQ.BlobArchive.open(this.mpqs[k], k)); for (const cd of this.cds) { if (cd.inner) { this.progress(0, `${cd.kind}: reading the game archive on the CD...`); cd.innerBytes = cd.innerBytes || await cd.a.read(cd.inner); bases.push(new MPQ.Archive(cd.innerBytes, cd.inner)); } bases.push(cd.a); }
+        const base = async n => { const r = []; for (const b of bases) { try { if (b.has(n)) r.push(await b.read(n)); } catch (e) {} } return r; };
+        const pk = await SCPatch.build(this.patch.a, this.patch.list, base, p => this.progress(p, `Applying the patch... ${Math.round(p * 100)}%`));
+        const ix = new TextEncoder().encode(JSON.stringify((() => { let o = 0; return pk.files.map(([n, b]) => { const r = [n, o, b.length]; o += b.length; return r; }); })())), head = new Uint8Array(12);
+        head.set([83, 67, 80, 75]); new DataView(head.buffer).setUint32(4, 1, true); new DataView(head.buffer).setUint32(8, ix.length, true);
+        await zip.add('game/patch_rt.pak', new Uint8Array(await new Blob([head, ix, ...pk.files.map(f => f[1])]).arrayBuffer()), true);
+        for (const [n, b] of pk.maps) await zip.add('maps/patch/' + n.split('\\').pop(), b);
+        index.patch = this.patch.name; this.log(`Patch: ${pk.files.length} game files and ${pk.maps.length} maps from ${this.patch.name}` + (pk.skipped.length ? ` (${pk.skipped.length} could not be made: ${pk.skipped.slice(0, 5).join(', ')})` : ''), pk.skipped.length ? 'err' : 'ok');
+      }
+      this.phase('Game files');
+      for (const cd of this.cds) { this.phase('Game files'); cd.copied = false; if (this.mpqs[cd.kind === 'starcraft' ? 'stardat.mpq' : 'broodat.mpq']) continue;
+        if (cd.inner) { this.progress(0, `${cd.kind}: copying the game archive from the CD...`); const b = cd.innerBytes || await cd.a.read(cd.inner); cd.innerBytes = null;
+          if (b) { const nm = cd.kind === 'broodwar' ? 'broodat.mpq' : 'stardat.mpq'; await zip.add('game/' + nm, b); this.log(`${cd.kind}: ${nm} from the CD (${(b.length / 1e6).toFixed(0)} MB)`); cd.copied = true; } }
+        if (!cd.copied) { this.progress(0, `${cd.kind}: packing the game files from the CD...`);
+        const pk = await cdPack(cd.a, p => this.progress(p, `${cd.kind}: packing the game files from the CD... ${Math.round(p * 100)}%`)); await zip.add(`game/${cd.kind}.pak`, new Uint8Array(await pk.blob.arrayBuffer()), true); this.log(`${cd.kind}: ${pk.files} game files from the CD (${(pk.bytes / 1e6).toFixed(0)} MB)`);
+        index.cdpak = (index.cdpak || []).concat(cd.kind); }
+        if (!this.maps.length) { this.phase('Maps'); const ms = await cdMaps(cd.a, p => this.progress(p, `${cd.kind}: finding the maps... ${Math.round(p * 100)}%`)), seen = new Set();
+          for (const m of ms) { let n = m.name, k = 2; while (seen.has(n)) n = `${m.name} ${k++}`; seen.add(n); await zip.add(`maps/${cd.kind}/${n}.${m.bw ? 'scx' : 'scm'}`, m.bytes); } this.log(`${cd.kind}: ${ms.length} maps from the CD`); }
+      }
+      this.phase('Maps');
       for (let i = 0; i < this.maps.length; i++) { const m = this.maps[i]; if (!(i % 20)) this.progress(i / this.maps.length, `Maps ${i + 1}/${this.maps.length}`); await zip.add(m.path, new Uint8Array(await m.file.arrayBuffer())); }
       this.log(`${this.maps.length} maps`);
       // 2. each CD: missions (and their voices), music, cutscenes
       const haveMusic = new Set(), haveVideo = new Set();
       for (const cd of this.cds) {
         const a = cd.a, kind = cd.kind;
-        if (opt.campaigns) {
+        if (opt.campaigns) { this.phase(opt.voices ? 'Missions & voices' : 'Missions');
           this.progress(0, `${kind}: finding the missions...`);
           const list = await SCCamp.find(a, s => this.progress(0, s));
           let voices = 0;
@@ -1000,7 +1173,7 @@ const Tool = {
           }
           this.log(`${kind}: ${list.length} missions${opt.voices ? `, ${voices} voice files` : ''}`);
         }
-        if (opt.music) {
+        if (opt.music) { this.phase('Music');
           let n = 0;
           for (let i = 0; i < MUSIC.length; i++) {
             const name = MUSIC[i]; if (haveMusic.has(name)) continue; this.progress(i / MUSIC.length, `${kind}: music ${name}`);
@@ -1009,7 +1182,7 @@ const Tool = {
           }
           this.log(`${kind}: ${n} music tracks`);
         }
-        if (opt.videos) {
+        if (opt.videos) { this.phase('Cutscenes');
           let n = 0;
           for (let i = 0; i < VIDEOS.length; i++) {
             const name = VIDEOS[i]; if (haveVideo.has(name)) continue;
@@ -1021,16 +1194,20 @@ const Tool = {
           this.log(`${kind}: ${n} cutscenes`);
         }
       }
+      this.phase('Finishing');
       await zip.add('index.json', new TextEncoder().encode(JSON.stringify(index, null, 1)), true);
       await zip.finish();
       const name = await done(), mins = ((performance.now() - t0) / 60000).toFixed(1);
       this.progress(1, `Done: ${name} (${(zip.pos / 1e6).toFixed(0)} MB) in ${mins} min.`);
+      this.phase(null); const cat = Object.entries(this.tm.cat).filter(([, v]) => v >= 50);
       this.log(`Finished: ${name}, ${(zip.pos / 1e6).toFixed(0)} MB. Load it in the game with "Load data file".`, 'ok');
+      this.log('Times: ' + cat.map(([k, v]) => `${k} ${fmtTime(v)}`).join(' · ') + ` · total ${fmtTime(performance.now() - t0)}`, 'ok');
     } catch (e) { console.error(e); this.log('Failed: ' + e.message, 'err'); }
-    $('build').disabled = false;
+    clearInterval(tick); this.clock(); this.tm = null; $('build').disabled = false;
   },
 };
 
+const fmtTime = ms => { const s = ms / 1000; return s < 60 ? s.toFixed(1) + ' s' : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`; };
 // a Smacker cutscene as WebM: VP9 video (lines doubled where the film is stored interlaced) and Opus audio
 async function smkToWebM(bytes, quality, onProgress) {
   const s = new SMK.Smacker(bytes), W = s.w, H = s.h * s.yScale, fps = 1000 / s.frameMs;

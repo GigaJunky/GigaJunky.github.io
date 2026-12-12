@@ -1,0 +1,30 @@
+{
+ "generated": "tools/bundle.js",
+ "sets": [
+  {
+   "folder": "gemini",
+   "files": [
+    "corridor.jpg",
+    "r01.jpg",
+    "r02.jpg",
+    "r04.jpg",
+    "r05.jpg",
+    "r06.jpg",
+    "r07.jpg",
+    "r08.jpg",
+    "r09.jpg",
+    "r10.jpg",
+    "r11.jpg",
+    "r12.jpg",
+    "r13.jpg",
+    "r15.jpg",
+    "r17.jpg",
+    "r18.jpg",
+    "r20.jpg",
+    "r22.jpg",
+    "r23.jpg",
+    "r24.jpg"
+   ]
+  }
+ ]
+}

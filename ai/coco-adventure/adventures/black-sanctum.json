@@ -1,4328 +1,5875 @@
 {
  "format": "gta-1",
- "id": "black-sanctum",
+ "id": "black-sanctum-1982",
  "title": "BLACK SANCTUM",
- "author": "Recreation of the Mark Data Products adventure (TRS-80 Color Computer). Map and puzzle structure follow the original; room text is newly written.",
+ "author": "Bob Withers and Stephen O'Dea, Mark Data Products (1981-84). Converted from the original CoCo and PC source code.",
+ "intro": "During the game you will discover what you must do.\n\n(Two-word commands: GO CABIN, LOOK MANTLE, GET MATCHES, OPEN DOOR, READ NOTE... Only the first four letters of each word count. Type HELP for more.)",
+ "help": "Use two-word commands, like GO CABIN, LOOK MANTLE, GET JUG, OPEN DOOR, READ NOTE, PLAY ORGAN. Directions: N S E W U D. LOOK (L) describes the room; INVENTORY (I). GET ALL and DROP ALL work. You can carry only 5 things. SAVE, RESTORE and UNDO work any time.\n\nTry examining things. Use SAVE when entering dangerous areas.",
  "theme": "coco",
- "maxScore": 100,
- "maxCarry": 10,
- "start": "mt_country",
- "intro": "Snow. Wind. Night coming on fast in the high country.\n\nYou took shelter from the storm in an old cabin you remembered from your boyhood hunting trips... but tonight there is a light burning in its window, and a terrible quiet all around.\n\nDuring the game you will discover what you must do. Save often - this is a dangerous place.\n\n(Type HELP for instructions.)",
- "help": "Use VERB NOUN commands: GO CABIN, GET SHOVEL, OPEN DOOR, GO DOOR, GO STAIRS, GO MIRROR, LOOK MANTLE, READ NOTE, LIGHT LANTERN, PLAY FUGUE, PULL NAILS, CUT HAIR... Directions: N S E W U D. LOOK (L) describes the room; INVENTORY (I) lists what you carry. GET ALL and DROP ALL work. You can carry only 10 things. SAVE, RESTORE, UNDO and SCORE work any time.",
- "ranks": [
-  [
-   0,
-   "Lost Traveller"
-  ],
-  [
-   25,
-   "Seeker"
-  ],
-  [
-   50,
-   "Initiate"
-  ],
-  [
-   75,
-   "Exorcist"
-  ],
-  [
-   100,
-   "Bishop's Champion"
-  ]
+ "roomStyle": "classic",
+ "wordLength": 4,
+ "maxCarry": 5,
+ "screen": [
+  256,
+  90
  ],
- "colors": {
-  "ablue": "#2f6bff",
-  "aorange": "#ff7a1a",
-  "snow": "#f2f2ff"
- },
+ "animationHz": 20,
+ "artSets": "art/black-sanctum/",
+ "start": "r1",
  "messages": {
-  "dark": "It is pitch dark. You can't see a thing - but you can hear something scraping in the blackness.",
-  "noExit": "You can't go that way.",
-  "won": "*** THE BLACK SANCTUM IS DESTROYED ***"
+  "dark": "It's now pitch black. I can't see anything.",
+  "noExit": "I see no way to go in that direction.",
+  "dontKnowVerb": "I don't understand \"{word}\".",
+  "dontKnowWord": "I don't understand \"{word}\".",
+  "notHere": "I don't see it.",
+  "cantDo": "Sorry, I can't do that.",
+  "nothingHappens": "Nothing happens.",
+  "taken": "OK.",
+  "dropped": "OK.",
+  "fixed": "It's beyond my power to do that.",
+  "alreadyHave": "I'm carrying it.",
+  "notCarrying": "I don't have it.",
+  "tooMuch": "I can't carry anymore.",
+  "emptyHanded": "I am carrying the following: nothing.",
+  "carrying": "I am carrying the following:",
+  "died": "This Adventure is over.",
+  "won": "This Adventure is over.",
+  "over": "This Adventure is over. Type RESTART, RESTORE or UNDO.",
+  "directions": "Obvious directions:",
+  "iSee": "I see:"
  },
+ "verbs": {
+  "take": [
+   "g",
+   "grab"
+  ],
+  "drop": [
+   "p",
+   "put",
+   "throw"
+  ],
+  "listen": [
+   "hear",
+   "list"
+  ],
+  "break": [
+   "smash"
+  ],
+  "cut": [
+   "clip"
+  ],
+  "saw": [],
+  "build": [
+   "make"
+  ],
+  "play": [],
+  "taste": [],
+  "invoke": [
+   "invocare",
+   "invoc"
+  ],
+  "dig": [
+   "shovel"
+  ],
+  "extinguish": [
+   "unlight",
+   "snuff"
+  ]
+ },
+ "vars": {
+  "jug": 0,
+  "voice": 0,
+  "fuel": 100
+ },
+ "flags": [
+  "boarded"
+ ],
  "darkArt": [
   [
-   "bg",
-   "black"
+   "bitmap",
+   "SCRBLK"
   ]
  ],
- "artLib": {
-  "snowy": [
-   [
-    "bg",
-    "black"
-   ],
-   [
-    "stars",
-    40,
-    "white",
-    17,
-    60
-   ],
-   [
-    "mountains",
-    100,
-    "ablue",
-    4,
-    50
-   ],
-   [
-    "mountains",
-    120,
-    "white",
-    8,
-    30
-   ],
-   [
-    "ground",
-    130,
-    "snow"
-   ],
-   [
-    "dither",
-    0,
-    130,
-    256,
-    62,
-    "snow",
-    "ablue",
-    "sparse"
-   ]
-  ],
-  "wire": [
-   [
-    "room",
-    "black",
-    "black",
-    "black",
-    "white"
-   ]
-  ],
-  "corridor": [
-   [
-    "room",
-    "black",
-    "black",
-    "black",
-    "white"
-   ],
-   [
-    "dither",
-    0,
-    186,
-    256,
-    6,
-    "black",
-    "ablue"
-   ],
-   [
-    "line",
-    [
-     72,
-     40,
-     72,
-     128
-    ],
-    "white"
-   ],
-   [
-    "line",
-    [
-     184,
-     40,
-     184,
-     128
-    ],
-    "white"
-   ]
-  ],
-  "boardsdoor": [
-   [
-    "line",
-    [
-     -18,
-     -40,
-     18,
-     -24
-    ],
-    "aorange",
-    3
-   ],
-   [
-    "line",
-    [
-     -18,
-     -24,
-     18,
-     -40
-    ],
-    "aorange",
-    3
-   ],
-   [
-    "line",
-    [
-     -18,
-     -12,
-     18,
-     -12
-    ],
-    "aorange",
-    3
-   ]
-  ]
- },
- "rooms": {
-  "mt_country": {
-   "name": "Rugged mountain country",
-   "desc": "You stand in rugged mountain country, knee-deep in snow. Pine trees crowd the slopes around you, their needles dusted with white. Just to the east, smoke rises from the chimney of a small log cabin.",
-   "exits": {
-    "north": "pines_1",
-    "south": "pines_1",
-    "west": "pines_1",
-    "east": "outside_cabin"
-   },
-   "art": [
-    [
-     "use",
-     "snowy"
-    ],
-    [
-     "pine",
-     30,
-     160,
-     70,
-     "darkgreen",
-     "darkbrown"
-    ],
-    [
-     "pine",
-     64,
-     150,
-     50,
-     "darkgreen",
-     "darkbrown"
-    ],
-    [
-     "pine",
-     236,
-     168,
-     80,
-     "darkgreen",
-     "darkbrown"
-    ],
-    [
-     "dither",
-     18,
-     104,
-     20,
-     50,
-     "darkgreen",
-     "snow",
-     "sparse"
-    ],
-    [
-     "rect",
-     150,
-     110,
-     50,
-     30,
-     "darkbrown",
-     "black"
-    ],
-    [
-     "poly",
-     [
-      144,
-      110,
-      206,
-      110,
-      175,
-      92
-     ],
-     "snow",
-     "black"
-    ],
-    [
-     "rect",
-     188,
-     90,
-     6,
-     14,
-     "darkstone"
-    ],
-    [
-     "rect",
-     170,
-     122,
-     8,
-     18,
-     "black"
-    ],
-    [
-     "rect",
-     156,
-     118,
-     8,
-     6,
-     "aorange"
-    ],
-    [
-     "glow",
-     160,
-     120,
-     12,
-     "aorange",
-     0.4
-    ],
-    [
-     "alpha",
-     0.5
-    ],
-    [
-     "circle",
-     192,
-     82,
-     4,
-     "lightgray"
-    ],
-    [
-     "circle",
-     196,
-     72,
-     5,
-     "lightgray"
-    ],
-    [
-     "circle",
-     202,
-     60,
-     6,
-     "lightgray"
-    ],
-    [
-     "alpha",
-     1
-    ]
-   ]
+ "bitmaps": {
+  "OVALC1": "43090400075536575555555a5555557f555555aa555557ff55555aaa55557fff5555aaaa5557ffff555aaaaa557fffff55aaaaaa57ffffff5aaaaaaa7fff",
+  "OVALC2": "0c4d05008caa01a00004aa01a00086aaff",
+  "OVALC3": "3d290104c23c28000004ff06ebffff200000ff",
+  "OVALC4": "4f1d060012aa000c00ff",
+  "OVALC5": "542106000caa000c00ff",
+  "OVALC6": "011901004215ff",
+  "OVALC7": "1f4907000700000daa028a8a001aaa028a8a000daa000e0001550005aa0255550005aa0255550005aa01550007000014aa028a8a0013aa028a8a000daa000e00ff",
+  "OVALC8": "0c4d03009f0006aa0000ffff00ff",
+  "OVALC9": "0c59020036aa058aaa8aaa8a0033aaff",
+  "OVATR1": "50310701af0006ff01af0006ff01af0006ff01af0006ff01ac0005cc02cfac0005000203ac0005000203ac0005000303ac0a0004aa0303a00a0004aa0100ff",
+  "OVBED1": "0101050000053e8822418883888888220fe22222888fc888882203222222883f88888820f322222283c38888880fe32222203cc3888882fee3222200ccc388882aeee3222000ccc38882aaff",
+  "OVBED2": "01150100452aff",
+  "OVBED3": "3f01033d888388220fe2888fc8220322883f8820f32283c3880fe3223cc388fee322ccc388eee322ccc388eee0ffccc3ffee0fffcc3fffe0ffffc3ffff0fffff3f0014ff03000000ff",
+  "OVBED4": "4c0d090008ff01000008ff01ca0008ff01c00008ff01c20008ff01300008ff01320008ff01300008ff01320007ff02fcf00007ff02fcf20007ff02fcf00007ff02f3f20007ff02f3f00007ff02f3f2ff",
+  "OVBED5": "4765070180000600010100061102a0040005440203c100051103a3f0000004440300f3f100041103a8fcfc0004440300fcfc000411ff",
+  "OVBED6": "4e050a020c3f0008ff0230bf0006ff42dfbfc22f5017d555fff552bfc2a00019545555554a3fc0aa80695455055558bfc02801695500501442bfc0000169545555554a3cc0000151515555556afcf00450410004552068fcff1555005555500163f3ffc5503c555400014ff3fff00fff1543fffcfff3ff",
+  "OVBED7": "15350400a80001a000070002aaa800060003aaaaaa000500ff",
+  "OVCBN1": "1d55080005550357ffff000555037fffff00055503ffffff00055503ffdf3f0004550457fd330c00055502f7c500065502fc15000655027335000655027c15000655017f00075502aa9500065502c0150006556cc015555555ffffffc015555557ffffffc015555557ffffffc01555555fffffffc01555555ffffffcc03555557ffffffcc03555557ffffff0c00d5555fffffff2c02d5555ffffffc2c0235557ffffffcac02b5557ffffff0ac028d5579fffff2ac02ad5552aaacf2ac028d5550004aa6ac02a55552aaaa8aac0285555aa80aaaac02a55552a80a8abc0285555aa80aaaf000a55552a80a8ac00005555aa80aaac000255552a80a8ac00005555aa80aaac000255572a80a8ac000055ffaa80aaac000255ff2a80a8ac0000fffffe80aaac0003fffffffca8ac00030005ff02fc0fff",
+  "OVCBN2": "1d75030f57ffcdfffff1ffff7d30c1fd44513dff",
+  "OVCLS1": "0e010d0007ff010f0004ff01aa0007ff01cf0004ff01ea000c00012aff",
+  "OVCLS2": "0e510c01af000bff01bf000bff0180000b0001a0000b00ff",
+  "OVCLS3": "012d0b00000b4eaaaaff",
+  "OVCLS4": "04350104000400150000013e04140405100100ff",
+  "OVCLS5": "044d0104004004400000013e04000444001000ff",
+  "OVCLS6": "043905000500000544000500000555000a000000053add77000a00000555000500000511000500ff044d0104004004400000013e04000444001000ff",
+  "OVCLS7": "4f1d1303222222000d0006222222888888000daa06088888222220000d000602222288888a000daa05a088882222000f000422228888000faa0408882220000f00040222888a000faa03a088220011000222880011aa0208200011000102ff",
+  "OVCLS8": "1215050005882822220222228888008888222020222288808808882202220222880888808820222220228000000008ff",
+  "OVCLS9": "1415056f8889018888222054222288802808882200a802228800a900882000aa0c228802aa43882002aa40228004a800082004a800228001a800082000200022800001000820011400228000100008200000102280000010082004001002800400040820000000028004000000201000000280000400062000000002800004001e200000000280000001a820000002a2800000000800000004228000000008000400062280000000080004000622800000000800040006228000000008000400062280000000080004000b020000010008000001000200040006080000010002000400290800000400020040040008000004000280400100080040000002804000000820410000228889080088ff",
+  "OVCLSA": "012901004e2aff",
+  "OVCLSB": "015901004ea8ff",
+  "OVCOR1": "1e01010000013c4454ff",
+  "OVCOR2": "1e11010000013804050115ff",
+  "OVCOR3": "1e050300060000000335eebb0fbbbbb8eeeee0bbbb81eeee04bbb815ff",
+  "OVCOR4": "18050529445400054455400000554500000014540000000540000000055000000001400000000140000000014000ff000009000019aaff",
+  "OVCOR5": "1765052355500055554500000444540000015540000000445000000015400000000440000000050009000101000900010100eb00002daaff",
+  "OVCOR6": "2721032754001544aa8054aaaa44aaaa54aaaa44aaaa54aaaa44aaaa54aaaa44aaaa54aaaa44aa80540015ff",
+  "OVCOR7": "1f69030012aa0d0aaaaa8aaaaa0aaaaa8aaaaa0a002daa0bab2aaaa80aaaa80aaaaa2a0008aa042aaaaa2a001baa102aaaaa8aaaaa0aaaaa8aaaaa0aaaaa8a0011aa122aaaaa8aaaaaa2aaaaa8aaaaaa2aaaaa8aaaff",
+  "OVCOR8": "1f5904000400cc2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa20aaaaaa20aaaaaa20aaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa000400ff",
+  "OVCOR9": "012501000001471504ff",
+  "OVCORA": "015901000001475140ff",
+  "OVCORB": "1f69030015000d800000800000800000800000800053000d80000080000080000080000080001d000012aaff",
+  "OVCORC": "426d03000500432a00008a0000a20000a8002a2a008a8a00a2a200a8a800aa2a2a2a8a8a8aa2a2a2a8a8a8aaaa2a2a2a8a8a8aa2a2a2a8a8a8aa2aaa2a8aaa8aa2aaa2a8aaa8aaaaaa2aff",
+  "OVCRY1": "302d0a000900011100090001050009000101000a00000a11000a44000a11ff",
+  "OVCRY2": "372d0a002a0001ff00040001ff004800ff",
+  "OVCRY3": "42290c013f000a0002113f000a0002c53f000a0002cf0f000aff01f2000c00013f000aff02fc3f000aff02fc3f000aff02fc3f000aff02fc3f000aff02fc3f000aff01fcff",
+  "OVCRY4": "212d09001b0001150007550254150007550254150007550254150007550254150007550254150007550254150007550254150007550254150007550254150007550254150007550254150007550154ff",
+  "OVCRY5": "302d0a0009000144000900015500090002141500085517051537577555d555555d01573d76b7abf557d5754017ff0004aa04fffff550ff",
+  "OVDOR1": "112d06000600012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa01220005aa01220005aa01220005aa01220005aa01220005aa01220005aa01220005aa01220005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa012a0005aa06fffffeaaaaaaff",
+  "OVDOR2": "112d0600110001aa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa000400022aaa000400022aaa000400022aaa000400022aaa000400022aaa000400022aaa000400022aaa000400022aaa000400022aaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040002aaaa00040008aaaafffffe0000aaff",
+  "OVDOR3": "1b6d040064aa1da2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2aaaaaaa2006baaff",
+  "OVDOR4": "1b7d010100003b2a030a02a0ff",
+  "OVDOR5": "1b7d012801351d351d351d351d351d351d351d351d351d351d351d351d351d351d351d351d351d351d351d3500143d03bd0da9ff",
+  "OVFIR1": "0139040000041dffffff",
+  "OVFIR2": "1e31082255553ffffffc555555543ffffffc155555503ffffffc055555403ffffffc015555000004ff04005554030004ff04c015540f0004ff04f015543f0004ff04fc1554fa0004aa04af1557ea0004aa04abd557ea0004aa04abd557c00004000403d557c00004001303d557ffc3ffffc3ffd557ffc3ffffc3ffd5570006ff02d5570006ff02d5570006ff0bd557fff000000fffd557ff00040004ffd557fc000400043fd557fc0004009c3fd557f000c200000fd557f0003c20000fd557f000aeb2000fd557f008be28000fd557f003eaaec00fd557f003aefb800fd557f003befbc00fd557f002fabbf00fd557f003eaebc00fd557f00ffbeab00fd557f00bfaeab00fd557f00ebaae800fd557f002fabec00fd557f00c00ffc00fd557f002aaaac00fd557f002208a800fd557f002aa0a800fd5abf002aaaa800fea03f0000020000fc0abf0000400020feaff",
+  "OVFIR3": "343904000d001f3208c0008a8a0000babb8008baba8003babaa002aaeb8002eaefb00aefbe80ff",
+  "OVFIR4": "343904000d001f388c000088a2000caeea8000aeeb8002aeeaa003aabfb00bbabe8003bbfee0ff",
+  "OVFLR1": "43012000002017aaff002000ff",
+  "OVFLR2": "45012000002016aa00ff",
+  "OVHAM1": "535d0206aa8aaaa2aaa000040004aaa2aa80ff",
+  "OVIMP1": "52012000200000002007eebb002000ff",
+  "OVIMP2": "010120002000000020061144002000ff",
+  "OVIMP3": "043904101110111144440444111011114444044400040024555415555554155555561555559616559597165695d71756d9d71767dd1818771d000044000c00ff",
+  "OVIMP4": "15310917cc5500041000555555445550000005555555445555000000045501cc00085501cc00085501cc00085502cccc00075502cc4400075502cc4400075502cccc00075502cccc00075503cccccc00065503cccc4400065503cccc4400065503cccccc00065503cccccc0006550004cc00055504cccccc4400055504cccccc440005550004cc0005550004cc0005550005cc0004550004cc01440004550004cc01440004550005cc0004550005cc0004550006cc035555550005cc04445555550005cc04445555550007cc0255550006cc034455550006cc034455550008cc01550007cc0244550007cc01440009cc01440008cc01440024cc000911001200ff",
+  "OVIMP5": "091d01004915ff",
+  "OVIMP6": "096101004954ff",
+  "OVIMP7": "413507026a8000040010a9aa00888888002aaa00ffffff002aaa000500102aaa08888888802aaa0ffffffff02aaa000500022aaa00042203202aaa0005ff022aaa000500012a000faa2980aaaaaa80aaaaa000000002aaaaa80000000aaaaaa80aaaa80aaaaaa82aaaaa0aaaaaa022222202aa00070007bbb83bbbbb0bbbff",
+  "OVIMP8": "020107025500000511035555000004440755555500111111000455030044440005550200110006550100000755ff",
+  "OVIMP9": "520107000d5501000005550200bb0004550d00eeee55555500bbbbbb5555000004ee0255000005bb02002e0005eeff",
+  "OVIMPA": "0265070005110200550004440d005555111111005555554444000004550211000005550100000d55ff",
+  "OVIMPB": "526507000755010000065502bb0000055503eeee0000045507bbbbbb005555550004ee030055550005bb0200550006ee0100ff",
+  "OVIMPC": "433502001b00050b02ee3bbbff",
+  "OVIMPD": "414107026a8000040010a9aa00888888002aaa00ffffff002aaa000500102aaa08888888802aaa0ffffffff02aaa000500022aaa00042203202aaa0005ff022aaa000500012a000faa2980aaaaaa80aaaaa000000002aaaaa80000000aaaaaa80aaaa80aaaaaa82aaaaa0aaaaaa022222202aa00070007bbb83bbbbb0bbbff",
+  "OVJUG1": "3f59010482003030000600ff",
+  "OVLFT1": "460105004100ff",
+  "OVLFT2": "461503000e000e7f00007f00007f007f7f007f7f0000087f03000000ff",
+  "OVLFT3": "464d030f00ff57002155ff05ff00215500ff57ff",
+  "OVLFT4": "50410105c33c3c3cc3ff",
+  "OVLFT5": "534902000455024444ff",
+  "OVLFT6": "5251030c55540f555523555523444500ff",
+  "OVLFT7": "0171010042a2ff",
+  "OVLFT8": "213104a4aaa7eaaaaa9ffaaaaa9bbaaaaa9abaaaaa923aaaaa9abaaaaa9ffaaaaa9cfaaaaa47f6aaa847c4aaa047c42aa043042a8053140a8057540a0255560202555602005554028055500aa055502aabc54caaabc54eaaaa0542aaaa5556aaaa5556aaaa5556aaaa5556aaaa5556aaaa5456aaaa5456aaaa5456aaaa5456aaaa5456aaaa5456aaaa5456aaaa5456aaff5457ffaa5456aaff5457ffa80440aafc0fc0ffa82aa0aaff",
+  "OVLFT9": "44710401fe0007aa02ffea0006aa02fffe0006aa03ffffea0005aa03fffffe0005aa04ffffffea0004aa04fffffffeff",
+  "OVLFTA": "5145010200f0ff",
+  "OVMAN1": "48290703aaa80a0005aa02a00e0005aa5ca001555aaaaaafe5015156aaaabff1015155a802baf00541556140babc0555554540bab0115545550abab015115154409fc0444114114082830000154502808f0aaa05542a8003eaaa8050aaa002aaaaa802aaa80aaaaaaa0aaaaa0a0005aaff",
+  "OVMAT1": "254501025555ff",
+  "OVNET1": "4c5104000855ff",
+  "OVNET2": "4861010ac30c300c300c300c30c3ff",
+  "OVPAS1": "345102027333001a77027333ff",
+  "OVPAS2": "013506000006420000ff",
+  "OVPAS3": "3839040004000010ff000400ff",
+  "OVPAS4": "3e3506010f0004ff02f00f0004ff02f00f0004ff02f00f0004ff01f0000600ff",
+  "OVPAS5": "4335060018ff000600ff",
+  "OVPAS6": "0f39040053aa0582aaaaaa82004caaff",
+  "OVPAS7": "0f39010013aa03a2a2a20013aaff",
+  "OVPAS8": "0f3d03007b55ff",
+  "OVSNO1": "5301200007ff01fe00042a0005aa000f2a000dff04feaaaaaa000b2a013f00a3ff002000ff",
+  "OVSNO2": "1c7503baaaaa35aaaa1daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaafdaaaa3daaaa3daaaa3daaaa3daaaa3daaaa3daaaafdaaaa3daaaafdaaaa3daaaa3daaaafdaaaafdaaaa3daaaafdaaaafdaaaa3daaaafdaaaafdaaaafdaaaafdaaaafdaaaafdaaaafdaaaafdaaaafdaaaafdaaaafdaaabfdaaabfdaaabfdaaabfdaaabfdaaabfdaaaffdaabffdaaaffd00ff3dabaffd00333daabafdff",
+  "OVSTA1": "41010318f5555500555500555500555500555500f55500005500005500050004aa0000f00029000102ff",
+  "OVSTA2": "490d043c00002aaaaaa9000000052aaaaa95000000552aaa545500005454fc2a5453f100544fc52a543f1500540055aa5554540055545aaa555440005554aaaaff",
+  "OVSTD1": "011101000d28022a2a001228022a2a00122800132a020000ff",
+  "OVSTD2": "015101000d2802a8a800122802a8a80012280013a8020000ff",
+  "OVSTD3": "01150f00a56e001e00001eaa001e0000d2e6001e00001eaa001e0000d26e001e0000ffaa001eaa001e00ff",
+  "OVSTD4": "140102007e00ff",
+  "OVSTD5": "483502000aff000400ff",
+  "OVSTD6": "4651020016ffff",
+  "OVSTR1": "53290c0004550454d7fdf5000755065d7fffffffd5000655077ffc0000c3ffdd0004550e4ffc0155545403ffd5555557fc01000455075413fd55557fc5000755047fd557fc0008550257fdff",
+  "OVSTR2": "466901085048c05050545454ff",
+  "OVSTR3": "496d02141555055501550055005500154015600599016550ff",
+  "OVSTR4": "232105000aaaff",
+  "OVSTR5": "272504002daa1aa02aaaaa0a82aaa82aa0aaa20a822aa202022a8a888a8a8a820a00068a1a22228a8800008aa2a22a2aa2a02a2aa8a8a8aaaa0882aaaaa02a0031aaff",
+  "OVSTR6": "2335010a80a02028080a0202202a000a200e25212521252125212521252020200004250115ff",
+  "OVSTR7": "162903270000500005400015500055d0004510014150012250010050000050004050000140004150014554ff",
+  "OVSTR8": "010901004401ff",
+  "OVSTR9": "017101004401ff",
+  "OVSTRA": "45010321000001000005000015000055000155000555001555005555015555055555155555ff",
+  "OVSTRB": "45750324000000400000500000540000550000554000555000555400555500555540555550555554ff",
+  "OVSTRC": "450120000020155555002000ff",
+  "OVSTRD": "52290c000455059408081556000555326566e0066402ae565555555969ae80088800eaba9655556aaabfc0022000ffebaa5555abaff60000800057feda5559aafc55000400085553ea996abbc5550004000855557fa9aabc555500040004555556eaff",
+  "OVSTRE": "3e3904500f00003c3fc000ff01f003d0017e6f50005c8f4000106100000bb10055766f55559d9d955600402554088805550040155511d1155526e6155509b915552042555590019555266655558000955522a255ff",
+  "OVSTRF": "4d5d0206155440015005ff",
+  "OVSTX1": "342501124d0d0f0f4f4d4d7d3f3f3f4f4c4c4c4d4d73000c7f03ffffbbff",
+  "OVSTX2": "345d01127170f0f0f17141fdffff313131337373cfcf000eff01bbff",
+  "OVSTX3": "1c510116051515171717070f3fffffffdfdfdfffffff7d1f173d00043f000f3d037dfdd5ff",
+  "OVSTX4": "1c5501154050f010f0f0d0c0c0f0fcfcfcdcdcdcfcfcf4d0700014d003f5f57dff",
+  "OVSTX5": "1c5d011b05050f040f0f0f071775f5ddddf5c5f3ff3f4c53fcffffff7f7f7f00053f013700083f017fff",
+  "OVSTX6": "1c6101034070500004d00d505c5fdf5f5f5f4f3ffcf0c0300006f401d4000dd004d4f5ff7dff",
+  "OVSVL1": "326501001f2200070001c3ff",
+  "OVSVL2": "4b390101c000040001c0ff",
+  "OVSVL3": "4d3d03000600ff",
+  "OVTOR1": "2019021644005400440055454444540544045545444454054404ff",
+  "OVTOR4": "1f5d02185a9540044005400454554444540544045455444454054404ff",
+  "OVTR11": "191d0107956ca9b869b8a9ff",
+  "OVTR12": "191d010755e4a9a4a9b8a9ff",
+  "OVTR21": "1f31010475696d68ff",
+  "OVTR22": "1f31010455696968ff",
+  "OVTR31": "204d01036c6968ff",
+  "OVTR32": "204d0103786968ff",
+  "OVTR41": "195d020c575546c456954a445a954a84ff",
+  "OVTR42": "195d020c565546445a9547845a954a44ff",
+  "OVTRE1": "35550335555d55555d55555d55555d55557d55557355557c55554f55557f5555ccd5553c1555ffd5ff0c3fffcf3ffc30cfffd1ffff517fffd5ff",
+  "OVWAL1": "011501004415ff",
+  "OVWAL2": "016901004451ff",
+  "OVWAL3": "45690501a9000455010000045537aa955555550005555555aaa95555550000555555aaaa9555550000055555aaaaa955550000005555aaaaaa95550000000555aaaaaaa95500040001550004aa019500040001050004aa01a9ff",
+  "OVWAL4": "450d020855555554555a5540ff",
+  "SCRBLK": {
+   "screen": true,
+   "data": "0000205a0000ff"
   },
-  "pines_1": {
-   "name": "Pine forest",
-   "desc": "Pine trees, snow, and more pine trees. Every direction looks exactly the same, and the wind has already filled in your tracks.",
-   "exits": {
-    "north": "pines_1",
-    "east": "pines_1",
-    "west": "pines_1",
-    "south": "pines_2"
-   },
-   "art": [
-    [
-     "use",
-     "snowy"
-    ],
-    [
-     "forest",
-     110,
-     "darkgreen",
-     31,
-     20
-    ],
-    [
-     "dither",
-     0,
-     0,
-     256,
-     192,
-     "none",
-     "white",
-     "sparse"
-    ]
-   ]
+  "SCRBLU": {
+   "screen": true,
+   "data": "0000205a5555ff"
   },
-  "pines_2": {
-   "name": "Pine forest",
-   "desc": "More pines, bowed under the weight of the snow. Through a gap in the trees to the east you glimpse a warm orange light.",
-   "exits": {
-    "north": "pines_1",
-    "south": "pines_1",
-    "west": "pines_1",
-    "east": "outside_cabin"
-   },
-   "art": [
-    [
-     "use",
-     "snowy"
-    ],
-    [
-     "forest",
-     110,
-     "darkgreen",
-     37,
-     14
-    ],
-    [
-     "glow",
-     240,
-     130,
-     30,
-     "aorange",
-     0.5
-    ]
-   ]
+  "SCRCAB": {
+   "screen": true,
+   "data": "0000205a2a2aff"
   },
-  "outside_cabin": {
-   "name": "Outside the cabin",
-   "desc": [
-    "You are standing before the door of a rough log cabin. Light flickers behind its frosted window. Snow is drifted high against the walls.",
-    {
-     "if": "open:cabin_door",
-     "text": "The cabin door is open.",
-     "else": "The cabin door is closed."
-    },
-    "The mountains lie west."
-   ],
-   "exits": {
-    "west": "mt_country",
-    "in": {
-     "to": "living_room",
-     "door": "cabin_door"
-    },
-    "east": {
-     "to": "living_room",
-     "door": "cabin_door"
-    }
-   },
-   "art": [
-    [
-     "bg",
-     "black"
-    ],
-    [
-     "stars",
-     20,
-     "white",
-     3,
-     40
-    ],
-    [
-     "rect",
-     20,
-     30,
-     216,
-     130,
-     "darkbrown"
-    ],
-    [
-     "dither",
-     20,
-     30,
-     216,
-     130,
-     "darkbrown",
-     "black",
-     "lines"
-    ],
-    [
-     "poly",
-     [
-      8,
-      34,
-      248,
-      34,
-      128,
-      0
-     ],
-     "snow",
-     "black"
-    ],
-    [
-     "rect",
-     34,
-     70,
-     40,
-     34,
-     "aorange",
-     "black"
-    ],
-    [
-     "line",
-     [
-      54,
-      70,
-      54,
-      104
-     ],
-     "black",
-     2
-    ],
-    [
-     "line",
-     [
-      34,
-      87,
-      74,
-      87
-     ],
-     "black",
-     2
-    ],
-    [
-     "glow",
-     54,
-     86,
-     30,
-     "aorange",
-     0.4
-    ],
-    [
-     "if",
-     "open:cabin_door",
-     [
-      [
-       "rect",
-       120,
-       70,
-       50,
-       90,
-       "aorange"
-      ],
-      [
-       "glow",
-       145,
-       120,
-       40,
-       "yellow",
-       0.4
-      ]
-     ],
-     [
-      [
-       "rect",
-       120,
-       70,
-       50,
-       90,
-       "wood",
-       "black"
-      ],
-      [
-       "circle",
-       160,
-       118,
-       3,
-       "gold"
-      ]
-     ]
-    ],
-    [
-     "ground",
-     160,
-     "snow"
-    ],
-    [
-     "poly",
-     [
-      0,
-      160,
-      0,
-      120,
-      30,
-      150,
-      60,
-      160
-     ],
-     "snow"
-    ],
-    [
-     "poly",
-     [
-      256,
-      160,
-      256,
-      110,
-      220,
-      150,
-      200,
-      160
-     ],
-     "snow"
-    ]
-   ]
+  "SCRCLO": {
+   "screen": true,
+   "data": "000020592288002055ff"
   },
-  "living_room": {
-   "name": "Living room",
-   "desc": [
-    "The cabin's living room is warm and smells of woodsmoke. A fire crackles in a stone fireplace beneath a heavy wooden mantle. Rough stairs climb to the floor above.",
-    {
-     "if": "open:cabin_door",
-     "text": "The front door stands open, and snow is blowing in across the floorboards.",
-     "else": "The front door is shut against the cold."
-    }
-   ],
-   "exits": {
-    "out": {
-     "to": "outside_cabin",
-     "door": "cabin_door"
-    },
-    "west": {
-     "to": "outside_cabin",
-     "door": "cabin_door"
-    },
-    "up": "bedroom"
-   },
-   "art": [
-    [
-     "room",
-     "darkbrown",
-     "wood",
-     "black",
-     "black"
-    ],
-    [
-     "dither",
-     72,
-     40,
-     112,
-     88,
-     "darkbrown",
-     "black",
-     "lines"
-    ],
-    [
-     "rect",
-     100,
-     66,
-     56,
-     62,
-     "stone",
-     "black"
-    ],
-    [
-     "rect",
-     110,
-     88,
-     36,
-     40,
-     "black"
-    ],
-    [
-     "rect",
-     92,
-     62,
-     72,
-     6,
-     "wood",
-     "black"
-    ],
-    [
-     "poly",
-     [
-      116,
-      128,
-      140,
-      128,
-      136,
-      112,
-      128,
-      100,
-      120,
-      112
-     ],
-     "aorange"
-    ],
-    [
-     "poly",
-     [
-      122,
-      128,
-      134,
-      128,
-      130,
-      116,
-      128,
-      108,
-      126,
-      116
-     ],
-     "yellow"
-    ],
-    [
-     "glow",
-     128,
-     116,
-     40,
-     "aorange",
-     0.35
-    ],
-    [
-     "if",
-     "open:cabin_door",
-     [
-      [
-       "door",
-       "left",
-       0.45,
-       "black",
-       true
-      ],
-      [
-       "dither",
-       0,
-       150,
-       70,
-       42,
-       "none",
-       "snow",
-       "sparse"
-      ]
-     ],
-     [
-      [
-       "door",
-       "left",
-       0.45,
-       "wood"
-      ]
-     ]
-    ],
-    [
-     "stairs",
-     "up",
-     "wood",
-     0.55,
-     "right"
-    ]
-   ]
+  "SCRCOR": {
+   "screen": true,
+   "data": "0020550007440145001055000844002055000844000f5501540008440020550008440145000e55000944002055000944000d5501540009440020550009440145000c55000a44002055000a44000b550154000a44002055000a440145000a55000b44002055000b440009550154000b44002055000b440145000855000c44002055000c440007550154000c44002055000c440145000655000d44002055000d440005550154000d44002055000d440145000455000e44002055000e440455555554000e44002055000e4403455555000f44001755025aa50007550007440100000744025004000644024004000744000655025400000755024001000655024005000755000744010000074402000000064402400400074400075501450004550c015555000055550155555554000855000f44020000000f440006550254050004550d055555000055554155555554050007550007440104000744020000000744010400074400075501450004550c055555000055554155555554000855000f44020000000f4400065502540500075502000000065502540500075500074401040007440200000007440104000744000f55020000000f55000f44020000000f44000f55020000000f55000f44020000000f44000f55020000000f55000f44020000000f44000f5503aaaa95000e55000e440446aaaaa4000e44000e55045aaaaaa9000e55000e44046aaaaaaa000e44000e550004aa0195000d55000d4401460004aa01a4000d44000d55015a0004aa01a9000d55000d44016a0005aa000d44000d550006aa0195000c55000c4401460006aa01a4000c44000c55015a0006aa01a9000c55000c44016a0007aa000c44000c550008aa0195000b55000b4401460008aa01a4000b44000b55015a0008aa01a9000b55000b44016a0009aa000b44000b55000aaa0195000a55000a440146000aaa01a4000a44000a55015a000aaa01a9000a55000a44016a000baa000a44000a55000caa01950009550009440146000caa01a4000944000955015a000caa01a9000955000944016a000daa000944000955000eaa01950008550008440146000eaa01a4000844000855015a000eaa01a9000855000844016a000faa0008440008550010aa019500075500074401460010aa01a4000744000755015a0010aa01a9000755000744016a0011aa0007440007550012aa019500065500064401460012aa01a4000644000655015a0012aa01a9000655000644016a0013aa0006440006550014aa019500055500054401460014aa01a4000544000555015a0014aa01a9000555000544016a0015aa0005440005550016aa0195002455ff"
   },
-  "bedroom": {
-   "name": "Dimly lit bedroom",
-   "desc": "A dimly lit bedroom under the eaves. A young woman lies upon the bed, deathly pale and perfectly still. She is breathing - barely. There is a closet in the far wall. Stairs lead down.",
-   "exits": {
-    "down": "living_room",
-    "in": "closet"
-   },
-   "art": [
-    [
-     "room",
-     "darkbrown",
-     "wood",
-     "black",
-     "black"
-    ],
-    [
-     "dither",
-     72,
-     40,
-     112,
-     88,
-     "darkbrown",
-     "black",
-     "lines"
-    ],
-    [
-     "door",
-     "back",
-     0.75,
-     "wood",
-     true,
-     0.24,
-     0.8
-    ],
-    [
-     "stairs",
-     "down",
-     "wood",
-     0.15
-    ],
-    [
-     "poly",
-     [
-      40,
-      170,
-      170,
-      150,
-      200,
-      170,
-      70,
-      192
-     ],
-     "white",
-     "black"
-    ],
-    [
-     "rect",
-     40,
-     150,
-     6,
-     30,
-     "wood"
-    ],
-    [
-     "if",
-     "here:sheet",
-     [
-      [
-       "poly",
-       [
-        80,
-        168,
-        160,
-        156,
-        186,
-        168,
-        104,
-        184
-       ],
-       "ablue"
-      ]
-     ]
-    ],
-    [
-     "ellipse",
-     74,
-     160,
-     10,
-     6,
-     "skin"
-    ],
-    [
-     "if",
-     "flag:hair_cut",
-     [
-      [
-       "ellipse",
-       70,
-       158,
-       8,
-       4,
-       "aorange"
-      ]
-     ],
-     [
-      [
-       "poly",
-       [
-        64,
-        156,
-        84,
-        154,
-        96,
-        170,
-        66,
-        176
-       ],
-       "aorange"
-      ]
-     ]
-    ],
-    [
-     "candle",
-     220,
-     150,
-     12,
-     "white"
-    ]
-   ]
+  "SCRCR1": {
+   "screen": true,
+   "data": "000020475544000944016a000daa000944000955000eaa01950008550008440146000eaa01a4000844000855015a000eaa01a9000855000844016a000faa0008440008550010aa019500075500074401460010aa01a4000744000755015a0010aa01a9000755000744016a0011aa0007440007550012aa019500065500064401460012aa01a4000644000655015a0012aa01a9000655000644016a0013aa0006440006550014aa019500055500054401460014aa01a4000544000555015a0014aa01a9000555000544016a0015aa0005440005550016aa0195002455ff0014aa0195"
   },
-  "closet": {
-   "name": "Large closet",
-   "desc": "A walk-in closet, far larger than the cabin ought to hold. Mothballs and old furs. On the back wall hangs a tall mirror in a black frame - and your reflection in it is a little too slow to follow you.",
-   "exits": {
-    "out": "bedroom",
-    "north": {
-     "to": "corridor_8",
-     "if": "has:robe",
-     "msg": "Your hand meets cold, hard glass. Your reflection shakes its head at you - as if you were missing something.",
-     "say": "The emblem on the hooded robe flares with a dull red light. The glass goes soft as water, and you step through..."
-    }
-   },
-   "art": [
-    [
-     "room",
-     "darkbrown",
-     "wood",
-     "black",
-     "black"
-    ],
-    [
-     "ellipse",
-     128,
-     84,
-     32,
-     46,
-     "black",
-     "white",
-     3
-    ],
-    [
-     "dither",
-     100,
-     44,
-     56,
-     80,
-     "black",
-     "ablue",
-     "sparse"
-    ],
-    [
-     "ellipse",
-     128,
-     84,
-     32,
-     46,
-     null,
-     "darkgray",
-     2
-    ],
-    [
-     "line",
-     [
-      20,
-      40,
-      60,
-      46
-     ],
-     "white",
-     2
-    ],
-    [
-     "poly",
-     [
-      24,
-      44,
-      34,
-      44,
-      40,
-      130,
-      18,
-      130
-     ],
-     "darkgray",
-     "black"
-    ],
-    [
-     "poly",
-     [
-      42,
-      46,
-      52,
-      46,
-      58,
-      126,
-      38,
-      126
-     ],
-     "brown",
-     "black"
-    ],
-    [
-     "line",
-     [
-      196,
-      46,
-      236,
-      40
-     ],
-     "white",
-     2
-    ],
-    [
-     "poly",
-     [
-      222,
-      44,
-      232,
-      44,
-      240,
-      130,
-      216,
-      130
-     ],
-     "darkgray",
-     "black"
-    ]
-   ]
+  "SCRRED": {
+   "screen": true,
+   "data": "0000205aaaaaff"
   },
-  "corridor_8": {
-   "name": "Long narrow corridor",
-   "desc": "A long narrow corridor of black stone. Behind you, the mirror shimmers like the surface of a pond - the way back to the cabin. The corridor leads south. The air here is cold, and very old.",
-   "exits": {
-    "south": "corridor_9",
-    "north": {
-     "to": "closet",
-     "say": "You step back through the rippling glass..."
-    }
-   },
-   "art": [
-    [
-     "use",
-     "corridor"
-    ],
-    [
-     "ellipse",
-     128,
-     84,
-     18,
-     30,
-     "black",
-     "white",
-     2
-    ],
-    [
-     "dither",
-     112,
-     58,
-     32,
-     52,
-     "black",
-     "ablue",
-     "sparse"
-    ]
-   ]
-  },
-  "corridor_9": {
-   "name": "Long narrow corridor",
-   "desc": [
-    "A long narrow corridor. A bronze plaque is set into the wall beside a heavy wooden door,",
-    {
-     "if": "open:wooden_door",
-     "text": "which stands open.",
-     "else": "which is closed."
-    },
-    "Passages lead north, east and west."
-   ],
-   "exits": {
-    "north": "corridor_8",
-    "east": "corridor_19",
-    "west": "corridor_14",
-    "in": {
-     "to": "organ_room",
-     "door": "wooden_door"
-    }
-   },
-   "art": [
-    [
-     "use",
-     "corridor"
-    ],
-    [
-     "if",
-     "open:wooden_door",
-     [
-      [
-       "door",
-       "left",
-       0.5,
-       "black",
-       true
-      ]
-     ],
-     [
-      [
-       "door",
-       "left",
-       0.5,
-       "wood"
-      ]
-     ]
-    ],
-    [
-     "wall",
-     "right",
-     0.45,
-     0.65,
-     0.45,
-     0.6,
-     "aorange",
-     "white"
-    ]
-   ]
-  },
-  "organ_room": {
-   "name": "Impressive room",
-   "desc": [
-    "An impressive, vaulted hall. A great pipe organ fills the far wall, its pipes soaring up into darkness. Stone statues of robed and hooded figures stand along the walls, heads bowed.",
-    {
-     "if": "flag:fugue",
-     "text": "A section of the wall beside the organ has swung away to reveal a passage."
-    },
-    "A wooden door leads out."
-   ],
-   "exits": {
-    "out": {
-     "to": "corridor_9",
-     "door": "wooden_door"
-    },
-    "north": {
-     "to": "corridor_9",
-     "door": "wooden_door"
-    },
-    "in": {
-     "to": "strange_room",
-     "if": "flag:fugue",
-     "msg": "You can't go that way."
-    }
-   },
-   "art": [
-    [
-     "room",
-     "black",
-     "black",
-     "black",
-     "white"
-    ],
-    [
-     "rect",
-     84,
-     40,
-     88,
-     88,
-     "black"
-    ],
-    [
-     "rect",
-     88,
-     46,
-     6,
-     64,
-     "white"
-    ],
-    [
-     "rect",
-     98,
-     40,
-     6,
-     70,
-     "white"
-    ],
-    [
-     "rect",
-     108,
-     34,
-     6,
-     76,
-     "aorange"
-    ],
-    [
-     "rect",
-     118,
-     28,
-     6,
-     82,
-     "white"
-    ],
-    [
-     "rect",
-     128,
-     24,
-     6,
-     86,
-     "aorange"
-    ],
-    [
-     "rect",
-     138,
-     28,
-     6,
-     82,
-     "white"
-    ],
-    [
-     "rect",
-     148,
-     34,
-     6,
-     76,
-     "aorange"
-    ],
-    [
-     "rect",
-     158,
-     40,
-     6,
-     70,
-     "white"
-    ],
-    [
-     "rect",
-     166,
-     46,
-     4,
-     64,
-     "white"
-    ],
-    [
-     "rect",
-     96,
-     110,
-     64,
-     18,
-     "ablue",
-     "white"
-    ],
-    [
-     "line",
-     [
-      100,
-      116,
-      156,
-      116
-     ],
-     "white"
-    ],
-    [
-     "statue",
-     26,
-     170,
-     60,
-     "lightgray"
-    ],
-    [
-     "statue",
-     230,
-     170,
-     60,
-     "lightgray"
-    ],
-    [
-     "statue",
-     56,
-     146,
-     36,
-     "gray"
-    ],
-    [
-     "statue",
-     200,
-     146,
-     36,
-     "gray"
-    ],
-    [
-     "if",
-     "flag:fugue",
-     [
-      [
-       "arch",
-       "back",
-       0.92,
-       "black",
-       "aorange",
-       0.14,
-       0.6
-      ]
-     ]
-    ]
-   ]
-  },
-  "strange_room": {
-   "name": "Strange room",
-   "desc": "A strange, many-sided room. A circle of white salt has been poured on the floor, and within it stands a tall lectern. The candles here burn with a cold, colourless flame. A passage leads back to the organ hall, and a narrow opening - an old air vent - is set low in one wall.",
-   "exits": {
-    "out": "organ_room",
-    "south": "organ_room",
-    "down": "arched_passage"
-   },
-   "art": [
-    [
-     "room",
-     "black",
-     "black",
-     "black",
-     "aorange"
-    ],
-    [
-     "ellipse",
-     128,
-     162,
-     70,
-     20,
-     null,
-     "white",
-     3
-    ],
-    [
-     "rect",
-     120,
-     112,
-     16,
-     48,
-     "wood",
-     "black"
-    ],
-    [
-     "poly",
-     [
-      110,
-      112,
-      146,
-      112,
-      140,
-      102,
-      116,
-      102
-     ],
-     "wood",
-     "black"
-    ],
-    [
-     "rect",
-     16,
-     172,
-     30,
-     14,
-     "black",
-     "white"
-    ],
-    [
-     "line",
-     [
-      20,
-      176,
-      42,
-      176
-     ],
-     "white"
-    ],
-    [
-     "line",
-     [
-      20,
-      180,
-      42,
-      180
-     ],
-     "white"
-    ],
-    [
-     "candle",
-     60,
-     130,
-     14,
-     "white"
-    ],
-    [
-     "candle",
-     196,
-     130,
-     14,
-     "white"
-    ]
-   ]
-  },
-  "arched_passage": {
-   "name": "Arched passage",
-   "dark": true,
-   "desc": [
-    "A low arched passage of dripping stone. Worn stone steps lead north, down into the crypt. The vent you crawled through is above you.",
-    {
-     "if": "flag:nails_pulled",
-     "text": "A doorway in the east wall stands open.",
-     "else": "There is a doorway in the east wall, boarded up from the other side."
-    }
-   ],
-   "exits": {
-    "up": "strange_room",
-    "north": "crypt",
-    "east": {
-     "to": "alcove",
-     "if": "flag:nails_pulled",
-     "msg": "The doorway is boarded up from the other side."
-    }
-   },
-   "art": [
-    [
-     "bg",
-     "black"
-    ],
-    [
-     "dither",
-     0,
-     0,
-     256,
-     192,
-     "darkstone",
-     "black",
-     "sparse"
-    ],
-    [
-     "arch",
-     "back",
-     0.5,
-     "black",
-     "white",
-     0.6,
-     0.6
-    ],
-    [
-     "line",
-     [
-      96,
-      150,
-      160,
-      150
-     ],
-     "white"
-    ],
-    [
-     "line",
-     [
-      104,
-      140,
-      152,
-      140
-     ],
-     "white"
-    ],
-    [
-     "line",
-     [
-      110,
-      132,
-      146,
-      132
-     ],
-     "white"
-    ],
-    [
-     "if",
-     "flag:nails_pulled",
-     [
-      [
-       "rect",
-       210,
-       70,
-       30,
-       90,
-       "black",
-       "white"
-      ]
-     ],
-     [
-      [
-       "rect",
-       210,
-       70,
-       30,
-       90,
-       "wood",
-       "white"
-      ],
-      [
-       "line",
-       [
-        210,
-        90,
-        240,
-        100
-       ],
-       "black",
-       2
-      ],
-      [
-       "line",
-       [
-        210,
-        130,
-        240,
-        120
-       ],
-       "black",
-       2
-      ]
-     ]
-    ]
-   ]
-  },
-  "crypt": {
-   "name": "Underground crypt",
-   "dark": true,
-   "desc": [
-    "An underground crypt, low and airless. A heavy stone coffin rests in the centre of the floor,",
-    {
-     "if": "open:coffin",
-     "text": "its lid pushed aside.",
-     "else": "its lid firmly closed."
-    },
-    {
-     "if": "flag:altar_built",
-     "text": "Beside it stands the altar you built, scorched black."
-    },
-    "Steps lead south."
-   ],
-   "exits": {
-    "south": "arched_passage"
-   },
-   "art": [
-    [
-     "room",
-     "black",
-     "black",
-     "black",
-     "white"
-    ],
-    [
-     "poly",
-     [
-      70,
-      176,
-      186,
-      176,
-      170,
-      140,
-      86,
-      140
-     ],
-     "darkstone",
-     "white"
-    ],
-    [
-     "if",
-     "open:coffin",
-     [
-      [
-       "poly",
-       [
-        90,
-        168,
-        166,
-        168,
-        156,
-        146,
-        100,
-        146
-       ],
-       "black",
-       "white"
-      ],
-      [
-       "skull",
-       110,
-       158,
-       5,
-       "white"
-      ],
-      [
-       "poly",
-       [
-        170,
-        150,
-        220,
-        136,
-        230,
-        150,
-        180,
-        164
-       ],
-       "darkstone",
-       "white"
-      ]
-     ],
-     [
-      [
-       "poly",
-       [
-        86,
-        140,
-        170,
-        140,
-        160,
-        128,
-        96,
-        128
-       ],
-       "stone",
-       "white"
-      ]
-     ]
-    ],
-    [
-     "if",
-     "flag:altar_built",
-     [
-      [
-       "rect",
-       196,
-       120,
-       46,
-       40,
-       "darkbrown",
-       "white"
-      ],
-      [
-       "alpha",
-       0.6
-      ],
-      [
-       "glow",
-       218,
-       116,
-       30,
-       "ablue",
-       0.5
-      ],
-      [
-       "alpha",
-       1
-      ]
-     ]
-    ]
-   ]
-  },
-  "corridor_14": {
-   "name": "Long narrow corridor",
-   "desc": "A long narrow corridor. The stone walls sweat with cold. Passages branch north, south and east.",
-   "exits": {
-    "east": "corridor_9",
-    "south": "corridor_21",
-    "north": "small_room"
-   },
-   "art": [
-    [
-     "use",
-     "corridor"
-    ],
-    [
-     "arch",
-     "left",
-     0.5,
-     "black",
-     "white",
-     0.25,
-     0.6
-    ],
-    [
-     "arch",
-     "right",
-     0.5,
-     "black",
-     "white",
-     0.25,
-     0.6
-    ]
-   ]
-  },
-  "small_room": {
-   "name": "Small room",
-   "desc": "A small, bare room with whitewashed walls. Someone has scratched tally marks into the plaster - hundreds of them. Exits lead south and west.",
-   "exits": {
-    "south": "corridor_14",
-    "west": "corridor_16"
-   },
-   "art": [
-    [
-     "room",
-     "white",
-     "lightgray",
-     "white",
-     "black"
-    ],
-    [
-     "text",
-     86,
-     80,
-     "IIII IIII IIII",
-     "black",
-     8
-    ],
-    [
-     "text",
-     86,
-     90,
-     "IIII IIII IIII",
-     "black",
-     8
-    ],
-    [
-     "text",
-     86,
-     100,
-     "IIII IIII II",
-     "black",
-     8
-    ]
-   ]
-  },
-  "corridor_16": {
-   "name": "Long narrow corridor",
-   "desc": "A long narrow corridor. Somewhere above you, floorboards creak. Passages lead north, south and east.",
-   "exits": {
-    "north": "corridor_19",
-    "south": "corridor_17",
-    "east": "small_room"
-   },
-   "art": [
-    [
-     "use",
-     "corridor"
-    ],
-    [
-     "arch",
-     "right",
-     0.4,
-     "black",
-     "white",
-     0.25,
-     0.6
-    ]
-   ]
-  },
-  "corridor_17": {
-   "name": "End of corridor",
-   "desc": "The corridor ends at the foot of a steep, narrow stair leading up. You can hear someone muttering above. The corridor runs back north.",
-   "exits": {
-    "north": "corridor_16",
-    "up": "loft"
-   },
-   "art": [
-    [
-     "use",
-     "wire"
-    ],
-    [
-     "stairs",
-     "up",
-     "darkgray",
-     0.5,
-     "back"
-    ],
-    [
-     "line",
-     [
-      72,
-      128,
-      184,
-      128
-     ],
-     "white"
-    ]
-   ]
-  },
-  "loft": {
-   "name": "Upstairs loft",
-   "desc": "A cramped loft under a steeply pitched roof. Cobwebs, broken chairs, old trunks. A hole in the floor leads down to the stair.",
-   "exits": {
-    "down": "corridor_17"
-   },
-   "art": [
-    [
-     "bg",
-     "black"
-    ],
-    [
-     "poly",
-     [
-      0,
-      0,
-      128,
-      0,
-      0,
-      110
-     ],
-     "darkbrown",
-     "white"
-    ],
-    [
-     "poly",
-     [
-      256,
-      0,
-      128,
-      0,
-      256,
-      110
-     ],
-     "darkbrown",
-     "white"
-    ],
-    [
-     "line",
-     [
-      0,
-      40,
-      70,
-      0
-     ],
-     "white"
-    ],
-    [
-     "line",
-     [
-      256,
-      40,
-      186,
-      0
-     ],
-     "white"
-    ],
-    [
-     "poly",
-     [
-      0,
-      192,
-      256,
-      192,
-      220,
-      120,
-      36,
-      120
-     ],
-     "wood",
-     "white"
-    ],
-    [
-     "rect",
-     180,
-     130,
-     50,
-     30,
-     "darkbrown",
-     "white"
-    ],
-    [
-     "rect",
-     30,
-     140,
-     40,
-     26,
-     "darkbrown",
-     "white"
-    ],
-    [
-     "line",
-     [
-      100,
-      0,
-      112,
-      30,
-      130,
-      20,
-      150,
-      40
-     ],
-     "lightgray"
-    ]
-   ]
-  },
-  "corridor_19": {
-   "name": "Long narrow corridor",
-   "desc": "A long narrow corridor. To the north a doorway spills dusty yellow light. Passages lead west and south.",
-   "exits": {
-    "west": "corridor_9",
-    "north": "study",
-    "south": "corridor_16"
-   },
-   "art": [
-    [
-     "use",
-     "corridor"
-    ],
-    [
-     "rect",
-     108,
-     64,
-     40,
-     64,
-     "aorange",
-     "white"
-    ],
-    [
-     "glow",
-     128,
-     100,
-     40,
-     "yellow",
-     0.3
-    ]
-   ]
-  },
-  "study": {
-   "name": "Old study",
-   "desc": "An old study. Bookcases stuffed with crumbling books cover the walls from floor to ceiling. A reading desk is buried under papers and loose sheet music. Exits lead south and west.",
-   "exits": {
-    "south": "corridor_19",
-    "west": "corridor_21"
-   },
-   "art": [
-    [
-     "room",
-     "darkbrown",
-     "darkred",
-     "black",
-     "white"
-    ],
-    [
-     "bookcase",
-     74,
-     42,
-     108,
-     86,
-     "darkbrown"
-    ],
-    [
-     "texture",
-     "left",
-     "darkbrown",
-     "aorange",
-     "lines"
-    ],
-    [
-     "texture",
-     "right",
-     "darkbrown",
-     "ablue",
-     "lines"
-    ],
-    [
-     "table",
-     96,
-     150,
-     64,
-     28,
-     "wood"
-    ],
-    [
-     "rect",
-     104,
-     144,
-     14,
-     6,
-     "white"
-    ],
-    [
-     "rect",
-     126,
-     142,
-     18,
-     8,
-     "white"
-    ],
-    [
-     "line",
-     [
-      128,
-      146,
-      142,
-      146
-     ],
-     "black"
-    ]
-   ]
-  },
-  "corridor_21": {
-   "name": "Long narrow corridor",
-   "desc": "A long narrow corridor. From the south comes a faint draught carrying the smell of lamp oil. Passages lead north, south and east.",
-   "exits": {
-    "north": "corridor_14",
-    "south": "corridor_22",
-    "east": "study"
-   },
-   "art": [
-    [
-     "use",
-     "corridor"
-    ],
-    [
-     "arch",
-     "right",
-     0.5,
-     "black",
-     "white",
-     0.25,
-     0.6
-    ]
-   ]
-  },
-  "corridor_22": {
-   "name": "End of corridor",
-   "desc": "The corridor ends here at a blank stone wall. A small alcove opens to the east. The way back is north.",
-   "exits": {
-    "north": "corridor_21",
-    "east": "alcove"
-   },
-   "art": [
-    [
-     "use",
-     "wire"
-    ],
-    [
-     "rect",
-     72,
-     40,
-     112,
-     88,
-     "darkstone",
-     "white"
-    ],
-    [
-     "dither",
-     72,
-     40,
-     112,
-     88,
-     "darkstone",
-     "black",
-     "brick"
-    ],
-    [
-     "arch",
-     "right",
-     0.5,
-     "black",
-     "white",
-     0.3,
-     0.6
-    ]
-   ]
-  },
-  "alcove": {
-   "name": "Small alcove",
-   "desc": [
-    "A small alcove.",
-    {
-     "if": "flag:nails_pulled",
-     "text": "In the back wall is an open doorway leading into darkness.",
-     "else": "In the back wall is a doorway, boarded up with planks nailed firmly across it."
-    },
-    "The corridor is west."
-   ],
-   "exits": {
-    "west": "corridor_22",
-    "in": {
-     "to": "arched_passage",
-     "if": "flag:nails_pulled",
-     "msg": "The doorway is boarded up."
-    },
-    "east": {
-     "to": "arched_passage",
-     "if": "flag:nails_pulled",
-     "msg": "The doorway is boarded up."
-    }
-   },
-   "art": [
-    [
-     "room",
-     "darkstone",
-     "darkstone",
-     "black",
-     "white"
-    ],
-    [
-     "rect",
-     106,
-     56,
-     44,
-     72,
-     "black",
-     "white"
-    ],
-    [
-     "if",
-     "!flag:nails_pulled",
-     [
-      [
-       "group",
-       128,
-       112,
-       1.1,
-       [
-        [
-         "use",
-         "boardsdoor"
-        ]
-       ]
-      ],
-      [
-       "rect",
-       108,
-       76,
-       40,
-       4,
-       "aorange"
-      ],
-      [
-       "rect",
-       108,
-       92,
-       40,
-       4,
-       "aorange"
-      ]
-     ]
-    ]
-   ]
+  "SCRWDS": {
+   "screen": true,
+   "data": "01550007ff000d55047fffff0f0004ff000455075fffffcffffffd000d5508500000000c00fff50005550600cff003f035000e55014000060001150004550650000c000015000f55014000050001d500045505540000000d00105505540000000100075503500005001255034505400070550257ff001e5503fffffd001c55057ffffffffd001a550757ffffcfffffff001955077f3003f0c000050019550154000500001b55054000000015001c5503505541001655025fd5000f55037fffd5000b55035ffcfd000e550457ff3ff5000c55020305000e55050000f03ff5001c550440000015004655015d001f55015d001f55014d001f55015d001f55017d001f55017d001f55014d001f550171001f55017d001f5501fd001f55013d001f5501c1001e5502543d001f5501fd001e550357fd75001d55035ff14500085501570014550353fd75000855015f00145503503d450008550253d500145502fd75000855025f15001355035ffd75000855027fd5001355035ffd75000855025335001355037ff17d000855025fc50013550373fd45000855027ff5001355030ffd7d0008550273c5001355035ffd7f000855024ff5001355037ff14f00085502ff3d00135503fccd41000855023fc100135503cf3d7f0008550273310012550557f3fd73d500075502fcf100125504570ffd7c000855023ffd00125505543ffd7fd50006550357cfff0012550557ffcd7cd50006550354ffc00012550557ffcd7f150006550357fff0001255045f33f170000755035f3fff001255055c0ffd7fd500065504503f33d50011550554fffd7f150006550454fcfc150011550557fffd73f5000655035fffff001255055f3cfd7c15000655047f3fcfd5001155055cff317fc50006550440ffff15000555017d000b55057fff0d7fc1000655047fffcfc50004550357f3f5000a550f7f33fd4cc015555f155555fff3f3f5000455047c0c001500095518cfcffd4ffc0154fc0155553f0fff0d55555557f0000001570005ff19f555553fc33d7ffc000c000017ff0fffffc155555570000000000aff14333cf17f3f00003ffffffcfffcfcfcfffffc0000000cff0fcffffd7f0f0003fffffffc3c3c3f3c0011ff06c333f173c0c30005ff0430c0cc030011ff05fcc3314ffc0006ff04c30f003f0012ff0530017fcf3f0006ff02f2cf0014ff03217ff00007ff02fa3f0014ff03e97ccf0004ff055fffffda1f0014ff03e1703f0006ff04fd5a157f0012ff04f569433f0006ff04f555555f0012ff03d5617f0007ff04fd55555f0012ff0355697f0008ff02f5550013ff03f5557f0014ff02d57f0008ff02557f0015ff01d50008ff02fd7f001eff02fd57001eff03fd555f001dff03fd4557000eff02f55f000dff03fd5557000fff02f557000cff02fd55001eff02fd7f001eff02fd7f001eff02fd7f001eff02fd7f001eff01fd002055ff"
   }
  },
- "items": {
-  "cabin": {
-   "name": "cabin",
-   "nouns": [
-    "cabin",
-    "smoke",
-    "chimney"
-   ],
-   "adj": [
-    "log",
-    "small"
-   ],
-   "at": "mt_country",
-   "scenery": true,
-   "desc": "A small log cabin. Smoke curls from its chimney, and its window glows. Someone is home.",
-   "goes": "east"
-  },
-  "trees": {
-   "name": "pine trees",
-   "nouns": [
-    "trees",
-    "tree",
-    "pines",
-    "pine",
-    "forest"
-   ],
-   "at": [
-    "mt_country",
-    "pines_1",
-    "pines_2",
-    "outside_cabin"
-   ],
-   "scenery": true,
-   "desc": "Tall pines, heavy with snow."
-  },
-  "needles": {
-   "name": "pine needles",
-   "nouns": [
-    "needles",
-    "needle",
-    "sprig",
-    "pine"
-   ],
-   "adj": [
-    "pine"
-   ],
-   "article": "some",
-   "at": "mt_country",
-   "here": "Fallen pine needles lie scattered on the snow.",
-   "desc": "A handful of fragrant pine needles. Evergreen - the tree that does not die.",
+ "rooms": {
+  "r1": {
+   "name": "Mountain Country",
+   "desc": "I'm in rugged mountain country. Snow is falling.",
+   "exits": {
+    "north": "r2",
+    "south": "r2",
+    "west": "r2"
+   },
    "art": [
     [
-     "line",
-     [
-      -6,
-      0,
-      6,
-      -6
-     ],
-     "darkgreen",
-     2
+     "bitmap",
+     "SCRWDS",
+     "OVCBN1",
+     "OVCBN2"
     ],
     [
-     "line",
+     "if",
+     "here:shovel",
      [
-      -2,
-      -2,
-      -4,
-      -7
-     ],
-     "darkgreen"
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
     ],
     [
-     "line",
+     "if",
+     "here:shears",
      [
-      2,
-      -4,
-      1,
-      -9
-     ],
-     "darkgreen"
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
     ],
     [
-     "line",
+     "if",
+     "here:keys",
      [
-      4,
-      -5,
-      8,
-      -9
-     ],
-     "darkgreen"
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
     ]
-   ]
-  },
-  "shovel": {
-   "name": "shovel",
-   "nouns": [
-    "spade"
    ],
-   "at": "outside_cabin",
-   "here": "A snow shovel leans against the cabin wall.",
-   "desc": "A broad wooden snow shovel.",
-   "art": [
-    [
-     "line",
-     [
-      -10,
-      0,
-      8,
-      -26
-     ],
-     "wood",
-     2
-    ],
-    [
-     "poly",
-     [
-      -16,
-      2,
-      -9,
-      -6,
-      -2,
-      0,
-      -10,
-      6
-     ],
-     "lightgray",
-     "black"
-    ]
-   ]
-  },
-  "cabin_door": {
-   "name": "cabin door",
-   "nouns": [
-    "door"
-   ],
-   "adj": [
-    "cabin",
-    "front",
-    "wooden"
-   ],
-   "at": [
-    "outside_cabin",
-    "living_room"
-   ],
-   "scenery": true,
-   "open": false,
-   "desc": [
+   "artFile": "r01",
+   "animate": [
     {
-     "if": "open:cabin_door",
-     "text": "The door is open.",
-     "else": "A sturdy plank door. It's closed, but not locked."
+     "every": 10,
+     "scroll": [
+      27,
+      28,
+      4,
+      5
+     ]
+    },
+    {
+     "every": 2,
+     "scroll": [
+      0,
+      0,
+      32,
+      6
+     ]
+    },
+    {
+     "every": 6,
+     "scroll": [
+      0,
+      9,
+      32,
+      12
+     ]
     }
    ]
   },
-  "fireplace": {
-   "name": "fireplace",
-   "nouns": [
-    "fireplace",
-    "fire",
-    "hearth"
+  "r2": {
+   "name": "Mountain Country",
+   "desc": "I'm in rugged mountain country. Snow is falling.",
+   "exits": {
+    "north": "r2",
+    "south": "r3",
+    "east": "r2",
+    "west": "r2"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRWDS",
+     "OVTRE1"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ]
    ],
-   "adj": [
-    "stone"
-   ],
-   "at": "living_room",
-   "scenery": true,
-   "desc": "A fieldstone fireplace with a cheerful fire. Somebody built it up not long ago. Above it is a heavy wooden mantle."
+   "artFile": "r02",
+   "animate": [
+    {
+     "every": 2,
+     "scroll": [
+      0,
+      0,
+      32,
+      6
+     ]
+    },
+    {
+     "every": 6,
+     "scroll": [
+      0,
+      9,
+      32,
+      12
+     ]
+    }
+   ]
   },
-  "mantle": {
-   "name": "mantle",
-   "nouns": [
-    "mantle",
-    "mantel",
-    "shelf"
+  "r3": {
+   "name": "Mountain Country",
+   "desc": "I'm in rugged mountain country. Snow is falling.",
+   "exits": {
+    "north": "r2",
+    "south": "r2",
+    "east": "r1",
+    "west": "r2"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRWDS",
+     "OVTRE1"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ]
    ],
-   "adj": [
-    "wooden",
-    "heavy"
+   "artFile": "r03|r02",
+   "animate": [
+    {
+     "every": 2,
+     "scroll": [
+      0,
+      0,
+      32,
+      6
+     ]
+    },
+    {
+     "every": 6,
+     "scroll": [
+      0,
+      9,
+      32,
+      12
+     ]
+    }
+   ]
+  },
+  "r4": {
+   "name": "Outside the Cabin",
+   "desc": "I'm outside a rustric mountain cabin. Snow is falling.",
+   "exits": {
+    "west": "r1"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCAB",
+     "OVSNO1"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "!open:door4",
+     [
+      [
+       "bitmap",
+       "OVDOR1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "open:door4",
+     [
+      [
+       "bitmap",
+       "OVDOR2"
+      ]
+     ]
+    ]
    ],
-   "at": "living_room",
-   "scenery": true,
-   "container": true,
-   "surface": true,
-   "desc": "A heavy beam of old oak.",
-   "on": {
-    "examine,search": {
+   "artFile": "r04"
+  },
+  "r5": {
+   "name": "Living Room",
+   "desc": "I'm in the living room of a mountain cabin.",
+   "exits": {},
+   "art": [
+    [
+     "bitmap",
+     "SCRBLU",
+     "OVFLR2",
+     "OVWAL1",
+     "OVWAL2",
+     "OVWAL3",
+     "OVWAL4",
+     "OVFIR1",
+     "OVFIR2",
+     "OVSTA1",
+     "OVSTA2",
+     "OVFIR4"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "open:door5",
+     [
+      [
+       "bitmap",
+       "OVDOR3",
+       "OVDOR5"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "!open:door5",
+     [
+      [
+       "bitmap",
+       "OVDOR4"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:matches",
+     [
+      [
+       "bitmap",
+       "OVMAT1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:snowdrift",
+     [
+      [
+       "bitmap",
+       "OVSNO2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:boards",
+     [
+      [
+       "bitmap",
+       "OVALC4",
+       "OVALC5"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==0"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==1"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug>=2"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r05",
+   "animate": [
+    {
+     "every": 4,
+     "cycle": [
+      [
+       "OVFIR3"
+      ],
+      [
+       "OVFIR4"
+      ]
+     ]
+    }
+   ]
+  },
+  "r6": {
+   "name": "Bedroom",
+   "desc": "I'm in a dimly lit bedroom.",
+   "exits": {
+    "down": "r5"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRRED",
+     "OVFLR2",
+     "OVBED2",
+     "OVBED1",
+     "OVBED3",
+     "OVBED4",
+     "OVBED5",
+     "OVBED7"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:woman",
+     [
+      [
+       "bitmap",
+       "OVBED6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r06"
+  },
+  "r7": {
+   "name": "Closet",
+   "desc": "I'm in a large closet used for clothes storage.",
+   "exits": {
+    "west": "r6"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCLO",
+     "OVCLS3",
+     "OVCLS7",
+     "OVCLSA",
+     "OVCLSB",
+     "OVCLS1",
+     "OVCLS2",
+     "OVCLS8",
+     "OVCLS4",
+     "OVCLS5",
+     "OVCLS6"
+    ],
+    [
+     "if",
+     "here:robe",
+     [
+      [
+       "bitmap",
+       "OVCLS9"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r07"
+  },
+  "r8": {
+   "name": "Corridor",
+   "desc": "I'm in a long narrow corridor.",
+   "exits": {
+    "south": "r9"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCOR",
+     "OVCOR1",
+     "OVCOR2",
+     "OVCOR3",
+     "OVTR12",
+     "OVTR22",
+     "OVTR32",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r08",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR21",
+       "OVTR31",
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR22",
+       "OVTR32",
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r9": {
+   "name": "Corridor",
+   "desc": "I'm in a long narrow corridor.",
+   "exits": {
+    "north": "r8",
+    "east": "r19",
+    "west": "r14"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCOR",
+     "OVCOR4",
+     "OVCOR6",
+     "OVTR12",
+     "OVTR22",
+     "OVTR32",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "!open:door9",
+     [
+      [
+       "bitmap",
+       "OVCOR7"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "open:door9",
+     [
+      [
+       "bitmap",
+       "OVCOR8",
+       "OVCORB"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r09",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR21",
+       "OVTR31",
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR22",
+       "OVTR32",
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r10": {
+   "name": "Impressive Room",
+   "desc": "I'm in an impressive room with a cathedral ceiling.",
+   "exits": {
+    "north": "r9"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRBLU",
+     "OVIMP1",
+     "OVIMP2",
+     "OVIMP5",
+     "OVIMP6",
+     "OVIMP8",
+     "OVIMP9",
+     "OVIMPA",
+     "OVIMPB",
+     "OVIMP3",
+     "OVIMP4"
+    ],
+    [
+     "if",
+     "!flag:organ_open",
+     [
+      [
+       "bitmap",
+       "OVIMP7"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "flag:organ_open",
+     [
+      [
+       "bitmap",
+       "OVIMPD",
+       "OVIMPC"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:statues",
+     [
+      [
+       "bitmap",
+       "OVSTX1",
+       "OVSTX2"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r10"
+  },
+  "r11": {
+   "name": "Strange Room",
+   "desc": "I'm in a very strange room.",
+   "exits": {},
+   "art": [
+    [
+     "bitmap",
+     "SCRBLK",
+     "OVSTRC",
+     "OVSTR8",
+     "OVSTR9",
+     "OVSTRA",
+     "OVSTRB",
+     "OVSTR1",
+     "OVSTR4",
+     "OVSTR5",
+     "OVSTR6"
+    ],
+    [
+     "if",
+     "here:raven",
+     [
+      [
+       "bitmap",
+       "OVSTR2",
+       "OVSTR3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:figures",
+     [
+      [
+       "bitmap",
+       "OVSTR7"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "flag:circle_burning",
+     [
+      [
+       "bitmap",
+       "OVSTRD",
+       "OVSTRE"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:statue_me",
+     [
+      [
+       "bitmap",
+       "OVSTX3",
+       "OVSTX4"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:statue_woman",
+     [
+      [
+       "bitmap",
+       "OVSTX5",
+       "OVSTX6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:feather",
+     [
+      [
+       "bitmap",
+       "OVSTRF"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r11",
+   "animate": [
+    {
+     "every": 4,
+     "xor": [
+      11,
+      27,
+      68
+     ],
+     "if": "here:figures"
+    }
+   ]
+  },
+  "r12": {
+   "name": "Arched Passage",
+   "desc": "I'm in an arched passage under the monastery.",
+   "exits": {
+    "north": {
+     "to": "r13",
      "do": [
       {
-       "if": "hidden:matches",
+       "if": {
+        "all": [
+         {
+          "not": [
+           "lit:lantern",
+           "near:lantern"
+          ]
+         },
+         "chance:23.4"
+        ]
+       },
        "then": [
-        "Running your hand along the dusty mantle, you find a box of matches.",
         {
-         "show": "matches"
+         "die": "I fell down and cracked my head. I'm dead!"
         }
-       ],
-       "else": "A heavy beam of old oak."
+       ]
       }
      ]
     }
-   }
-  },
-  "matches": {
-   "name": "box of matches",
-   "nouns": [
-    "matches",
-    "match",
-    "box"
-   ],
-   "at": "mantle",
-   "hidden": true,
-   "desc": "A box of wooden kitchen matches.",
+   },
    "art": [
     [
-     "rect",
-     -5,
-     -4,
-     10,
-     4,
-     "aorange",
-     "black"
+     "bitmap",
+     "SCRCR1",
+     "OVCOR9",
+     "OVCORA",
+     "OVCOR4",
+     "OVPAS1",
+     "OVPAS2",
+     "OVPAS3",
+     "OVPAS4",
+     "OVPAS5"
     ],
     [
-     "rect",
-     -5,
-     -4,
-     3,
-     4,
-     "white"
-    ]
-   ]
-  },
-  "wine": {
-   "name": "bottle of wine",
-   "nouns": [
-    "wine",
-    "bottle"
-   ],
-   "adj": [
-    "red"
-   ],
-   "at": "living_room",
-   "here": "A bottle of wine stands on a small table by the fire.",
-   "desc": "A dusty bottle of strong red wine.",
-   "art": [
-    [
-     "rect",
-     -3,
-     -12,
-     6,
-     12,
-     "darkred",
-     "black"
-    ],
-    [
-     "rect",
-     -1,
-     -17,
-     2,
-     5,
-     "darkred"
-    ]
-   ],
-   "on": {
-    "drink": "You'd better not. You need your wits about you tonight."
-   }
-  },
-  "net": {
-   "name": "butterfly net",
-   "nouns": [
-    "net"
-   ],
-   "adj": [
-    "butterfly"
-   ],
-   "at": "living_room",
-   "here": "A butterfly net hangs on a hook by the door.",
-   "desc": "A butterfly net on a long cane handle. Odd thing to keep in a mountain cabin.",
-   "art": [
-    [
-     "line",
+     "if",
+     "here:shovel",
      [
-      -12,
-      0,
-      6,
-      -18
-     ],
-     "wood",
-     2
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
     ],
     [
-     "ellipse",
-     10,
-     -22,
-     7,
-     5,
-     null,
-     "white"
+     "if",
+     "!flag:boarded",
+     [
+      [
+       "bitmap",
+       "OVPAS7",
+       "OVPAS8"
+      ]
+     ]
     ],
     [
-     "dither",
-     4,
-     -26,
-     12,
-     8,
-     "none",
-     "white",
-     "sparse"
+     "if",
+     "flag:boarded",
+     [
+      [
+       "bitmap",
+       "OVPAS6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
     ]
-   ]
-  },
-  "snow": {
-   "name": "snow",
-   "nouns": [
-    "snow",
-    "snowdrift",
-    "drift"
    ],
-   "at": [
-    "living_room",
-    "outside_cabin",
-    "mt_country",
-    "pines_1",
-    "pines_2"
-   ],
-   "scenery": true,
-   "desc": "Clean, deep mountain snow.",
-   "on": {
-    "take,fill,put": {
+   "artFile": "r12",
+   "dark": true,
+   "onEnter": [
+    {
      "if": {
-      "any": [
-       "!in:living_room",
-       "open:cabin_door"
+      "all": [
+       {
+        "not": [
+         "lit:lantern",
+         "near:lantern"
+        ]
+       },
+       "chance:70"
       ]
      },
      "do": [
-      {
-       "if": "has:jug",
-       "then": [
-        "You scoop up handfuls of clean snow and pack the jug full.",
-        {
-         "destroy": "jug",
-         "give": "snow_jug",
-         "score": 5
-        }
-       ],
-       "else": "You scoop up some snow, but it melts through your fingers. You need something to carry it in."
-      }
-     ],
-     "else": [
-      "The door is shut. There's no snow in here."
+      "It's dangerous to move around in the dark!"
      ]
     }
-   }
+   ]
+  },
+  "r13": {
+   "name": "Crypt",
+   "desc": "I'm in an underground crypt.",
+   "exits": {
+    "south": {
+     "to": "r12",
+     "do": [
+      {
+       "if": {
+        "all": [
+         {
+          "not": [
+           "lit:lantern",
+           "near:lantern"
+          ]
+         },
+         "chance:23.4"
+        ]
+       },
+       "then": [
+        {
+         "die": "I fell down and cracked my head. I'm dead!"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCR1",
+     "OVCOR9",
+     "OVCORA",
+     "OVCOR5",
+     "OVCRY2",
+     "OVCRY3"
+    ],
+    [
+     "if",
+     [
+      "here:coffin",
+      "flag:coffin_open"
+     ],
+     [
+      [
+       "bitmap",
+       "OVCRY4",
+       "OVCRY5"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:coffin",
+      "!flag:coffin_open"
+     ],
+     [
+      [
+       "bitmap",
+       "OVCRY1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:altar",
+     [
+      [
+       "bitmap",
+       "OVATR1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r13",
+   "dark": true,
+   "onEnter": [
+    {
+     "if": {
+      "all": [
+       {
+        "not": [
+         "lit:lantern",
+         "near:lantern"
+        ]
+       },
+       "chance:70"
+      ]
+     },
+     "do": [
+      "It's dangerous to move around in the dark!"
+     ]
+    }
+   ]
+  },
+  "r14": {
+   "name": "Corridor",
+   "desc": "I'm in a long narrow corridor.",
+   "exits": {
+    "north": "r15",
+    "south": "r21",
+    "east": "r9"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCOR",
+     "OVCOR4",
+     "OVCOR5",
+     "OVTR12",
+     "OVTR22",
+     "OVTR32",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r14|corridor",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR21",
+       "OVTR31",
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR22",
+       "OVTR32",
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r15": {
+   "name": "Small Room",
+   "desc": "I'm in a small room.",
+   "exits": {
+    "south": "r14",
+    "west": "r16"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCR1",
+     "OVCOR4",
+     "OVCOR9",
+     "OVCORA",
+     "OVTOR1",
+     "OVTOR4",
+     "OVTR12",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:sleeper",
+     [
+      [
+       "bitmap",
+       "OVMAN1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==0"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==1"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug>=2"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r15",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r16": {
+   "name": "Corridor",
+   "desc": "I'm in a long narrow corridor.",
+   "exits": {
+    "north": "r19",
+    "south": "r17",
+    "east": "r15"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCOR",
+     "OVCOR4",
+     "OVCOR5",
+     "OVTR12",
+     "OVTR22",
+     "OVTR32",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r16|corridor",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR21",
+       "OVTR31",
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR22",
+       "OVTR32",
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r17": {
+   "name": "End of Corridor",
+   "desc": "I'm at the end of a long narrow corridor.",
+   "exits": {
+    "north": "r16"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCR1",
+     "OVCOR5",
+     "OVCORC",
+     "OVCOR9",
+     "OVCORA",
+     "OVTOR1",
+     "OVTOR4",
+     "OVTR12",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r17",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r18": {
+   "name": "Loft",
+   "desc": "I'm in a loft at the top of the stairs.",
+   "exits": {
+    "down": "r17"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRRED",
+     "OVFLR1",
+     "OVLFT1",
+     "OVLFT2",
+     "OVLFT7",
+     "OVLFT9"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:caretaker",
+     [
+      [
+       "bitmap",
+       "OVLFT8"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==0"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==1"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug>=2"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r18"
+  },
+  "r19": {
+   "name": "Corridor",
+   "desc": "I'm in a long narrow corridor.",
+   "exits": {
+    "north": "r20",
+    "south": "r16",
+    "west": "r9"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCOR",
+     "OVCOR5",
+     "OVTR12",
+     "OVTR22",
+     "OVTR32",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r19|corridor",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR21",
+       "OVTR31",
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR22",
+       "OVTR32",
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r20": {
+   "name": "Old Study",
+   "desc": "I'm in an old study.",
+   "exits": {
+    "south": "r19",
+    "east": "r21"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRBLU",
+     "OVFLR1",
+     "OVALC1",
+     "OVSTD1",
+     "OVSTD2",
+     "OVSTD3",
+     "OVSTD4"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:manuscript",
+     [
+      [
+       "bitmap",
+       "OVSTD5"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:parchment",
+     [
+      [
+       "bitmap",
+       "OVSTD6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:boards",
+     [
+      [
+       "bitmap",
+       "OVALC4",
+       "OVALC5"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==0"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==1"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug>=2"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r20"
+  },
+  "r21": {
+   "name": "Corridor",
+   "desc": "I'm in a long narrow corridor.",
+   "exits": {
+    "north": "r14",
+    "south": "r22",
+    "west": "r20"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCOR",
+     "OVCOR4",
+     "OVTR12",
+     "OVTR22",
+     "OVTR32",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r21|corridor",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR21",
+       "OVTR31",
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR22",
+       "OVTR32",
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r22": {
+   "name": "End of Corridor",
+   "desc": "I'm at the end of a long narrow corridor.",
+   "exits": {
+    "north": "r21",
+    "east": "r23"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRCR1",
+     "OVCOR9",
+     "OVCORA",
+     "OVTOR1",
+     "OVTOR4",
+     "OVCOR4",
+     "OVTR12",
+     "OVTR42"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:hammer",
+     [
+      [
+       "bitmap",
+       "OVHAM1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r22",
+   "animate": [
+    {
+     "every": 3,
+     "cycle": [
+      [
+       "OVTR11",
+       "OVTR41"
+      ],
+      [
+       "OVTR12",
+       "OVTR42"
+      ]
+     ]
+    }
+   ]
+  },
+  "r23": {
+   "name": "Small Alcove",
+   "desc": "I'm in a small alcove.",
+   "exits": {
+    "west": "r22"
+   },
+   "art": [
+    [
+     "bitmap",
+     "SCRBLU",
+     "OVFLR1",
+     "OVALC1",
+     "OVALC6",
+     "OVSTD4"
+    ],
+    [
+     "if",
+     "here:shovel",
+     [
+      [
+       "bitmap",
+       "OVSVL2",
+       "OVSVL3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "!flag:boarded",
+     [
+      [
+       "bitmap",
+       "OVALC8",
+       "OVALC9"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "flag:boarded",
+     [
+      [
+       "bitmap",
+       "OVALC2",
+       "OVALC7"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:lantern",
+     [
+      [
+       "bitmap",
+       "OVALC3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:lantern",
+     [
+      [
+       "bitmap",
+       "OVALC3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:shears",
+     [
+      [
+       "bitmap",
+       "OVLFT3"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:keys",
+     [
+      [
+       "bitmap",
+       "OVLFT4",
+       "OVLFTA"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:saw",
+     [
+      [
+       "bitmap",
+       "OVLFT5",
+       "OVLFT6"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:boards",
+     [
+      [
+       "bitmap",
+       "OVALC4",
+       "OVALC5"
+      ]
+     ]
+    ],
+    [
+     "if",
+     "here:net",
+     [
+      [
+       "bitmap",
+       "OVNET1",
+       "OVNET2"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==0"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug==1"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "here:jug",
+      "var:jug>=2"
+     ],
+     [
+      [
+       "bitmap",
+       "OVJUG1"
+      ]
+     ]
+    ]
+   ],
+   "artFile": "r23"
+  },
+  "r24": {
+   "name": "Strange Place",
+   "desc": "I'm in a strange place. My body feels paralyzed.",
+   "exits": {},
+   "art": [
+    [
+     "bitmap",
+     "SCRBLK",
+     "OVSTRC",
+     "OVSTR8",
+     "OVSTR9",
+     "OVSTRA",
+     "OVSTRB",
+     "OVSTX3",
+     "OVSTX4"
+    ]
+   ],
+   "artFile": "r24"
+  }
+ },
+ "items": {
+  "trees": {
+   "name": "pine trees",
+   "article": "",
+   "at": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "nouns": [
+    "trees",
+    "tree",
+    "pine"
+   ],
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "cabin_far": {
+   "name": "cabin in the distance",
+   "article": "a",
+   "at": "r1",
+   "nouns": [
+    "cabin"
+   ],
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "shovel": {
+   "name": "shovel",
+   "article": "a",
+   "at": "r4",
+   "desc": "I see nothing special."
+  },
+  "door4": {
+   "name": "large wooden door",
+   "article": "a",
+   "at": "r4",
+   "nouns": [
+    "door"
+   ],
+   "open": false,
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "door5": {
+   "name": "large wooden door",
+   "article": "a",
+   "at": "r5",
+   "nouns": [
+    "door"
+   ],
+   "open": true,
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
   },
   "stairs": {
-   "name": "stairs",
+   "name": "flight of stairs",
+   "article": "a",
+   "at": [
+    "r5",
+    "r6",
+    "r17",
+    "r18"
+   ],
    "nouns": [
     "stairs",
-    "staircase",
     "steps",
-    "stair"
+    "staircase"
    ],
-   "at": [
-    "living_room",
-    "bedroom",
-    "corridor_17",
-    "loft",
-    "arched_passage"
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "fireplace": {
+   "name": "fireplace",
+   "article": "a",
+   "at": "r5",
+   "nouns": [
+    "fireplace",
+    "fire"
    ],
-   "scenery": true,
-   "desc": "Steep, worn steps."
+   "desc": "It's made of large stones with a wooden mantle.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "jug": {
+   "name": "jug of wine",
+   "article": "a",
+   "at": "r5",
+   "nouns": [
+    "jug",
+    "wine",
+    "water"
+   ],
+   "desc": [
+    {
+     "if": "var:jug==0",
+     "text": "There's red wine in it."
+    },
+    {
+     "if": "var:jug==1",
+     "text": "It's empty."
+    },
+    {
+     "if": "var:jug==2",
+     "text": "There's snow in it."
+    },
+    {
+     "if": "var:jug==3",
+     "text": "There's water in it."
+    }
+   ]
+  },
+  "matches": {
+   "name": "matches",
+   "article": "",
+   "at": "r5",
+   "hidden": true,
+   "nouns": [
+    "matches",
+    "match"
+   ],
+   "desc": "I see nothing special."
+  },
+  "net": {
+   "name": "butterfly net",
+   "article": "a",
+   "at": "r5",
+   "nouns": [
+    "net"
+   ],
+   "desc": "I see nothing special."
+  },
+  "snowdrift": {
+   "name": "snow",
+   "article": "",
+   "nouns": [
+    "snow",
+    "drift"
+   ],
+   "desc": "It's blocking the door.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "closet": {
+   "name": "closet doorway",
+   "article": "a",
+   "at": "r6",
+   "nouns": [
+    "closet",
+    "doorway"
+   ],
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
   },
   "bed": {
    "name": "bed",
+   "article": "a",
+   "at": "r6",
+   "desc": "It's queen size with white sheets.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "woman": {
+   "name": "young woman",
+   "article": "a",
+   "at": "r6",
    "nouns": [
-    "bed"
+    "woman",
+    "girl",
+    "maiden"
    ],
-   "at": "bedroom",
-   "scenery": true,
    "desc": [
+    "She's quite pretty with long dark hair. She appears to be in a trance.",
     {
-     "if": "here:sheet",
-     "text": "A narrow bed, made up with a clean white sheet.",
-     "else": "A narrow bed with a bare straw mattress."
+     "if": "!flag:note_taken",
+     "text": "There's a note clutched in her hand."
     }
    ]
   },
   "sheet": {
    "name": "white sheet",
+   "article": "a",
+   "at": "r6",
+   "hidden": true,
    "nouns": [
     "sheet",
-    "linen",
+    "sheets",
     "cloth"
    ],
-   "adj": [
-    "white",
-    "clean"
-   ],
-   "at": "bedroom",
-   "scenery": false,
-   "here": "The bed is made up with a clean white sheet.",
-   "desc": "A clean white linen sheet. It would make a fine altar cloth.",
-   "art": [
-    [
-     "poly",
-     [
-      -10,
-      0,
-      10,
-      0,
-      8,
-      -4,
-      -8,
-      -4
-     ],
-     "white",
-     "lightgray"
-    ]
-   ],
-   "takeMsg": "You gently draw the sheet from beneath the woman. She does not stir."
-  },
-  "woman": {
-   "name": "woman",
-   "nouns": [
-    "woman",
-    "girl",
-    "lady",
-    "body",
-    "hair"
-   ],
-   "adj": [
-    "young",
-    "pale"
-   ],
-   "at": "bedroom",
-   "scenery": true,
-   "desc": [
-    "She is young, and very beautiful, and very cold. Her lips move faintly as though she is trying to speak a word she cannot remember.",
-    {
-     "if": "!flag:hair_cut",
-     "text": "Her long red hair spills across the pillow."
-    },
-    {
-     "if": "flag:hair_cut",
-     "text": "A lock of her red hair has been cut away."
-    },
-    {
-     "if": "hidden:note",
-     "text": "Clutched in her hand is a folded note."
-    }
-   ],
-   "on": {
-    "wake,kiss,touch": "She doesn't respond. Whatever holds her is stronger than sleep.",
-    "cut": {
-     "if": [
-      "has:shears",
-      "!flag:hair_cut"
-     ],
-     "do": [
-      "With the shears you carefully snip away a long lock of her red hair. Forgive me, you whisper.",
-      {
-       "set": "hair_cut",
-       "give": "hair",
-       "score": 5
-      }
-     ],
-     "else": [
-      {
-       "if": "flag:hair_cut",
-       "then": "You've already taken a lock of her hair.",
-       "else": "You have nothing to cut with."
-      }
-     ]
-    }
-   }
-  },
-  "note": {
-   "name": "note",
-   "nouns": [
-    "note",
-    "paper",
-    "letter"
-   ],
-   "adj": [
-    "folded"
-   ],
-   "at": "bedroom",
-   "hidden": true,
-   "desc": "A folded note, written in a firm, educated hand.",
-   "text": "\"Whoever finds this - my sister is held by the Black Sanctum, the coven that meets beyond the glass. I have tried to break them and failed. The rite is written in the old study, on the other side. Raise the white altar in their crypt, scatter its ashes in their circle, and call upon the Bishop in the old tongue: INVOCARE EPISCOPUS. God keep you. - J.\"",
-   "art": [
-    [
-     "rect",
-     -5,
-     -2,
-     10,
-     3,
-     "white",
-     "black"
-    ]
-   ]
-  },
-  "closet_door": {
-   "name": "closet",
-   "nouns": [
-    "closet",
-    "wardrobe"
-   ],
-   "at": "bedroom",
-   "scenery": true,
-   "desc": "A closet door in the far wall, standing ajar.",
-   "goes": "in"
+   "desc": "I see nothing special."
   },
   "mirror": {
-   "name": "mirror",
-   "nouns": [
-    "mirror",
-    "glass",
-    "reflection",
-    "frame"
-   ],
-   "adj": [
-    "tall",
-    "black"
-   ],
+   "name": "full length mirror",
+   "article": "a",
    "at": [
-    "closet",
-    "corridor_8"
+    "r7",
+    "r8"
    ],
-   "scenery": true,
-   "desc": [
-    {
-     "if": "in:closet",
-     "text": "A tall mirror in a black frame. Your reflection is wrong somehow - slow, and smiling when you are not. The glass looks almost... liquid."
-    },
-    {
-     "if": "in:corridor_8",
-     "text": "From this side the mirror shows the closet, and the cabin beyond it. It ripples like water."
-    }
-   ],
-   "goes": "in",
-   "on": {
-    "enter,go,climb,touch,push": {
-     "if": "in:closet",
-     "do": [
-      {
-       "if": "has:robe",
-       "then": [
-        "The emblem on the hooded robe flares with a dull red light. The glass goes soft as water, and you step through...",
-        {
-         "goto": "corridor_8"
-        }
-       ],
-       "else": "Your hand meets cold, hard glass. Your reflection shakes its head at you - as if you were missing something."
-      }
-     ],
-     "else": [
-      "You step back through the rippling glass...",
-      {
-       "goto": "closet"
-      }
-     ]
-    }
-   }
+   "desc": "It looks like an antique.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
   },
   "robe": {
    "name": "hooded robe",
+   "article": "a",
+   "at": "r7",
    "nouns": [
     "robe",
-    "hood",
-    "cloak",
-    "emblem"
+    "hood"
    ],
-   "adj": [
-    "hooded",
-    "black"
-   ],
-   "at": "closet",
-   "wearable": true,
-   "here": "A black hooded robe hangs on a hook.",
-   "desc": "A black hooded robe of heavy wool. Over the heart is stitched an emblem: a raven within a circle, worked in red thread.",
-   "art": [
-    [
-     "poly",
-     [
-      -6,
-      0,
-      6,
-      0,
-      4,
-      -20,
-      0,
-      -24,
-      -4,
-      -20
-     ],
-     "darkgray",
-     "white"
-    ],
-    [
-     "circle",
-     0,
-     -14,
-     2,
-     "red"
-    ]
-   ]
+   "desc": "There's a strange looking emblem on the sleeve."
   },
-  "plaque": {
-   "name": "bronze plaque",
-   "nouns": [
-    "plaque",
-    "sign"
-   ],
-   "adj": [
-    "bronze"
-   ],
-   "at": "corridor_9",
-   "scenery": true,
-   "desc": "A bronze plaque, green with age, engraved with a raven within a circle.",
-   "text": "The engraving reads: \"HE WHO WOULD ENTER THE SANCTUM MUST FIRST PLAY THE MASTER'S FUGUE.\""
-  },
-  "wooden_door": {
-   "name": "wooden door",
+  "door9": {
+   "name": "large wooden door",
+   "article": "a",
+   "at": "r9",
    "nouns": [
     "door"
    ],
-   "adj": [
-    "wooden",
-    "heavy"
-   ],
-   "at": [
-    "corridor_9",
-    "organ_room"
-   ],
-   "scenery": true,
    "open": false,
-   "locked": true,
-   "key": "keys",
-   "desc": [
-    {
-     "if": "open:wooden_door",
-     "text": "A heavy wooden door, standing open.",
-     "else": "A heavy wooden door bound with iron. There's a large keyhole."
-    }
-   ],
-   "unlockMsg": "One of the old man's keys turns in the lock with a heavy clunk."
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
   },
-  "bookcases": {
-   "name": "bookcases",
+  "plaque": {
+   "name": "bronze plaque",
+   "article": "a",
+   "at": "r9",
    "nouns": [
-    "bookcases",
-    "bookcase",
-    "books",
-    "book",
-    "shelves",
-    "shelf"
+    "plaque",
+    "bronze"
    ],
-   "at": "study",
-   "scenery": true,
-   "desc": "Floor-to-ceiling bookcases, stuffed with crumbling volumes.",
-   "on": {
-    "examine,search,read": {
-     "do": [
-      {
-       "var": "bookcase",
-       "add": 1
-      },
-      {
-       "if": "var:bookcase==1",
-       "then": "Dusty books on alchemy, demonology, plainsong. Nothing that leaps out at you. There are a great many books."
-      },
-      {
-       "if": "var:bookcase==2",
-       "then": "You pull out armfuls of books. Mildew, mouse droppings, more mildew... but behind the third shelf something has been pushed to the back."
-      },
-      {
-       "if": "var:bookcase==3",
-       "then": [
-        "Behind the books you find a bundle of handwritten pages - a manuscript - and a sheet of old parchment covered in musical notation.",
-        {
-         "show": [
-          "manuscript",
-          "parchment"
-         ]
-        }
-       ]
-      },
-      {
-       "if": "var:bookcase>3",
-       "then": "You've searched these bookcases thoroughly."
-      }
-     ]
-    }
-   }
+   "desc": "St. Sebastian Monastery, 1739",
+   "text": "St. Sebastian Monastery, 1739",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
   },
-  "papers": {
-   "name": "papers",
+  "organ": {
+   "name": "big manual pipe organ",
+   "article": "a",
+   "at": "r10",
    "nouns": [
-    "papers",
-    "desk",
-    "music"
+    "organ",
+    "pipes"
    ],
-   "adj": [
-    "reading",
-    "loose",
-    "sheet"
-   ],
-   "at": "study",
-   "scenery": true,
-   "desc": "Loose sheet music, most of it ordinary hymns. Nothing special - whatever is worth hiding here would be better hidden than this."
+   "desc": "It's an old Praetorius with 32 stops.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
   },
-  "manuscript": {
-   "name": "manuscript",
+  "statues": {
+   "name": "stone statues",
+   "article": "",
+   "at": "r10",
    "nouns": [
-    "manuscript",
-    "pages",
-    "bundle"
+    "statues",
+    "statue"
    ],
-   "adj": [
-    "handwritten"
-   ],
-   "at": "study",
-   "hidden": true,
-   "points": 5,
-   "desc": "A bundle of handwritten pages, tied with black ribbon.",
-   "text": "\"THE RITE OF UNMAKING. To break the Sanctum, raise an altar in its own crypt: of BOARDS joined with NAILS by HAMMER and SAW, dressed in a WHITE CLOTH. Upon it lay the living green that does not die (the PINE), a FEATHER of the coven's raven, a lock of HAIR from the one they hold, SALT from their own circle, and pure SNOW in an earthen vessel. Speak the word BUILD and the altar shall consume itself. Bear its ASHES into their circle and call upon the Bishop: INVOCARE EPISCOPUS.\"",
-   "art": [
-    [
-     "rect",
-     -6,
-     -3,
-     12,
-     3,
-     "white",
-     "black"
-    ],
-    [
-     "line",
-     [
-      -6,
-      -1,
-      6,
-      -1
-     ],
-     "black"
-    ]
-   ]
+   "desc": "It's eerie... They're so lifelike.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
   },
-  "parchment": {
-   "name": "parchment",
+  "passage10": {
+   "name": "secret passage",
+   "article": "a",
    "nouns": [
-    "parchment",
-    "music",
-    "fugue",
-    "score"
+    "passage"
    ],
-   "adj": [
-    "sheet",
-    "old"
-   ],
-   "at": "study",
-   "hidden": true,
-   "points": 5,
-   "desc": "A sheet of yellowed parchment, closely written with musical notation. Across the top is written: \"Fuga in Tenebris\" - the Fugue in Darkness.",
-   "text": "It is organ music: a fugue, dense and strange. You can read music well enough to play it, if you had an organ.",
-   "art": [
-    [
-     "rect",
-     -5,
-     -4,
-     10,
-     4,
-     "buff",
-     "black"
-    ],
-    [
-     "line",
-     [
-      -4,
-      -3,
-      4,
-      -3
-     ],
-     "black"
-    ],
-    [
-     "line",
-     [
-      -4,
-      -1,
-      4,
-      -1
-     ],
-     "black"
-    ]
-   ]
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
   },
-  "old_man": {
-   "name": "old man",
+  "circle": {
+   "name": "large circle on the floor",
+   "article": "a",
+   "at": "r11",
+   "nouns": [
+    "circle",
+    "floor"
+   ],
+   "desc": "It looks like...It is! It's made of salt.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "raven": {
+   "name": "large black raven",
+   "article": "a",
+   "at": "r11",
+   "nouns": [
+    "raven",
+    "bird"
+   ],
+   "fixed": true,
+   "fixedMsg": "The raven squawks and flies away.",
+   "desc": "I see nothing special."
+  },
+  "lectern": {
+   "name": "lectern",
+   "article": "a",
+   "at": "r11",
+   "desc": "There's an inverted pentacle on the front of it. There appears to be an opening behind it.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "passage11": {
+   "name": "secret passage",
+   "article": "a",
+   "at": "r11",
+   "nouns": [
+    "passage"
+   ],
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "statue_woman": {
+   "name": "statue of a young woman",
+   "article": "a",
+   "nouns": [
+    "statue",
+    "woman"
+   ],
+   "desc": "It's her alright.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "figures": {
+   "name": "hooded figures",
+   "article": "",
+   "nouns": [
+    "figures",
+    "figure"
+   ],
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "statue_me": {
+   "name": "statue",
+   "article": "a",
+   "unlisted": true,
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "steps12": {
+   "name": "large stone steps leading to a doorway",
+   "article": "",
+   "at": "r12",
+   "nouns": [
+    "steps",
+    "stairs",
+    "doorway"
+   ],
+   "desc": "They lead to a doorway.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "vent": {
+   "name": "old vent",
+   "article": "an",
+   "at": "r12",
+   "nouns": [
+    "vent",
+    "opening"
+   ],
+   "desc": "It looks like a large air vent.",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "coffin": {
+   "name": "coffin",
+   "article": "a",
+   "at": "r13",
+   "desc": "It looks interesting alright!",
+   "fixed": true,
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "hammer": {
+   "name": "claw hammer",
+   "article": "a",
+   "at": "r13",
+   "nouns": [
+    "hammer"
+   ],
+   "desc": "I see nothing special."
+  },
+  "altar": {
+   "name": "handcrafted altar",
+   "article": "a",
+   "nouns": [
+    "altar",
+    "alter"
+   ],
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "ashes": {
+   "name": "ashes",
+   "article": "",
+   "nouns": [
+    "ashes",
+    "ash"
+   ],
+   "desc": "I see nothing special."
+  },
+  "sleeper": {
+   "name": "sleeping old man",
+   "article": "a",
    "nouns": [
     "man",
-    "hermit",
-    "oldman"
+    "caretaker"
    ],
-   "adj": [
-    "old"
-   ],
-   "at": "loft",
    "fixed": true,
-   "here": "A wild-eyed old man sits on a trunk, clutching a ring of keys and muttering to himself.",
-   "desc": [
-    {
-     "if": "flag:man_drunk",
-     "text": "The old man is snoring happily, an empty wine bottle cradled in his arms.",
-     "else": "A ragged old man with wild eyes and a long dirty beard. He clutches a ring of keys and licks his cracked lips. \"Thirsty,\" he mutters. \"So very thirsty...\""
-    }
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
+  },
+  "caretaker": {
+   "name": "grumpy old man",
+   "article": "a",
+   "at": "r18",
+   "nouns": [
+    "man",
+    "caretaker"
    ],
-   "fixedMsg": "The old man swats your hands away.",
-   "art": [
-    [
-     "ellipse",
-     0,
-     -18,
-     10,
-     16,
-     "darkgray",
-     "white"
-    ],
-    [
-     "circle",
-     0,
-     -38,
-     7,
-     "skin",
-     "white"
-    ],
-    [
-     "poly",
-     [
-      -5,
-      -36,
-      5,
-      -36,
-      0,
-      -24
-     ],
-     "white"
-    ],
-    [
-     "circle",
-     -3,
-     -40,
-     1,
-     "black"
-    ],
-    [
-     "circle",
-     3,
-     -40,
-     1,
-     "black"
-    ]
-   ],
-   "artAt": [
-    205,
-    132
-   ],
-   "on": {
-    "say,wake": {
-     "if": "!flag:man_drunk",
-     "do": "\"Thirsty,\" he croaks. \"Got anything to drink, friend?\"",
-     "else": "He just snores."
-    }
-   }
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
   },
   "keys": {
    "name": "ring of keys",
+   "article": "a",
+   "at": "r18",
    "nouns": [
     "keys",
     "key",
     "ring"
    ],
-   "adj": [
-    "iron"
-   ],
-   "at": "loft",
-   "points": 5,
-   "hidden": false,
-   "desc": "A heavy iron ring of old keys.",
-   "art": [
-    [
-     "circle",
-     0,
-     -5,
-     4,
-     null,
-     "lightgray",
-     1.5
-    ],
-    [
-     "line",
-     [
-      3,
-      -3,
-      8,
-      0
-     ],
-     "lightgray",
-     1.5
-    ],
-    [
-     "line",
-     [
-      -3,
-      -3,
-      -7,
-      1
-     ],
-     "lightgray",
-     1.5
-    ]
-   ],
-   "here": [
-    {
-     "if": "flag:man_drunk",
-     "text": "A ring of keys lies on the floor where the old man dropped it.",
-     "else": ""
-    }
-   ]
+   "fixed": true,
+   "fixedMsg": "The old man won't let me.\nHe says: \"I'm the caretaker, you better leave. They won't like strangers.\"",
+   "desc": "I see nothing special."
   },
   "shears": {
-   "name": "shears",
+   "name": "garden shears",
+   "article": "",
+   "at": "r18",
    "nouns": [
     "shears",
     "scissors"
    ],
-   "adj": [
-    "pair"
-   ],
-   "article": "some",
-   "at": "loft",
-   "desc": "A pair of sharp sheep shears.",
-   "art": [
-    [
-     "line",
-     [
-      -8,
-      0,
-      6,
-      -10
-     ],
-     "lightgray",
-     2
-    ],
-    [
-     "line",
-     [
-      -8,
-      -10,
-      6,
-      0
-     ],
-     "lightgray",
-     2
-    ]
-   ]
+   "fixed": true,
+   "fixedMsg": "The old man won't let me.\nHe says: \"I'm the caretaker, you better leave. They won't like strangers.\"",
+   "desc": "I see nothing special."
   },
   "saw": {
    "name": "hand saw",
+   "article": "a",
+   "at": "r18",
    "nouns": [
-    "saw",
-    "handsaw"
+    "saw"
    ],
-   "adj": [
-    "hand"
-   ],
-   "at": "loft",
-   "desc": "A carpenter's hand saw.",
-   "art": [
-    [
-     "poly",
-     [
-      -12,
-      0,
-      8,
-      -4,
-      8,
-      -10,
-      -12,
-      -4
-     ],
-     "lightgray",
-     "black"
-    ],
-    [
-     "rect",
-     8,
-     -11,
-     5,
-     8,
-     "wood"
-    ]
-   ]
+   "fixed": true,
+   "fixedMsg": "The old man won't let me.\nHe says: \"I'm the caretaker, you better leave. They won't like strangers.\"",
+   "desc": "I see nothing special."
   },
-  "jug": {
-   "name": "earthen jug",
+  "bookcases": {
+   "name": "bookcases",
+   "article": "",
+   "at": "r20",
    "nouns": [
-    "jug",
-    "vessel",
-    "pitcher"
+    "bookcases",
+    "bookcase",
+    "books",
+    "book",
+    "shelves"
    ],
-   "adj": [
-    "earthen",
-    "clay",
-    "empty"
-   ],
-   "at": "small_room",
-   "desc": "An empty earthenware jug.",
-   "art": [
-    [
-     "ellipse",
-     0,
-     -6,
-     6,
-     7,
-     "aorange",
-     "black"
-    ],
-    [
-     "rect",
-     -2,
-     -15,
-     4,
-     4,
-     "aorange",
-     "black"
-    ]
-   ]
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
   },
-  "snow_jug": {
-   "name": "jug of snow",
-   "nouns": [
-    "jug",
-    "snow",
-    "vessel"
-   ],
-   "adj": [
-    "earthen",
-    "clay"
-   ],
-   "at": null,
-   "desc": "The earthen jug, packed with clean mountain snow. It doesn't seem to melt.",
-   "art": [
-    [
-     "ellipse",
-     0,
-     -6,
-     6,
-     7,
-     "aorange",
-     "black"
-    ],
-    [
-     "ellipse",
-     0,
-     -13,
-     4,
-     2,
-     "white"
-    ]
-   ]
-  },
-  "organ": {
-   "name": "pipe organ",
-   "nouns": [
-    "organ",
-    "pipes",
-    "keyboard",
-    "keys"
-   ],
-   "adj": [
-    "pipe",
-    "great"
-   ],
-   "at": "organ_room",
-   "scenery": true,
-   "desc": "A magnificent pipe organ. The keys are yellowed ivory; the stops are carved in the shape of ravens' heads."
-  },
-  "statues": {
-   "name": "statues",
-   "nouns": [
-    "statues",
-    "statue",
-    "figures",
-    "monks"
-   ],
-   "adj": [
-    "stone",
-    "hooded"
-   ],
-   "at": "organ_room",
-   "scenery": true,
-   "desc": "Life-size stone figures in hooded robes - the same robe you found in the cabin. Their faces are hidden. Every one of them is turned slightly toward the organ, as if listening."
-  },
-  "raven": {
-   "name": "black raven",
-   "nouns": [
-    "raven",
-    "bird",
-    "crow"
-   ],
-   "adj": [
-    "black"
-   ],
-   "at": "strange_room",
-   "here": "A huge black raven perches on the lectern, watching you.",
-   "desc": "An enormous black raven with eyes like drops of blood. It does not blink.",
-   "art": [
-    [
-     "ellipse",
-     0,
-     -8,
-     7,
-     6,
-     "black",
-     "white"
-    ],
-    [
-     "circle",
-     6,
-     -14,
-     4,
-     "black",
-     "white"
-    ],
-    [
-     "poly",
-     [
-      9,
-      -15,
-      15,
-      -13,
-      9,
-      -12
-     ],
-     "lightgray"
-    ],
-    [
-     "circle",
-     7,
-     -15,
-     1,
-     "red"
-    ],
-    [
-     "poly",
-     [
-      -6,
-      -8,
-      -14,
-      -4,
-      -6,
-      -4
-     ],
-     "black",
-     "white"
-    ]
-   ],
-   "artAt": [
-    128,
-    100
-   ]
-  },
-  "feather": {
-   "name": "raven feather",
-   "nouns": [
-    "feather",
-    "quill"
-   ],
-   "adj": [
-    "raven",
-    "black"
-   ],
-   "at": null,
-   "desc": "A long, glossy black feather from the coven's raven.",
-   "art": [
-    [
-     "line",
-     [
-      -8,
-      0,
-      8,
-      -12
-     ],
-     "white"
-    ],
-    [
-     "poly",
-     [
-      -6,
-      -2,
-      6,
-      -11,
-      8,
-      -12,
-      -4,
-      0
-     ],
-     "black",
-     "white"
-    ]
-   ]
-  },
-  "lectern": {
-   "name": "lectern",
-   "nouns": [
-    "lectern",
-    "stand"
-   ],
-   "at": "strange_room",
-   "scenery": true,
-   "desc": "A tall wooden lectern carved with ravens. The book it once held is gone."
-  },
-  "circle": {
-   "name": "circle of salt",
-   "nouns": [
-    "circle",
-    "salt",
-    "ring"
-   ],
-   "at": "strange_room",
-   "scenery": true,
-   "desc": [
-    {
-     "if": "here:ashes",
-     "text": "A wide circle of coarse white salt. Grey ashes are scattered within it.",
-     "else": "A wide circle of coarse white salt, poured with great care."
-    }
-   ],
-   "on": {
-    "take": {
-     "if": "hidden:salt",
-     "do": [
-      "You scrape up a handful of salt from the circle.",
-      {
-       "show": "salt",
-       "give": "salt",
-       "score": 5
-      }
-     ],
-     "else": "You already have some of the salt."
-    }
-   }
-  },
-  "salt": {
-   "name": "handful of salt",
-   "nouns": [
-    "salt"
-   ],
-   "adj": [
-    "handful",
-    "coarse"
-   ],
-   "at": "strange_room",
+  "manuscript": {
+   "name": "old manuscript",
+   "article": "an",
+   "at": "r20",
    "hidden": true,
-   "desc": "A handful of coarse white salt from the coven's circle.",
-   "art": [
-    [
-     "ellipse",
-     0,
-     -2,
-     6,
-     3,
-     "white",
-     "lightgray"
-    ]
-   ]
-  },
-  "vent": {
-   "name": "vent",
    "nouns": [
-    "vent",
-    "opening",
-    "hole",
-    "shaft"
+    "manuscript"
    ],
-   "adj": [
-    "air",
-    "narrow"
-   ],
-   "at": [
-    "strange_room",
-    "arched_passage"
-   ],
-   "scenery": true,
-   "desc": "A narrow opening, just wide enough to crawl through.",
-   "goes": "down",
-   "on": {
-    "enter,go,climb": {
-     "do": [
-      {
-       "if": "in:strange_room",
-       "then": [
-        {
-         "goto": "arched_passage"
-        }
-       ],
-       "else": [
-        {
-         "goto": "strange_room"
-        }
-       ]
-      }
-     ]
-    }
+   "desc": {
+    "if": "has:manuscript",
+    "text": "A lot of the writing has faded. Here's an interesting entry: \"June 8, 1781 - The bishop has succumbed to the plague. He has been laid to rest in the crypt and the brothers have elected to close the monastery\".",
+    "else": "I don't have it."
+   },
+   "text": {
+    "if": "has:manuscript",
+    "text": "A lot of the writing has faded. Here's an interesting entry: \"June 8, 1781 - The bishop has succumbed to the plague. He has been laid to rest in the crypt and the brothers have elected to close the monastery\".",
+    "else": "I don't have it."
    }
   },
-  "passage": {
-   "name": "passage",
-   "nouns": [
-    "passage",
-    "opening"
-   ],
-   "at": "organ_room",
-   "scenery": true,
+  "parchment": {
+   "name": "parchment with musical scoring",
+   "article": "a",
+   "at": "r20",
    "hidden": true,
-   "desc": "A dark passage where the wall swung open.",
-   "on": {
-    "enter,go": [
-     {
-      "goto": "strange_room"
-     }
-    ]
+   "nouns": [
+    "parchment",
+    "music",
+    "scoring",
+    "score"
+   ],
+   "desc": {
+    "if": "has:parchment",
+    "text": "It's a Bach fugue.",
+    "else": "I don't have it."
+   },
+   "text": {
+    "if": "has:parchment",
+    "text": "It's a Bach fugue.",
+    "else": "I don't have it."
    }
   },
-  "coffin": {
-   "name": "stone coffin",
+  "doorway23": {
+   "name": "boarded up doorway",
+   "article": "a",
+   "at": "r23",
    "nouns": [
-    "coffin",
-    "lid",
-    "sarcophagus"
+    "doorway",
+    "door"
    ],
-   "adj": [
-    "stone",
-    "heavy",
-    "closed"
-   ],
-   "at": "crypt",
-   "scenery": true,
-   "container": true,
-   "open": false,
-   "desc": [
-    {
-     "if": "open:coffin",
-     "text": "The coffin is open. Inside lies a skeleton in the rags of a bishop's vestments.",
-     "else": "A heavy stone coffin. Carved on its lid is a bishop's mitre."
-    }
-   ],
-   "openMsg": "You strain against the stone lid. It grinds aside to reveal a skeleton dressed in the rotted vestments of a bishop."
-  },
-  "skeleton": {
-   "name": "skeleton",
-   "nouns": [
-    "skeleton",
-    "bishop",
-    "bones",
-    "vestments"
-   ],
-   "at": "coffin",
-   "scenery": true,
-   "desc": "The bones of a bishop, his hands folded on his breast. The coven must have murdered him and laid him here in mockery. A faint warmth rises from him, even now."
-  },
-  "hammer": {
-   "name": "claw hammer",
-   "nouns": [
-    "hammer"
-   ],
-   "adj": [
-    "claw"
-   ],
-   "at": "crypt",
-   "points": 5,
-   "desc": "A heavy claw hammer.",
-   "art": [
-    [
-     "line",
-     [
-      -8,
-      0,
-      6,
-      -12
-     ],
-     "wood",
-     2
-    ],
-    [
-     "poly",
-     [
-      2,
-      -16,
-      12,
-      -10,
-      10,
-      -8,
-      0,
-      -14
-     ],
-     "lightgray",
-     "black"
-    ]
-   ]
+   "fixed": true,
+   "desc": "I see nothing special.",
+   "fixedMsg": "It's beyond my power to do that."
   },
   "lantern": {
-   "name": "lantern",
+   "name": "unlit lantern",
+   "article": "an",
+   "at": "r23",
    "nouns": [
     "lantern",
     "lamp",
     "light"
    ],
-   "adj": [
-    "oil"
-   ],
-   "at": "alcove",
-   "points": 5,
-   "lightable": true,
-   "lit": false,
-   "lightWith": "matches",
-   "needMsg": "You need something to light it with.",
-   "lightMsg": "You strike a match and light the lantern's wick. A warm glow spreads around you.",
-   "outMsg": "You turn down the wick. The lantern goes out.",
-   "desc": [
-    {
-     "if": "lit:lantern",
-     "text": "An oil lantern, burning brightly.",
-     "else": "An old oil lantern. It still has oil in it."
-    }
-   ],
-   "art": [
-    [
-     "rect",
-     -4,
-     -12,
-     8,
-     10,
-     "darkgray",
-     "white"
-    ],
-    [
-     "rect",
-     -3,
-     -2,
-     6,
-     2,
-     "darkgray"
-    ],
-    [
-     "if",
-     "lit:lantern",
-     [
-      [
-       "glow",
-       0,
-       -7,
-       14,
-       "yellow",
-       0.7
-      ]
-     ]
-    ]
-   ]
-  },
-  "boarded_door": {
-   "name": "boarded doorway",
-   "nouns": [
-    "door",
-    "doorway"
-   ],
-   "adj": [
-    "boarded"
-   ],
-   "at": [
-    "alcove",
-    "arched_passage"
-   ],
-   "scenery": true,
-   "desc": [
-    {
-     "if": "flag:nails_pulled",
-     "text": "An open doorway.",
-     "else": "Planks nailed firmly across a doorway."
-    }
-   ],
-   "on": {
-    "pull,remove,take,open,break": {
-     "if": [
-      "in:alcove",
-      "!flag:nails_pulled"
-     ],
-     "do": [
-      {
-       "if": "has:hammer",
-       "then": [
-        "You hook the claw of the hammer under each nail and lever it out with a long screech. One by one the planks come free, and the doorway stands open.",
-        {
-         "set": "nails_pulled",
-         "score": 5
-        },
-        {
-         "move": [
-          "boards",
-          "nails"
-         ],
-         "to": "here"
-        }
-       ],
-       "else": "The nails are driven in deep. You can't pull them out with your fingers."
-      }
-     ],
-     "else": [
-      {
-       "if": "flag:nails_pulled",
-       "then": "The doorway is already open.",
-       "else": "The boards are nailed from the other side."
-      }
-     ]
-    }
+   "desc": {
+    "if": "lit:lantern",
+    "text": "It's lit.",
+    "else": "It's off."
    }
   },
-  "boards": {
-   "name": "boards",
-   "nouns": [
-    "boards",
-    "planks",
-    "board",
-    "plank",
-    "wood"
-   ],
-   "article": "some",
-   "at": null,
-   "desc": "Several stout wooden planks.",
-   "art": [
-    [
-     "rect",
-     -12,
-     -3,
-     24,
-     3,
-     "wood",
-     "black"
-    ],
-    [
-     "rect",
-     -10,
-     -6,
-     22,
-     3,
-     "wood",
-     "black"
-    ]
-   ]
+  "snow": {
+   "name": "snow",
+   "article": "",
+   "desc": "I see nothing special."
   },
-  "nails": {
-   "name": "nails",
+  "needles": {
+   "name": "pine needles",
+   "article": "",
    "nouns": [
-    "nails",
-    "nail"
+    "needles",
+    "needle"
    ],
-   "adj": [
-    "iron",
-    "bent"
+   "desc": "I see nothing special."
+  },
+  "note": {
+   "name": "handwritten message",
+   "article": "a",
+   "nouns": [
+    "message",
+    "note"
    ],
-   "article": "some",
-   "at": null,
-   "desc": "A handful of long iron nails, only slightly bent.",
-   "art": [
-    [
-     "line",
-     [
-      -4,
-      0,
-      -2,
-      -6
-     ],
-     "lightgray"
-    ],
-    [
-     "line",
-     [
-      0,
-      0,
-      1,
-      -6
-     ],
-     "lightgray"
-    ],
-    [
-     "line",
-     [
-      3,
-      0,
-      5,
-      -5
-     ],
-     "lightgray"
-    ]
-   ]
+   "desc": {
+    "if": "has:note",
+    "text": "It says:\nThey're after me. Remember \"Invocare Episcopus\".",
+    "else": "I don't have it."
+   },
+   "text": {
+    "if": "has:note",
+    "text": "It says:\nThey're after me. Remember \"Invocare Episcopus\".",
+    "else": "I don't have it."
+   }
   },
   "hair": {
    "name": "lock of hair",
+   "article": "a",
    "nouns": [
     "hair",
     "lock"
    ],
-   "adj": [
-    "red"
-   ],
-   "at": null,
-   "desc": "A long lock of red hair, tied with a thread.",
-   "art": [
-    [
-     "line",
-     [
-      -6,
-      0,
-      -2,
-      -4,
-      2,
-      -2,
-      6,
-      -6
-     ],
-     "aorange",
-     2
-    ]
-   ]
+   "desc": "I see nothing special."
   },
-  "altar": {
-   "name": "altar",
-   "nouns": [
-    "altar"
-   ],
-   "adj": [
-    "white",
-    "scorched"
-   ],
-   "at": "crypt",
-   "scenery": true,
-   "hidden": true,
-   "desc": "The altar you built, scorched black by holy fire."
+  "salt": {
+   "name": "salt",
+   "article": "",
+   "desc": "I see nothing special."
   },
-  "ashes": {
-   "name": "ashes",
+  "feather": {
+   "name": "black feather",
+   "article": "a",
    "nouns": [
-    "ashes",
-    "ash",
-    "dust"
+    "feather"
    ],
-   "adj": [
-    "grey",
-    "gray",
-    "holy"
+   "desc": "I see nothing special."
+  },
+  "boards": {
+   "name": "wooden boards",
+   "article": "",
+   "nouns": [
+    "boards",
+    "board",
+    "wood"
    ],
-   "article": "some",
-   "at": null,
-   "desc": "A double handful of fine grey ash, still faintly warm. It seems to glow when you aren't looking directly at it.",
-   "art": [
-    [
-     "ellipse",
-     0,
-     -2,
-     7,
-     3,
-     "lightgray"
-    ],
-    [
-     "glow",
-     0,
-     -3,
-     10,
-     "ablue",
-     0.4
-    ]
-   ]
+   "desc": "I see nothing special."
+  },
+  "nails": {
+   "name": "nails",
+   "article": "",
+   "nouns": [
+    "nails",
+    "nail"
+   ],
+   "desc": "I see nothing special."
   }
  },
  "actions": [
+  {
+   "verb": "examine",
+   "noun": [
+    "cabin"
+   ],
+   "do": [
+    "I see nothing special."
+   ],
+   "if": "in:r1|r4|r5|r6|r7",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "snow",
+    "drift"
+   ],
+   "do": [
+    "I see nothing special."
+   ],
+   "if": "in:r1|r2|r3|r4"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "snow",
+    "drift"
+   ],
+   "do": [
+    "It's blocking the door."
+   ],
+   "room": "r5",
+   "if": "here:snowdrift",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "snow",
+    "drift"
+   ],
+   "do": [
+    "I don't see it."
+   ]
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "mantle",
+    "mantel"
+   ],
+   "do": [
+    {
+     "show": "matches"
+    },
+    "Hey, I found something!"
+   ],
+   "room": "r5",
+   "if": "hidden:matches"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "mantle",
+    "mantel"
+   ],
+   "do": [
+    "I see nothing special."
+   ],
+   "if": "near:fireplace",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "vent",
+    "opening"
+   ],
+   "do": [
+    "It looks like a large air vent."
+   ],
+   "if": "in:r11|r12",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "bookcases",
+    "books",
+    "book",
+    "shelves"
+   ],
+   "do": [
+    {
+     "show": "manuscript"
+    },
+    "Hey, I found something!"
+   ],
+   "room": "r20",
+   "if": "hidden:manuscript"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "bookcases",
+    "books",
+    "book",
+    "shelves"
+   ],
+   "do": [
+    {
+     "show": "parchment"
+    },
+    "Hey, I found something!"
+   ],
+   "room": "r20",
+   "if": "hidden:parchment"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "There are wooden boards nailed across it."
+   ],
+   "room": "r23",
+   "if": "flag:boarded"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "The door is nailed shut from the other side."
+   ],
+   "room": "r12",
+   "if": "flag:boarded"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "It's open."
+   ],
+   "room": [
+    "r12",
+    "r23",
+    "r10",
+    "r6"
+   ]
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "It's open."
+   ],
+   "room": "r4",
+   "if": "open:door4",
+   "else": "It's closed."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "It's open."
+   ],
+   "room": "r5",
+   "if": "open:door5",
+   "else": "It's closed."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "It's open."
+   ],
+   "room": "r9",
+   "if": "open:door9",
+   "else": "It's closed."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "I don't see it."
+   ]
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "emblem",
+    "sleeve"
+   ],
+   "do": [
+    "It's an inverted pentacle."
+   ],
+   "if": "near:robe",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "hair",
+    "lock"
+   ],
+   "do": [
+    "I see nothing special."
+   ],
+   "if": "near:hair"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "hair",
+    "lock"
+   ],
+   "do": [
+    "She's quite pretty with long dark hair. She appears to be in a trance.",
+    {
+     "if": "!flag:note_taken",
+     "then": [
+      "There's a note clutched in her hand."
+     ]
+    }
+   ],
+   "if": "near:woman",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "needles",
+    "needle"
+   ],
+   "do": [
+    "I see nothing special."
+   ],
+   "if": "in:r1|r2|r3"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "skeleton",
+    "bishop",
+    "bones"
+   ],
+   "do": [
+    "I think it's the bishop."
+   ],
+   "if": [
+    "near:coffin",
+    "flag:coffin_open"
+   ],
+   "else": "I don't see it."
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "coffin"
+   ],
+   "do": [
+    "I think it's the bishop."
+   ],
+   "if": [
+    "near:coffin",
+    "flag:coffin_open"
+   ]
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "salt"
+   ],
+   "do": [
+    "I see nothing special."
+   ],
+   "room": "r11"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "boards",
+    "nails",
+    "board",
+    "nail"
+   ],
+   "do": [
+    "I see nothing special."
+   ],
+   "room": "r23",
+   "if": "flag:boarded"
+  },
+  {
+   "verb": "examine",
+   "noun": [
+    "north",
+    "south",
+    "east",
+    "west",
+    "up",
+    "down"
+   ],
+   "do": [
+    "I see nothing special."
+   ]
+  },
+  {
+   "verb": "read",
+   "noun": [
+    "note",
+    "message"
+   ],
+   "do": [
+    "It says:\nThey're after me. Remember \"Invocare Episcopus\"."
+   ],
+   "if": "has:note",
+   "else": "I don't have it."
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "salt"
+   ],
+   "do": [
+    "I can't carry anymore."
+   ],
+   "room": "r11",
+   "if": [
+    "at:salt:nowhere",
+    "var:carried>=5"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "salt"
+   ],
+   "do": [
+    {
+     "move": "salt",
+     "to": "player"
+    },
+    "OK."
+   ],
+   "room": "r11",
+   "if": "at:salt:nowhere"
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "salt"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ],
+   "room": "r11",
+   "if": "!near:salt"
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "note",
+    "message"
+   ],
+   "do": [
+    {
+     "set": "note_taken"
+    },
+    {
+     "move": "note",
+     "to": "here"
+    },
+    "I can't carry anymore."
+   ],
+   "if": [
+    "!flag:note_taken",
+    "near:woman",
+    "var:carried>=5"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "note",
+    "message"
+   ],
+   "do": [
+    {
+     "set": "note_taken"
+    },
+    {
+     "give": "note"
+    },
+    "OK."
+   ],
+   "if": [
+    "!flag:note_taken",
+    "near:woman"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "snow"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ],
+   "if": [
+    {
+     "any": [
+      "in:r1|r2|r3|r4",
+      {
+       "all": [
+        "in:r5",
+        "open:door5"
+       ]
+      }
+     ]
+    },
+    "flag:snow_taken"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "snow"
+   ],
+   "do": [
+    "OK."
+   ],
+   "if": [
+    {
+     "any": [
+      "in:r1|r2|r3|r4",
+      {
+       "all": [
+        "in:r5",
+        "open:door5"
+       ]
+      }
+     ]
+    },
+    "has:snow"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "snow"
+   ],
+   "do": [
+    {
+     "var": "jug",
+     "value": 2
+    },
+    {
+     "prop": "jug",
+     "key": "name",
+     "value": "jug full of snow"
+    },
+    {
+     "set": "snow_taken"
+    },
+    {
+     "destroy": "woman"
+    },
+    {
+     "move": "statue_woman",
+     "to": "r11"
+    },
+    "OK."
+   ],
+   "if": [
+    {
+     "any": [
+      "in:r1|r2|r3|r4",
+      {
+       "all": [
+        "in:r5",
+        "open:door5"
+       ]
+      }
+     ]
+    },
+    "has:jug",
+    "var:jug==1"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "snow"
+   ],
+   "do": [
+    "I can't carry anymore."
+   ],
+   "if": [
+    {
+     "any": [
+      "in:r1|r2|r3|r4",
+      {
+       "all": [
+        "in:r5",
+        "open:door5"
+       ]
+      }
+     ]
+    },
+    "var:carried>=5"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "snow"
+   ],
+   "do": [
+    {
+     "give": "snow"
+    },
+    "OK."
+   ],
+   "if": {
+    "any": [
+     "in:r1|r2|r3|r4",
+     {
+      "all": [
+       "in:r5",
+       "open:door5"
+      ]
+     }
+    ]
+   },
+   "else": "I don't see it."
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "needles",
+    "needle"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ],
+   "if": [
+    "!near:needles",
+    "in:r1|r2|r3",
+    "flag:needles_taken"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "needles",
+    "needle"
+   ],
+   "do": [
+    "I can't carry anymore."
+   ],
+   "if": [
+    "!near:needles",
+    "in:r1|r2|r3",
+    "var:carried>=5"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "needles",
+    "needle"
+   ],
+   "do": [
+    {
+     "give": "needles"
+    },
+    {
+     "set": "needles_taken"
+    },
+    "OK."
+   ],
+   "if": [
+    "!near:needles",
+    "in:r1|r2|r3"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "feather"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ],
+   "if": [
+    "!near:feather",
+    {
+     "any": [
+      "!has:raven",
+      "flag:feather_taken"
+     ]
+    }
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "feather"
+   ],
+   "do": [
+    "I can't carry anymore."
+   ],
+   "if": [
+    "!near:feather",
+    "var:carried>=5"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "feather"
+   ],
+   "do": [
+    {
+     "give": "feather"
+    },
+    {
+     "set": "feather_taken"
+    },
+    "OK."
+   ],
+   "if": "!near:feather"
+  },
+  {
+   "verb": "pull",
+   "noun": [
+    "feather"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ],
+   "if": [
+    "!near:feather",
+    {
+     "any": [
+      "!has:raven",
+      "flag:feather_taken"
+     ]
+    }
+   ]
+  },
+  {
+   "verb": "pull",
+   "noun": [
+    "feather"
+   ],
+   "do": [
+    "I can't carry anymore."
+   ],
+   "if": [
+    "!near:feather",
+    "var:carried>=5"
+   ]
+  },
+  {
+   "verb": "pull",
+   "noun": [
+    "feather"
+   ],
+   "do": [
+    {
+     "give": "feather"
+    },
+    {
+     "set": "feather_taken"
+    },
+    "OK."
+   ],
+   "if": "!near:feather"
+  },
+  {
+   "verb": "pull",
+   "noun": [
+    "feather"
+   ],
+   "do": [
+    "I'm carrying"
+   ],
+   "if": "has:feather"
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "raven",
+    "bird"
+   ],
+   "do": [
+    {
+     "prop": "raven",
+     "key": "fixed",
+     "value": false
+    }
+   ],
+   "if": [
+    "here:raven",
+    "has:net"
+   ],
+   "continue": true
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "skeleton",
+    "bishop",
+    "bones"
+   ],
+   "do": [
+    "No way! I won't go near it."
+   ],
+   "if": [
+    "near:coffin",
+    "flag:coffin_open"
+   ],
+   "else": "I don't see it."
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "sheet",
+    "sheets",
+    "cloth"
+   ],
+   "do": [
+    {
+     "show": "sheet"
+    },
+    "I can't carry anymore."
+   ],
+   "if": [
+    "hidden:sheet",
+    "near:bed",
+    "var:carried>=5"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "sheet",
+    "sheets",
+    "cloth"
+   ],
+   "do": [
+    {
+     "show": "sheet"
+    },
+    {
+     "give": "sheet"
+    },
+    "OK."
+   ],
+   "if": [
+    "hidden:sheet",
+    "near:bed"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "hair",
+    "lock"
+   ],
+   "do": [
+    "Don't be ridiculous."
+   ],
+   "if": [
+    "!near:hair",
+    "near:woman"
+   ]
+  },
+  {
+   "verb": "take",
+   "noun": [
+    "mantle",
+    "mantel"
+   ],
+   "do": [
+    "It's beyond my power to do that."
+   ],
+   "if": "near:fireplace",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "wear",
+   "noun": [
+    "robe",
+    "hood"
+   ],
+   "do": [
+    "I'm carrying"
+   ],
+   "if": "has:robe"
+  },
+  {
+   "verb": "wear",
+   "noun": [
+    "robe",
+    "hood"
+   ],
+   "do": [
+    "I can't carry anymore."
+   ],
+   "if": [
+    "near:robe",
+    "var:carried>=5"
+   ]
+  },
+  {
+   "verb": "wear",
+   "noun": [
+    "robe",
+    "hood"
+   ],
+   "do": [
+    {
+     "give": "robe"
+    },
+    "OK."
+   ],
+   "if": "near:robe",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "wear",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "drop",
+   "noun": [
+    "snow"
+   ],
+   "do": [
+    {
+     "destroy": "snow"
+    },
+    "OK."
+   ],
+   "if": "has:snow"
+  },
+  {
+   "verb": "drop",
+   "noun": [
+    "ashes",
+    "ash"
+   ],
+   "do": [
+    {
+     "move": "ashes",
+     "to": "here"
+    },
+    {
+     "var": "voice",
+     "add": 1
+    },
+    "OK."
+   ],
+   "room": "r11",
+   "if": "has:ashes"
+  },
+  {
+   "verb": "give",
+   "noun": [
+    "wine",
+    "jug"
+   ],
+   "do": [
+    {
+     "move": "jug",
+     "to": "here"
+    },
+    "OK."
+   ],
+   "if": "has:jug",
+   "else": "I don't have it."
+  },
+  {
+   "verb": "give",
+   "do": [
+    "I don't understand that."
+   ]
+  },
   {
    "verb": "go,enter",
    "noun": [
     "cabin"
    ],
-   "room": "mt_country",
    "do": [
     {
-     "goto": "outside_cabin"
+     "goto": "r4"
     }
+   ],
+   "room": "r1"
+  },
+  {
+   "verb": "go,enter",
+   "noun": [
+    "cabin"
+   ],
+   "do": [
+    "I'm in it!"
+   ],
+   "room": [
+    "r5",
+    "r6"
+   ]
+  },
+  {
+   "verb": "go,enter,climb",
+   "noun": [
+    "cabin",
+    "door",
+    "doorway"
+   ],
+   "do": [
+    {
+     "if": {
+      "any": [
+       {
+        "all": [
+         "in:r4",
+         "!open:door4"
+        ]
+       },
+       {
+        "all": [
+         "in:r5",
+         "!open:door5"
+        ]
+       }
+      ]
+     },
+     "then": [
+      "It's closed."
+     ],
+     "else": [
+      {
+       "if": "here:snowdrift",
+       "then": [
+        "Deep snow is blocking the door."
+       ],
+       "else": [
+        {
+         "if": "in:r4",
+         "then": [
+          {
+           "if": [
+            "flag:snowsw",
+            "open:door5"
+           ],
+           "then": [
+            {
+             "move": "snowdrift",
+             "to": "r5"
+            }
+           ]
+          },
+          {
+           "goto": "r5"
+          }
+         ],
+         "else": [
+          {
+           "goto": "r4"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "room": [
+    "r4",
+    "r5"
    ]
   },
   {
    "verb": "go,enter",
    "noun": [
-    "door"
+    "door",
+    "doorway"
    ],
-   "room": "outside_cabin",
    "do": [
     {
-     "if": "open:cabin_door",
-     "then": [
-      {
-       "goto": "living_room"
-      }
-     ],
-     "else": "The door is closed."
+     "goto": "r10"
     }
-   ]
+   ],
+   "room": "r9",
+   "if": "open:door9",
+   "else": "It's locked."
   },
   {
-   "verb": "go,enter,exit",
+   "verb": "go,enter",
    "noun": [
     "door",
-    "outside"
+    "doorway"
    ],
-   "room": "living_room",
    "do": [
     {
-     "if": "open:cabin_door",
+     "goto": "r9"
+    }
+   ],
+   "room": "r10"
+  },
+  {
+   "verb": "go,enter,climb",
+   "noun": [
+    "door",
+    "doorway",
+    "steps",
+    "stairs"
+   ],
+   "do": [
+    "The door is nailed shut from the other side."
+   ],
+   "room": "r12",
+   "if": "flag:boarded"
+  },
+  {
+   "verb": "go,enter,climb",
+   "noun": [
+    "door",
+    "doorway",
+    "steps",
+    "stairs"
+   ],
+   "do": [
+    {
+     "if": {
+      "all": [
+       {
+        "not": [
+         "lit:lantern",
+         "near:lantern"
+        ]
+       },
+       "chance:23.4"
+      ]
+     },
      "then": [
       {
-       "goto": "outside_cabin"
+       "die": "I fell down and cracked my head. I'm dead!"
       }
-     ],
-     "else": "The door is closed."
+     ]
+    },
+    {
+     "goto": "r23"
     }
-   ]
+   ],
+   "room": "r12"
   },
   {
-   "verb": "go,climb",
+   "verb": "go,enter",
    "noun": [
-    "stairs",
-    "steps",
-    "stair"
+    "door",
+    "doorway"
    ],
-   "room": "living_room",
    "do": [
-    {
-     "goto": "bedroom"
-    }
-   ]
+    "There are wooden boards nailed across it."
+   ],
+   "room": "r23",
+   "if": "flag:boarded"
   },
   {
-   "verb": "go,climb",
+   "verb": "go,enter",
    "noun": [
-    "stairs",
-    "steps",
-    "stair"
+    "door",
+    "doorway"
    ],
-   "room": "bedroom",
    "do": [
     {
-     "goto": "living_room"
+     "goto": "r12"
     }
-   ]
+   ],
+   "room": "r23"
   },
   {
-   "verb": "go,climb",
+   "verb": "go,enter",
    "noun": [
-    "stairs",
-    "steps",
-    "stair"
+    "door",
+    "doorway",
+    "closet"
    ],
-   "room": "corridor_17",
    "do": [
     {
-     "goto": "loft"
+     "goto": "r7"
     }
-   ]
+   ],
+   "room": "r6"
   },
   {
-   "verb": "go,climb",
+   "verb": "go,enter",
    "noun": [
-    "stairs",
-    "steps",
-    "stair",
-    "hole"
+    "door",
+    "doorway"
    ],
-   "room": "loft",
    "do": [
     {
-     "goto": "corridor_17"
+     "goto": "r6"
     }
-   ]
-  },
-  {
-   "verb": "go,climb",
-   "noun": [
-    "stairs",
-    "steps",
-    "stair"
    ],
-   "room": "arched_passage",
-   "do": [
-    {
-     "goto": "crypt"
-    }
-   ]
+   "room": "r7"
   },
   {
    "verb": "go,enter",
    "noun": [
     "closet"
    ],
-   "room": "bedroom",
    "do": [
-    {
-     "goto": "closet"
-    }
-   ]
-  },
-  {
-   "verb": "go,enter,exit",
-   "noun": [
-    "closet",
-    "bedroom"
+    "I'm in it!"
    ],
-   "room": "closet",
-   "do": [
-    {
-     "goto": "bedroom"
-    }
-   ]
+   "room": "r7"
   },
   {
    "verb": "go,enter",
    "noun": [
-    "door"
+    "mirror"
    ],
-   "room": "corridor_9",
    "do": [
     {
-     "if": "open:wooden_door",
-     "then": [
-      {
-       "goto": "organ_room"
-      }
-     ],
-     "else": "The wooden door is closed."
+     "goto": "r8"
     }
-   ]
-  },
-  {
-   "verb": "go,enter,exit",
-   "noun": [
-    "door"
    ],
-   "room": "organ_room",
-   "do": [
-    {
-     "goto": "corridor_9"
-    }
-   ]
+   "room": "r7"
   },
   {
    "verb": "go,enter",
    "noun": [
-    "door",
-    "doorway"
+    "mirror"
    ],
-   "room": "alcove",
    "do": [
     {
-     "if": "flag:nails_pulled",
+     "goto": "r7"
+    }
+   ],
+   "room": "r8"
+  },
+  {
+   "verb": "go,enter,climb",
+   "noun": [
+    "stairs",
+    "steps",
+    "staircase"
+   ],
+   "do": [
+    {
+     "goto": "r6"
+    }
+   ],
+   "room": "r5"
+  },
+  {
+   "verb": "go,enter,climb",
+   "noun": [
+    "stairs",
+    "steps",
+    "staircase"
+   ],
+   "do": [
+    {
+     "if": [
+      "flag:snowsw",
+      "open:door5"
+     ],
      "then": [
       {
-       "goto": "arched_passage"
+       "move": "snowdrift",
+       "to": "r5"
       }
-     ],
-     "else": "The doorway is boarded up."
+     ]
+    },
+    {
+     "goto": "r5"
     }
-   ]
+   ],
+   "room": "r6"
+  },
+  {
+   "verb": "go,enter,climb",
+   "noun": [
+    "stairs",
+    "steps",
+    "staircase"
+   ],
+   "do": [
+    {
+     "goto": "r18"
+    }
+   ],
+   "room": "r17"
+  },
+  {
+   "verb": "go,enter,climb",
+   "noun": [
+    "stairs",
+    "steps",
+    "staircase"
+   ],
+   "do": [
+    {
+     "goto": "r17"
+    }
+   ],
+   "room": "r18"
   },
   {
    "verb": "go,enter",
    "noun": [
-    "door",
-    "doorway"
+    "vent",
+    "opening"
    ],
-   "room": "arched_passage",
    "do": [
-    {
-     "if": "flag:nails_pulled",
-     "then": [
-      {
-       "goto": "alcove"
-      }
-     ],
-     "else": "The doorway is boarded up from the other side."
-    }
-   ]
+    "Something won't fit."
+   ],
+   "room": "r11",
+   "if": "has:boards"
   },
   {
-   "verb": "go,enter,exit",
+   "verb": "go,enter",
+   "noun": [
+    "vent",
+    "opening"
+   ],
+   "do": [
+    {
+     "goto": "r12"
+    }
+   ],
+   "room": "r11"
+  },
+  {
+   "verb": "go,enter",
+   "noun": [
+    "vent",
+    "opening"
+   ],
+   "do": [
+    {
+     "if": {
+      "all": [
+       {
+        "not": [
+         "lit:lantern",
+         "near:lantern"
+        ]
+       },
+       "chance:23.4"
+      ]
+     },
+     "then": [
+      {
+       "die": "I fell down and cracked my head. I'm dead!"
+      }
+     ]
+    },
+    {
+     "goto": "r11"
+    }
+   ],
+   "room": "r12"
+  },
+  {
+   "verb": "go,enter",
    "noun": [
     "passage"
    ],
-   "room": "strange_room",
    "do": [
     {
-     "goto": "organ_room"
+     "goto": "r11"
     }
+   ],
+   "room": "r10",
+   "if": "flag:organ_open"
+  },
+  {
+   "verb": "go,enter",
+   "noun": [
+    "passage"
+   ],
+   "do": [
+    {
+     "goto": "r10"
+    }
+   ],
+   "room": "r11"
+  },
+  {
+   "verb": "go,enter,climb",
+   "noun": [
+    "cabin",
+    "door",
+    "doorway",
+    "closet",
+    "mirror",
+    "stairs",
+    "steps",
+    "staircase",
+    "vent",
+    "opening",
+    "passage"
+   ],
+   "do": [
+    "I don't see it."
    ]
   },
   {
-   "verb": "take,examine",
-   "noun": [
-    "note"
-   ],
-   "room": "bedroom",
-   "if": "hidden:note",
+   "verb": "enter,climb",
    "do": [
-    "You gently pry the note from the woman's cold fingers.",
-    {
-     "show": "note",
-     "give": "note"
-    }
+    "I don't understand that."
    ]
   },
   {
-   "verb": "take",
+   "verb": "open",
    "noun": [
-    "hair"
+    "door",
+    "doorway"
    ],
-   "room": "bedroom",
-   "if": "!flag:hair_cut",
    "do": [
     {
-     "if": "has:shears",
+     "prop": "door4",
+     "key": "open",
+     "value": true
+    },
+    "It's open."
+   ],
+   "room": "r4"
+  },
+  {
+   "verb": "open",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    {
+     "prop": "door5",
+     "key": "open",
+     "value": true
+    },
+    {
+     "if": "flag:snowsw",
      "then": [
-      "With the shears you carefully snip away a long lock of her red hair.",
       {
-       "set": "hair_cut",
-       "give": "hair",
-       "score": 5
+       "move": "snowdrift",
+       "to": "r5"
       }
-     ],
-     "else": "You'd need something sharp to cut it."
-    }
-   ]
+     ]
+    },
+    "It's open."
+   ],
+   "room": "r5"
   },
   {
-   "verb": "cut",
+   "verb": "open",
    "noun": [
-    "hair",
-    "woman",
-    "lock"
-   ],
-   "room": "bedroom",
-   "if": [
-    "has:shears",
-    "!flag:hair_cut"
+    "door",
+    "doorway"
    ],
    "do": [
-    "With the shears you carefully snip away a long lock of her red hair. Forgive me, you whisper.",
-    {
-     "set": "hair_cut",
-     "give": "hair",
-     "score": 5
-    }
-   ]
+    "It's open."
+   ],
+   "room": "r10"
   },
   {
-   "verb": "cut",
+   "verb": "open",
    "noun": [
-    "hair",
-    "woman",
-    "lock"
+    "door",
+    "doorway"
    ],
-   "room": "bedroom",
-   "if": "!has:shears",
-   "do": "You have nothing to cut with."
-  },
-  {
-   "verb": "give",
-   "noun": "wine",
-   "if": "here:old_man",
    "do": [
-    "The old man's eyes light up. He snatches the bottle, pulls the cork with his teeth and drains it in one long swallow. \"Ahhhh... bless you, friend,\" he sighs, and topples backwards, snoring. The ring of keys slips from his fingers.",
-    {
-     "destroy": "wine",
-     "set": "man_drunk"
-    }
+    "Doesn't work."
+   ],
+   "room": [
+    "r12",
+    "r23"
    ]
   },
   {
-   "verb": "give",
-   "noun": "*",
-   "if": "here:old_man",
-   "do": "The old man shakes his head. \"Can't drink that,\" he mutters."
+   "verb": "open",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "It's open."
+   ],
+   "room": "r9",
+   "if": "open:door9",
+   "else": "It's locked."
   },
   {
-   "verb": "take",
-   "noun": "keys",
-   "if": [
-    "here:old_man",
-    "!flag:man_drunk"
+   "verb": "open",
+   "noun": [
+    "door",
+    "doorway"
    ],
-   "do": "The old man snarls and clutches the keys to his chest. \"Mine! Thirsty work, guarding keys...\""
+   "do": [
+    "I don't see it."
+   ]
+  },
+  {
+   "verb": "open",
+   "noun": [
+    "coffin"
+   ],
+   "do": [
+    "It's open."
+   ],
+   "room": "r13",
+   "if": "flag:coffin_open"
+  },
+  {
+   "verb": "open",
+   "noun": [
+    "coffin"
+   ],
+   "do": [
+    {
+     "set": "coffin_open"
+    },
+    {
+     "prop": "coffin",
+     "key": "name",
+     "value": "open coffin"
+    },
+    {
+     "prop": "coffin",
+     "key": "article",
+     "value": "an"
+    },
+    {
+     "prop": "coffin",
+     "key": "desc",
+     "value": "I think it's the bishop."
+    },
+    "Gulp...I found a skeleton dressed in ministerial robes."
+   ],
+   "room": "r13"
+  },
+  {
+   "verb": "open",
+   "noun": [
+    "coffin"
+   ],
+   "do": [
+    "I don't see it."
+   ]
+  },
+  {
+   "verb": "open",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "close",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "Won't budge."
+   ],
+   "room": [
+    "r12",
+    "r23",
+    "r9",
+    "r10"
+   ],
+   "if": {
+    "any": [
+     "!in:r9",
+     "open:door9"
+    ]
+   },
+   "else": "It's closed."
+  },
+  {
+   "verb": "close",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    {
+     "prop": "door4",
+     "key": "open",
+     "value": false
+    },
+    "It's closed."
+   ],
+   "room": "r4"
+  },
+  {
+   "verb": "close",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    {
+     "prop": "door5",
+     "key": "open",
+     "value": false
+    },
+    {
+     "destroy": "snowdrift"
+    },
+    "It's closed."
+   ],
+   "room": "r5"
+  },
+  {
+   "verb": "close",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "I don't see it."
+   ]
+  },
+  {
+   "verb": "close",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "unlock",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "I have no keys!"
+   ],
+   "room": "r9",
+   "if": [
+    "!open:door9",
+    "!has:keys"
+   ]
+  },
+  {
+   "verb": "unlock",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    {
+     "prop": "door9",
+     "key": "open",
+     "value": true
+    },
+    "It's open."
+   ],
+   "room": "r9",
+   "if": "!open:door9"
+  },
+  {
+   "verb": "unlock",
+   "noun": [
+    "door",
+    "doorway"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ]
+  },
+  {
+   "verb": "unlock",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "taste,drink",
+   "noun": [
+    "salt"
+   ],
+   "do": [
+    "It tastes like salt."
+   ],
+   "if": "has:salt",
+   "else": "I don't have it."
+  },
+  {
+   "verb": "taste,drink",
+   "noun": [
+    "wine",
+    "jug",
+    "water"
+   ],
+   "do": [
+    "It tastes like burgandy."
+   ],
+   "if": [
+    "has:jug",
+    "var:jug==0"
+   ]
+  },
+  {
+   "verb": "taste,drink",
+   "noun": [
+    "wine",
+    "jug",
+    "water"
+   ],
+   "do": [
+    {
+     "if": "var:jug==1",
+     "then": [
+      "It's empty."
+     ]
+    },
+    {
+     "if": "var:jug==2",
+     "then": [
+      "There's snow in it."
+     ]
+    },
+    {
+     "if": "var:jug==3",
+     "then": [
+      "There's water in it."
+     ]
+    }
+   ],
+   "if": [
+    "near:jug",
+    "var:jug>=1"
+   ]
+  },
+  {
+   "verb": "taste,drink",
+   "noun": [
+    "wine",
+    "jug",
+    "water"
+   ],
+   "do": [
+    "I don't have it."
+   ]
+  },
+  {
+   "verb": "taste,drink",
+   "do": [
+    "I don't understand that."
+   ]
   },
   {
    "verb": "play",
    "noun": [
-    "fugue",
-    "parchment",
-    "music"
+    "organ",
+    "pipes"
    ],
-   "if": "in:organ_room",
+   "do": [
+    "What should I play?"
+   ],
+   "if": "in:r10",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "play",
+   "noun": [
+    "bach",
+    "fugue"
+   ],
+   "do": [
+    "I have no sheet music."
+   ],
+   "room": "r10",
+   "if": "!has:parchment"
+  },
+  {
+   "verb": "play",
+   "noun": [
+    "bach",
+    "fugue"
+   ],
    "do": [
     {
-     "if": "!has:parchment",
-     "then": "You don't know the fugue by heart. You'd need the music.",
-     "else": [
+     "unset": "organ_open"
+    },
+    {
+     "destroy": "passage10"
+    },
+    "It makes a magnificant sound. Hey, the organ moved."
+   ],
+   "room": "r10",
+   "if": "flag:organ_open"
+  },
+  {
+   "verb": "play",
+   "noun": [
+    "bach",
+    "fugue"
+   ],
+   "do": [
+    {
+     "set": "organ_open"
+    },
+    {
+     "move": "passage10",
+     "to": "r10"
+    },
+    "It makes a magnificant sound. Hey, the organ moved."
+   ],
+   "room": "r10"
+  },
+  {
+   "verb": "play",
+   "noun": [
+    "music",
+    "parchment",
+    "scoring",
+    "score"
+   ],
+   "do": [
+    "What should I play?"
+   ],
+   "room": "r10",
+   "if": "has:parchment",
+   "else": "I have no sheet music."
+  },
+  {
+   "verb": "play",
+   "noun": [
+    "bach",
+    "fugue",
+    "music",
+    "parchment",
+    "scoring",
+    "score"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ]
+  },
+  {
+   "verb": "play",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "light",
+   "noun": [
+    "lantern",
+    "lamp",
+    "light"
+   ],
+   "do": [
+    "It's lit."
+   ],
+   "if": [
+    "has:lantern",
+    "lit:lantern"
+   ]
+  },
+  {
+   "verb": "light",
+   "noun": [
+    "lantern",
+    "lamp",
+    "light"
+   ],
+   "do": [
+    "I don't have it."
+   ],
+   "if": "!has:lantern"
+  },
+  {
+   "verb": "light",
+   "noun": [
+    "lantern",
+    "lamp",
+    "light"
+   ],
+   "do": [
+    "I have no matches."
+   ],
+   "if": "!has:matches"
+  },
+  {
+   "verb": "light",
+   "noun": [
+    "lantern",
+    "lamp",
+    "light"
+   ],
+   "do": [
+    "Doesn't work."
+   ],
+   "if": "var:fuel<=0"
+  },
+  {
+   "verb": "light",
+   "noun": [
+    "lantern",
+    "lamp",
+    "light"
+   ],
+   "do": [
+    {
+     "prop": "lantern",
+     "key": "lit",
+     "value": true
+    },
+    {
+     "prop": "lantern",
+     "key": "name",
+     "value": "lighted lantern"
+    },
+    {
+     "prop": "lantern",
+     "key": "article",
+     "value": "a"
+    },
+    "It's lit.",
+    {
+     "if": "in:r12|r13",
+     "then": [
       {
-       "if": "flag:fugue",
-       "then": "You play the fugue again. The statues seem to sway.",
-       "else": [
-        "You spread the parchment on the music stand, pull out the stops, and begin to play. The Fugue in Darkness thunders through the hall - dissonant, tremendous, wrong. The statues seem to lean closer. As the last chord dies, stone grinds on stone, and a section of the wall beside the organ swings inward, revealing a passage.",
-        {
-         "set": "fugue",
-         "score": 10,
-         "show": "passage"
-        }
-       ]
+       "look": true
       }
      ]
     }
    ]
   },
   {
-   "verb": "play",
+   "verb": "light",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "extinguish",
    "noun": [
-    "organ"
+    "lantern",
+    "lamp",
+    "light"
    ],
-   "if": "in:organ_room",
    "do": [
-    {
-     "if": "has:parchment",
-     "then": "Perhaps you should play the FUGUE.",
-     "else": "You pick out a hymn on the organ. The great pipes groan, but nothing else happens. The statues seem... disappointed."
-    }
-   ]
-  },
-  {
-   "verb": "play",
-   "do": "There's nothing here to play."
-  },
-  {
-   "verb": "take,catch",
-   "noun": "raven",
-   "if": "here:raven",
-   "do": [
-    {
-     "if": "has:net",
-     "then": [
-      "You swing the butterfly net. The raven shrieks and flaps, but it's caught fast in the mesh!",
-      {
-       "set": "raven_caught",
-       "give": "raven"
-      }
-     ],
-     "else": "You lunge for the raven. It slashes the back of your hand with its beak and hops out of reach, cackling."
-    }
-   ]
-  },
-  {
-   "verb": "take,pull,pluck",
-   "noun": [
-    "feather"
+    "It's off."
    ],
    "if": [
-    "has:raven",
-    "!flag:feather_taken"
-   ],
-   "do": [
-    "You pluck a long black feather from the struggling raven's tail. It screams curses at you in a voice almost human.",
-    {
-     "set": "feather_taken",
-     "give": "feather",
-     "score": 10
-    }
+    "has:lantern",
+    "!lit:lantern"
    ]
   },
   {
-   "verb": "pluck",
-   "noun": "raven",
-   "if": [
-    "has:raven",
-    "!flag:feather_taken"
-   ],
-   "do": [
-    "You pluck a long black feather from the struggling raven's tail. It screams curses at you in a voice almost human.",
-    {
-     "set": "feather_taken",
-     "give": "feather",
-     "score": 10
-    }
-   ]
-  },
-  {
-   "verb": "drop,free",
-   "noun": "raven",
-   "if": "has:raven",
-   "do": [
-    "You open the net. The raven explodes into the air, circles the room once, and settles back on the lectern, glaring.",
-    {
-     "move": "raven",
-     "to": "strange_room"
-    }
-   ]
-  },
-  {
-   "verb": "take",
+   "verb": "extinguish",
    "noun": [
-    "salt"
+    "lantern",
+    "lamp",
+    "light"
    ],
-   "room": "strange_room",
-   "if": "hidden:salt",
-   "do": [
-    "You scrape up a handful of salt from the circle.",
-    {
-     "show": "salt",
-     "give": "salt",
-     "score": 5
-    }
-   ]
-  },
-  {
-   "verb": "pull,remove,take",
-   "noun": [
-    "nails",
-    "boards",
-    "planks",
-    "nail"
-   ],
-   "room": "alcove",
-   "if": "!flag:nails_pulled",
    "do": [
     {
-     "if": "has:hammer",
+     "prop": "lantern",
+     "key": "lit",
+     "value": false
+    },
+    {
+     "prop": "lantern",
+     "key": "name",
+     "value": "unlit lantern"
+    },
+    {
+     "prop": "lantern",
+     "key": "article",
+     "value": "an"
+    },
+    "It's off.",
+    {
+     "if": "in:r12|r13",
      "then": [
-      "You hook the claw of the hammer under each nail and lever it out with a long screech. One by one the planks come free, and the doorway stands open.",
-      {
-       "set": "nails_pulled",
-       "score": 5
-      },
-      {
-       "move": [
-        "boards",
-        "nails"
-       ],
-       "to": "here"
-      }
-     ],
-     "else": "The nails are driven in deep. You'd need a tool to pull them."
+      "It's now pitch black. I can't see anything."
+     ]
     }
+   ],
+   "if": "has:lantern",
+   "else": "I don't have it."
+  },
+  {
+   "verb": "extinguish",
+   "do": [
+    "I don't understand that."
    ]
+  },
+  {
+   "verb": "cut,saw",
+   "noun": [
+    "hair",
+    "lock"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ],
+   "if": "!near:woman"
+  },
+  {
+   "verb": "saw",
+   "noun": [
+    "hair",
+    "lock"
+   ],
+   "do": [
+    "I don't want to ruin her hair."
+   ],
+   "if": "has:saw",
+   "else": "I can't do that ... now!"
+  },
+  {
+   "verb": "cut",
+   "noun": [
+    "hair",
+    "lock"
+   ],
+   "do": [
+    "I have nothing to cut it with."
+   ],
+   "if": "!has:shears"
+  },
+  {
+   "verb": "cut",
+   "noun": [
+    "hair",
+    "lock"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ],
+   "if": "flag:hair_cut"
+  },
+  {
+   "verb": "cut",
+   "noun": [
+    "hair",
+    "lock"
+   ],
+   "do": [
+    {
+     "move": "hair",
+     "to": "here"
+    },
+    {
+     "set": "hair_cut"
+    },
+    "OK."
+   ]
+  },
+  {
+   "verb": "cut,saw",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "listen",
+   "do": [
+    {
+     "var": "voice",
+     "value": 1
+    },
+    {
+     "set": "snowsw"
+    },
+    "The image of a figure in white vestments appears and says: \"You must exorcise the evil that now lurks here. I will help you turn the devil's power against his disciples. You will need an altar crafted by your own hand, a white cloth to cover it, pure water to consecrate it, pine needles, a lock of a maiden's hair, a black feather, and salt. Return with these things and I will be here.\" The apparition then disappears."
+   ],
+   "if": [
+    "near:coffin",
+    "flag:coffin_open",
+    "var:voice==0"
+   ],
+   "else": "I don't hear anything now."
   },
   {
    "verb": "dig",
    "noun": [
-    "snow"
+    "snow",
+    "drift"
+   ],
+   "do": [
+    "I have no shovel."
+   ],
+   "if": "!has:shovel"
+  },
+  {
+   "verb": "dig",
+   "noun": [
+    "snow",
+    "drift"
+   ],
+   "do": [
+    "Boy, that was hard work!"
+   ],
+   "if": "in:r1|r2|r3|r4"
+  },
+  {
+   "verb": "dig",
+   "noun": [
+    "snow",
+    "drift"
    ],
    "do": [
     {
-     "if": "has:shovel",
-     "then": "You shovel snow for a while. It feels good to do something ordinary.",
-     "else": "You'd need a shovel."
+     "destroy": "snowdrift"
+    },
+    {
+     "unset": "snowsw"
+    },
+    "Boy, that was hard work!"
+   ],
+   "room": "r5",
+   "if": "here:snowdrift"
+  },
+  {
+   "verb": "dig",
+   "noun": [
+    "snow",
+    "drift"
+   ],
+   "do": [
+    "I can't do that ... now!"
+   ]
+  },
+  {
+   "verb": "dig",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "pull",
+   "noun": [
+    "boards",
+    "board",
+    "wood"
+   ],
+   "do": [
+    "They're nailed in place.",
+    "Don't be ridiculous."
+   ],
+   "if": [
+    "in:r23",
+    "flag:boarded"
+   ],
+   "else": "Won't budge."
+  },
+  {
+   "verb": "pull",
+   "noun": [
+    "nails",
+    "nail"
+   ],
+   "do": [
+    {
+     "unset": "boarded"
+    },
+    {
+     "prop": "doorway23",
+     "key": "name",
+     "value": "doorway"
+    },
+    {
+     "move": [
+      "nails",
+      "boards"
+     ],
+     "to": "here"
+    },
+    "OK."
+   ],
+   "if": [
+    "in:r23",
+    "flag:boarded",
+    "has:hammer"
+   ],
+   "else": "Won't budge."
+  },
+  {
+   "verb": "pull",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "build",
+   "noun": [
+    "altar",
+    "alter"
+   ],
+   "do": [
+    "Sorry, I can't do that -",
+    "Something is missing."
+   ],
+   "if": {
+    "any": [
+     "!near:boards",
+     "!near:nails",
+     "!near:hammer",
+     "!near:saw"
+    ]
+   }
+  },
+  {
+   "verb": "build",
+   "noun": [
+    "altar",
+    "alter"
+   ],
+   "do": [
+    {
+     "destroy": [
+      "boards",
+      "nails"
+     ]
+    },
+    {
+     "move": "altar",
+     "to": "here"
+    },
+    "OK."
+   ],
+   "if": "in:r13",
+   "else": "I can't do that here."
+  },
+  {
+   "verb": "build",
+   "do": [
+    "I don't understand that."
+   ]
+  },
+  {
+   "verb": "break",
+   "noun": [
+    "mirror"
+   ],
+   "do": [
+    "Everything spins around and suddenly I'm elsewhere.",
+    {
+     "if": "chance:92",
+     "then": [
+      {
+       "goto": "r24"
+      }
+     ],
+     "else": [
+      {
+       "die": ""
+      }
+     ]
+    }
+   ],
+   "if": "near:mirror",
+   "else": "I don't see it."
+  },
+  {
+   "verb": "break",
+   "do": [
+    "Don't be ridiculous."
+   ]
+  },
+  {
+   "verb": "invoke",
+   "noun": [
+    "episcopus",
+    "bishop"
+   ],
+   "do": [
+    "Everything spins around and suddenly I'm elsewhere.",
+    {
+     "goto": "r7"
+    }
+   ],
+   "room": "r24"
+  },
+  {
+   "verb": "invoke",
+   "noun": [
+    "episcopus",
+    "bishop"
+   ],
+   "do": [
+    {
+     "set": "circle_burning"
+    },
+    {
+     "destroy": "figures"
+    },
+    {
+     "prop": "circle",
+     "key": "name",
+     "value": "circle of flames"
+    },
+    {
+     "win": "The building trembles and unearthly shrieks fill the room. A hideous demon appears in the circle as it bursts into flames.\n\nCongratulations, you've destroyed them."
+    }
+   ],
+   "if": "var:voice>=3",
+   "else": "Nothing happens."
+  },
+  {
+   "verb": "say",
+   "noun": [
+    "episcopus",
+    "bishop"
+   ],
+   "do": [
+    "Everything spins around and suddenly I'm elsewhere.",
+    {
+     "goto": "r7"
+    }
+   ],
+   "room": "r24"
+  },
+  {
+   "verb": "say",
+   "noun": [
+    "episcopus",
+    "bishop"
+   ],
+   "do": [
+    {
+     "set": "circle_burning"
+    },
+    {
+     "destroy": "figures"
+    },
+    {
+     "prop": "circle",
+     "key": "name",
+     "value": "circle of flames"
+    },
+    {
+     "win": "The building trembles and unearthly shrieks fill the room. A hideous demon appears in the circle as it bursts into flames.\n\nCongratulations, you've destroyed them."
+    }
+   ],
+   "if": "var:voice>=3",
+   "else": "Nothing happens."
+  },
+  {
+   "verb": "invoke",
+   "do": [
+    "I don't understand that."
+   ]
+  }
+ ],
+ "events": [
+  {
+   "room": "r5",
+   "if": [
+    "flag:snowsw",
+    "open:door5",
+    "at:snowdrift:nowhere"
+   ],
+   "do": [
+    {
+     "move": "snowdrift",
+     "to": "r5"
     }
    ]
   },
   {
-   "verb": "build,make,raise,construct",
-   "noun": [
-    "altar"
-   ],
-   "if": "in:crypt",
+   "room": "r5",
+   "if": "has:snow",
    "do": [
     {
-     "if": "flag:altar_built",
-     "then": "The altar has already been built.",
+     "destroy": "snow"
+    },
+    "The snow melts and gets me all wet. I need a container."
+   ]
+  },
+  {
+   "room": "r5",
+   "if": [
+    "has:jug",
+    "var:jug==2"
+   ],
+   "do": [
+    {
+     "var": "jug",
+     "value": 3
+    },
+    {
+     "prop": "jug",
+     "key": "name",
+     "value": "jug full of water"
+    },
+    "The snow melts and fills the jug with water."
+   ]
+  },
+  {
+   "room": "r5",
+   "if": [
+    "open:door5",
+    "chance:29"
+   ],
+   "do": [
+    "It's getting cold in here, maybe I should close the door."
+   ]
+  },
+  {
+   "room": "r13",
+   "if": [
+    "lit:lantern",
+    "near:lantern",
+    "var:voice==0",
+    "flag:coffin_open",
+    "chance:63"
+   ],
+   "do": [
+    "A strange voice calls my name."
+   ]
+  },
+  {
+   "room": "r13",
+   "if": [
+    "lit:lantern",
+    "near:lantern",
+    "var:voice==1",
+    "near:altar",
+    "near:jug",
+    "var:jug==3",
+    "near:hair",
+    "near:sheet",
+    "near:salt",
+    "near:feather",
+    "near:needles"
+   ],
+   "do": [
+    {
+     "destroy": [
+      "jug",
+      "hair",
+      "sheet",
+      "salt",
+      "feather",
+      "needles",
+      "altar"
+     ]
+    },
+    {
+     "move": "ashes",
+     "to": "here"
+    },
+    {
+     "var": "voice",
+     "value": 2
+    },
+    {
+     "move": "figures",
+     "to": "r11"
+    },
+    "The bishop appears and says: \"You have done well.\" He sprinkles water on the altar, extends his arms and the altar burns and turns to ash.\n\"Throw this sanctified ash in their evil circle and immediately invoke my presence to protect you from the devil's wrath.\" The apparition then disappears."
+   ]
+  },
+  {
+   "room": "r18",
+   "if": [
+    "at:jug:r18",
+    "var:jug==0"
+   ],
+   "do": [
+    {
+     "move": "jug",
+     "to": "r15"
+    },
+    {
+     "var": "jug",
+     "value": 1
+    },
+    {
+     "prop": "jug",
+     "key": "name",
+     "value": "empty jug"
+    },
+    {
+     "prop": "jug",
+     "key": "article",
+     "value": "an"
+    },
+    {
+     "destroy": "caretaker"
+    },
+    {
+     "move": "sleeper",
+     "to": "r15"
+    },
+    {
+     "prop": [
+      "keys",
+      "shears",
+      "saw"
+     ],
+     "key": "fixed",
+     "value": false
+    },
+    "The old man grabs the wine and shuffles down the stairs."
+   ]
+  },
+  {
+   "if": "var:voice>=3",
+   "do": [
+    {
+     "if": "var:voice==3",
+     "then": [
+      {
+       "var": "voice",
+       "value": 4
+      }
+     ],
      "else": [
       {
-       "if": [
-        "near:boards",
-        "near:nails",
-        "near:hammer",
-        "near:saw",
-        "near:sheet",
-        "near:needles",
-        "near:feather",
-        "near:hair",
-        "near:salt",
-        "near:snow_jug"
-       ],
+       "move": "statue_me",
+       "to": "r11"
+      },
+      {
+       "die": "The hooded figures glare at me. They pull me to their circle and begin to chant. I've been turned to stone!"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "if": "in:r8|r9|r10|r14|r15|r16|r17|r19|r20|r21|r22|r23",
+   "do": [
+    {
+     "if": "chance:10.2",
+     "then": [
+      "A rat scurries past my feet."
+     ],
+     "else": [
+      {
+       "if": "chance:8.7",
        "then": [
-        "You saw the boards to length and nail them into a rough table, and drape the white sheet across it. Upon it you lay the pine needles, the raven's feather, the lock of red hair, the salt, and the jug of snow.\n\nFor a moment nothing happens. Then the open coffin breathes out a sigh of warm air - and the altar bursts into a silent blue-white flame. In the space of three heartbeats everything upon it is consumed. When the fire dies, only a little heap of grey ashes remains on the scorched wood.",
-        {
-         "set": "altar_built",
-         "show": "altar",
-         "score": 15
-        },
-        {
-         "destroy": [
-          "boards",
-          "nails",
-          "sheet",
-          "needles",
-          "feather",
-          "hair",
-          "salt",
-          "snow_jug"
-         ]
-        },
-        {
-         "move": "ashes",
-         "to": "here"
-        }
+        "I hear chanting."
        ],
        "else": [
-        "You don't yet have everything the rite requires here. According to the manuscript you still need:",
         {
-         "if": "!near:boards",
-         "then": "  - boards"
-        },
-        {
-         "if": "!near:nails",
-         "then": "  - nails"
-        },
-        {
-         "if": "!near:hammer",
-         "then": "  - a hammer"
-        },
-        {
-         "if": "!near:saw",
-         "then": "  - a saw"
-        },
-        {
-         "if": "!near:sheet",
-         "then": "  - a white cloth"
-        },
-        {
-         "if": "!near:needles",
-         "then": "  - the living green (pine)"
-        },
-        {
-         "if": "!near:feather",
-         "then": "  - a feather of the raven"
-        },
-        {
-         "if": "!near:hair",
-         "then": "  - a lock of hair"
-        },
-        {
-         "if": "!near:salt",
-         "then": "  - salt from the circle"
-        },
-        {
-         "if": "!near:snow_jug",
-         "then": "  - pure snow in an earthen vessel"
+         "if": "chance:12.4",
+         "then": [
+          {
+           "if": "has:robe",
+           "then": [
+            {
+             "if": "in:r8|r9|r14|r15|r16|r17|r19|r21|r22",
+             "then": [
+              "A figure in a black robe is approaching. He nods and continues on his way."
+             ]
+            }
+           ],
+           "else": [
+            "A figure in a black robe approaches. He spots me, raises his arms and begins to chant. My body feels paralyzed!",
+            {
+             "goto": "r24"
+            }
+           ]
+          }
+         ]
         }
        ]
       }
@@ -4331,133 +5878,49 @@
    ]
   },
   {
-   "verb": "build,make,raise,construct",
-   "noun": [
-    "altar"
-   ],
-   "do": "The manuscript says the altar must be raised in the Sanctum's own crypt."
-  },
-  {
-   "verb": "throw,drop,pour,sprinkle,put",
-   "noun": "ashes",
    "if": [
-    "has:ashes",
-    "in:strange_room"
+    "lit:lantern",
+    "var:fuel>0"
    ],
    "do": [
-    "You step into the circle and scatter the grey ashes across the salt. Where they fall, the salt hisses and smokes, and the cold candle-flames lean toward you as though a great wind were blowing. The raven begins to scream.",
     {
-     "move": "ashes",
-     "to": "strange_room",
-     "set": "ashes_scattered"
-    }
-   ]
-  },
-  {
-   "verb": "say,invocare,invoke,call",
-   "noun": [
-    "invocare",
-    "episcopus",
-    "bishop"
-   ],
-   "if": [
-    "flag:ashes_scattered",
-    "in:strange_room"
-   ],
-   "do": [
-    "\"INVOCARE EPISCOPUS!\"\n\nYour voice booms like the organ. The ashes rise from the circle in a spinning column of light, and within it stands a tall figure in white and gold, a crozier in his hand - the murdered Bishop, his face terrible and kind.\n\nHe strikes the crozier once upon the stone. The salt circle bursts into white fire. Far away you hear a chorus of screams as every hooded statue in the organ hall cracks from crown to foot. The raven bursts into black smoke. The walls of the Sanctum groan and run like wax...\n\n...and you are standing in the cabin bedroom. Dawn light is pouring through the window. On the bed, the young woman opens her eyes, and smiles, and speaks one word: \"Thank you.\"",
-    {
-     "score": 20
+     "var": "fuel",
+     "add": -1
     },
     {
-     "win": "The coven is broken. The Black Sanctum is no more."
-    }
-   ]
-  },
-  {
-   "verb": "say,invocare,invoke,call",
-   "noun": [
-    "invocare",
-    "episcopus",
-    "bishop"
-   ],
-   "if": "in:bedroom",
-   "do": "You speak the words over the sleeping woman. Her lips move, as if repeating them... but she does not wake. The words need the rite behind them."
-  },
-  {
-   "verb": "say,invocare,invoke,call",
-   "noun": [
-    "invocare",
-    "episcopus",
-    "bishop"
-   ],
-   "do": "Your words echo strangely, then fade. Nothing happens - not here, not yet."
-  },
-  {
-   "verb": "listen",
-   "room": "crypt",
-   "if": "open:coffin",
-   "do": "In the silence you hear - or imagine - a dry old voice from the coffin: \"Here. Build it here, my child, beside me. And then call me.\""
-  },
-  {
-   "verb": "listen",
-   "room": "crypt",
-   "do": "Something shifts inside the stone coffin. Just settling, surely."
-  },
-  {
-   "verb": "listen",
-   "room": "corridor_17",
-   "do": "From the loft above, an old man's voice: \"Thirsty... so thirsty...\""
-  },
-  {
-   "verb": "listen",
-   "room": "corridor_21",
-   "do": "You hear a faint creak of hinges somewhere to the south."
-  },
-  {
-   "verb": "listen",
-   "room": "organ_room",
-   "do": "The silence here has a waiting quality. Like an audience before a concert."
-  }
- ],
- "events": [
-  {
-   "if": "dark",
-   "do": [
-    {
-     "var": "darkturns",
-     "add": 1
-    },
-    {
-     "if": "var:darkturns==2",
-     "then": "Something scrapes across the stone close by. You'd better find some light."
-    },
-    {
-     "if": "var:darkturns>=4",
+     "if": "var:fuel<=0",
      "then": [
       {
-       "die": "Something in the dark finds you first. Cold fingers close around your throat..."
+       "prop": "lantern",
+       "key": "lit",
+       "value": false
+      },
+      {
+       "prop": "lantern",
+       "key": "name",
+       "value": "unlit lantern"
+      },
+      {
+       "prop": "lantern",
+       "key": "article",
+       "value": "an"
+      },
+      {
+       "if": "in:r12|r13",
+       "then": [
+        "It's now pitch black. I can't see anything."
+       ]
+      }
+     ],
+     "else": [
+      {
+       "if": "var:fuel<=19",
+       "then": [
+        "Light runs out in {var.fuel} move(s)."
+       ]
       }
      ]
     }
-   ]
-  },
-  {
-   "if": "!dark",
-   "do": [
-    {
-     "var": "darkturns",
-     "value": 0
-    }
-   ]
-  },
-  {
-   "if": [
-    "in:pines_1",
-    "chance:15"
-   ],
-   "do": [
-    "Somewhere in the forest a wolf howls. Another answers it - closer."
    ]
   }
  ]

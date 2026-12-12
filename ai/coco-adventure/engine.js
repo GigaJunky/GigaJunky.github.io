@@ -74,6 +74,7 @@
     notCarrying: 'You aren\'t carrying that.',
     tooMuch: 'Your load is too heavy. You\'ll have to drop something first.',
     emptyHanded: 'You are empty-handed.',
+    carrying: 'You are carrying:',
     died: '*** You have died ***',
     won: '*** You have won ***',
     over: 'The game is over. Type RESTART, RESTORE or UNDO.'
@@ -121,6 +122,16 @@
       for (const [v, syns] of Object.entries(BASE_VERBS)) addVerb(v, syns);
       for (const [v, syns] of Object.entries(adv.verbs || {})) addVerb(v, syns);
       this.phrases.sort((a, b) => b[0].length - a[0].length);
+      // "wordLength": N makes the parser compare only the first N letters of longer words,
+      // like the classic two-word adventures (N=4: EXAM, INVE, LANT...). Adventure verbs win ties.
+      this.wl = adv.wordLength | 0;
+      this.verbPrefix = {}; this.dirPrefix = {};
+      if (this.wl) {
+        const addP = (w, canon) => { if (w.length >= this.wl && !(w.slice(0, this.wl) in this.verbPrefix)) this.verbPrefix[w.slice(0, this.wl)] = canon; };
+        for (const [v, syns] of Object.entries(adv.verbs || {})) { addP(v, this.verbMap[v]); arr(syns).forEach((x) => !x.includes(' ') && addP(x, this.verbMap[x])); }
+        for (const [w, canon] of Object.entries(this.verbMap)) addP(w, canon);
+        for (const [w, d] of Object.entries(this.dirs)) if (w.length >= this.wl && !(w.slice(0, this.wl) in this.dirPrefix)) this.dirPrefix[w.slice(0, this.wl)] = d;
+      }
 
       // items: derive nouns/adjectives
       this.lexicon = new Set();
@@ -158,7 +169,18 @@
       });
       this.actions = actions;
       this.events = adv.events || [];
+      this.lexPrefix = new Set();
+      if (this.wl) for (const w of this.lexicon) if (w.length >= this.wl) this.lexPrefix.add(w.slice(0, this.wl));
     }
+    // word comparison honouring "wordLength" (single words only)
+    wm(a, b) {
+      if (a === b) return true;
+      const n = this.wl;
+      return !!n && a.length >= n && b.length >= n && !a.includes(' ') && !b.includes(' ') && a.slice(0, n) === b.slice(0, n);
+    }
+    verbOf(w) { return this.verbMap[w] || (this.wl && w.length >= this.wl ? this.verbPrefix[w.slice(0, this.wl)] : undefined); }
+    dirOf(w) { return this.dirs[w] || (this.wl && w.length >= this.wl ? this.dirPrefix[w.slice(0, this.wl)] : undefined); }
+    knownWord(w) { return this.lexicon.has(w) || (this.wl && w.length >= this.wl && this.lexPrefix.has(w.slice(0, this.wl))); }
 
     newState() {
       const s = {
@@ -388,7 +410,8 @@
     end(kind) {
       this.state.over = kind;
       this.say(kind === 'won' ? this.m('won') : this.m('died'), kind === 'won' ? 'win' : 'death');
-      this.say(`You scored ${this.state.score} out of ${this.adv.maxScore || 0} points in ${this.state.turns} moves.`);
+      if (this.adv.maxScore) this.say(`You scored ${this.state.score} out of ${this.adv.maxScore} points in ${this.state.turns} moves.`);
+      else this.say(`${this.state.turns} moves were used.`);
       this.say('Type RESTART, RESTORE or UNDO.', 'hint');
     }
 
@@ -431,6 +454,7 @@
         this.say(this.text(this.rprop(room, 'darkDesc') || this.msg.dark));
         return;
       }
+      if (this.adv.roomStyle === 'classic') { this.describeClassic(room); return; }
       this.say(this.text(this.rprop(room, 'name') || room), 'room');
       this.say(this.text(this.rprop(room, 'desc')));
       // items lying here
@@ -454,6 +478,15 @@
         this.say(ex.length ? 'Exits: ' + ex.join(', ') + '.' : 'No obvious exits.', 'exits');
       }
     }
+    // "roomStyle": "classic" - the old two-word adventure layout:
+    // description, "Obvious directions: North, West." and "I see: a lantern, a door."
+    describeClassic(room) {
+      this.say(this.text(this.rprop(room, 'desc')), 'room');
+      const ex = this.exitList();
+      if (ex.length) this.say((this.msg.directions || 'Obvious directions:') + ' ' + ex.map(cap).join(', ') + '.', 'exits');
+      const seen = Object.keys(this.adv.items).filter((id) => !this.prop(id, 'hidden') && !this.prop(id, 'unlisted') && this.inRoom(this.prop(id, 'at'), room));
+      if (seen.length) this.say((this.msg.iSee || 'I see:') + ' ' + seen.map((id) => this.aName(id)).join(', ') + '.', 'item');
+    }
     listContents(id) {
       if (!this.isOpen(id) || !this.prop(id, 'container')) return;
       const c = this.contents(id);
@@ -472,12 +505,12 @@
       const words = s.split(' ').filter((w) => w && !ARTICLES.has(w));
       if (!words.length) return null;
       const first = words.shift();
-      if (this.dirs[first] && !words.length) return { verb: 'go', dir: this.dirs[first], n1: [this.dirs[first]], n2: [] };
-      let verb = this.verbMap[first];
+      if (this.dirOf(first) && !words.length) return { verb: 'go', dir: this.dirOf(first), n1: [this.dirOf(first)], n2: [] };
+      let verb = this.verbOf(first);
       if (!verb) return { unknown: first };
       if (verb === 'look' && words.length) verb = 'examine'; // "look mantle" == "examine mantle"
       if (verb === 'go') {
-        const d = this.dirs[words[0]];
+        const d = words.length ? this.dirOf(words[0]) : undefined;
         return { verb, dir: d, n1: d ? [d] : words, n2: [] };
       }
       const idx = words.findIndex((w, i) => i > 0 && PREPS.has(w));
@@ -496,13 +529,14 @@
       let best = null, bestScore = 0, known = false;
       for (const [id, it] of Object.entries(this.adv.items)) {
         let sc = 0;
+        const has = (list, w) => list.includes(w) || (this.wl > 0 && list.some((x) => this.wm(x, w)));
         if (it._nouns.includes(phrase)) sc = 20;
-        else if (it._nouns.includes(words[words.length - 1])) {
+        else if (has(it._nouns, words[words.length - 1])) {
           sc = 10;
           for (const w of words.slice(0, -1)) {
-            if (it._adjs.includes(w) || it._nouns.includes(w)) sc += 2; else sc -= 3;
+            if (has(it._adjs, w) || has(it._nouns, w)) sc += 2; else sc -= 3;
           }
-        } else if (words.length === 1 && it._adjs.includes(words[0])) sc = 3;
+        } else if (words.length === 1 && has(it._adjs, words[0])) sc = 3;
         if (sc <= 0) continue;
         known = true;
         // in the dark you can still refer to fixed features of the room you're in
@@ -569,8 +603,11 @@
       // an item id matches that item; in global actions it also matches the bare word when
       // nothing visible was found (e.g. "get feather" before the feather exists)
       return arr(spec).some((s) => {
-        if (this.adv.items[s] && (r.id || strict)) return r.id === s;
-        return s === r.phrase || r.words.includes(s);
+        if (this.adv.items[s]) {
+          if (r.id === s) return true;
+          if (strict) return false;
+        }
+        return s === r.phrase || r.words.some((w) => this.wm(s, w));
       });
     }
     findAction(p) {
@@ -608,7 +645,7 @@
       const r = which === 1 ? p.r1 : p.r2;
       if (!words || !words.length) { this.say(`What do you want to ${verb || p.word || p.verb}?`); return null; }
       if (r && r.id) return r.id;
-      const unknown = words.find((w) => !this.lexicon.has(w));
+      const unknown = words.find((w) => !this.knownWord(w));
       if (r && !r.known && unknown) this.say(this.m('dontKnowWord', unknown));
       else if (this.isDark()) this.say('It\'s too dark to see.');
       else this.say(this.m('notHere', words.join(' ')));
@@ -748,7 +785,7 @@
     inventory() {
       const items = Object.keys(this.adv.items).filter((id) => this.prop(id, 'at') === 'player');
       if (!items.length) { this.say(this.m('emptyHanded')); return true; }
-      this.say('You are carrying:');
+      this.say(this.m('carrying'));
       const walk = (id, depth) => {
         let extra = '';
         if (this.prop(id, 'lit')) extra = ' (providing light)';
@@ -876,6 +913,7 @@
     meta(v) {
       switch (v) {
         case 'score': {
+          if (!this.adv.maxScore) { this.say(`${this.state.turns} moves used.`); break; }
           this.say(`Your score is ${this.state.score} out of ${this.adv.maxScore || 0}, in ${this.state.turns} moves.`);
           const ranks = this.adv.ranks || [];
           let rank = null;
@@ -935,9 +973,11 @@
       }
       const image = this.rprop(room, 'image');
       const art = this.rprop(room, 'art');
+      const artFile = this.text(this.rprop(room, 'artFile')) || '';
       const flags = Object.keys(this.state.flags).sort().join(',');
-      const key = [room, dark, image, items.map((i) => i.id).join('|'), flags, JSON.stringify(this.state.rooms[room] || {}), JSON.stringify(this.state.items)].join('#');
-      return { room, dark, image, art, items, key, overlay: r.overlayItems !== undefined ? r.overlayItems : this.adv.overlayItems };
+      const key = [room, dark, image, artFile, JSON.stringify(this.state.vars), items.map((i) => i.id).join('|'), flags, JSON.stringify(this.state.rooms[room] || {}), JSON.stringify(this.state.items)].join('#');
+      const animate = this.rprop(room, 'animate');
+      return { room, dark, image, art, artFile, animate, items, key, overlay: r.overlayItems !== undefined ? r.overlayItems : this.adv.overlayItems };
     }
     status() {
       return {
@@ -948,5 +988,7 @@
     }
   }
 
-  global.GTA = { Game, DIRS, BASE_VERBS };
+  // engine version: bump it with every change and note the change in CHANGELOG.md
+  const VERSION = '1.3.2';
+  global.GTA = { Game, DIRS, BASE_VERBS, VERSION };
 })(typeof window !== 'undefined' ? window : globalThis);

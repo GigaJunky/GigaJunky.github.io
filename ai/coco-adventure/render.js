@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const W = 256, H = 192;
+  let W = 256, H = 192; // picture size; an adventure may change it with "screen": [w, h]
   // CoCo VDG-ish colours plus a few extras for nicer scenes
   const PALETTE = {
     black: '#000000', green: '#1ed31e', yellow: '#f8f870', blue: '#2a2aff', red: '#d81c1c',
@@ -40,6 +40,12 @@
     return [wallPt(side, u1, v1), wallPt(side, u2, v1), wallPt(side, u2, v2), wallPt(side, u1, v2)];
   }
 
+  function rgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+    const n = m ? parseInt(m[1], 16) : 0;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
   class Renderer {
     constructor(canvas, opts = {}) {
       this.canvas = canvas;
@@ -51,6 +57,10 @@
       this.check = () => true;
       this.speed = opts.speed ?? 40; // commands per second when animating (0 = instant)
       this._job = 0;
+      this.style = 'original'; // picture style: original | enhanced | modern
+      this.k = 1;              // canvas pixels per picture pixel
+      this.animate = true;     // run room animations
+      this.artSets = {};       // folder -> { url, files: { name: file } } (see app.js discoverArt)
       this.onImageLoad = null;
     }
     setAdventure(adv, baseUrl) {
@@ -58,6 +68,218 @@
       this.lib = adv.artLib || {};
       this.baseUrl = adv.imageBase || baseUrl || '';
       this.defaults = { darkArt: adv.darkArt };
+      const size = Array.isArray(adv.screen) ? adv.screen : [256, 192];
+      W = size[0] | 0 || 256; H = size[1] | 0 || 192;
+      // CoCo-style 2-bit bitmaps (see "bitmaps" in FORMAT.md)
+      this.bitmaps = adv.bitmaps || {};
+      this.bitmapPalette = (adv.bitmapPalette || ['#000000', '#2f6bff', '#ff7a1a', '#ffffff']).map((x) => this.c(x));
+      this.vram = new Uint8Array(6144).fill(0xff);
+      this._bmCache = {};
+      this.animHz = adv.animationHz || 20;
+      this.applySize();
+    }
+    get size() { return [W, H]; }
+    // "enhanced" and "modern" draw the bitmap art at 4x with Scale2x smoothing; vector-only
+    // adventures keep their normal canvas size.
+    // style: 'original', 'enhanced' or 'set:<folder>' (an artist's folder of room pictures)
+    setStyle(style) { this.style = style || 'original'; this.applySize(); }
+    applySize() {
+      const k = this.style !== 'original' && this.bitmaps && Object.keys(this.bitmaps).length ? 8 : 1;
+      this.k = k;
+      this.setCanvas(W * k, H * k);
+    }
+    // resize the canvas (clears it); tells the page the new shape through onAspect
+    setCanvas(w, h) {
+      if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
+      if (this.onAspect && this._aspect !== w / h) { this._aspect = w / h; this.onAspect(w, h); }
+    }
+
+    // "Enhanced": dithered areas (checkerboards, alternating rows, dot patterns) become the solid
+    // colour they imitate, then the picture is drawn at 4x with Scale2x smoothing.
+    // rows: optional [first, last] picture rows that changed (animations); a margin is recomputed
+    // around them so the dither test and smoothing see the same neighbours as a full redraw
+    blitSmooth(rows) {
+      const cw = 128, full = Math.min(H, 192), pal = this.bitmapPalette.map(rgb);
+      const top = rows ? Math.max(0, rows[0] - 6) : 0, h0 = rows ? Math.min(full, rows[1] + 7) - top : full;
+      const C = new Uint8Array(cw * h0);
+      for (let y = 0; y < h0; y++) for (let x = 0; x < cw; x++) {
+        const v = this.vram[(y + top) * 32 + (x >> 2)];
+        C[y * cw + x] = (v >> (6 - 2 * (x & 3))) & 3;
+      }
+      const col = new Int32Array(cw * h0);
+      for (let i = 0; i < C.length; i++) { const c = pal[C[i]]; col[i] = (c[0] << 16) | (c[1] << 8) | c[2]; }
+      // a 4-row x 6-column patch that repeats one 2x2 tile of two or more colours is dither;
+      // pure vertical stripes are left alone (on a real CoCo they show as stripes, e.g. organ pipes)
+      const WH = 4, WW = 6, at = (y, x) => C[y * cw + x];
+      for (let y = 0; y + WH <= h0; y++) {
+        for (let x = 0; x + WW <= cw; x++) {
+          const t0 = at(y, x), t1 = at(y, x + 1), t2 = at(y + 1, x), t3 = at(y + 1, x + 1);
+          if (t0 === t1 && t0 === t2 && t0 === t3) continue;
+          if (t0 === t2 && t1 === t3) continue;
+          let ok = true;
+          for (let j = 0; j < WH && ok; j++) for (let i = 0; i < WW; i++) {
+            if (at(y + j, x + i) !== at(y + (j & 1), x + (i & 1))) { ok = false; break; }
+          }
+          if (!ok) continue;
+          const avg = (k) => Math.round((pal[t0][k] + pal[t1][k] + pal[t2][k] + pal[t3][k]) / 4);
+          const v = (avg(0) << 16) | (avg(1) << 8) | avg(2);
+          for (let j = 0; j < WH; j++) for (let i = 0; i < WW; i++) col[(y + j) * cw + x + i] = v;
+        }
+      }
+      // widen to square pixels, then Scale2x until the canvas is filled (256 -> 2048 wide)
+      let w = cw * 2, h = h0;
+      let P = new Int32Array(w * h);
+      for (let i = 0; i < col.length; i++) { P[i * 2] = col[i]; P[i * 2 + 1] = col[i]; }
+      for (let pass = 0; (2 << pass) <= this.k; pass++) {
+        const O = new Int32Array(w * h * 4), W2 = w * 2;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const E = P[y * w + x];
+          const A = P[Math.max(0, y - 1) * w + x], D = P[Math.min(h - 1, y + 1) * w + x];
+          const L = P[y * w + Math.max(0, x - 1)], R = P[y * w + Math.min(w - 1, x + 1)];
+          const o = (y * 2) * W2 + x * 2;
+          O[o] = L === A && L !== D && A !== R ? A : E;
+          O[o + 1] = A === R && A !== L && R !== D ? R : E;
+          O[o + W2] = D === L && D !== R && L !== A ? L : E;
+          O[o + W2 + 1] = R === D && R !== A && D !== L ? D : E;
+        }
+        P = O; w *= 2; h *= 2;
+      }
+      const k = this.k, y0 = rows ? rows[0] - top : 0, y1 = rows ? rows[1] - top + 1 : h0;
+      const img = this.ctx.createImageData(w, (y1 - y0) * k);
+      for (let i = y0 * k * w, o = 0; i < y1 * k * w; i++, o += 4) {
+        const v = P[i];
+        img.data[o] = (v >> 16) & 255; img.data[o + 1] = (v >> 8) & 255; img.data[o + 2] = v & 255; img.data[o + 3] = 255;
+      }
+      this.ctx.putImageData(img, 0, (top + y0) * k);
+    }
+
+    // ---------- bitmap animations (room "animate") ----------
+    // Each entry runs every `every` ticks (adventure "animationHz", default 20 a second):
+    //   {"every": 10, "scroll": [byte, row, bytes, lines]}   rotate a block right one pixel, wrapping
+    //   {"every": 8, "cycle": [["OVFIR3"], ["OVFIR4"]]}       draw the next set of overlays
+    //   {"every": 11, "xor": [byte, row, mask], "if": cond}   flip pixels (blinking eyes)
+    startAnim(spec) {
+      this.stopAnim();
+      const list = spec && !spec.dark && spec.animate;
+      if (!list || !list.length || !this.animate || this._usedImage) return;
+      const job = this._job, st = list.map(() => ({ n: 0, i: 0 }));
+      this._anim = setInterval(() => {
+        if (job !== this._job || document.hidden) return;
+        let y0 = 999, y1 = -1;
+        list.forEach((a, idx) => {
+          if (a.if && this.check && !this.check(a.if)) return;
+          const s = st[idx];
+          if (++s.n < (a.every || 1)) return;
+          s.n = 0;
+          let r = null;
+          if (a.scroll) r = this.scrollRight(...a.scroll);
+          else if (a.xor) { const [bx, row, m] = a.xor; this.vram[row * 32 + bx] ^= m; r = [row, row]; }
+          else if (a.cycle) {
+            const set = a.cycle[s.i++ % a.cycle.length];
+            for (const name of set) {
+              const q = this.applyBitmap(name);
+              if (q) { const rr = [q[1], q[1] + q[3] - 1]; r = r ? [Math.min(r[0], rr[0]), Math.max(r[1], rr[1])] : rr; }
+            }
+          }
+          if (r) { y0 = Math.min(y0, r[0]); y1 = Math.max(y1, r[1]); }
+        });
+        if (y1 < 0) return;
+        y1 = Math.min(y1, H - 1);
+        if (y0 > y1) return;
+        if (this.k > 1) this.blitSmooth([y0, y1]); else this.blitVram(0, y0, 32, y1 - y0 + 1);
+      }, 1000 / (this.animHz || 20));
+    }
+    stopAnim() { if (this._anim) { clearInterval(this._anim); this._anim = null; } }
+    scrollRight(bx, row, bytes, lines) {
+      const v = this.vram;
+      for (let y = row; y < row + lines; y++) {
+        const a = y * 32 + bx, last = v[a + bytes - 1];
+        for (let x = bytes - 1; x > 0; x--) v[a + x] = ((v[a + x] >> 2) | (v[a + x - 1] << 6)) & 255;
+        v[a] = ((v[a] >> 2) | (last << 6)) & 255;
+      }
+      return [row, row + lines - 1];
+    }
+
+    // ---------- CoCo PMODE 4 bitmaps ----------
+    // Data is the Mark Data Products run-length format: n (1-254) = n literal bytes;
+    // 0,n,b = byte b repeated n times; 0,0,len,lines,b1,b2 = alternating-line fill; $FF = end.
+    // A screen fills 32-byte rows from the top. An overlay starts with row, column (1-based
+    // pixel column) and line length in bytes, then the same stream.
+    bitmapBytes(name) {
+      if (this._bmCache[name]) return this._bmCache[name];
+      const e = this.bitmaps[name];
+      if (!e) { console.warn('Unknown bitmap', name); return null; }
+      const hex = typeof e === 'string' ? e : e.data;
+      const bytes = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+      return (this._bmCache[name] = { screen: !!(e && e.screen), bytes });
+    }
+    drawBitmap(name) {
+      const r = this.applyBitmap(name);
+      if (!r) return;
+      if (this.k > 1) this._dirty = true; // smoothed pictures are drawn once the bitmaps are done
+      else this.blitVram(...r);
+    }
+    applyBitmap(name) {
+      const bm = this.bitmapBytes(name);
+      if (!bm) return null;
+      const d = bm.bytes, vram = this.vram;
+      let p = 0, mode = 0, count = 0, byte = 0, b1 = 0, b2 = 0, len = 0, lines = 0;
+      const next = () => {
+        if (mode === 0) {
+          if (p >= d.length) return -1;
+          const a = d[p++];
+          if (a === 0xff) return -1;
+          if (a !== 0) { mode = 2; count = a; }
+          else {
+            const n = d[p++];
+            if (n === 0) { len = d[p++]; lines = d[p++]; b1 = d[p++]; b2 = d[p++]; count = len; mode = 3; }
+            else { mode = 1; count = n; byte = d[p++]; }
+          }
+        }
+        if (mode === 2) { const v = d[p++]; if (--count === 0) mode = 0; return v; }
+        if (mode === 1) { if (--count === 0) mode = 0; return byte; }
+        const v = b1; // mode 3
+        if (--count === 0) { const t = b1; b1 = b2; b2 = t; count = len; if (--lines === 0) mode = 0; }
+        return v;
+      };
+      let x0 = 0, y0 = 0, w = 32, h = 0;
+      if (bm.screen) {
+        vram.fill(0xff);
+        let a = 0, v;
+        while ((v = next()) >= 0) { if (a < 6144) vram[a] = v; a++; }
+        h = 192;
+      } else {
+        const row = d[0], col = d[1], ll = d[2];
+        p = 3; x0 = (col - 1) >> 2; y0 = row - 1; w = ll;
+        let i = 0, line = 0, v;
+        while ((v = next()) >= 0) {
+          const a = (y0 + line) * 32 + x0 + i;
+          if (a >= 0 && a < 6144) vram[a] = v;
+          if (++i === ll) { i = 0; line++; }
+        }
+        h = line + (i ? 1 : 0);
+      }
+      return [x0, y0, w, h];
+    }
+    blitVram(bx, y0, bw, h) {
+      if (this.k > 1) { this.blitSmooth(); return; }
+      // each byte = four 2-bit pixels, each drawn two canvas pixels wide
+      const y1 = Math.min(H, y0 + h); if (y1 <= y0 || bw <= 0) return;
+      const ctx = this.ctx, img = ctx.createImageData(bw * 8, y1 - y0), pal = this.bitmapPalette.map(rgb);
+      for (let y = y0; y < y1; y++) {
+        for (let xb = 0; xb < bw; xb++) {
+          const v = this.vram[y * 32 + bx + xb];
+          for (let k = 0; k < 4; k++) {
+            const c = pal[(v >> (6 - 2 * k)) & 3];
+            for (let dx = 0; dx < 2; dx++) {
+              const o = (((y - y0) * bw * 8) + xb * 8 + k * 2 + dx) * 4;
+              img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+            }
+          }
+        }
+      }
+      ctx.putImageData(img, bx * 8, y0);
     }
     c(name) { if (name === undefined || name === null) return null; return this.colors[name] || name; }
 
@@ -84,13 +306,34 @@
       const ctx = this.ctx;
       const push = (fn) => steps.push(fn);
       const self = this;
+      this.stopAnim();
+      this._usedImage = false;
+      this.setCanvas(W * this.k, H * this.k); // back to the adventure's own shape (an art set may have changed it)
+      ctx.setTransform(this.k, 0, 0, this.k, 0, 0);
 
       if (spec.dark) {
         push(() => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); });
         if (this.defaults.darkArt) this.expand(this.defaults.darkArt, push);
       } else {
         let usedImage = false;
-        if (spec.image) {
+        // an art set: the room's picture from that folder replaces the original; rooms it has no
+        // picture for fall back to the enhanced original
+        const set = this.style.startsWith('set:') && this.artSets[this.style.slice(4)];
+        // artFile may list fallbacks: "r03|r02" uses r03 if the set has it, else r02
+        const file = set && spec.artFile && spec.artFile.toLowerCase().split('|').map((n) => set.files[n.trim()]).find(Boolean);
+        if (file) {
+          const rec = this.loadImage(set.url + file);
+          if (rec.ok) {
+            usedImage = true; this._usedImage = true;
+            // show the whole picture in its own shape, unless the set asks to be cropped to the strip
+            if (set.fit !== 'crop') {
+              const iw = rec.img.naturalWidth, ih = rec.img.naturalHeight, cw = Math.max(W * this.k, Math.min(iw, 2048));
+              this.setCanvas(cw, Math.round(cw * ih / iw));
+              push(() => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rec.img, 0, 0, self.canvas.width, self.canvas.height); ctx.restore(); });
+            } else push(() => self.drawImageCover(rec.img));
+          }
+        }
+        if (!usedImage && spec.image) {
           const rec = this.loadImage(spec.image);
           if (rec.ok) {
             usedImage = true;
@@ -118,7 +361,8 @@
         }
       }
 
-      if (!animate || !this.speed) { ctx.save(); steps.forEach((s) => s()); ctx.restore(); return; }
+      push(() => self.flushBitmap());
+      if (!animate || !this.speed) { ctx.save(); steps.forEach((s) => s()); ctx.restore(); this.startAnim(spec); return; }
       let i = 0;
       const perFrame = Math.max(1, Math.round(this.speed / 60 * 1.0));
       const delay = 1000 / this.speed;
@@ -129,8 +373,9 @@
         if (t - last >= delay * 0.9) {
           last = t;
           for (let k = 0; k < perFrame && i < steps.length; k++) steps[i++]();
+          this.flushBitmap();
         }
-        if (i < steps.length) requestAnimationFrame(tick); else ctx.restore();
+        if (i < steps.length) requestAnimationFrame(tick); else { ctx.restore(); this.startAnim(spec); }
       };
       requestAnimationFrame(tick);
     }
@@ -205,9 +450,12 @@
       return this.ctx.createPattern(p, 'repeat');
     }
 
+    flushBitmap() { if (this._dirty) { this._dirty = false; this.blitSmooth(); } }
     op(op, a) {
+      if (op !== 'bitmap') this.flushBitmap();
       const ctx = this.ctx, c = (x) => this.c(x);
       switch (op) {
+        case 'bitmap': a.forEach((n) => this.drawBitmap(n)); break; // ["bitmap", name, ...]
         case 'bg': case 'clear': case 'sky': ctx.fillStyle = c(a[0] || 'black'); ctx.fillRect(0, 0, W, H); break;
         case 'gradient': { // ["gradient", y0, y1, c0, c1]
           const g = ctx.createLinearGradient(0, a[0], 0, a[1]); g.addColorStop(0, c(a[2])); g.addColorStop(1, c(a[3]));
@@ -329,5 +577,5 @@
     }
   }
 
-  global.GTARenderer = { Renderer, PALETTE, W, H };
+  global.GTARenderer = { Renderer, PALETTE, get W() { return W; }, get H() { return H; } };
 })(typeof window !== 'undefined' ? window : globalThis);

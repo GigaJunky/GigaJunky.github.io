@@ -14,6 +14,9 @@ An adventure is one JSON file. The engine knows nothing about any particular gam
   "maxScore": 50,
   "maxCarry": 8,                   // optional inventory limit
   "theme": "coco",                 // phosphor | coco | amber | infocom | paper
+  "roomStyle": "classic",          // optional: "Obvious directions: ..." and "I see: ..." lines, no room name
+  "wordLength": 4,                 // optional: only the first 4 letters of longer words count (EXAM, LANT...)
+  "screen": [256, 90],             // optional picture size (default 256x192); pixels stay square
   "showExits": true,               // print "Exits: ..." after room descriptions (default true)
   "ranks": [[0, "Novice"], [50, "Master"]],
   "messages": { "dark": "...", "noExit": "...", "won": "...", "died": "..." },
@@ -155,6 +158,11 @@ Run after every move:
 
 ## Conditional text
 
+Item `"unlisted": true` keeps an item out of the classic "I see:" list. The built-in replies can
+be reworded in `"messages"`: `dark noExit dontKnowVerb dontKnowWord notHere cantDo nothingHappens
+taken dropped fixed alreadyHave notCarrying tooMuch emptyHanded carrying died won over`, plus
+`directions` and `iSee` for the classic room style. Without a `maxScore`, the game reports moves only.
+
 Anywhere text is allowed (`desc`, `here`, `text`, `say`), you can use a list:
 
 ```json
@@ -201,6 +209,58 @@ Each command is an array `[op, ...args]`:
 | `if` | condition, [commands], [else commands]: pictures can follow game state |
 
 Item `art` is drawn around (0,0) = the point where the item rests, and placed in a free floor slot unless `artAt` is given.
+
+## CoCo bitmaps
+
+Adventures converted from Color Computer games can use the original picture data. `"bitmaps"`
+holds the data as hex strings in the Mark Data Products run-length format: `n` (1-254) = the next
+`n` bytes as they are; `0, n, b` = byte `b` repeated `n` times; `0, 0, len, lines, b1, b2` = lines of
+`len` bytes alternating `b1`/`b2`; `FF` = end. Each byte is four 2-bit pixels (black, blue, orange,
+white by default; set `"bitmapPalette"` to change them), and each pixel is drawn two pixels wide.
+
+```json
+"bitmaps": {
+  "SCRWDS": { "screen": true, "data": "0155..." },   // a whole screen, filled from the top
+  "OVCBN1": "1d5508000555..."                        // an overlay: row, column, bytes per line, then data
+},
+"rooms": { "woods": { "art": [ ["bitmap", "SCRWDS", "OVCBN1"], ["if", "here:shovel", [["bitmap", "OVSVL2"]]] ] } }
+```
+
+`["bitmap", name, ...]` draws one or more of them in order; overlays overwrite whole bytes, as on
+the CoCo. **Art → Enhanced** turns dither patterns (checkerboards, alternating rows, dots) into
+the solid colours they imitate and draws the bitmaps at 8x with Scale2x smoothing.
+
+### Art sets (new artwork from other artists)
+
+```json
+"artSets": "art/my-game/",                 // folder, relative to the adventure file
+"rooms": { "hall": { "artFile": "hall" } }  // each room's picture name (text, or conditional text)
+```
+
+Every subfolder of `artSets` that holds pictures is one art set and appears as its own choice in
+**Menu → Art** (and in the F2 / ART button cycle). `artFile` may list fallbacks, `"r03|r02"`: the first name the set has a picture for is used.
+Pictures are named after the rooms' `artFile`
+with any image extension (`hall.jpg`, `hall.png`, `hall.webp`). An optional `info.json` gives the
+set a name and credit: `{ "name": "Painted by Sam", "artist": "Sam" }`; otherwise the folder name
+is used. Pictures are shown whole, and the picture area takes their shape; add `"fit": "crop"` to
+info.json to crop them to the adventure's own picture shape instead. Rooms a set has no picture for show the enhanced original. Empty folders are not shown.
+
+The page finds the folders itself on GitHub Pages (GitHub's contents API) and on local web servers
+that list folders. For other servers and for opening index.html from disk, run
+`node tools/bundle.js` after adding art: it writes `sets.json` in the art folder and the bundle.
+
+### Animations
+
+A room can animate its bitmap picture with `"animate"`, a list of effects that each run every
+`every` ticks (`"animationHz"` ticks a second, default 20). The player can turn them off in the menu.
+
+```json
+"animate": [
+  { "every": 10, "scroll": [27, 28, 4, 5] },               // rotate a block right one pixel: byte column, row, bytes, lines
+  { "every": 4,  "cycle": [["OVFIR3"], ["OVFIR4"]] },      // draw the next set of overlays in turn
+  { "every": 4,  "xor": [11, 27, 68], "if": "here:figures" } // flip pixels: byte column, row, bit mask
+]
+```
 
 ## Loading
 

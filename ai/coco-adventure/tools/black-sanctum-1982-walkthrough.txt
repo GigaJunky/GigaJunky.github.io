@@ -1,0 +1,173 @@
+# Black Sanctum (Mark Data Products) - full solution for the faithful conversion.
+# You can carry 5 things and the lantern has 100 moves of oil, so items are staged.
+# -- the cabin
+get needles
+go cabin
+open door
+go door
+look mantle
+get matches
+get jug
+get net
+go stairs
+look woman
+get note
+read note
+drop note
+go closet
+get robe
+# -- into the monastery; the caretaker in the loft wants the wine
+go mirror
+s
+drop needles
+drop net
+e
+s
+s
+go stairs
+give wine
+get keys
+get shears
+get saw
+go stairs
+n
+n
+n
+look bookcases
+look bookcases
+drop saw
+get parchment
+s
+w
+unlock door
+go door
+play organ
+play fugue
+drop keys
+drop parchment
+go door
+drop shears
+get net
+go door
+go passage
+get raven
+get feather
+drop raven
+drop net
+get salt
+go passage
+go door
+get needles
+w
+s
+s
+e
+drop feather
+drop salt
+drop needles
+get lantern
+# -- fetch the hammer from the crypt (through the lectern vent)
+w
+n
+n
+e
+go door
+go passage
+light lantern
+go vent
+n
+get hammer
+open coffin
+s
+go vent
+extinguish lantern
+go passage
+go door
+w
+s
+s
+e
+pull nails
+# -- carry the altar makings into the crypt through the opened doorway
+get boards
+light lantern
+go door
+n
+drop boards
+drop hammer
+s
+go door
+get nails
+get feather
+go door
+n
+drop nails
+drop feather
+s
+go door
+get salt
+get needles
+go door
+n
+drop salt
+drop needles
+s
+go door
+w
+n
+w
+get saw
+e
+s
+e
+go door
+n
+build altar
+drop saw
+s
+go door
+drop lantern
+drop matches
+# -- the maiden's hair, the white sheet and pure water (lantern left burning)
+w
+n
+w
+s
+s
+e
+get jug
+w
+n
+w
+get shears
+n
+go mirror
+go door
+cut hair
+drop shears
+get hair
+get sheet
+go stairs
+go door
+get snow
+go door
+go stairs
+go closet
+go mirror
+s
+w
+s
+s
+e
+get lantern
+go door
+n
+drop jug
+drop hair
+drop sheet
+listen
+get ashes
+s
+go vent
+throw ashes
+invoke episcopus
