@@ -1,0 +1,175 @@
+# Sea Search (Mark Data Products) - full solution worked out from the original program logic.
+# You can carry 5 things. Treasures go in the little cave behind the boulder (room east of the start).
+# Close the boulder again when you leave, or the pirate comes and takes your loot!
+go falls
+get silver
+s
+get shovel
+s
+go hole
+break window
+go window
+look table
+get card
+go window
+go hole
+n
+n
+go falls
+e
+e
+move boulder
+go cave
+drop silver
+dig
+get keg
+n
+move boulder
+e
+e
+e
+go stairs
+s
+s
+w
+get tanks
+fill tanks
+look gauge
+drop card
+e
+n
+e
+e
+get detector
+w
+w
+press button
+dig
+get ring
+n
+n
+e
+press button
+drop detector
+dig
+get mirror
+w
+w
+w
+w
+move boulder
+go cave
+drop ring
+n
+move boulder
+e
+go dock
+go boat
+n
+n
+go water
+d
+d
+give mirror
+u
+u
+go boat
+s
+e
+n
+go water
+d
+d
+open clam
+shovel
+get pearl
+u
+u
+go boat
+n
+go island
+give keg
+s
+dig
+drop shovel
+get ruby
+get balloon
+n
+go boat
+s
+s
+w
+s
+go dock
+s
+w
+move boulder
+go cave
+drop pearl
+drop ruby
+n
+move boulder
+w
+w
+go falls
+s
+s
+go hole
+go window
+climb ladder
+unlock door
+open door
+go door
+get bottle
+go door
+climb ladder
+go window
+go hole
+n
+n
+go falls
+e
+e
+e
+e
+e
+go stairs
+s
+s
+w
+get card
+fill tanks
+drop card
+e
+n
+n
+n
+w
+w
+go dock
+go boat
+n
+w
+go water
+d
+d
+open bottle
+d
+d
+tie balloon
+anchor
+pull cord
+u
+u
+u
+u
+go boat
+get anchor
+e
+s
+go dock
+s
+w
+move boulder
+go cave
+drop anchor

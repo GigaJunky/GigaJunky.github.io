@@ -1,0 +1,152 @@
+# Calixto Island (Mark Data Products) - full solution, worked out from the original program logic.
+# You can carry only 4 things. Things dropped inside the teleporter or the boat travel with them.
+# -- the Professor's house
+get rug
+go stairs
+get flashlight
+get jewelry
+d
+open door
+light flashlight
+go ladder
+get pump
+look cabinet
+look cabinet
+press switch
+go passage
+s
+go device
+drop jewelry
+drop pump
+go lab
+go passage
+n
+get trap
+get bucket
+go passage
+s
+go device
+drop bucket
+go lab
+get boots
+go device
+unlight flashlight
+drop flashlight
+activate energizer
+press button
+go field
+# -- the hill, the shed and Trader Jack
+go hill
+u
+go shed
+get mice
+w
+go path
+go shack
+trade rug
+get machete
+e
+u
+n
+d
+w
+cut path
+e
+go device
+drop machete
+drop trap
+get flashlight
+go field
+# -- the pyramid: feed the mice to the snake for the paddles
+w
+go path
+light flashlight
+go crevice
+s
+e
+s
+drop mice
+get paddles
+n
+w
+n
+go crevice
+unlight flashlight
+n
+e
+# -- carry the boat gear to the beach
+go device
+drop flashlight
+get pump
+get bucket
+go field
+go hill
+u
+go path
+drop pump
+drop bucket
+drop paddles
+u
+go shed
+get boat
+get shovel
+w
+go path
+drop boat
+get pump
+inflate boat
+u
+n
+d
+go device
+get jewelry
+go field
+go hill
+u
+go path
+drop boots
+get paddles
+go boat
+drop pump
+go beach
+get bucket
+go boat
+# -- across to Calixto (bail the leaking boat at once)
+row
+bail
+row
+drop bucket
+get pump
+go shore
+give jewelry
+go clearing
+dig
+dig
+get crown
+e
+drop shovel
+inflate boat
+get bucket
+go boat
+row
+bail
+row
+go beach
+# -- home with the crown
+drop paddles
+drop bucket
+drop pump
+get boots
+u
+n
+d
+go device
+get flashlight
+activate energizer
+press button
+go lab
+go passage
+light flashlight
+n
+u
+drop crown

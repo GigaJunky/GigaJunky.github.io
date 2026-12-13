@@ -3,6 +3,11 @@
 The engine version is `VERSION` in `engine.js`; it is shown under the command buttons and in the menu.
 Bump it with every change and add a line here.
 
+## 1.4.0 - 2026-12-12
+- Calixto Island, Sea Search, Shenanigans, Trekboer and The Vortex Factor, converted from Mark Data Products' PC source code.
+- New `mdp-1` format and `markdata.js`: runs each game's original program (translated 8086 code), so the parser, puzzles, text and pictures are the original ones.
+- `tools/markdata/` rebuilds the games from the sources; `tools/mdplay.js` plays them from the command line; a full walkthrough for each is in `tools/`.
+
 ## 1.3.2 - 2026-12-12
 - `artFile` can list fallbacks (`"r03|r02"`): a room uses its own picture if the set has one, else the shared one. Black Sanctum rooms are r01-r24, with shared fallbacks for the look-alike rooms.
 

@@ -39,11 +39,12 @@ on the StarCraft CDs (no code was taken from it), and to the OpenBW project, whi
 only as a reference (no code was taken from it).
 -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StarCraft JS data tool 1.7.9</title>
+<title>StarCraft JS data tool 2.9.0</title>
 <style>
 body{background:#0b0d12;color:#cfd6e0;font:14px system-ui,sans-serif;margin:0;padding:20px;max-width:760px}
 h1{font-size:20px;color:#8fd0ff;margin:0 0 4px}p{color:#9aa4b2;margin:6px 0 14px}
 .box{background:#141822;border:1px solid #263042;border-radius:8px;padding:14px;margin-bottom:12px}
+body{cursor:default}a,a *{cursor:pointer}input[type=text],textarea{cursor:text}
 label.btn,button{display:inline-block;background:#1f3b5c;color:#e6f1ff;border:1px solid #3a6a9a;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit;margin:4px 6px 4px 0}
 button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
 #summary div{margin:3px 0}.opts label{display:block;margin:4px 0}
@@ -51,19 +52,25 @@ button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
 #log{height:220px;overflow:auto;font:12px ui-monospace,monospace;background:#090b10;border-radius:6px;padding:8px}
 .err{color:#ff8a80}.ok{color:#9be59b}a{color:#8fd0ff}
 </style></head><body>
-<h1>StarCraft JS data tool <small style="color:#6b7686">1.7.9</small></h1>
+<h1>StarCraft JS data tool <small style="color:#6b7686">2.9.0</small></h1>
 <p style="color:#9aa4b2">By GigaJunky with Claude (Anthropic) · <a href="https://gigajunky.github.io/ai/StarCraft-Tool.html" target="_blank">latest version</a></p>
 <p>Makes one data file, <b>starcraft-data.zip</b>, with everything the game needs: the game archives, maps, campaign missions with their voices, music, and cutscenes (converted to WebM so any modern browser can play them). Nothing leaves your computer.</p>
 <div class="box"><b>1. Your StarCraft folder</b> (with StarDat.mpq, BrooDat.mpq, Patch_rt.mpq and the maps folder)<br>
 <label class="btn">Choose folder<input type="file" id="folder" webkitdirectory multiple></label></div>
 <div class="box"><b>2. The CDs</b> (StarCraft and Brood War: the .iso images, or INSTALL.EXE from each CD) for campaigns, music and cutscenes<br>
 <label class="btn">Add CDs<input type="file" id="cdfiles" accept=".iso,.exe" multiple></label></div>
+<div class="box"><b>Optional: the free StarCraft</b> (the Remastered download from Blizzard, e.g. <code>C:\Program Files (x86)\StarCraft</code>) for better music, sounds, speech, portraits and cutscenes<br>
+<label class="btn">Choose the StarCraft folder<input type="file" id="install" webkitdirectory multiple></label></div>
 <div class="box"><div id="summary"></div>
 <div class="opts" style="margin-top:10px">
 <label><input type="checkbox" id="o-camp" checked> Campaign missions</label>
 <label><input type="checkbox" id="o-voices" checked> Mission voices</label>
 <label><input type="checkbox" id="o-music" checked> Music</label>
 <label><input type="checkbox" id="o-video" checked> Cutscenes (slowest part)</label>
+<label title="The remastered audio, HD portraits and HD cutscenes in the free install are part of the paid StarCraft: Remastered. Without it the classic versions are used."><input type="checkbox" id="o-owned"> I own StarCraft: Remastered (remastered audio, HD portraits and cutscenes)</label>
+<label><input type="checkbox" id="o-hdsnd" checked> HD sounds (Remastered)</label>
+<label>Portraits (Remastered) <select id="o-hdport"><option value="">Original</option><option value="hd2" selected>Half HD</option><option value="hd">Full HD (large)</option></select></label>
+<label>Cutscenes (Remastered) <select id="o-vidsize"><option value="sd\">Original size (small)</option><option value="hd2\" selected>Half HD</option><option value="">Full HD (large)</option></select></label>
 <label>Cutscene quality <select id="o-quality"><option value="0.6">Smaller</option><option value="1" selected>Normal</option><option value="1.8">Best</option></select></label>
 </div>
 <button id="sample" style="display:none" title="Saves one original cutscene file, to help check the converter">Save a sample cutscene (.smk)</button><br><button id="build" disabled>3. Make starcraft-data.zip</button> <a id="download" style="display:none">Download again</a>
@@ -199,12 +206,12 @@ MPQ.Archive = class {
     this.blockN = Math.min(blockN, fit); this.blockT = table(blockPos, this.blockN, '(block table)');
   }
   find(name) {
-    const n = name.replace(/\//g, '\\'), h0 = MPQ.hash(n, 0) % this.hashN, ha = MPQ.hash(n, 1), hb = MPQ.hash(n, 2), T = this.hashT;
-    for (let i = h0, c = 0; c < this.hashN; i = (i + 1) % this.hashN, c++) {
-      const bi = T[i * 4 + 3]; if (bi === 0xFFFFFFFF) return -1;
-      if (T[i * 4] === ha && T[i * 4 + 1] === hb && bi !== 0xFFFFFFFE && bi < this.blockN) return bi;
-    }
-    return -1;
+    const n = name.replace(/\//g, '\\'), h = MPQ.hash(n, 0), ha = MPQ.hash(n, 1), hb = MPQ.hash(n, 2), T = this.hashT, N = this.hashN;
+    // the game finds the slot with a bit mask (size - 1); for the usual power-of-two sizes that is the same as the remainder, but
+    // some protected maps give a size like 1000, where only the mask finds the file (the remainder is tried too, just in case)
+    const look = (start, step) => { for (let i = start, c = 0; c < N; i = step(i), c++) { const bi = T[i * 4 + 3]; if (bi === 0xFFFFFFFF) return -1;
+      if (T[i * 4] === ha && T[i * 4 + 1] === hb && bi !== 0xFFFFFFFE && bi < this.blockN) return bi; } return -1; };
+    const m = N - 1, a = look(h & m, i => (i + 1) & m); return a >= 0 ? a : look(h % N, i => (i + 1) % N);
   }
   has(name) { const bi = this.find(name); return bi >= 0 && (this.blockT[bi * 4 + 3] & MPQ.FLAG.EXISTS) !== 0; }
   read(name) {
@@ -1012,6 +1019,187 @@ const SCPatch = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = SCPatch;
 
+// Reading a Blizzard CASC install (the free StarCraft / StarCraft: Remastered, 1.18 and later) in the browser.
+// The folder the user picks has .build.info, Data/config/xx/yy/<key> (text), Data/data/*.idx (where each file is)
+// and Data/data/data.NNN (the files themselves, each wrapped in BLTE: chunks stored plain or zlib-compressed).
+// A name is looked up in the root file (name -> content key), the content key in the encoding file
+// (-> encoded key), and the encoded key in the .idx files (-> data.NNN, offset, size).
+// Written from the publicly documented CASC format, for StarCraft JS.
+'use strict';
+const CASC = (() => {
+  const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  const unhex = s => { const b = new Uint8Array(s.length >> 1); for (let i = 0; i < b.length; i++) b[i] = parseInt(s.substr(i * 2, 2), 16); return b; };
+  const be32 = (b, o) => (b[o] << 24 | b[o + 1] << 16 | b[o + 2] << 8 | b[o + 3]) >>> 0;
+  const le32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+  const bytes = async (blob, s, n) => new Uint8Array(await blob.slice(s, s + n).arrayBuffer());
+  async function inflate(b) {   // zlib (with header) via the browser, or Node's zlib when testing
+    if (typeof DecompressionStream !== 'undefined') return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    return new Uint8Array(require('zlib').inflateSync(b));
+  }
+  async function blte(b) {
+    if (b[0] !== 0x42 || b[1] !== 0x4c || b[2] !== 0x54 || b[3] !== 0x45) throw new Error('not BLTE');
+    const hs = be32(b, 4), chunks = []; let p;
+    if (!hs) { chunks.push(b.length - 8); p = 8; }
+    else { const n = b[9] << 16 | b[10] << 8 | b[11]; for (let i = 0, q = 12; i < n; i++, q += 24) chunks.push(be32(b, q)); p = hs; }
+    const parts = []; let total = 0;
+    for (const cs of chunks) {
+      const c = b.subarray(p, p + cs); p += cs; let d;
+      if (c[0] === 0x4e) d = c.subarray(1);              // N: stored
+      else if (c[0] === 0x5a) d = await inflate(c.subarray(1));   // Z: zlib
+      else if (c[0] === 0x46) d = await blte(c.subarray(1));      // F: BLTE inside
+      else throw new Error('BLTE chunk kind ' + String.fromCharCode(c[0]));   // E (encrypted), 4 (LZ4): not used here
+      parts.push(d); total += d.length;
+    }
+    if (parts.length === 1) return parts[0];
+    const out = new Uint8Array(total); let o = 0; for (const d of parts) { out.set(d, o); o += d.length; } return out;
+  }
+  // files: the picked folder's File objects (webkitRelativePath tells where each is)
+  async function open(files) {
+    const rel = f => (f.webkitRelativePath || f.name).replace(/\\/g, '/'), find = re => files.find(f => re.test(rel(f)));
+    const info = find(/(^|\/)\.build\.info$/i); if (!info) throw new Error('no .build.info here: pick the StarCraft folder itself');
+    const lines = (await info.text()).split(/\r?\n/).filter(Boolean), head = lines[0].split('|').map(h => h.split('!')[0]);
+    const rows = lines.slice(1).map(l => Object.fromEntries(l.split('|').map((v, i) => [head[i], v])));
+    const row = rows.find(r => r.Active === '1') || rows[0], buildKey = row['Build Key'], version = row.Version;
+    const cfgFile = find(new RegExp(`config/${buildKey.slice(0, 2)}/${buildKey.slice(2, 4)}/${buildKey}$`, 'i')); if (!cfgFile) throw new Error('the build configuration is missing');
+    const cfg = {}; for (const l of (await cfgFile.text()).split(/\r?\n/)) { const m = l.match(/^\s*([\w-]+)\s*=\s*(.*)$/); if (m) cfg[m[1]] = m[2].trim().split(/\s+/); }
+    // where each file is: the newest .idx of each of the 16 buckets
+    const idxs = {}; for (const f of files) { const m = rel(f).match(/data\/([0-9a-f]{2})([0-9a-f]{8})\.idx$/i); if (m) { const b = m[1].toLowerCase(), v = parseInt(m[2], 16); if (!idxs[b] || idxs[b].v < v) idxs[b] = { v, f }; } }
+    const loc = new Map();
+    for (const { f } of Object.values(idxs)) {
+      const b = new Uint8Array(await f.arrayBuffer()), hsz = le32(b, 0); let p = (8 + hsz + 15) & ~15; const esz = le32(b, p); p += 8;
+      for (let e = p; e + 18 <= p + esz; e += 18) { const k = hex(b.subarray(e, e + 9)), hi = b[e + 9], lo = be32(b, e + 10); loc.set(k, { arc: hi << 2 | lo >>> 30, off: lo & 0x3fffffff, size: le32(b, e + 14) }); }
+    }
+    const datas = {}; for (const f of files) { const m = rel(f).match(/data\/data\.(\d{3})$/i); if (m) datas[+m[1]] = f; }
+    async function readE(ekey) {
+      const l = loc.get(ekey.slice(0, 18)); if (!l) return null; const f = datas[l.arc]; if (!f) throw new Error('data.' + String(l.arc).padStart(3, '0') + ' is missing');
+      return blte(await bytes(f, l.off + 30, l.size - 30));   // a 30-byte header comes before each file
+    }
+    // the encoding file: content key -> encoded key
+    const enc = await readE(cfg.encoding[1]); if (!enc || enc[0] !== 0x45 || enc[1] !== 0x4e) throw new Error('could not read the encoding table');
+    const ck = enc[3], ek = enc[4], cPage = (enc[5] << 8 | enc[6]) * 1024, cCount = be32(enc, 9), especSize = be32(enc, 18);
+    let p = 22 + especSize + cCount * (ck + 16); const c2e = new Map();
+    for (let pg = 0; pg < cCount; pg++, p += cPage) {
+      for (let q = p; q + 6 + ck <= p + cPage;) { const n = enc[q]; if (!n) break; const key = hex(enc.subarray(q + 6, q + 6 + ck)); c2e.set(key, hex(enc.subarray(q + 6 + ck, q + 6 + ck + ek))); q += 6 + ck + ek * n; }
+    }
+    // the root file: StarCraft's is text, one 'name|content key' per line
+    const rootE = c2e.get(cfg.root[0]); if (!rootE) throw new Error('the root file is not in the encoding table');
+    const root = await readE(rootE), names = new Map();
+    const text = new TextDecoder('latin1').decode(root);
+    for (const l of text.split(/\r?\n/)) { const i = l.lastIndexOf('|'); if (i > 0) { const k = l.slice(i + 1).trim().toLowerCase(); if (/^[0-9a-f]{32}$/.test(k)) names.set(l.slice(0, i).replace(/\//g, '\\').toLowerCase(), k); } }
+    const ekeyOf = n => { const c = names.get(String(n).replace(/\//g, '\\').toLowerCase()); return c ? c2e.get(c) : null; };
+    return {
+      version, build: (cfg['build-name'] || [''])[0], names, rootHead: text.slice(0, 400), count: names.size,
+      has: n => { const e = ekeyOf(n); return !!(e && loc.has(e.slice(0, 18))); },
+      read: async n => { const e = ekeyOf(n); return e ? readE(e) : null; },
+      list: re => [...names.keys()].filter(n => !re || re.test(n)),
+    };
+  }
+  return { open, blte, hex, unhex };
+})();
+if (typeof module !== 'undefined') module.exports = CASC;
+// The free StarCraft (Remastered) as the game's only source: its original-size ("SD") pictures come as DDS textures
+// and DDS frame sets, its terrain index as .vx4ex, its menu layouts as .ui.json; this turns them back into the formats
+// the game reads (PCX, raw GRP, .vx4, dialog layouts), so the data file needs no CD.
+// Written for StarCraft JS from the files themselves.
+'use strict';
+const SCFree = (() => {
+  const u16 = (b, o) => b[o] | b[o + 1] << 8, u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+  // ---------- DDS: 32-bit RGBA, or DXT1 / DXT5 blocks ----------
+  function c565(v) { return [((v >> 11) & 31) * 255 / 31 | 0, ((v >> 5) & 63) * 255 / 63 | 0, (v & 31) * 255 / 31 | 0]; }
+  function dds(b) {
+    if (u32(b, 0) !== 0x20534444) throw new Error('not DDS');
+    const h = u32(b, 12), w = u32(b, 16), pf = u32(b, 80), four = String.fromCharCode(b[84], b[85], b[86], b[87]), out = new Uint8Array(w * h * 4), d = b.subarray(128);
+    if (!(pf & 4)) {   // uncompressed: 32 bits, channel masks say where each colour is
+      const bits = u32(b, 88), m = [u32(b, 92), u32(b, 96), u32(b, 100), u32(b, 104)], sh = m.map(x => x ? Math.log2(x & -x) : 0), bpp = bits >> 3;
+      for (let i = 0; i < w * h; i++) { const v = bpp === 4 ? u32(d, i * 4) : bpp === 3 ? (d[i * 3] | d[i * 3 + 1] << 8 | d[i * 3 + 2] << 16) : u16(d, i * 2);
+        for (let c = 0; c < 4; c++) out[i * 4 + c] = m[c] ? ((v & m[c]) >>> sh[c]) * 255 / ((m[c] >>> sh[c]) || 1) | 0 : 255; }
+      return { w, h, rgba: out };
+    }
+    const dxt5 = four === 'DXT5' || four === 'DXT4', dxt3 = four === 'DXT3' || four === 'DXT2', bs = dxt5 || dxt3 ? 16 : 8; let o = 0;
+    for (let by = 0; by < h; by += 4) for (let bx = 0; bx < w; bx += 4, o += bs) {
+      const a = new Uint8Array(16).fill(255), cb = o + (bs - 8);
+      if (dxt5) { const a0 = d[o], a1 = d[o + 1], t = [a0, a1]; for (let k = 2; k < 8; k++) t.push(a0 > a1 ? ((8 - k) * a0 + (k - 1) * a1) / 7 | 0 : k < 6 ? ((6 - k) * a0 + (k - 1) * a1) / 5 | 0 : k === 6 ? 0 : 255);
+        let bits = 0; for (let k = 0; k < 6; k++) bits += d[o + 2 + k] * 2 ** (8 * k); for (let k = 0; k < 16; k++) { a[k] = t[bits % 8]; bits = Math.floor(bits / 8); } }
+      else if (dxt3) for (let k = 0; k < 16; k++) a[k] = ((d[o + (k >> 1)] >> ((k & 1) * 4)) & 15) * 17;
+      const v0 = u16(d, cb), v1 = u16(d, cb + 2), c0 = c565(v0), c1 = c565(v1), cs = [c0, c1], idx = u32(d, cb + 4), three = !dxt5 && !dxt3 && v0 <= v1;
+      cs.push(three ? c0.map((x, i) => (x + c1[i]) >> 1) : c0.map((x, i) => (2 * x + c1[i]) / 3 | 0)); cs.push(three ? [0, 0, 0] : c0.map((x, i) => (x + 2 * c1[i]) / 3 | 0));
+      for (let k = 0; k < 16; k++) { const x = bx + (k & 3), y = by + (k >> 2); if (x >= w || y >= h) continue; const s = (idx >>> (k * 2)) & 3, p = (y * w + x) * 4, c = cs[s];
+        out[p] = c[0]; out[p + 1] = c[1]; out[p + 2] = c[2]; out[p + 3] = three && s === 3 ? 0 : a[k]; }
+    }
+    return { w, h, rgba: out };
+  }
+  // a .dds.grp: a frame count, then each frame as a small header and a DDS
+  function ddsGrp(b) {
+    const n = u16(b, 4), fr = []; let o = 8;
+    for (let i = 0; i < n; i++) { const len = u32(b, o + 8); fr.push(dds(b.subarray(o + 12, o + 12 + len))); o += 12 + len; }
+    return fr;
+  }
+  // ---------- PCX: 256 colours of the picture's own (the SD pictures use few), colour 0 for see-through ----------
+  function pcx(img) {
+    const { w, h, rgba } = img, map = new Map(), pal = new Uint8Array(768), px = new Uint8Array(w * h); let n = 1;
+    for (let i = 0; i < w * h; i++) {
+      if (rgba[i * 4 + 3] < 128) { px[i] = 0; continue; }
+      let k = rgba[i * 4] << 16 | rgba[i * 4 + 1] << 8 | rgba[i * 4 + 2], v = map.get(k);
+      if (v === undefined) { if (n < 256) { v = n++; map.set(k, v); pal.set([rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]], v * 3); }
+        else { let best = 1, bd = 1e9; for (let j = 1; j < 256; j++) { const dr = pal[j * 3] - rgba[i * 4], dg = pal[j * 3 + 1] - rgba[i * 4 + 1], db = pal[j * 3 + 2] - rgba[i * 4 + 2], dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = j; } } v = best; } }
+      px[i] = v;
+    }
+    const rows = []; let size = 128;
+    for (let y = 0; y < h; y++) { const r = []; let x = 0; const bpl = w + (w & 1);
+      while (x < bpl) { const v = x < w ? px[y * w + x] : 0; let run = 1; while (run < 63 && x + run < bpl && (x + run < w ? px[y * w + x + run] : 0) === v) run++;
+        if (run > 1 || (v & 0xc0) === 0xc0) r.push(0xc0 | run, v); else r.push(v); x += run; }
+      rows.push(r); size += r.length; }
+    const out = new Uint8Array(size + 769), dv = new DataView(out.buffer);
+    out[0] = 10; out[1] = 5; out[2] = 1; out[3] = 8; dv.setUint16(8, w - 1, true); dv.setUint16(10, h - 1, true); dv.setUint16(12, 72, true); dv.setUint16(14, 72, true); out[65] = 1; dv.setUint16(66, w + (w & 1), true); dv.setUint16(68, 1, true);
+    let o = 128; for (const r of rows) { out.set(r, o); o += r.length; } out[o] = 12; out.set(pal, o + 1);
+    return out;
+  }
+  // ---------- a raw (uncompressed) GRP in the game's palette: the dialog borders ----------
+  // Remastered pads its original-size pieces with empty rows and columns at the right and bottom (to a multiple of 4):
+  // cut them off, or tiled pieces leave see-through lines
+  function trim(f) {
+    const op = (x, y) => f.rgba[(y * f.w + x) * 4 + 3] >= 128; let w = f.w, h = f.h;
+    while (h > 1 && ![...Array(w).keys()].some(x => op(x, h - 1))) h--;
+    while (w > 1 && ![...Array(h).keys()].some(y => op(w - 1, y))) w--;
+    if (w === f.w && h === f.h) return f;
+    const r = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) r.set(f.rgba.subarray(y * f.w * 4, (y * f.w + w) * 4), y * w * 4); return { w, h, rgba: r };
+  }
+  function rawGrp(frames, pal) {
+    frames = frames.map(trim);
+    const near = new Map(), idx = (r, g, b) => { const k = r << 16 | g << 8 | b; let v = near.get(k); if (v !== undefined) return v; let bd = 1e9; v = 1;
+      for (let j = 1; j < 256; j++) { const dr = pal[j * 3] - r, dg = pal[j * 3 + 1] - g, db = pal[j * 3 + 2] - b, d = dr * dr + dg * dg + db * db; if (d < bd) { bd = d; v = j; } } near.set(k, v); return v; };
+    const n = frames.length, head = 6 + n * 8; let size = head; for (const f of frames) size += f.w * f.h;
+    const out = new Uint8Array(size), dv = new DataView(out.buffer); dv.setUint16(0, n, true); dv.setUint16(2, Math.max(...frames.map(f => f.w)), true); dv.setUint16(4, Math.max(...frames.map(f => f.h)), true);
+    let o = head;
+    frames.forEach((f, i) => { const e = 6 + i * 8; out[e] = 0; out[e + 1] = 0; out[e + 2] = Math.min(255, f.w); out[e + 3] = Math.min(255, f.h); dv.setUint32(e + 4, o, true);
+      for (let k = 0; k < f.w * f.h; k++) out[o + k] = f.rgba[k * 4 + 3] < 128 ? 0 : idx(f.rgba[k * 4], f.rgba[k * 4 + 1], f.rgba[k * 4 + 2]); o += f.w * f.h; });
+    return out;
+  }
+  // ---------- terrain: .vx4ex (32-bit entries) back to .vx4 (16-bit) ----------
+  function vx4(ex) { const n = ex.length >> 2, out = new Uint8Array(n * 2); for (let i = 0; i < n; i++) { const v = u32(ex, i * 4); out[i * 2] = v & 255; out[i * 2 + 1] = (v >> 8) & 255; } return out; }
+  // ---------- a .ui.json layout as the game's dialog layout: the dialog and its controls, with the text looked up ----------
+  const TYPES = { DIALOG: 0, DEFPUSHBUTTON: 1, PUSHBUTTON: 2, RADIOBUTTON: 3, CHECKBOX: 4, RECT: 5, SCROLLBAR: 6, EDITTEXT: 8, LTEXT: 9, CTEXT: 10, RTEXT: 11, LISTBOX: 12, COMBOBOX: 13, FLCBTN: 14, TEXTBOX: 8 };
+  const unesc = s => String(s || '').replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\n/g, '\n');
+  // where Remastered's layouts differ from the original ones the game knows: renumbered controls, added ones (left out), a few put back
+  const FIX = {
+    abrtmenu: { drop: [-14] }, glucmpgn: { drop: [12, 13] }, options: { drop: [5, 6] }, objctdlg: { type: { 2: 9 } },
+    gamemenu: { ids: { 5: 4, 6: 5, 7: 6, 8: 7, 9: 8 } },
+    glumain: { drop: [9, 10, 11, 12, 13, 15, 21, 22, 23, 24, 25, 26, 27, 28], ids: { 16: 9 },
+      add: [{ id: 5, type: 14, x: 375, y: 104, w: 225, h: 148, raw: 'cCampaign Editor', flags: 8 }, { id: 10, type: 11, x: 4, y: 466, w: 632, h: 14, raw: '', flags: 8 }] },
+  };
+  function layout(j, rc, name) {
+    const one = c => { const [x, y, w, h] = c.rect || [0, 0, 0, 0], fl = c.flags || c.style || [], raw = c.content == null ? '' : rc[c.content] != null ? unesc(rc[c.content]) : String(c.content).replace(/\.dds$/i, '.pcx');
+      return { x, y, w, h, raw, flags: (fl.includes('WS_VISIBLE') || c.type === 'DIALOG' ? 8 : 0), id: c.id || 0, type: TYPES[c.type] ?? 15, kind: c.type }; };
+    const d = one(j), fx = FIX[name] || {};
+    d.items = (j.children || []).filter(c => c.type !== 'WEBBROWSER').map(one).filter(it => !(fx.drop || []).includes(it.id));
+    for (const it of d.items) { if (fx.ids && fx.ids[it.id] !== undefined) it.id2 = fx.ids[it.id]; if (fx.type && fx.type[it.id] !== undefined) it.type = fx.type[it.id]; }
+    for (const it of d.items) if (it.id2 !== undefined) { it.id = it.id2; delete it.id2; }
+    for (const a of fx.add || []) if (!d.items.some(it => it.id === a.id && it.type === a.type)) d.items.push(Object.assign({}, a));
+    return d;
+  }
+  return { dds, ddsGrp, pcx, rawGrp, vx4, layout };
+})();
+if (typeof module !== 'undefined') module.exports = SCFree;
 // StarCraft data tool: reads your StarCraft folder and CD images, and writes one data file (starcraft-data.zip) for the game:
 // the game archives and maps as they are, the campaign missions with their voices, the music, and the cutscenes as WebM.
 'use strict';
@@ -1057,7 +1245,7 @@ async function cdMaps(a, onProgress) {
 
 
 const Tool = {
-  mpqs: {}, maps: [], cds: [],
+  mpqs: {}, maps: [], cds: [], casc: null,
   log(t, cls = '') { const d = document.createElement('div'); if (this.tm && !/^Times:/.test(t)) { const now = performance.now(); t = `[${fmtTime(now - this.tm.t0)}] ${t}  (${fmtTime(now - this.tm.last)})`; this.tm.last = now; } d.textContent = t; if (cls) d.className = cls; $('log').appendChild(d); $('log').scrollTop = 1e9; },
   // the build's clock: total time, and time per kind of work
   phase(name) { const tm = this.tm; if (!tm) return; const now = performance.now(); if (tm.cur) tm.cat[tm.cur] = (tm.cat[tm.cur] || 0) + now - tm.since; tm.cur = name; tm.since = now; },
@@ -1067,15 +1255,61 @@ const Tool = {
     const m = Object.keys(this.mpqs), parts = [];
     // the base game files come from StarDat.mpq or the StarCraft CD; Brood War's (BrooDat.mpq or its CD) only add the expansion on top
     const has = k => m.includes(k + '.mpq') || this.cds.some(c => c.kind === (k === 'stardat' ? 'starcraft' : 'broodwar'));
-    const ok = this.gameOK = has('stardat'), patch = m.includes('patch_rt.mpq') ? ' + Patch_rt.mpq' : this.patch ? ` + the patch from ${this.patch.name}` : ' (no patch: the game runs as the CD version)';
-    parts.push(ok ? `✔ game files: StarCraft${has('broodat') ? ' + Brood War' : ' (no Brood War)'}${patch}`
+    const classic = has('stardat'), ok = this.gameOK = classic || !!this.casc, patch = m.includes('patch_rt.mpq') ? ' + Patch_rt.mpq' : this.patch ? ` + the patch from ${this.patch.name}` : ' (no patch: the game runs as the CD version)';
+    if (this.casc) parts.push($('o-owned') && $('o-owned').checked ? `✔ free StarCraft ${this.casc.version}, with StarCraft: Remastered: remastered music, sounds, speech, HD portraits and cutscenes` : `✔ free StarCraft ${this.casc.version}: the classic music, sounds, speech, portraits and cutscenes (tick "I own StarCraft: Remastered" for the remastered ones)`);
+    parts.push(!classic && this.casc ? `✔ game files: from the free StarCraft (StarCraft + Brood War ${this.casc.version}): no CD needed` : ok ? `✔ game files: StarCraft${has('broodat') ? ' + Brood War' : ' (no Brood War)'}${patch}`
       : `✘ game files: need StarDat.mpq or the StarCraft CD${has('broodat') ? ' (the Brood War CD and BrooDat.mpq only hold the expansion\'s files, not the whole game)' : ''}`);
     parts.push(`${this.maps.length ? '✔' : '–'} maps: ${this.maps.length}`);
     parts.push(this.cds.length ? '✔ CDs: ' + this.cds.map(c => c.kind).join(', ') : '– no CDs (no campaigns, music or cutscenes)');
     $('summary').innerHTML = parts.map(p => `<div>${p}</div>`).join('');
     $('build').disabled = !ok; $('sample').style.display = this.cds.length ? '' : 'none';
   },
+  // the free StarCraft (Remastered) install: better music, sounds, speech, portraits and cutscenes
+  async addInstall(files) {
+    try { this.log('Reading the free StarCraft install...'); const c = await CASC.open(files); this.casc = c;
+      for (const f of files) { const rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/'), low = rel.toLowerCase(), i = low.indexOf('/maps/'); if (i >= 0 && /\.(scm|scx)$/.test(low) && !this.maps.some(m => m.path === rel.slice(i + 1))) this.maps.push({ path: 'maps/' + rel.slice(i + 6), file: f }); }
+      this.log(`Free StarCraft ${c.version}: ${c.count} files.`, 'ok'); }
+    catch (e) { this.log('Free StarCraft install: ' + e.message, 'err'); }
+    this.summary();
+  },
+  // the game files from the free StarCraft: what is still in the old formats as it is, the rest converted (see scfree.js)
+  async freePak(C) {
+    const out = new Map(), add = (n, b) => { if (b && !out.has(n)) out.set(n.toLowerCase(), b); }; let converted = 0, layouts = 0, anims = 0;
+    const all = C.list(), SKIP = /\.(dds|webm|json|anim|tmsk|fol|spk|ogg|png|vx4ex|xml|srt|txt\.json|dds\.grp|dds\.vr4|lo[a-z]x)$/i, TOP = /^(arr|scripts|unit|tileset|game|cursor|rez|dlgs|glue|font|sound|music)\\/;
+    const wanted = all.filter(n => (TOP.test(n) && !SKIP.test(n)) || /^sd\\rez\\.*\.(txt|tbl|bin)$/.test(n));
+    for (let i = 0; i < wanted.length; i++) { const n = wanted[i]; if (!(i % 50)) this.progress(i / wanted.length * 0.6, `Free StarCraft: game files ${i + 1}/${wanted.length}`);
+      if (n.startsWith('sound\\') || n.startsWith('music\\')) continue;   // 44 kHz: the original-size ones below (the HD sounds have their own file)
+      add(n.replace(/^sd\\/, ''), await C.read(n)); }
+    for (const n of all.filter(n => /^sd\\sound\\.*\.wav$/.test(n))) add(n.slice(3), await C.read(n));
+    // moved
+    add('unit\\cmdbtns\\cmdicons.grp', await C.read('unit\\cmdicons\\cmdicons.grp')); add('unit\\cmdbtns\\ticon.pcx', await C.read('game\\ticon.pcx'));
+    // terrain
+    for (const n of all.filter(n => /^tileset\\[a-z]+\.vx4ex$/.test(n))) add(n.replace(/ex$/, ''), SCFree.vx4(await C.read(n)));
+    // pictures: the original-size DDS textures back to PCX
+    const pics = all.filter(n => /^sd\\(glue|game)\\.*\.dds$/.test(n) && !/\\consoles\\/.test(n));
+    for (let i = 0; i < pics.length; i++) { if (!(i % 10)) this.progress(0.6 + i / pics.length * 0.3, `Free StarCraft: pictures ${i + 1}/${pics.length}`);
+      try { let im = SCFree.dds(await C.read(pics[i]));
+        if (/\\game\\[tpz]console\.dds$/.test(pics[i]) && im.h < 480) { const r = new Uint8Array(640 * 480 * 4); r.set(im.rgba, (480 - im.h) * 640 * 4); im = { w: 640, h: 480, rgba: r }; }   // the panel alone: placed at the bottom of a whole screen, as the original's
+        add(pics[i].slice(3).replace(/\.dds$/, '.pcx'), SCFree.pcx(im)); converted++; } catch (e) {} }
+    // the dialog borders, in the game's palette
+    const wpe = await C.read('tileset\\jungle.wpe'), pal = new Uint8Array(768); if (wpe) for (let i = 0; i < 256; i++) pal.set(wpe.subarray(i * 4, i * 4 + 3), i * 3);
+    for (const r of ['zerg', 'terran', 'protoss']) { try { const b = await C.read(`sd\\game\\consoles\\${r}\\dlg.dds.grp`); if (b) { add(`dlgs\\${r}.grp`, SCFree.rawGrp(SCFree.ddsGrp(b), pal)); converted++; } } catch (e) {} }
+    // menu animations (WebM with see-through, played as they are)
+    for (const n of all.filter(n => /^sd\\glue\\.*\.webm$/.test(n))) { add(n.slice(3), await C.read(n)); anims++; }
+    // menu and dialog layouts (.ui.json) with their English text, in the shape the game's own layouts have
+    const rc = {}; try { for (const e of JSON.parse(new TextDecoder().decode(await C.read('locales\\enus\\assets\\rez\\rc3.json')).replace(/^\ufeff/, ''))) rc[e.Key] = e.Value; } catch (e) {}
+    for (const n of all.filter(n => /^sd\\rez\\.*\.ui\.json$/.test(n))) {
+      const name = n.slice(7, -8); let b = await C.read('locales\\enus\\assets\\rez\\' + name + '.ui.json') || await C.read(n);
+      try { add(`rez\\${name}.ui`, new TextEncoder().encode(JSON.stringify(SCFree.layout(JSON.parse(new TextDecoder().decode(b).replace(/^\ufeff/, '')), rc, name)))); layouts++; } catch (e) {} }
+    // the tips and the key list (Help in the game): the free StarCraft keeps them as text lists
+    for (const name of ['tips_txt', 'help_txt']) add(`rez\\${name}.json`, await C.read(`locales\\enus\\assets\\rez\\${name}.json`) || await C.read(`sd\\rez\\${name}.json`));
+    // one pack
+    const parts = [], ix = []; let off = 0; for (const [n, b] of out) { ix.push([n, off, b.length]); parts.push(b); off += b.length; }
+    const js = new TextEncoder().encode(JSON.stringify(ix)), head = new Uint8Array(12); head.set([83, 67, 80, 75]); new DataView(head.buffer).setUint32(4, 1, true); new DataView(head.buffer).setUint32(8, js.length, true);
+    return { bytes: new Uint8Array(await new Blob([head, js, ...parts]).arrayBuffer()), files: out.size, converted, layouts, anims };
+  },
   pickFolder(files) {
+    if (files.some(f => /(^|\/)\.build\.info$/i.test(f.webkitRelativePath || f.name))) return this.addInstall(files);
     for (const f of files) {
       const rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/'), low = rel.toLowerCase(), base = low.split('/').pop();
       if (GAME_MPQS.includes(base)) this.mpqs[base] = f;
@@ -1107,7 +1341,8 @@ const Tool = {
   },
 
   async build() {
-    const opt = { campaigns: $('o-camp').checked, voices: $('o-voices').checked, music: $('o-music').checked, videos: $('o-video').checked, quality: +$('o-quality').value };
+    const owned = !!($('o-owned') && $('o-owned').checked);
+    const opt = { owned, hdsound: $('o-hdsnd') && $('o-hdsnd').checked, hdport: $('o-hdport') && $('o-hdport').value, vidsize: $('o-vidsize') ? $('o-vidsize').value : 'hd2\\', campaigns: $('o-camp').checked, voices: $('o-voices').checked, music: $('o-music').checked, videos: $('o-video').checked, quality: +$('o-quality').value };
     if ((opt.music || opt.videos || opt.voices) && (typeof AudioEncoder === 'undefined' || typeof VideoEncoder === 'undefined')) { this.log('This browser cannot convert audio and video (it needs WebCodecs: use Chrome or Edge on a computer).', 'err'); return; }
     // where to write: straight to a file if the browser allows it, otherwise build it up and download
     let sink, done, parts = null;
@@ -1150,11 +1385,41 @@ const Tool = {
       this.log(`${this.maps.length} maps`);
       // 2. each CD: missions (and their voices), music, cutscenes
       const haveMusic = new Set(), haveVideo = new Set();
-      for (const cd of this.cds) {
+      // the free StarCraft: music as it comes (OGG), unit sounds, portraits and cutscenes, all ready for the browser
+      const C = this.casc;
+      // Remastered's audio, HD portraits and HD cutscenes are part of the paid StarCraft: Remastered; the free download gives
+      // everyone the classic versions, which are in the same install: those are what is used unless Remastered is owned
+      if (C && !opt.owned) { opt.hdsound = false; opt.hdport = (!this.cds.length && !this.mpqs['stardat.mpq']) ? 'sd' : ''; opt.vidsize = 'sd\\'; }
+      if (C) { this.phase('Free StarCraft');
+        if (opt.music && opt.owned) { let n = 0; for (const name of MUSIC) { const b = await C.read(`music\\${name}.ogg`); if (!b) continue; await zip.add(`music/${name}.ogg`, b); haveMusic.add(name); index.music.push(name); n++; } this.log(`Free StarCraft: ${n} music tracks (44 kHz)`); }
+        if (opt.hdsound) {
+          const list = C.list(/^sound\\.*\.wav$/), parts = [], ix = []; let off = 0, n = 0;
+          for (let i = 0; i < list.length; i++) { if (!(i % 25)) this.progress(i / list.length, `Free StarCraft: sounds ${i + 1}/${list.length}`);
+            let b = null; try { const w = await C.read(list[i]), pcm = w && WEBM.readWav(w); if (pcm) b = await WEBM.audioWebM(pcm.samples, pcm.rate, pcm.channels, pcm.channels > 1 ? 96000 : 64000); } catch (e) {}
+            if (!b) continue; ix.push([list[i], off, b.length]); parts.push(b); off += b.length; n++; }
+          const js = new TextEncoder().encode(JSON.stringify(ix)), head = new Uint8Array(12); head.set([83, 67, 80, 75]); new DataView(head.buffer).setUint32(4, 1, true); new DataView(head.buffer).setUint32(8, js.length, true);
+          await zip.add('game/sound_hd.pak', new Uint8Array(await new Blob([head, js, ...parts]).arrayBuffer()), true); this.log(`Free StarCraft: ${n} sounds (44 kHz), ${(off / 1e6).toFixed(0)} MB`);
+        }
+        if (!opt.hdport && !this.cds.length && !this.mpqs['stardat.mpq']) opt.hdport = 'sd';
+        if (opt.hdport) { const pre = opt.hdport === 'hd' ? '' : opt.hdport + '\\', list = C.list(new RegExp('^' + pre.replace(/\\/g, '\\\\') + 'portrait\\\\.*\\.webm$')); let n = 0, sz = 0;
+          for (let i = 0; i < list.length; i++) { if (!(i % 20)) this.progress(i / list.length, `Free StarCraft: portraits ${i + 1}/${list.length}`); const b = await C.read(list[i]); if (!b) continue; await zip.add('portraits/' + list[i].slice(pre.length + 9).replace(/\\/g, '/'), b); n++; sz += b.length; }
+          index.portraits = opt.hdport; this.log(`Free StarCraft: ${n} portraits (${opt.hdport === 'hd' ? 'full HD' : opt.hdport === 'sd' ? 'original size' : 'half HD'}), ${(sz / 1e6).toFixed(0)} MB`); }
+        if (opt.videos) { let n = 0, sz = 0; for (const name of VIDEOS) { const pre = opt.vidsize ?? 'hd2\\', b = await C.read(`${pre}smk\\${name}.webm`) || await C.read(`hd2\\smk\\${name}.webm`); if (!b) continue; await zip.add(`video/${name}.webm`, b); haveVideo.add(name); index.videos.push(name); n++; sz += b.length; } this.log(`Free StarCraft: ${n} cutscenes, ${(sz / 1e6).toFixed(0)} MB`); }
+      }
+      // no CD and no folder: the game files themselves from the free StarCraft, turned back into the formats the game reads
+      let cds = this.cds;
+      if (C && !this.mpqs['stardat.mpq'] && !this.cds.some(c => c.kind === 'starcraft')) {
+        this.phase('Game files'); const fp = await this.freePak(C); await zip.add('game/free.pak', fp.bytes, true); index.free = C.version;
+        this.log(`Free StarCraft: ${fp.files} game files (${(fp.bytes.length / 1e6).toFixed(0)} MB): ${fp.converted} pictures, ${fp.layouts} layouts and ${fp.anims} animations converted`, 'ok');
+        // its campaigns: the missions are kept as loose files (SD\campaign\...), as on the CDs inside INSTALL.EXE
+        const A = { has: n => C.has('sd\\' + n), find: () => 0, read: n => C.read('sd\\' + n), readBlock: (bi, n) => C.read('sd\\' + n), blockN: 0 };
+        cds = [{ a: A, kind: 'starcraft', only: n => !/\\exp/i.test(n) }, { a: A, kind: 'broodwar', only: n => /\\exp/i.test(n) }];
+      }
+      for (const cd of cds) {
         const a = cd.a, kind = cd.kind;
         if (opt.campaigns) { this.phase(opt.voices ? 'Missions & voices' : 'Missions');
           this.progress(0, `${kind}: finding the missions...`);
-          const list = await SCCamp.find(a, s => this.progress(0, s));
+          const list = (await SCCamp.find(a, s => this.progress(0, s))).filter(m => !cd.only || cd.only(m.name || ''));
           let voices = 0;
           for (let i = 0; i < list.length; i++) {
             const m = list[i], file = `campaign/${kind}/${String(i).padStart(2, '0')}.chk`; this.progress(i / list.length, `${kind}: mission ${i + 1}/${list.length} ${m.title}`);
@@ -1164,7 +1429,9 @@ const Tool = {
             if (opt.voices && dir) {
               const map = SCData.chk(chk);
               for (const wav of SCCamp.wavNames(map)) {
-                const full = dir + '\\' + wav, b = await a.read(full); if (!b) continue;
+                const full = dir + '\\' + wav;
+                if (C && opt.owned) { const o = await C.read('locales\\enus\\assets\\' + full.replace(/\.wav$/i, '.ogg')); if (o) { await zip.add(`voices/${full.toLowerCase().replace(/\\/g, '/')}.ogg`, o); voices++; continue; } }
+                const b = await a.read(full); if (!b) continue;
                 const pcm = WEBM.readWav(b); if (!pcm) continue;
                 await zip.add(`voices/${full.toLowerCase().replace(/\\/g, '/')}.webm`, await WEBM.audioWebM(pcm.samples, pcm.rate, pcm.channels, 32000)); voices++;
               }
@@ -1180,7 +1447,7 @@ const Tool = {
             const b = await a.read(`music\\${name}.wav`); if (!b) continue; const pcm = WEBM.readWav(b); if (!pcm) continue;
             await zip.add(`music/${name}.webm`, await WEBM.audioWebM(pcm.samples, pcm.rate, pcm.channels, 96000)); haveMusic.add(name); index.music.push(name); n++;
           }
-          this.log(`${kind}: ${n} music tracks`);
+          this.log(n || !C || !haveMusic.size ? `${kind}: ${n} music tracks` : `${kind}: music already taken from the free StarCraft`);
         }
         if (opt.videos) { this.phase('Cutscenes');
           let n = 0;
@@ -1191,7 +1458,7 @@ const Tool = {
             await zip.add(`video/${name}.webm`, webm); haveVideo.add(name); index.videos.push(name); n++;
             this.log(`  cutscene ${name} (${(webm.length / 1e6).toFixed(1)} MB)`);
           }
-          this.log(`${kind}: ${n} cutscenes`);
+          this.log(n || !C || !haveVideo.size ? `${kind}: ${n} cutscenes` : `${kind}: cutscenes already taken from the free StarCraft`);
         }
       }
       this.phase('Finishing');
@@ -1239,6 +1506,8 @@ async function smkToWebM(bytes, quality, onProgress) {
 
 addEventListener('load', () => {
   $('folder').onchange = e => Tool.pickFolder([...e.target.files]);
+  $('install').onchange = e => Tool.addInstall([...e.target.files]);
+  $('o-owned').onchange = () => Tool.summary();
   $('cdfiles').onchange = async e => { for (const f of e.target.files) await Tool.addCD(f); };
   $('build').onclick = () => Tool.build();
   $('sample').onclick = async () => { for (const cd of Tool.cds) for (const n of ['blizzard', 'terran1', 'zerg1']) { const b = await cd.a.read(`smk\\${n}.smk`); if (b) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b])); a.download = n + '.smk'; a.click(); Tool.log(`Saved ${n}.smk (${(b.length / 1e6).toFixed(1)} MB)`); return; } } Tool.log('No cutscene files found on the CDs.', 'err'); };

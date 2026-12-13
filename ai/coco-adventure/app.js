@@ -60,7 +60,8 @@
   function startAdventure(adv, sourceUrl) {
     validate(adv);
     log.textContent = '';
-    game = new GTA.Game(adv, { output: print, storage: store });
+    // Mark Data adventures run their original program logic (markdata.js)
+    game = adv.format === 'mdp-1' ? new GTA.MDGame(adv, { output: print, storage: store }) : new GTA.Game(adv, { output: print, storage: store });
     renderer.setAdventure(adv, sourceUrl ? new URL(sourceUrl, location.href).href : location.href);
     renderer.check = (c) => game.check(c);
     // pictures that aren't 256x192 (e.g. a CoCo picture strip above the text) keep square pixels;

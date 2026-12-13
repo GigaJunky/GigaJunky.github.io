@@ -1,0 +1,260 @@
+# Vortex Factor (Mark Data Products) - full solution worked out from the original program logic.
+# You can carry 6 things. Anything left inside a time machine travels with it.
+# Treasures go in the curator's workroom (reached by the little lift behind the locked door).
+# -- the museum office: the safe (combination from Edgar Collins' birth date) and the desk
+e
+get calendar
+drop calendar
+turn dial
+11
+turn dial
+29
+turn dial
+42
+look safe
+open desk
+look desk
+look desk
+get blue
+get yellow
+get key
+# -- the lift to the curator's workroom
+w
+s
+s
+s
+unlock door
+open door
+go door
+close door
+push button
+open door
+go door
+look workbench
+look workbench
+get hacksaw
+get sack
+look sack
+look sack
+get sandwich
+drop key
+drop sack
+get lime
+cut lime
+go door
+close door
+push button
+open door
+go door
+# -- acid from the lime, the lump of coal, the red cartridge
+e
+look counter
+look counter
+get vial
+squeeze lime
+drop peels
+w
+n
+n
+e
+e
+get coal
+s
+look bookcase
+go cylinder
+pour vial
+drop vial
+drop hacksaw
+drop sandwich
+insert yellow
+# -- (the battery charges) the space suit and the wax museum
+exit
+get red
+w
+w
+w
+get suit
+e
+n
+w
+look mae west
+get bracelet
+get bird
+e
+s
+e
+e
+go cylinder
+drop suit
+drop bracelet
+drop bird
+push button
+# -- 1967: the coal goes in the device; a hair pin; home with the red cartridge
+exit
+look bookcase
+get pink
+n
+go device
+drop coal
+exit
+push button
+s
+s
+w
+look counter
+get pin
+e
+n
+go cylinder
+get yellow
+drop yellow
+insert red
+push button
+# -- 2305: wear the suit, feed the mutant
+get red
+insert pink
+get suit
+wear suit
+get sandwich
+push button
+exit
+s
+give sandwich
+n
+go cylinder
+get pink
+drop pink
+insert red
+push button
+remove suit
+drop suit
+# -- 1200: the castle
+get red
+insert blue
+get hacksaw
+get pin
+get bird
+get white
+push button
+exit
+turn torches
+go hole
+pick lock
+drop pin
+look chest
+get scepter
+get buddha
+go hole
+go cylinder
+drop scepter
+drop buddha
+exit
+s
+w
+look skeleton
+look skeleton
+look skeleton
+get string
+get ring
+saw bars
+go window
+drop hacksaw
+melt bird
+make candle
+get sapphire
+s
+w
+get nugget
+n
+e
+n
+light candle
+go cylinder
+drop sapphire
+drop nugget
+get blue
+drop blue
+insert white
+push button
+# -- 3188 BC: the pyramid
+exit
+n
+open sarcophagus
+look mummy
+get ruby
+give ring
+go passage
+get emerald
+go passage
+pull lever
+go hole
+get cup
+go hole
+s
+go cylinder
+get white
+drop white
+drop ruby
+drop emerald
+drop cup
+insert red
+push button
+# -- home: the diamond, then everything to the workroom
+exit
+n
+push button
+go device
+get diamond
+exit
+s
+go cylinder
+get scepter
+get buddha
+get sapphire
+get nugget
+get ruby
+exit
+n
+w
+w
+s
+s
+go door
+close door
+push button
+open door
+go door
+drop diamond
+drop scepter
+drop buddha
+drop sapphire
+drop nugget
+drop ruby
+go door
+close door
+push button
+open door
+go door
+n
+n
+e
+e
+s
+go cylinder
+get emerald
+get cup
+get bracelet
+exit
+n
+w
+w
+s
+s
+go door
+close door
+push button
+open door
+go door
+drop emerald
+drop cup
+drop bracelet

@@ -1,0 +1,161 @@
+# Trekboer (Mark Data Products) - full solution worked out from the original program logic.
+# You can carry 5 things. Wear the space suit everywhere except the garden planet.
+# Some dangers are random, as in the original (the spider can still strike). If one gets you, type UNDO and try again.
+# -- aboard the Trekboer: manual, key, storage cabinet
+w
+get manual
+open manual
+get key
+drop manual
+n
+unlock cabinet
+look cabinet
+look cabinet
+look cabinet
+get suit
+wear suit
+get beaker
+drop key
+# -- to Aridak (8350): acid, the wrecked Veldboer, its robot's cartridge
+e
+w
+set 8350
+press red
+e
+press blue
+go window
+s
+e
+n
+fill beaker
+s
+go hatch
+get shovel
+go ladder
+w
+remove cartridge
+get cartridge
+e
+go ladder
+go hatch
+w
+n
+go window
+# -- the robot finds the drawer: capsule and rope
+w
+w
+insert cartridge
+press blue
+look drawer
+look drawer
+get capsule
+get rope
+# -- open the access panel with acid and switch on the sunlamps
+e
+go ladder
+pour acid
+press white
+go ladder
+drop capsule
+drop rope
+# -- to Breon (3816): ice in the blanket, the amulet on the cenotaph
+e
+n
+get blanket
+e
+w
+set 3816
+press red
+e
+press blue
+go window
+dig
+shovel
+get ice
+n
+w
+climb cenotaph
+get amulet
+d
+n
+go window
+w
+go ladder
+drop blanket
+go ladder
+drop shovel
+# -- Aridak again for more acid
+set 8350
+press red
+e
+press blue
+go window
+s
+e
+n
+fill beaker
+s
+w
+n
+go window
+w
+get capsule
+get rope
+# -- to Alton (7112): rope, bridge, force field, spider, the Xendos plant
+set 7112
+press red
+e
+press blue
+go window
+remove suit
+drop suit
+e
+n
+e
+tie rope
+w
+go bridge
+n
+go field
+w
+feed spider
+capsule
+e
+w
+e
+w
+get spider
+e
+s
+go doorway
+drop spider
+get plant
+go doorway
+press red
+n
+w
+s
+w
+s
+pour acid
+go grate
+go stones
+e
+go rope
+w
+s
+e
+get suit
+go window
+# -- plant the Xendos in the lit cultivation room, warp to Earth (1042), bring it home
+s
+drop plant
+n
+set 1042
+press red
+s
+get plant
+n
+e
+press blue
+go window

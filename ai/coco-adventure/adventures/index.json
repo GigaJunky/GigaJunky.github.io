@@ -12,6 +12,36 @@
   "description": "The 2026 reimagining with new vector art and newly written text, rebuilt from the original map and walkthroughs."
  },
  {
+  "file": "calixto-island.json",
+  "title": "Calixto Island",
+  "year": 1983,
+  "description": "Mark Data Products' graphic adventure by Bob Withers and Stephen O'Dea, running the original program logic and pictures from the source code."
+ },
+ {
+  "file": "sea-search.json",
+  "title": "Sea Search",
+  "year": 1983,
+  "description": "Scuba tanks, sharks and a pirate's island. Mark Data Products' original program and pictures, run from the source code."
+ },
+ {
+  "file": "shenanigans.json",
+  "title": "Shenanigans",
+  "year": 1983,
+  "description": "The first Mark Data graphic adventure: a leprechaun's pot of gold at the end of the rainbow. Original program and pictures."
+ },
+ {
+  "file": "trekboer.json",
+  "title": "Trekboer",
+  "year": 1984,
+  "description": "A starship, a plague on Earth and a cure somewhere in the galaxy. Mark Data Products' original program and pictures."
+ },
+ {
+  "file": "vortex-factor.json",
+  "title": "The Vortex Factor",
+  "year": 1985,
+  "description": "Time travel from a 2063 museum to medieval London, ancient Egypt and beyond. The last Mark Data adventure, run from its source code."
+ },
+ {
   "file": "zork1.json",
   "title": "Zork I (excerpt)",
   "year": 1980,

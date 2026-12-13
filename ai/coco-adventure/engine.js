@@ -989,6 +989,6 @@
   }
 
   // engine version: bump it with every change and note the change in CHANGELOG.md
-  const VERSION = '1.3.2';
+  const VERSION = '1.4.0';
   global.GTA = { Game, DIRS, BASE_VERBS, VERSION };
 })(typeof window !== 'undefined' ? window : globalThis);

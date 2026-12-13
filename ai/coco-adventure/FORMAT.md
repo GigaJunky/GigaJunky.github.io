@@ -262,6 +262,33 @@ A room can animate its bitmap picture with `"animate"`, a list of effects that e
 ]
 ```
 
+## Mark Data adventures (`mdp-1`)
+
+Calixto Island, Sea Search, Shenanigans, Trekboer and The Vortex Factor do not use the rules above.
+Their files hold the original game itself, assembled from Mark Data Products' PC source code, and
+`markdata.js` runs it the way the PC did: the parser, the puzzles, the messages and the pictures are
+all the original program's. The page only supplies the screen, the keyboard and the save slots.
+
+```json
+{
+  "format": "mdp-1",
+  "id": "trekboer-1984", "title": "TREKBOER", "intro": "...",
+  "screen": [256, 90],
+  "rooms": { "r1": { "name": "Control room", "artFile": "r01" } },   // names for the status bar, art-set file names
+  "artSets": "art/trekboer/",                                        // folders of new pictures, as above
+  "bitmaps": { "SCR001": { "screen": true, "data": "..." }, "OVL001": "..." },
+  "vm": { "mem": "<the game's data, hex>", "sym": { "ROOM": 1234 }, "labels": { "NEWGAM": 0 }, "prog": [ ... ] }
+}
+```
+
+`vm.prog` is the game's 8086 code translated one instruction at a time (`["MOV", "AL", ["m", 1234]]`);
+screen, keyboard and disk routines become `["NATIVE", "SHOSCR"]` calls that `markdata.js` handles.
+
+- Rebuild them from the sources: `sh tools/markdata/buildall.sh <folder with pc_calixto, pc_seasrch, pc_shenan, pc_trekboer, pc_vortex>` (python3).
+- Play from the command line: `node tools/mdplay.js adventures/trekboer.json -f tools/trekboer-walkthrough.txt`.
+  `SEED=n` picks the random numbers (the original took them from the PC clock, so some dangers are luck).
+- New art works as for Black Sanctum: a folder per artist in `adventures/art/<game>/`, files named `r01.jpg`, `r02.jpg`, ...
+
 ## Loading
 
 - Put the file anywhere that serves it with CORS (GitHub raw, a Gist, most static hosts) and paste the URL into **Menu → Load from anywhere**, or link straight to `index.html?adv=https://.../game.json`.

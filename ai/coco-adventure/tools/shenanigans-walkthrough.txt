@@ -1,0 +1,106 @@
+# Shenanigans (Mark Data Products) - full solution worked out from the original program logic.
+look valet
+get jeans
+look under
+bed
+get shoes
+look dresser
+look dresser
+get flashlight
+get wallet
+open wallet
+get money
+drop wallet
+open door
+go door
+n
+pay rent
+d
+open box
+203
+get package
+open package
+n
+e
+e
+show knife
+e
+look garbage
+get token
+w
+w
+s
+s
+e
+buy beer
+o'shaunasee
+drink beer
+w
+s
+w
+w
+drop knife
+go turnstile
+drop token
+w
+w
+go cabin
+read sign
+n
+w
+s
+s
+e
+e
+get horn
+e
+s
+w
+s
+e
+s
+roll woman
+get shamrock
+n
+n
+n
+w
+w
+w
+s
+e
+blow horn
+get rope
+d
+drop shamrock
+light flashlight
+go cave
+s
+e
+d
+e
+open door
+s
+say sean
+n
+go door
+n
+w
+s
+s
+s
+d
+e
+get pole
+w
+u
+n
+n
+n
+e
+go cabin
+go door
+s
+go bridge
+go rainbow
+w
