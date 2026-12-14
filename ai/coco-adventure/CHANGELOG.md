@@ -3,6 +3,9 @@
 The engine version is `VERSION` in `engine.js`; it is shown under the command buttons and in the menu.
 Bump it with every change and add a line here.
 
+## 1.6.2 - 2026-12-13
+- Link to the full source code on GitHub in the menu (Make your own) and the README.
+
 ## 1.6.1 - 2026-12-13
 - Read aloud skips what hasn't changed: in the same room, the room, exits and "I see" lines already read are not read again (LOOK with nothing new is silent); answers are always read. AGAIN (F3) still reads the whole last reply.
 - Read aloud option **Say directions**: untick to skip the "Obvious directions" line.
