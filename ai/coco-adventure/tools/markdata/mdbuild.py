@@ -83,6 +83,13 @@ def build(src, out, gid, title, meta):
         'vm': vm,
     }
     if A.equ.get('R$PNTS'): adv['maxScore'] = G.consts['MAXPNT']
+    # a one-word name per object ("an unlit flashlight" -> flashlight), used for art-set picture names
+    names = {}
+    for k in G.OBJ:
+        name = re.split(r"\b(?:in|on|under|at|with|behind|near|inside)\b", G.objname(k).lower())[0]   # "a trap door in the floor" -> door
+        words = re.findall(r"[a-z]+", name)
+        if words: names[str(k)] = words[-1]
+    adv['objNames'] = names
     json.dump(adv, open(out, 'w'), separators=(',', ':'))
     print('wrote', out, len(json.dumps(adv)) // 1024, 'KB', len(vm['prog']), 'instructions', len(bitmaps), 'bitmaps')
 

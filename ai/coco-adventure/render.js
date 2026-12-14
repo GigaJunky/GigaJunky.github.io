@@ -108,9 +108,12 @@
       }
       const col = new Int32Array(cw * h0);
       for (let i = 0; i < C.length; i++) { const c = pal[C[i]]; col[i] = (c[0] << 16) | (c[1] << 8) | c[2]; }
-      // a 4-row x 6-column patch that repeats one 2x2 tile of two or more colours is dither;
+      // a 4x4 patch that repeats one 2x2 tile of two or more colours is dither;
       // pure vertical stripes are left alone (on a real CoCo they show as stripes, e.g. organ pipes)
-      const WH = 4, WW = 6, at = (y, x) => C[y * cw + x];
+      const WH = 4, WW = 4, at = (y, x) => C[y * cw + x];
+      // each dither pixel remembers its pattern (the 2x2 tile, by row/column parity) so the area
+      // can be grown to its true edges below
+      const pat = new Int16Array(cw * h0).fill(-1), queue = [];
       for (let y = 0; y + WH <= h0; y++) {
         for (let x = 0; x + WW <= cw; x++) {
           const t0 = at(y, x), t1 = at(y, x + 1), t2 = at(y + 1, x), t3 = at(y + 1, x + 1);
@@ -121,10 +124,37 @@
             if (at(y + j, x + i) !== at(y + (j & 1), x + (i & 1))) { ok = false; break; }
           }
           if (!ok) continue;
-          const avg = (k) => Math.round((pal[t0][k] + pal[t1][k] + pal[t2][k] + pal[t3][k]) / 4);
-          const v = (avg(0) << 16) | (avg(1) << 8) | avg(2);
-          for (let j = 0; j < WH; j++) for (let i = 0; i < WW; i++) col[(y + j) * cw + x + i] = v;
+          // the tile by absolute parity: T[(row & 1) * 2 + (col & 1)]
+          const T = [0, 1, 2, 3].map((q) => at(y + (((q >> 1) - y) & 1), x + (((q & 1) - x) & 1)));
+          const code = T[0] | (T[1] << 2) | (T[2] << 4) | (T[3] << 6);
+          for (let j = 0; j < WH; j++) for (let i = 0; i < WW; i++) {
+            const k = (y + j) * cw + x + i;
+            if (pat[k] < 0) { pat[k] = code; queue.push(k); }
+          }
         }
+      }
+      // Grow each dither area up to its real edge: the strips next to an object or a line, too
+      // narrow for the 4x6 test, are taken in 2x2 at a time as long as the whole 2x2 block follows
+      // the same pattern. A solid area or a thin line never does, so they are left alone.
+      const fits = (k, code) => {
+        const y = (k / cw) | 0, x = k - y * cw;
+        return C[k] === ((code >> (2 * ((y & 1) * 2 + (x & 1)))) & 3) && (pat[k] < 0 || pat[k] === code);
+      };
+      for (let qi = 0; qi < queue.length; qi++) {
+        const k = queue[qi], code = pat[k], y = (k / cw) | 0, x = k - y * cw;
+        for (let by = y - 1; by <= y; by++) for (let bx = x - 1; bx <= x; bx++) {   // the four 2x2 blocks holding this pixel
+          if (by < 0 || bx < 0 || by + 1 >= h0 || bx + 1 >= cw) continue;
+          const blk = [by * cw + bx, by * cw + bx + 1, (by + 1) * cw + bx, (by + 1) * cw + bx + 1];
+          if (!blk.every((q) => fits(q, code))) continue;
+          for (const q of blk) if (pat[q] < 0) { pat[q] = code; queue.push(q); }
+        }
+      }
+      for (let k = 0; k < pat.length; k++) {
+        const code = pat[k];
+        if (code < 0) continue;
+        let r = 0, g = 0, bl = 0;
+        for (let q = 0; q < 4; q++) { const c = pal[(code >> (2 * q)) & 3]; r += c[0]; g += c[1]; bl += c[2]; }
+        col[k] = (Math.round(r / 4) << 16) | (Math.round(g / 4) << 8) | Math.round(bl / 4);
       }
       // widen to square pixels, then Scale2x until the canvas is filled (256 -> 2048 wide)
       let w = cw * 2, h = h0;
@@ -290,9 +320,15 @@
     loadImage(url) {
       const full = this.resolveUrl(url);
       if (this.images[full]) return this.images[full];
-      const rec = { img: new Image(), ok: false, failed: false };
-      rec.img.referrerPolicy = 'no-referrer';
-      rec.img.onload = () => { rec.ok = true; if (this.onImageLoad) this.onImageLoad(); };
+      const video = /\.(mp4|webm)(\?|$)/i.test(full);
+      const rec = { img: video ? document.createElement('video') : new Image(), ok: false, failed: false, video };
+      if (video) {   // an animated art-set picture: plays muted in a loop (see draw)
+        Object.assign(rec.img, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+        rec.img.onloadeddata = () => { if (rec.ok) return; rec.ok = true; if (this.onImageLoad) this.onImageLoad(); };
+      } else {
+        rec.img.referrerPolicy = 'no-referrer';
+        rec.img.onload = () => { rec.ok = true; if (this.onImageLoad) this.onImageLoad(); };
+      }
       rec.img.onerror = () => { rec.failed = true; if (this.onImageLoad) this.onImageLoad(); };
       rec.img.src = full;
       this.images[full] = rec;
@@ -307,6 +343,7 @@
       const push = (fn) => steps.push(fn);
       const self = this;
       this.stopAnim();
+      this.stopArtMotion();
       this._usedImage = false;
       this.setCanvas(W * this.k, H * this.k); // back to the adventure's own shape (an art set may have changed it)
       ctx.setTransform(this.k, 0, 0, this.k, 0, 0);
@@ -319,18 +356,27 @@
         // an art set: the room's picture from that folder replaces the original; rooms it has no
         // picture for fall back to the enhanced original
         const set = this.style.startsWith('set:') && this.artSets[this.style.slice(4)];
-        // artFile may list fallbacks: "r03|r02" uses r03 if the set has it, else r02
-        const file = set && spec.artFile && spec.artFile.toLowerCase().split('|').map((n) => set.files[n.trim()]).find(Boolean);
+        // artFile may list fallbacks: "r03|r02" uses r03 if the set has it, else r02.
+        // Pictures can follow the game: "r07-taken-robe" is used once the robe painted in r07 is gone
+        // (several: "r05-taken-jug-matches", names in alphabetical order).
+        const pick = set && spec.artFile ? this.pickArt(set, spec.artFile, spec.taken || []) : null;
+        const file = pick && pick.file;
         if (file) {
           const rec = this.loadImage(set.url + file);
           if (rec.ok) {
             usedImage = true; this._usedImage = true;
+            const iw = rec.video ? rec.img.videoWidth : rec.img.naturalWidth, ih = rec.video ? rec.img.videoHeight : rec.img.naturalHeight;
             // show the whole picture in its own shape, unless the set asks to be cropped to the strip
-            if (set.fit !== 'crop') {
-              const iw = rec.img.naturalWidth, ih = rec.img.naturalHeight, cw = Math.max(W * this.k, Math.min(iw, 2048));
-              this.setCanvas(cw, Math.round(cw * ih / iw));
-              push(() => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rec.img, 0, 0, self.canvas.width, self.canvas.height); ctx.restore(); });
-            } else push(() => self.drawImageCover(rec.img));
+            const whole = set.fit !== 'crop';
+            if (whole) { const cw = Math.max(W * this.k, Math.min(iw, 2048)); this.setCanvas(cw, Math.round(cw * ih / iw)); }
+            const paint = () => {
+              if (whole) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rec.img, 0, 0, self.canvas.width, self.canvas.height); ctx.restore(); }
+              else self.drawImageCover(rec.img, iw, ih);
+              self.drawArtNotes(set, pick, spec);
+            };
+            push(paint);
+            if (rec.video) this.playVideo(rec, paint, job);
+            else if (/\.(gif|apng)$/i.test(file) && this.animate) this.showGif(set.url + file);
           }
         }
         if (!usedImage && spec.image) {
@@ -380,15 +426,108 @@
       requestAnimationFrame(tick);
     }
 
+    // ---------- art-set pictures that follow the game, and animated ones ----------
+    // the set's picture for a room: the most specific "-taken-" version it has, else the plain one
+    pickArt(set, artFile, taken) {
+      const gone = taken.map((t) => String(t).toLowerCase()).sort();
+      for (const base of artFile.toLowerCase().split('|').map((n) => n.trim())) {
+        const tries = [];
+        if (gone.length > 1) tries.push([base + '-taken-' + gone.join('-'), gone]);
+        for (const g of gone) tries.push([base + '-taken-' + g, [g]]);
+        tries.push([base, []]);
+        for (const [name, covers] of tries) if (set.files[name]) return { file: set.files[name], base, covers };
+      }
+      return null;
+    }
+    // Pictures can follow the game in three ways (an artist can mix them):
+    //  - "-taken-" versions of the room (chosen in pickArt);
+    //  - layers: paint the room empty and add  r07+robe.png , a transparent picture the same size
+    //    holding just the robe in place; it is drawn while the robe is in the room;
+    //  - item pictures:  item-robe.png  (transparent, any size) stands along the bottom of any room
+    //    the robe is put down in that has no layer for it.
+    // Taken things still painted in are crossed out where info.json "items" gives their box;
+    // anything else gone, or put down with no picture, is named in a small note.
+    drawArtNotes(set, pick, spec) {
+      const ctx = this.ctx, cw = this.canvas.width, ch = this.canvas.height;
+      const boxes = (set.items && set.items[pick.base]) || {};
+      const low = (a) => (a || []).map((t) => String(t).toLowerCase());
+      const present = low(spec.present), added = low(spec.added);
+      const layer = (n) => set.files[pick.base + '+' + n], sprite = (n) => set.files['item-' + n];
+      const unmarked = [], unshown = [], sprites = [];
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      for (const n of present) {
+        if (layer(n)) { const r = this.loadImage(set.url + layer(n)); if (r.ok) ctx.drawImage(r.img, 0, 0, cw, ch); }
+        else if (added.includes(n)) { if (sprite(n)) sprites.push(sprite(n)); else unshown.push(n); }
+      }
+      // item pictures stand in a row along the floor, each up to a fifth of the picture high
+      let x = cw * 0.04;
+      for (const f of sprites) {
+        const r = this.loadImage(set.url + f);
+        if (!r.ok) continue;
+        const h = ch * 0.2, w = h * r.img.naturalWidth / r.img.naturalHeight;
+        ctx.drawImage(r.img, x, ch * 0.96 - h, w, h); x += w + cw * 0.02;
+      }
+      for (const g of low(spec.taken).filter((t) => !pick.covers.includes(t) && !layer(t))) {
+        const b = boxes[g];
+        if (!b) { unmarked.push(g); continue; }
+        const [bx, by, bw, bh] = [b[0] * cw / 100, b[1] * ch / 100, b[2] * cw / 100, b[3] * ch / 100];
+        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = '#ff4040'; ctx.lineWidth = Math.max(3, cw / 200); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by + bh); ctx.moveTo(bx + bw, by); ctx.lineTo(bx, by + bh); ctx.stroke();
+      }
+      const notes = [];
+      if (unmarked.length) notes.push('gone: ' + unmarked.join(', '));
+      if (unshown.length) notes.push('also here: ' + unshown.join(', '));
+      if (notes.length && this.artNotes !== false) {
+        const fs = Math.max(12, Math.round(cw / 48)), text = notes.join('   ');
+        ctx.font = `${fs}px system-ui, sans-serif`;
+        const tw = ctx.measureText(text).width, pad = fs * 0.5;
+        ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(pad, ch - fs * 2 - pad, tw + pad * 2, fs * 1.6);
+        ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(text, pad * 2, ch - fs * 1.2 - pad);
+      }
+      ctx.restore();
+    }
+    // an .mp4 / .webm picture plays in the picture area (muted, looping) while the room is shown
+    playVideo(rec, paint, job) {
+      const v = rec.img;
+      if (!this.animate) { v.pause(); return; }
+      v.play().catch(() => { /* autoplay refused: the first frame stays */ });
+      const loop = () => {
+        if (job !== this._job) return;
+        if (!document.hidden) { this.ctx.save(); paint(); this.ctx.restore(); }
+        this._videoRaf = requestAnimationFrame(loop);
+      };
+      this._video = v; this._videoRaf = requestAnimationFrame(loop);
+    }
+    // an animated .gif / .apng is laid over the picture (a canvas would only show its first frame)
+    showGif(url) {
+      const cv = this.canvas, box = cv.parentNode;
+      if (!box) return;
+      let el = this._gif;
+      if (!el) { el = this._gif = new Image(); el.alt = ''; el.style.cssText = 'position:absolute;pointer-events:none;'; box.appendChild(el); }
+      el.src = this.resolveUrl(url);
+      const place = () => { el.style.left = cv.offsetLeft + 'px'; el.style.top = cv.offsetTop + 'px'; el.style.width = cv.offsetWidth + 'px'; el.style.height = cv.offsetHeight + 'px'; };
+      place(); requestAnimationFrame(place);
+      el.hidden = false;
+      this._gifPlace = place; window.addEventListener('resize', place);
+    }
+    stopArtMotion() {
+      if (this._videoRaf) { cancelAnimationFrame(this._videoRaf); this._videoRaf = 0; }
+      if (this._video) { this._video.pause(); this._video = null; }
+      if (this._gif) { this._gif.hidden = true; this._gif.removeAttribute('src'); }
+      if (this._gifPlace) { window.removeEventListener('resize', this._gifPlace); this._gifPlace = null; }
+    }
+
     label(t) {
       const ctx = this.ctx;
       ctx.fillStyle = '#888'; ctx.font = '8px monospace'; ctx.textAlign = 'center';
       ctx.fillText(t, W / 2, H / 2); ctx.textAlign = 'left';
     }
-    drawImageCover(img) {
+    drawImageCover(img, iw = img.naturalWidth, ih = img.naturalHeight) {
       const ctx = this.ctx;
-      const r = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-      const w = img.naturalWidth * r, h = img.naturalHeight * r;
+      const r = Math.max(W / iw, H / ih);
+      const w = iw * r, h = ih * r;
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
     }

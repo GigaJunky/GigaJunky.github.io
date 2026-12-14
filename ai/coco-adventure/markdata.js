@@ -35,6 +35,32 @@
       for (const [k, v] of Object.entries(this.sym)) if (!(v in this.addrName) || /^(SCR|OV)/.test(k)) this.addrName[v] = k;
       this.history = [];
       this.reset();
+      // what each room's picture shows at the start, by object name (for art-set pictures: see picture()):
+      // run the game's own start-up quietly once, look, then put everything back
+      const out = this.out, rand = this.rand;
+      this.out = () => {}; this.rand = () => 0;
+      this.pc = this.lab.NEWGAM;
+      try { this.run(); } catch (e) { /* only a probe */ }
+      this.startNames = {};
+      for (let r = 1; r <= Object.keys(this.adv.rooms || {}).length; r++) this.startNames[r] = this.paintedNames(r);
+      this.text = ''; this.out = out; this.rand = rand;
+      this.reset();
+    }
+    // names of the visible objects in a room that the original picture draws (they have overlays)
+    paintedNames(room) {
+      if (!this._movable) {
+        this._movable = new Set();
+        const ov2 = this.sym.SCROB2 != null;
+        let q = this.sym.MOVOBJ;
+        while (q != null && this.rd8(q)) {
+          this._movable.add(this.rd8(q++));
+          if (ov2) { while (this.rd8(q)) { if (this.rd8(q++) === 0xFF) q++; } q++; } else q += 2;
+          while (this.rd8(q)) q++;
+          q++;
+        }
+      }
+      const names = (this.adv.objNames || {});
+      return this.roomObjects(room).filter((o) => !(o & 0x80) && this._movable.has(o)).map((o) => names[o] || 'object' + o);
     }
 
     // ------------------------------------------------------------------ state
@@ -407,7 +433,11 @@
       const info = (this.adv.rooms || {})['r' + room] || {};
       const pic = this.pic.slice();
       const isRoomPic = pic.length > 0;
+      // for art-set pictures: things painted in at the start that are gone now, and things put down here since
+      const now = this.paintedNames(room), was = this.startNames[room] || [];
+      const taken = was.filter((n) => !now.includes(n)), added = now.filter((n) => !was.includes(n));
       return {
+        taken, added, present: now,
         room: 'r' + room, dark: false, image: null, items: [],
         art: pic.length ? [['bitmap'].concat(pic)] : [['bg', 'white']],
         artFile: isRoomPic && pic[0] === this.roomScreen(room) ? info.artFile || '' : '',

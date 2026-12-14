@@ -977,7 +977,16 @@
       const flags = Object.keys(this.state.flags).sort().join(',');
       const key = [room, dark, image, artFile, JSON.stringify(this.state.vars), items.map((i) => i.id).join('|'), flags, JSON.stringify(this.state.rooms[room] || {}), JSON.stringify(this.state.items)].join('#');
       const animate = this.rprop(room, 'animate');
-      return { room, dark, image, art, artFile, animate, items, key, overlay: r.overlayItems !== undefined ? r.overlayItems : this.adv.overlayItems };
+      // for art-set pictures: things that started here (painted in) and are gone, and things put down here since
+      const taken = [], added = [], present = [];
+      for (const [id, it] of Object.entries(this.adv.items)) {
+        if (it.scenery || it.fixed || Array.isArray(it.at)) continue;
+        const here = !this.isCarried(id) && this.isVisible(id);
+        if (here) present.push(id);
+        if (it.at === room && !it.hidden && !here) taken.push(id);
+        else if (it.at !== room && here) added.push(id);
+      }
+      return { room, dark, image, art, artFile, animate, items, key, taken, added, present, overlay: r.overlayItems !== undefined ? r.overlayItems : this.adv.overlayItems };
     }
     status() {
       return {
@@ -989,6 +998,6 @@
   }
 
   // engine version: bump it with every change and note the change in CHANGELOG.md
-  const VERSION = '1.4.0';
+  const VERSION = '1.6.1';
   global.GTA = { Game, DIRS, BASE_VERBS, VERSION };
 })(typeof window !== 'undefined' ? window : globalThis);

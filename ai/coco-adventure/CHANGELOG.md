@@ -3,6 +3,26 @@
 The engine version is `VERSION` in `engine.js`; it is shown under the command buttons and in the menu.
 Bump it with every change and add a line here.
 
+## 1.6.1 - 2026-12-13
+- Read aloud skips what hasn't changed: in the same room, the room, exits and "I see" lines already read are not read again (LOOK with nothing new is silent); answers are always read. AGAIN (F3) still reads the whole last reply.
+- Read aloud option **Say directions**: untick to skip the "Obvious directions" line.
+
+## 1.6.0 - 2026-12-13
+- Art-set pictures follow the game: `-taken-` versions of a room, transparent layers (`r07+robe.png`) and item pictures (`item-robe.png`), crossed-out boxes from info.json, or a small "gone / also here" note. ROOMS.md lists each room's things.
+- Animated art: `.mp4` / `.webm` pictures play in a loop (animated `.gif` too).
+- Enhanced pictures: dither now gets filled right up to the edges of objects (e.g. beside the robe in Black Sanctum's closet), and smaller dithered patches are caught.
+
+## 1.5.0 - 2026-12-13
+- **Font** choice in MENU > Display: Retro (VT323), Clear typewriter, Plain, Book, or Wide, easy to read. **Text size**: Small to Extra large; menus scale with it.
+- **Read aloud**: the browser's own voices read each reply. Pick the voice and speed; AGAIN (F3) repeats the last reply, STOP (F4) stops. A new command interrupts the reading.
+
+## 1.4.1 - 2026-12-13
+- The top bar (room, score, ART, MENU) stays in view when the page scrolls.
+- The menu opens with the Game and Display options at the top, and they stay there while the adventure library scrolls underneath (on short screens everything scrolls).
+- CoCo theme: the menu's drop-down lists were dark on dark; now readable.
+- README.md: how to add your own adventures and art sets. It opens in the page from **MENU, README** (also `index.html?readme`), and `tools/bundle.js` copies it into the bundle for opening from disk.
+- `tools/artlist.js` writes ROOMS.md in each art folder: the picture file name for every room.
+
 ## 1.4.0 - 2026-12-12
 - Calixto Island, Sea Search, Shenanigans, Trekboer and The Vortex Factor, converted from Mark Data Products' PC source code.
 - New `mdp-1` format and `markdata.js`: runs each game's original program (translated 8086 code), so the parser, puzzles, text and pictures are the original ones.

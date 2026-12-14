@@ -245,9 +245,19 @@ set a name and credit: `{ "name": "Painted by Sam", "artist": "Sam" }`; otherwis
 is used. Pictures are shown whole, and the picture area takes their shape; add `"fit": "crop"` to
 info.json to crop them to the adventure's own picture shape instead. Rooms a set has no picture for show the enhanced original. Empty folders are not shown.
 
+Pictures that follow the game (no change to the adventure needed: the engine reports what was taken
+from, or put down in, each room): `r07-taken-robe.jpg` replaces `r07.jpg` once the robe is gone
+(`-taken-a-b` for several, alphabetical); `r07+robe.png` is a transparent layer drawn while the robe
+is there; `item-robe.png` is drawn along the bottom of rooms it is put down in that have no layer for it.
+Otherwise a small note says what is gone or also here, or info.json `"items": {"r07": {"robe": [x, y, w, h]}}`
+(percent of the picture) crosses it out. Item names are the gta-1 item ids, or for Mark Data games
+`objNames`; `node tools/artlist.js` lists each room's in ROOMS.md. `.mp4` / `.webm` (and animated
+`.gif`) pictures play in a loop.
+
 The page finds the folders itself on GitHub Pages (GitHub's contents API) and on local web servers
 that list folders. For other servers and for opening index.html from disk, run
 `node tools/bundle.js` after adding art: it writes `sets.json` in the art folder and the bundle.
+`node tools/artlist.js` writes `ROOMS.md` there, listing each room's picture name for artists.
 
 ### Animations
 
