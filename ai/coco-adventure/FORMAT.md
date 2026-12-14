@@ -248,7 +248,7 @@ info.json to crop them to the adventure's own picture shape instead. Rooms a set
 Pictures that follow the game (no change to the adventure needed: the engine reports what was taken
 from, or put down in, each room): `r07-taken-robe.jpg` replaces `r07.jpg` once the robe is gone
 (`-taken-a-b` for several, alphabetical); `r07+robe.png` is a transparent layer drawn while the robe
-is there; `item-robe.png` is drawn along the bottom of rooms it is put down in that have no layer for it.
+is there (`r05+door-open.png` / `-closed` follow an item's `open` state, by its first noun or id); `item-robe.png` is drawn along the bottom of rooms it is put down in that have no layer for it.
 Otherwise a small note says what is gone or also here, or info.json `"items": {"r07": {"robe": [x, y, w, h]}}`
 (percent of the picture) crosses it out. Item names are the gta-1 item ids, or for Mark Data games
 `objNames`; `node tools/artlist.js` lists each room's in ROOMS.md. `.mp4` / `.webm` (and animated

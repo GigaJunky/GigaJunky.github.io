@@ -161,11 +161,11 @@
       const files = {};
       for (const f of s.files || []) if (IMG.test(f)) files[f.replace(IMG, '').toLowerCase()] = f;
       if (!Object.keys(files).length) continue;
-      let info = { name: s.name, artist: s.artist, fit: s.fit, items: s.items };
+      let info = { name: s.name, artist: s.artist, fit: s.fit, items: s.items, boxes: s.boxes };
       if (!info.name && (s.files || []).includes('info.json')) info = await fetch(base + s.folder + '/info.json').then((r) => r.json()).catch(() => ({}));
       const nice = s.folder.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
       if (!info.fit) info.fit = s.fit;
-      sets.push({ folder: s.folder, name: info.name || nice, artist: info.artist || '', fit: info.fit || 'whole', items: info.items || null, url: base + encodeURIComponent(s.folder) + '/', files });
+      sets.push({ folder: s.folder, name: info.name || nice, artist: info.artist || '', fit: info.fit || 'whole', items: info.items || null, boxes: info.boxes || s.boxes || null, url: base + encodeURIComponent(s.folder) + '/', files });
     }
     return sets;
   }

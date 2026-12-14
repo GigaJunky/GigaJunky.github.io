@@ -8,8 +8,12 @@
     "r01.jpg",
     "r02.jpg",
     "r04.jpg",
+    "r05+door-open.png",
+    "r05+jug.png",
+    "r05+net.png",
     "r05.jpg",
     "r06.jpg",
+    "r07+robe.png",
     "r07.jpg",
     "r08.jpg",
     "r09.jpg",
@@ -24,7 +28,33 @@
     "r22.jpg",
     "r23.jpg",
     "r24.jpg"
-   ]
+   ],
+   "boxes": {
+    "r05+door-open.png": [
+     756,
+     218,
+     390,
+     445
+    ],
+    "r05+jug.png": [
+     386,
+     633,
+     95,
+     166
+    ],
+    "r05+net.png": [
+     424,
+     711,
+     369,
+     139
+    ],
+    "r07+robe.png": [
+     146,
+     180,
+     259,
+     600
+    ]
+   }
   }
  ]
 }

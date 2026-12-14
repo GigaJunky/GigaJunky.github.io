@@ -986,7 +986,15 @@
         if (it.at === room && !it.hidden && !here) taken.push(id);
         else if (it.at !== room && here) added.push(id);
       }
-      return { room, dark, image, art, artFile, animate, items, key, taken, added, present, overlay: r.overlayItems !== undefined ? r.overlayItems : this.adv.overlayItems };
+      // how things in the room look: "door-open" / "door-closed" (by first noun and by id), for layers
+      const looks = [];
+      for (const [id, it] of Object.entries(this.adv.items)) {
+        const open = this.prop(id, 'open');
+        if (open === undefined || !this.isPresent(id) || this.isCarried(id)) continue;
+        const word = open ? 'open' : 'closed', noun = (it.nouns && it.nouns[0]) || id;
+        looks.push(noun + '-' + word); if (noun !== id) looks.push(id + '-' + word);
+      }
+      return { room, dark, image, art, artFile, animate, items, key, taken, added, present, looks, overlay: r.overlayItems !== undefined ? r.overlayItems : this.adv.overlayItems };
     }
     status() {
       return {
@@ -998,6 +1006,6 @@
   }
 
   // engine version: bump it with every change and note the change in CHANGELOG.md
-  const VERSION = '1.6.2';
+  const VERSION = '1.6.5';
   global.GTA = { Game, DIRS, BASE_VERBS, VERSION };
 })(typeof window !== 'undefined' ? window : globalThis);

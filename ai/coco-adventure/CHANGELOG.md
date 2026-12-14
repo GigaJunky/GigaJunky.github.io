@@ -3,6 +3,15 @@
 The engine version is `VERSION` in `engine.js`; it is shown under the command buttons and in the menu.
 Bump it with every change and add a line here.
 
+## 1.6.5 - 2026-12-13
+- Layers can show how things look: `r05+door-open.png` / `r05+door-closed.png` follow a door's state (gta-1 adventures).
+
+## 1.6.4 - 2026-12-13
+- An item without its own `item-*.png` uses its layer from another room (`r07+robe.png`), trimmed, so one robe picture is enough.
+
+## 1.6.3 - 2026-12-13
+- Item pictures (`item-*.png`) are trimmed to the object, so a full-size picture with a lot of see-through space works; `tools/bundle.js` measures them for opening from disk.
+
 ## 1.6.2 - 2026-12-13
 - Link to the full source code on GitHub in the menu (Make your own) and the README.
 

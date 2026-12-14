@@ -441,10 +441,10 @@
     }
     // Pictures can follow the game in three ways (an artist can mix them):
     //  - "-taken-" versions of the room (chosen in pickArt);
-    //  - layers: paint the room empty and add  r07+robe.png , a transparent picture the same size
+    //  - layers: paint the room empty and add  r07+robe.png  (or r05+door-open.png for how a thing looks), a transparent picture the same size
     //    holding just the robe in place; it is drawn while the robe is in the room;
     //  - item pictures:  item-robe.png  (transparent, any size) stands along the bottom of any room
-    //    the robe is put down in that has no layer for it.
+    //    the robe is put down in that has no layer for it; without one, a layer of the robe is used.
     // Taken things still painted in are crossed out where info.json "items" gives their box;
     // anything else gone, or put down with no picture, is named in a small note.
     drawArtNotes(set, pick, spec) {
@@ -452,10 +452,14 @@
       const boxes = (set.items && set.items[pick.base]) || {};
       const low = (a) => (a || []).map((t) => String(t).toLowerCase());
       const present = low(spec.present), added = low(spec.added);
-      const layer = (n) => set.files[pick.base + '+' + n], sprite = (n) => set.files['item-' + n];
+      const layer = (n) => set.files[pick.base + '+' + n];
+      // the item on its own: item-robe.png, or else any room's layer for it (r07+robe.png), trimmed
+      const sprite = (n) => set.files['item-' + n] || Object.keys(set.files).filter((k) => k.endsWith('+' + n)).map((k) => set.files[k])[0];
       const unmarked = [], unshown = [], sprites = [];
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      // layers for how things look: r05+door-open.png while the door is open
+      for (const n of low(spec.looks)) if (layer(n)) { const r = this.loadImage(set.url + layer(n)); if (r.ok) ctx.drawImage(r.img, 0, 0, cw, ch); }
       for (const n of present) {
         if (layer(n)) { const r = this.loadImage(set.url + layer(n)); if (r.ok) ctx.drawImage(r.img, 0, 0, cw, ch); }
         else if (added.includes(n)) { if (sprite(n)) sprites.push(sprite(n)); else unshown.push(n); }
@@ -465,8 +469,10 @@
       for (const f of sprites) {
         const r = this.loadImage(set.url + f);
         if (!r.ok) continue;
-        const h = ch * 0.2, w = h * r.img.naturalWidth / r.img.naturalHeight;
-        ctx.drawImage(r.img, x, ch * 0.96 - h, w, h); x += w + cw * 0.02;
+        if (!r.box && set.boxes && set.boxes[f]) r.box = set.boxes[f];   // worked out by tools/bundle.js
+        const [sx, sy, sw, sh] = this.opaqueBox(r);   // item pictures may have wide see-through margins
+        const h = ch * 0.3, w = h * sw / sh;
+        ctx.drawImage(r.img, sx, sy, sw, sh, x, ch * 0.97 - h, w, h); x += w + cw * 0.02;
       }
       for (const g of low(spec.taken).filter((t) => !pick.covers.includes(t) && !layer(t))) {
         const b = boxes[g];
@@ -488,6 +494,24 @@
       }
       ctx.restore();
     }
+    // the part of a picture that isn't see-through (worked out once; from disk the browser may not
+    // allow reading pixels, and then the whole picture is used)
+    opaqueBox(rec) {
+      if (rec.box) return rec.box;
+      const iw = rec.img.naturalWidth, ih = rec.img.naturalHeight;
+      rec.box = [0, 0, iw, ih];
+      try {
+        const sc = Math.min(1, 256 / Math.max(iw, ih)), w = Math.max(1, Math.round(iw * sc)), h = Math.max(1, Math.round(ih * sc));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.drawImage(rec.img, 0, 0, w, h);
+        const d = g.getImageData(0, 0, w, h).data;
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 >= 0) rec.box = [Math.max(0, (x0 - 1) / sc), Math.max(0, (y0 - 1) / sc), Math.min(iw, (x1 - x0 + 3) / sc), Math.min(ih, (y1 - y0 + 3) / sc)];
+      } catch (e) { /* pixels can't be read (file://): use the whole picture */ }
+      return rec.box;
+    }
+
     // an .mp4 / .webm picture plays in the picture area (muted, looping) while the room is shown
     playVideo(rec, paint, job) {
       const v = rec.img;

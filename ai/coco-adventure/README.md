@@ -166,7 +166,11 @@ The page knows which things have been picked up or put down, so the pictures can
 | `r07-taken-robe.jpg` | instead of `r07.jpg` once the robe painted in the closet has been taken |
 | `r05-taken-jug-net.jpg` | when both are gone (names in alphabetical order, joined with `-`) |
 | `r07+robe.png` | as a **layer** over `r07.jpg` while the robe is in the room. Paint the room empty, and make the layer the same size, transparent except for the robe in its place |
-| `item-robe.png` | when the robe is put down in a room that has no layer for it: the robe on its own, on a transparent background, standing along the bottom of the picture |
+| `r05+door-open.png` | as a layer while the door is open (`r05+door-closed.png` while it's closed). Things that open and close are listed in ROOMS.md as `door-open/-closed` |
+| `item-robe.png` | when the robe is put down in a room that has no layer for it: the robe on its own, on a transparent background (any size: see-through margins are trimmed), standing along the bottom of the picture. Not needed if there's a layer: the robe is cut out of `r07+robe.png` |
+
+Layers must be **PNG with a transparent background**, the same size as the room picture. A JPG
+can't be see-through, so it would cover the whole room.
 
 An easy way with an AI image tool: give it your room picture and ask it to remove the robe. That
 gives `r07-taken-robe.jpg`. For layers and item pictures, ask for the object alone on a

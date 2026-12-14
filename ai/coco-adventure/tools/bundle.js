@@ -5,6 +5,38 @@
 const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '..', 'adventures');
 const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
+// The see-through margins of item pictures (item-*.png) and layers (r07+robe.png, also used as item pictures), so the page can trim them even when it is
+// opened from disk, where the browser won't let it look at pixels. Reads 8-bit RGBA/RGB PNGs.
+const zlib = require('zlib');
+function opaqueBox(file) {
+  const b = fs.readFileSync(file);
+  if (b.readUInt32BE(0) !== 0x89504e47) return null;
+  let p = 8, w = 0, h = 0, depth = 0, type = 0, inter = 0; const idat = [];
+  while (p < b.length) {
+    const len = b.readUInt32BE(p), t = b.toString('latin1', p + 4, p + 8), d = b.subarray(p + 8, p + 8 + len);
+    if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; type = d[9]; inter = d[12]; }
+    else if (t === 'IDAT') idat.push(d);
+    else if (t === 'IEND') break;
+    p += 12 + len;
+  }
+  if (depth !== 8 || type !== 6 || inter) return null;   // only RGBA has see-through parts worth trimming
+  const raw = zlib.inflateSync(Buffer.concat(idat)), bpp = 4, stride = w * bpp;
+  const cur = Buffer.alloc(stride), prev = Buffer.alloc(stride);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1, q = 0;
+  for (let y = 0; y < h; y++) {
+    const f = raw[q++];
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? cur[i - bpp] : 0, up = prev[i], c = i >= bpp ? prev[i - bpp] : 0, v = raw[q++];
+      let o = v;
+      if (f === 1) o = v + a; else if (f === 2) o = v + up; else if (f === 3) o = v + ((a + up) >> 1);
+      else if (f === 4) { const pp = a + up - c, pa = Math.abs(pp - a), pb = Math.abs(pp - up), pc = Math.abs(pp - c); o = v + (pa <= pb && pa <= pc ? a : pb <= pc ? up : c); }
+      cur[i] = o & 255;
+    }
+    for (let x = 0; x < w; x++) if (cur[x * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    cur.copy(prev);
+  }
+  return x1 < 0 ? null : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+}
 const IMG = /\.(jpe?g|png|webp|gif|apng|avif|mp4|webm)$/i;
 const bundle = {}, art = {};
 for (const a of index) {
@@ -19,6 +51,9 @@ for (const a of index) {
     const files = fs.readdirSync(path.join(artDir, d.name)).filter((f) => IMG.test(f) || f === 'info.json');
     if (!files.some((f) => IMG.test(f))) continue;
     const set = { folder: d.name, files };
+    for (const f of files) if (/^item-.*\.png$/i.test(f) || /\+[^/]*\.png$/i.test(f)) {
+      try { const box = opaqueBox(path.join(artDir, d.name, f)); if (box) (set.boxes = set.boxes || {})[f] = box; } catch (e) { /* not a plain PNG */ }
+    }
     try { Object.assign(set, JSON.parse(fs.readFileSync(path.join(artDir, d.name, 'info.json'), 'utf8'))); } catch (e) { /* no info.json */ }
     set.folder = d.name;
     sets.push(set);
