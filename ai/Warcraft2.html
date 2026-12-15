@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.37', W2_BUILT = '2026-12-08';
+const W2_VERSION = '1.0.38', W2_BUILT = '2026-12-14';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3300,7 +3300,12 @@ const UI = {
     const dt = Math.min(250, t - this.last); this.last = t;
     Pad.poll(dt);
     if (XR.active) return;   // the headset drives frames then
-    this.render(dt);
+    // a frame that fails to draw: the error is shown on the screen (and noted once in the console) instead of nothing happening
+    try { this.render(dt); this.renderErr = null; } catch (e) {
+      const where = String((e.stack || '').split('\n')[1] || '').replace(/^\s*at /, '').replace(/\(?(file|https?):.*?:(\d+):(\d+)\)?/, 'line $2').slice(0, 60), t = 'Error (please tell Claude): ' + String(e.message).slice(0, 90) + (where ? ' @ ' + where : '');
+      if (!this.renderErr || this.renderErr !== t) { console.error(e); this.renderErr = t; }
+      try { const c = this.cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.font = 'bold 14px Arial, sans-serif'; c.fillStyle = 'rgba(0,0,0,.8)'; c.fillRect(6, 6, Math.min(this.cv.width - 12, c.measureText(t).width + 14), 24); c.fillStyle = '#ff5040'; c.textBaseline = 'middle'; c.fillText(t, 13, 18); } catch (e2) {}
+    }
   },
   render(dt) {
     let ctx = this.ctx; const scr = this.screen; if (!scr) return;
@@ -4129,6 +4134,8 @@ const PrefsScreen = {
     UI.text('When not active:', x + 205, y + 28 + 19 * 6, 'game', 'yellow');
     UI.picker(x + 205, y + 28 + 19 * 7, 140, '', [['pause', 'pause game'], ['run', 'keep running'], ['background', 'run in backgr.']], UI.leaveMode(), v => { o.onLeave = v; UI.save(); });
     UI.text('(multiplayer always keeps running)', x + 205, y + 28 + 19 * 8 + 4, 'small', 'white');
+    UI.text('Left click:', x + 205, y + 28 + 19 * 10, 'game', 'yellow');
+    UI.picker(x + 205, y + 28 + 19 * 11, 140, '', [['attack', 'attack'], ['select', 'select']], o.leftClick || 'attack', v => { o.leftClick = v; UI.save(); });
     UI.button(x + 206, y + 352 - 40, '~!OK', () => this.back(), { key: 'o', size: 'small' });
   },
   key(e) { if (e.key === 'Escape') { this.back(); return true; } },
@@ -5644,6 +5651,18 @@ const Game = {
   progress(ctx, x, y, f) { ctx.fillStyle = '#000'; ctx.fillRect(x, y, 152, 12); ctx.fillStyle = 'rgb(48,100,4)'; ctx.fillRect(x + 1, y + 1, 150 * Math.max(0, Math.min(1, f)), 10); UI.text(`${Math.floor(f * 100)}%`, x + 76, y, 'game', 'white', 'center'); },
   // ---------------- command buttons ----------------
   myUnits() { const g = this.g; return this.sel.filter(u => u.player === g.human); },
+  // Preferences > Left click: 'attack' (the default), as in the StarCraft port: with fighting units of mine chosen, a left click on an
+  // enemy attacks it, and a left click on the open ground attack-moves there (they fight whatever they meet on the way)
+  fighters() { return this.myUnits().filter(u => u.type.CanAttack && !u.type.Building && !u.type.CanGatherResources); },
+  leftAttack(u) { const g = this.g; return !!u && (UI.opts.leftClick || 'attack') === 'attack' && !this.mode && this.fighters().length > 0 && g.enemies(g.human, u.player); },
+  leftOrder(px, py) {
+    const g = this.g; if ((UI.opts.leftClick || 'attack') !== 'attack' || this.mode) return false;
+    const f = this.fighters(); if (!f.length) return false; const u = this.unitAt(px, py);
+    if (u) { if (!g.enemies(g.human, u.player)) return false; this.rightClick(px, py, false); return true; }   // an enemy: attack it (your own and neutral units are still picked)
+    const [wx, wy] = this.toWorld(px, py), tx = Math.max(0, Math.min(g.W - 1, Math.floor(wx))), ty = Math.max(0, Math.min(g.H - 1, Math.floor(wy)));
+    for (const v of f) this.cmd(v, { kind: 'attack-move', x: tx, y: ty }, false);
+    this.uSound(f[0], 'acknowledge'); this.clickFx = { x: wx, y: wy, t: performance.now(), c: '#ff4040' }; this.lastCmd = performance.now(); return true;
+  },
   owned(id, done = true) { const g = this.g; return g.units.some(u => u.player === g.human && !u.dying && (!done || !u.underConstruction) && u.type.Ident === id); },
   depsOK(ident) {
     const g = this.g;
@@ -5888,11 +5907,12 @@ const Game = {
       if (t.moved) return;
       if (this.mode) { this.targetClick(x, y, false); return; }
       const u = this.unitAt(x, y), now = performance.now(), dbl = now - (this.lastTap || 0) < 350 && u && this.sel[0] === u; this.lastTap = now;
-      if (u && (u.player === g.human || !this.myUnits().length)) this.clickSelect(x, y, this.multi, dbl);
+      if (u && (u.player === g.human || !this.myUnits().length || (g.enemies(g.human, u.player) && !this.leftAttack(u)))) this.clickSelect(x, y, this.multi, dbl);
       else if (this.myUnits().length) this.rightClick(x, y, false); else this.sel = [];
       return;
     }
     if (!this.box) return; const b = this.box; this.box = null;
+    if (Math.abs(b.x1 - b.x0) < 4 && Math.abs(b.y1 - b.y0) < 4 && !b.shift && this.leftOrder(x, y)) return;   // (Preferences: Left click: attack)
     if (Math.abs(b.x1 - b.x0) < 4 && Math.abs(b.y1 - b.y0) < 4) { const now = performance.now(), u = this.unitAt(x, y); this.clickSelect(x, y, b.shift || b.touch, now - (this.lastClick || 0) < 350 && u && this.sel.length === 1 && this.sel[0] === u); this.lastClick = now; }
     else this.boxSelect(b, b.shift);
   },
