@@ -327,6 +327,17 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   };
+  // the picture alone, full screen: click it to go in, click again (or Esc) to come back.
+  // Browsers without full-screen support (iPhone) get the same view inside the page.
+  const scr = document.querySelector('.screen');
+  $('pic').addEventListener('click', () => {
+    if (document.fullscreenElement === scr) document.exitFullscreen();
+    else if (document.body.classList.contains('picfull')) document.body.classList.remove('picfull');
+    else if (scr.requestFullscreen && document.fullscreenEnabled !== false) scr.requestFullscreen().catch(() => document.body.classList.add('picfull'));
+    else document.body.classList.add('picfull');
+  });
+  $('pic').title = 'Click for full screen';
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('picfull')) { document.body.classList.remove('picfull'); e.stopPropagation(); } }, true);
   document.addEventListener('fullscreenchange', () => { $('fullscreen').textContent = document.fullscreenElement ? 'EXIT FULL SCREEN' : 'FULL SCREEN'; });
   $('speed').value = pref('speed', '60');
   renderer.speed = Number($('speed').value);

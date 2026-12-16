@@ -9,7 +9,7 @@ Colossal Cave, Zork I, St. Hilarion and a few demos.
 
 - **Source code:** everything is on GitHub at [github.com/GigaJunky/GigaJunky.github.io/tree/master/ai/coco-adventure](https://github.com/GigaJunky/GigaJunky.github.io/tree/master/ai/coco-adventure). Download it there to run it from disk or make your own changes.
 - **Playing:** type commands (`GO NORTH`, `GET LAMP`, `LOOK DESK`) or use the buttons. `UNDO` takes back a move.
-  **MENU** (or Esc) picks a game, saves and loads, and changes the look. **ART** (or F2) switches the pictures.
+  **MENU** (or Esc) picks a game, saves and loads, and changes the look. **ART** (or F2) switches the pictures. Click the picture to see it full screen; click again to come back.
 - **Easier reading:** MENU, Display has clearer fonts, bigger text, and **Read aloud** (F3 repeats, F4 stops; it skips what hasn't changed, and **Say directions** can be turned off).
 - **This guide** is also in the page: **MENU, README**.
 - **Walkthroughs:** every converted game has a complete solution in `tools/*-walkthrough.txt`.

@@ -7,6 +7,8 @@
     "corridor.jpg",
     "r01.jpg",
     "r02.jpg",
+    "r04+door-open.jpg",
+    "r04+shovel.png",
     "r04.jpg",
     "r05+door-open.png",
     "r05+jug.png",
@@ -30,6 +32,12 @@
     "r24.jpg"
    ],
    "boxes": {
+    "r04+shovel.png": [
+     784,
+     353,
+     169,
+     402
+    ],
     "r05+door-open.png": [
      756,
      218,

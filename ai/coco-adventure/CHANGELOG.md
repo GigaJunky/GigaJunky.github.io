@@ -3,6 +3,12 @@
 The engine version is `VERSION` in `engine.js`; it is shown under the command buttons and in the menu.
 Bump it with every change and add a line here.
 
+## 1.6.7 - 2026-12-15
+- Click the picture to see it full screen; click again (or Esc) to come back.
+
+## 1.6.6 - 2026-12-15
+- Art sets: no more flash of the original picture while a room's art loads. The old picture stays until the new one (and its layers) are ready; after 2 seconds the original is shown while waiting. The rest of the set loads quietly in the background, so later rooms appear at once.
+
 ## 1.6.5 - 2026-12-13
 - Layers can show how things look: `r05+door-open.png` / `r05+door-closed.png` follow a door's state (gta-1 adventures).
 

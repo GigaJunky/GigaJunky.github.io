@@ -317,19 +317,19 @@
       if (/^(https?:|data:|blob:)/i.test(u) || !this.baseUrl) return u;
       try { return new URL(u, this.baseUrl).href; } catch (e) { return u; }
     }
-    loadImage(url) {
+    loadImage(url, quiet) {
       const full = this.resolveUrl(url);
-      if (this.images[full]) return this.images[full];
+      if (this.images[full]) { if (!quiet) this.images[full].quiet = false; return this.images[full]; }
       const video = /\.(mp4|webm)(\?|$)/i.test(full);
-      const rec = { img: video ? document.createElement('video') : new Image(), ok: false, failed: false, video };
+      const rec = { img: video ? document.createElement('video') : new Image(), ok: false, failed: false, video, quiet: !!quiet };   // quiet: a preload, no redraw when it arrives
       if (video) {   // an animated art-set picture: plays muted in a loop (see draw)
         Object.assign(rec.img, { muted: true, loop: true, playsInline: true, preload: 'auto' });
-        rec.img.onloadeddata = () => { if (rec.ok) return; rec.ok = true; if (this.onImageLoad) this.onImageLoad(); };
+        rec.img.onloadeddata = () => { if (rec.ok) return; rec.ok = true; if (!rec.quiet && this.onImageLoad) this.onImageLoad(); };
       } else {
         rec.img.referrerPolicy = 'no-referrer';
-        rec.img.onload = () => { rec.ok = true; if (this.onImageLoad) this.onImageLoad(); };
+        rec.img.onload = () => { rec.ok = true; if (!rec.quiet && this.onImageLoad) this.onImageLoad(); };
       }
-      rec.img.onerror = () => { rec.failed = true; if (this.onImageLoad) this.onImageLoad(); };
+      rec.img.onerror = () => { rec.failed = true; if (!rec.quiet && this.onImageLoad) this.onImageLoad(); };
       rec.img.src = full;
       this.images[full] = rec;
       return rec;
@@ -337,6 +337,29 @@
 
     // Build the flat list of draw steps for a picture spec, then run them.
     draw(spec, animate) {
+      // Art-set pictures: wait for the room's picture (and its layers) to load before clearing the
+      // screen, so the original art doesn't flash up first. The old picture stays meanwhile; if the
+      // files are slow (over 2 seconds) the original is shown until they arrive.
+      const waitSet = !spec.dark && this.style.startsWith('set:') && this.artSets[this.style.slice(4)];
+      if (waitSet && spec.artFile) {
+        const pick = this.pickArt(waitSet, spec.artFile, spec.taken || []);
+        if (pick) {
+          const need = this.artFilesFor(waitSet, pick, spec).map((f) => this.loadImage(waitSet.url + f));
+          const pending = need.some((r) => !r.ok && !r.failed);
+          const key = waitSet.url + spec.artFile + '|' + (spec.key || '');
+          if (pending) {
+            if (this._waitKey !== key && this._waitKey !== 'late:' + key) {
+              this._waitKey = key; this._waitStart = Date.now();
+              clearTimeout(this._waitTimer);
+              this._waitTimer = setTimeout(() => { if (this._waitKey === key && this.onImageLoad) { this._waitKey = 'late:' + key; this.onImageLoad(); } }, 2000);
+            }
+            if (this._waitKey === key) { ++this._job; return; }
+          }
+          clearTimeout(this._waitTimer);
+          if (!pending) this._waitKey = null;
+          this.preloadSet(waitSet);
+        }
+      }
       const job = ++this._job;
       const steps = [];
       const ctx = this.ctx;
@@ -494,6 +517,38 @@
       }
       ctx.restore();
     }
+    // every file a room's art-set picture needs right now: the picture and the layers / item pictures
+    artFilesFor(set, pick, spec) {
+      const low = (a) => (a || []).map((t) => String(t).toLowerCase());
+      const files = [pick.file], added = low(spec.added);
+      const layer = (n) => set.files[pick.base + '+' + n];
+      for (const n of low(spec.looks)) if (layer(n)) files.push(layer(n));
+      for (const n of low(spec.present)) {
+        if (layer(n)) files.push(layer(n));
+        else if (added.includes(n)) {
+          const sp = set.files['item-' + n] || Object.keys(set.files).filter((k) => k.endsWith('+' + n)).map((k) => set.files[k])[0];
+          if (sp) files.push(sp);
+        }
+      }
+      return files.filter((f) => !/\.(mp4|webm)$/i.test(f) || f === pick.file);
+    }
+    // load the rest of the set quietly, a couple of files at a time, so moving between rooms is instant
+    preloadSet(set) {
+      if (set._preloading) return;
+      set._preloading = true;
+      const queue = Object.values(set.files).filter((f) => !/\.(mp4|webm|gif|apng)$/i.test(f));
+      const next = () => {
+        const f = queue.shift();
+        if (!f) return;
+        const rec = this.loadImage(set.url + f, true);
+        if (rec.ok || rec.failed) { next(); return; }
+        const done = () => setTimeout(next, 50);
+        rec.img.addEventListener('load', done, { once: true }); rec.img.addEventListener('error', done, { once: true });
+      };
+      const start = () => { next(); next(); };
+      if (window.requestIdleCallback) requestIdleCallback(start); else setTimeout(start, 500);
+    }
+
     // the part of a picture that isn't see-through (worked out once; from disk the browser may not
     // allow reading pixels, and then the whole picture is used)
     opaqueBox(rec) {
