@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.38', W2_BUILT = '2026-12-14';
+const W2_VERSION = '1.0.44', W2_BUILT = '2026-12-17';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -1040,6 +1040,7 @@ const W2 = (() => {
     async loadMapNow(path) {
       const db = this.db;
       db.map = { path, units: [], players: {}, w: 0, h: 0 };
+      if (path.startsWith('maps/random/') && !this.fs.text.has(path + '.smp')) await RandMapUI.install(this, path);
       for (const ext of ['.smp', '.sms']) { const t = await this.fs.readText(path + ext); if (t === null) throw new Error('missing ' + path + ext); }
       // tileset script referenced by the map
       const sms = this.fs.textSync(path + '.sms');
@@ -1435,7 +1436,7 @@ const Sim = (() => {
       return u;
     }
     occupy(u, on) {
-      if (u.hidden || u.dying || u.type.Vanishes) return;
+      if (u.type.Vanishes || on && (u.hidden || u.dying)) return;   // clearing always works (it only clears this unit's own marks), so dead buildings stop blocking
       const L = this.layerOf(u.type);
       for (let j = 0; j < u.h; j++) for (let i = 0; i < u.w; i++) { const x = u.x + i, y = u.y + j; if (x < 0 || y < 0 || x >= this.W || y >= this.H) continue; const k = y * this.W + x; if (on) L[k] = u.id; else if (L[k] === u.id) L[k] = 0; }
     }
@@ -1643,7 +1644,7 @@ const Sim = (() => {
       if (u.cargo) u.cargo = [];
       const corpse = u.type.Corpse && this.db.unitTypes[u.type.Corpse];
       if (this.animsOf(u).Death && !u.type.Building) { u.order = null; u.orders = []; this.setAnim(u, 'Death'); u.corpse = corpse; }
-      else { this.remove(u); if (corpse) { const c = this.spawn(corpse, u.player, u.x, u.y, true); if (c) { c.dying = true; this.occupy(c, false); c.dead = true; } } }
+      else { this.remove(u); if (corpse) { const c = this.spawn(corpse, u.player, u.x, u.y, true); if (c) { this.occupy(c, false); c.dying = true; c.dead = true; } } }   // rubble does not block (clear its spot before it is marked dying: occupy skips dying units)
       this.updateFood();
     }
     // ---------------- missiles ----------------
@@ -1677,7 +1678,7 @@ const Sim = (() => {
     // ---------------- per-unit logic ----------------
     stepUnit(u) {
       if (u.removed) return;
-      if (u.dying) { const ev = {}; this.stepAnim(u, ev); if (ev.end || ev.die) { if (u.dead) { if (ev.die || ev.end && u.anim.name === 'Death') this.remove(u); } else { this.remove(u); if (u.corpse) { const c = this.spawn(u.corpse, u.player, u.x, u.y, true); if (c) { c.dying = true; c.dead = true; this.occupy(c, false); this.setAnim(c, 'Death'); } } } } return; }
+      if (u.dying) { const ev = {}; this.stepAnim(u, ev); if (ev.end || ev.die) { if (u.dead) { if (ev.die || ev.end && u.anim.name === 'Death') this.remove(u); } else { this.remove(u); if (u.corpse) { const c = this.spawn(u.corpse, u.player, u.x, u.y, true); if (c) { this.occupy(c, false); c.dying = true; c.dead = true; this.setAnim(c, 'Death'); } } } } return; }
       if (u.hidden) { if (u.wait > 0) u.wait--; this.stepHidden(u); return; }
       if (u.underConstruction) { this.stepAnim(u, {}); return; }
       if (u.wait > 0) { u.wait--; if (!u.ix && !u.iy) return; }
@@ -3460,19 +3461,35 @@ const UI = {
   },
   cursorKind: 'point',
   drawCursor(ctx) {
-    const p = this.ptr; if (!p.inside || p.type === 'touch' && !this.virtualCursor) return;
+    const p = this.ptr; if (p.type !== 'mouse' || this.virtualCursor || document.pointerLockElement) this.noCssPointer(); if (!p.inside || p.type === 'touch' && !this.virtualCursor) return;
     const R = this.race === 'orc', k = this.cursorKind;
     const map = { point: R ? ['ui/orc/cursors/orcish_claw.png', 3, 2] : ['ui/human/cursors/human_gauntlet.png', 3, 2],
       green: R ? ['ui/orc/cursors/green_crosshairs.png', 15, 15] : ['ui/human/cursors/green_eagle.png', 15, 15], red: R ? ['ui/orc/cursors/red_crosshairs.png', 15, 15] : ['ui/human/cursors/red_eagle.png', 15, 15],
       yellow: R ? ['ui/orc/cursors/yellow_crosshairs.png', 15, 15] : ['ui/human/cursors/yellow_eagle.png', 15, 15], wait: ['ui/cursors/hourglass.png', 15, 15] };
     let c = map[k]; if (k.startsWith('arrow_')) c = ['ui/cursors/' + k + '.png', 15, 15]; if (!c) c = map.point;
-    const im = this.img(c[0]); ctx.imageSmoothingEnabled = false; if (im) ctx.drawImage(im.canvas, Math.round(p.x - c[1]), Math.round(p.y - c[2]));
+    const im = this.img(c[0]); if (!im) return;
+    // with a mouse, the computer draws the pointer (it moves smoothly whatever the game is doing): the same picture, as its own pointer
+    if (p.type === 'mouse' && !this.virtualCursor && !document.pointerLockElement && !(typeof XR !== 'undefined' && XR.active) && this.cssPointer(im, c)) return;
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(im.canvas, Math.round(p.x - c[1]), Math.round(p.y - c[2]));
   },
+  // the pointer picture, scaled to how big the game shows on the screen (at most 128 pixels, the browser's limit), as a CSS cursor
+  cssPointer(im, c) {
+    const els = [this.cv, document.getElementById('crt')].filter(Boolean); if (!this.curK || performance.now() - (this.curKt || 0) > 500) { const r = this.cv.getBoundingClientRect(); this.curK = r.width / this.W || 1; this.curKt = performance.now(); }
+    const k = this.curK, key = c[0] + ':' + k.toFixed(2); if (this.curKey === key) return true;
+    this.curCache = this.curCache || new Map(); let css = this.curCache.get(key);
+    if (!css) { const s = Math.min(k, 127 / Math.max(im.w || im.canvas.width, im.h || im.canvas.height)), w = Math.max(1, Math.round((im.w || im.canvas.width) * s)), h = Math.max(1, Math.round((im.h || im.canvas.height) * s));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im.canvas, 0, 0, w, h);
+      css = `url(${cv.toDataURL()}) ${Math.min(w - 1, Math.round(c[1] * s))} ${Math.min(h - 1, Math.round(c[2] * s))}, auto`; this.curCache.set(key, css); }
+    for (const e of els) e.style.cursor = css; this.curKey = key; return true;
+  },
+  // back to no computer pointer (the game draws it: gamepad, VR, a grabbed mouse)
+  noCssPointer() { if (!this.curKey) return; for (const e of [this.cv, document.getElementById('crt')]) if (e) e.style.cursor = ''; this.curKey = null; },
   // ---------- input ----------
   toLogical(cx, cy) { const r = this.cv.getBoundingClientRect(); return [(cx - r.left) * (this.cv.width / r.width) / this.s, (cy - r.top) * (this.cv.height / r.height) / this.s]; },
   findHit(x, y, prop) { for (let i = this.hits.length - 1; i >= 0; i--) { const h = this.hits[i]; if ((prop ? h[prop] : (h.fn || h.rfn || h.drag)) && x >= h.x && y >= h.y && x < h.x + h.w && y < h.y + h.h) return h; } return null; },
   // a pointer press (mouse, touch, gamepad cursor or VR ray): widgets first, then the screen
   down(x, y, btn, ev) {
+    if (typeof WStats !== 'undefined' && typeof Game !== 'undefined' && this.screen === Game) WStats.act();
     audio(); this.ptr.x = x; this.ptr.y = y; this.ptr.inside = true; this.ptr.down = true;
     const h = this.findHit(x, y, null);
     if (h && h.drag) { this.dragging = h; h.drag(x); return; }
@@ -4000,7 +4017,191 @@ const MainMenu = {
   },
 };
 
+// map lists: type to search (names and folders); Backspace changes it, Esc clears it (Esc again leaves the screen)
+const MapSearch = {
+  apply(scr) {
+    const A = scr.allItems || (scr.allItems = scr.items), q = (scr.search || '').toLowerCase(), cur = scr.items[scr.st.sel], keep = cur && cur.map && cur.map.path;
+    const out = []; let head = null;
+    for (const it of A) { if (it.header) { head = it; continue; } if (q && !(it.label.toLowerCase().includes(q) || (it.map && it.map.path.toLowerCase().includes(q)))) continue; if (head) { out.push(head); head = null; } out.push(it); }
+    scr.items = out; scr.st.top = 0; scr.st.sel = out.findIndex(i => i.map && i.map.path === keep);
+    if (scr.st.sel < 0) { const k = out.findIndex(i => i.map); if (k >= 0 && scr.pick) scr.pick(k); }
+  },
+  key(scr, e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return false;
+    if (e.key === 'Backspace') { if (scr.search) { scr.search = scr.search.slice(0, -1); this.apply(scr); } return true; }
+    if (e.key === 'Escape' && scr.search) { scr.search = ''; this.apply(scr); return true; }
+    if (e.key.length === 1 && (e.key !== ' ' || scr.search)) { if ((scr.search || '').length < 30) { scr.search = (scr.search || '') + e.key; this.apply(scr); } return true; }
+    return false;
+  },
+  draw(scr, x, y) {
+    const A = scr.allItems || scr.items, n = A.filter(i => i.map).length, m = scr.items.filter(i => i.map).length, q = scr.search || '';
+    UI.text(q ? `Search: ${q}${(performance.now() / 500 | 0) % 2 ? '_' : ''}   (${m} of ${n})` : `Type to search ${n} maps`, x, y, 'small', q ? 'yellow' : 'white');
+  },
+};
+
 // ---------- single player game (skirmish) setup ----------
+// ---------- random maps: fair 'kaleidoscope' maps made from the tileset's own terrain kinds ----------
+// The map is designed for one wedge (one player's share) and repeated round the middle, mirrored at every wedge edge,
+// so each player gets the same ground, gold, trees, water and oil. Terrain is set at the tile corners (as the Warcraft II
+// tilesets are made: each tile joins at most two kinds of ground), then each tile takes the tileset's tile for its corners.
+const RandMap = (() => {
+  // the eight ground kinds, in the order every Wargus tileset lists its first solid slots
+  const DW = 0, LW = 1, LC = 2, DC = 3, LG = 4, DG = 5, FO = 6, RO = 7;
+  const NEXT = [[LW], [DW, LC], [LW, DC, RO, LG], [LC], [LC, DG, FO], [LG], [LG], [LC]];   // which kinds can share a tile
+  const WEIGHT = [2, 3, 4, 1, 5, 1, 2, 1];   // when two corners cannot share a tile, the lighter one gives way
+  // shortest steps between kinds (a small tree), to move a corner one step toward its neighbour
+  const step = (() => { const s = []; for (let a = 0; a < 8; a++) { s[a] = []; const prev = new Array(8).fill(-1), q = [a]; prev[a] = a; for (let i = 0; i < q.length; i++) for (const b of NEXT[q[i]]) if (prev[b] < 0) { prev[b] = q[i]; q.push(b); }
+      for (let b = 0; b < 8; b++) { let c = b; if (c === a) { s[a][b] = a; continue; } while (prev[c] !== a) c = prev[c]; s[a][b] = c; } } return s; })();
+  const near = (a, b) => a === b || NEXT[a].includes(b);
+  const rng = seed => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
+  // smooth noise at any point (the same point always gives the same value)
+  function noiseFn(seed, cell) { const hsh = (i, j) => { let h = (i * 374761393 + j * 668265263 + seed * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    const sm = t => t * t * (3 - 2 * t);
+    return (x, y) => { x /= cell; y /= cell; const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j);
+      return (hsh(i, j) * (1 - u) + hsh(i + 1, j) * u) * (1 - v) + (hsh(i, j + 1) * (1 - u) + hsh(i + 1, j + 1) * u) * v; }; }
+
+  // the tileset's tile numbers for each ground kind (solid) and each pair (mixed: 16 corner patterns)
+  function tilesOf(ts) {
+    const solid = [], mixed = {}, names = [];
+    for (let i = 0; i < ts.tiles.length; i += 16) { const t = ts.tiles.slice(i, i + 16).find(Boolean); if (t && !t.mix && t.name !== 'unused' && names.length < 8 && !names.includes(t.name)) { names.push(t.name); solid.push(ts.tiles.slice(i, i + 16).map((x, k) => x && x.g > 0 ? i + k : -1).filter(k => k >= 0)); } }   // (variants without a picture are left out)
+    if (names.length < 8) return null;
+    for (let i = 0; i < ts.tiles.length; i++) { const t = ts.tiles[i]; if (!t || !t.mix) continue; const a = names.indexOf(t.name), b = names.indexOf(t.mix); if (a < 0 || b < 0) continue;
+      const base = i - (i % 16) - ((i - (i % 16)) % 256 === 0 ? 0 : 0); const key = a * 8 + b; if (!mixed[key]) mixed[key] = { a, b, at: i - (i % 256 === i % 256 ? 0 : 0) }; }
+    // the block start of each pair: the first tile index of the pair, rounded down to its 256-tile block
+    for (const k in mixed) { let first = Infinity; for (let i = 0; i < ts.tiles.length; i++) { const t = ts.tiles[i]; if (t && t.mix && names.indexOf(t.name) === mixed[k].a && names.indexOf(t.mix) === mixed[k].b) { first = i; break; } } mixed[k].at = first - (first % 256 === 0 ? 0 : first % 16); }
+    return { solid, mixed, names, ts };
+  }
+  // the tile for four corners (top-left, top-right, bottom-left, bottom-right)
+  function tileFor(T, c, r) {
+    const kinds = [...new Set(c)];
+    if (kinds.length === 1) { const l = T.solid[kinds[0]]; return l[(r() * l.length) | 0]; }
+    const [x, y] = kinds; const P = T.mixed[x * 8 + y] || T.mixed[y * 8 + x]; if (!P) return T.solid[c[0]][0];
+    // the corner pattern: which corners are the pair's first kind; tiles for pattern p are at block + p * 16
+    const mask = (c[0] === P.a ? 1 : 0) | (c[1] === P.a ? 2 : 0) | (c[2] === P.a ? 4 : 0) | (c[3] === P.a ? 8 : 0), base = blockOf(T, P) + (mask - 1) * 16, l = [];
+    for (let k = 0; k < 16; k++) { const t = T.ts.tiles[base + k]; if (t && t.g > 0) l.push(base + k); }
+    return l.length ? l[(r() * l.length) | 0] : T.solid[c[0]][0];
+  }
+  function blockOf(T, P) { if (P.block != null) return P.block; for (let i = 0; i < T.ts.tiles.length; i += 256) { const t = T.ts.tiles.slice(i, i + 256).find(Boolean); if (t && t.mix && T.names.indexOf(t.name) === P.a && T.names.indexOf(t.mix) === P.b) return (P.block = i); } return (P.block = 0); }
+
+  // o: { ts (parsed tileset), w, h, players, seed, water: 'land'|'lakes'|'islands', trees: 0..2 }
+  function generate(o) {
+    const T = tilesOf(o.ts); if (!T) throw new Error('this tileset is not laid out as expected');
+    const w = o.w, h = o.h, n = Math.max(2, Math.min(8, o.players)), r = rng(o.seed), W1 = w + 1, H1 = h + 1;
+    const nz = noiseFn(o.seed & 0xffff, 9), nz2 = noiseFn((o.seed >> 8) + 77, 4), nz3 = noiseFn((o.seed >> 4) + 191, 6);
+    const cx = w / 2, cy = h / 2, sector = Math.PI * 2 / n, th0 = n === 2 || n === 4 ? Math.PI / 4 : -Math.PI / 2 + sector / 2 * 0, square = n === 2 || n === 4;
+    const R = Math.min(w, h) / 2, R0 = R * (n <= 4 ? 0.68 : 0.72), water = o.water || 'lakes', trees = o.trees == null ? 1 : o.trees;
+    // fold any point into the first wedge: (u along the wedge's middle line, v >= 0 across it) — the kaleidoscope
+    const fold = (x, y) => { const dx = x - cx, dy = y - cy, rr = Math.hypot(dx, dy); let a = Math.atan2(dy, dx) - th0; a = ((a % sector) + sector) % sector; if (a > sector / 2) a = sector - a; return [rr * Math.cos(a), rr * Math.sin(a), rr]; };
+    const unfold = (u, v) => { const out = [], a0 = Math.atan2(v, u), rr = Math.hypot(u, v); for (let k = 0; k < n; k++) for (const s of v > 0.01 ? [1, -1] : [1]) { const a = th0 + k * sector + s * a0; out.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); } return out; };
+    // the plan for one wedge, as a function of (u, v): the base sits on the middle line at distance R0
+    const kindAt = (u, v, rr) => {
+      if (!square && rr > R - 1.5) return DW;                       // round arena: deep water outside
+      const db = Math.hypot(u - R0, v), toward = u < R0 && v < 3 + (R0 - u) * 0.15;   // distance to the base; the lane toward the middle
+      const hgt = nz(u + 50, v + 50), d2 = nz2(u + 9, v + 9), d3 = nz3(u + 31, v + 3);
+      if (water === 'islands') { const ms = R0 * 0.62, dm = Math.hypot(u - ms * Math.cos(sector / 2), v - ms * Math.sin(sector / 2)), isl = db < 12 + (d2 - 0.5) * 5 || (n > 2 && rr < 7 + (d2 - 0.5) * 3) || dm < 5.5; if (!isl) return hgt < 0.55 ? DW : LW; if (db > 10.5 && rr > 7 && dm > 4) return LC; }
+      if (db < 7) return LG;                                          // the base: open grass
+      if (water === 'lakes' && !toward && db > 11 && hgt < 0.33) return hgt < 0.24 ? DW : LW;
+      if (water === 'lakes' && !toward && db > 10 && hgt < 0.37) return LC;
+      if (!toward && db > 9 && trees > 0 && (db < 13 + trees * 2 && Math.abs(Math.atan2(v, u - R0)) > 1.6 || d3 > 0.78 - trees * 0.06)) return FO;   // a wood behind the base, and groves
+      if (!toward && db > 12 && d2 > 0.86) return RO;
+      if (d3 < 0.2) return DG; if (d2 < 0.12 && hgt > 0.5) return DC;
+      return LG;
+    };
+    const C = new Uint8Array(W1 * H1), lock = new Uint8Array(W1 * H1);
+    for (let y = 0; y < H1; y++) for (let x = 0; x < W1; x++) { const [u, v, rr] = fold(x, y); C[y * W1 + x] = kindAt(u, v, rr); }
+    // map edge: a ring of deep water on round arenas is already there; square maps keep their edges
+    // units: start spot (the base's centre), its gold mine (outward), shared mines between players, oil in the water
+    const units = [], starts = [];
+    const placeAt = (pts, sz, kind, fn) => { for (const [px, py] of pts) { const x = Math.round(px - sz / 2), y = Math.round(py - sz / 2); if (x < 1 || y < 1 || x + sz >= w || y + sz >= h) continue; for (let j = -1; j <= sz + 1; j++) for (let i = -1; i <= sz + 1; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W1 || Y >= H1) continue; const inner = i >= 0 && j >= 0 && i <= sz && j <= sz; if (inner || kind === LG) { C[Y * W1 + X] = kind; lock[Y * W1 + X] = 1; } } fn(x, y); } };
+    for (const [px, py] of unfold(R0, 0)) starts.push([Math.round(px), Math.round(py)]);
+    placeAt(unfold(R0 + 6, 0), 3, LG, (x, y) => units.push(['unit-gold-mine', 15, x, y, 35000]));
+    placeAt(unfold(R * 0.5 * Math.cos(sector / 2) + 2, R * 0.5 * Math.sin(sector / 2) * 0 + 0.001).length ? unfold(R0 * 0.62 * Math.cos(sector / 2), R0 * 0.62 * Math.sin(sector / 2)) : [], 3, LG, (x, y) => units.push(['unit-gold-mine', 15, x, y, 25000]));
+    if (n >= 3) placeAt([[cx, cy]], 3, LG, (x, y) => units.push(['unit-gold-mine', 15, x, y, 50000]));
+    // each start: a cleared square for the town hall
+    for (const [sx, sy] of starts) for (let j = -3; j <= 4; j++) for (let i = -3; i <= 4; i++) { const X = sx + i, Y = sy + j; if (X >= 0 && Y >= 0 && X < W1 && Y < H1) { C[Y * W1 + X] = LG; lock[Y * W1 + X] = 1; } }
+    // oil: in open water near each base, if there is any
+    if (water !== 'land') { let best = null; for (let rr = R0 - 14; rr <= R0 + 16 && !best; rr += 1) for (const a of [0.5, 0.35, 0.65, 0.2, 0.8]) { const u = R0 + Math.cos(a * Math.PI) * 0 + (rr - R0), v = Math.abs(rr - R0) < 9 ? 11 + a * 4 : a * 6; const [px, py] = unfold(u, v)[0];
+        const X = Math.round(px), Y = Math.round(py); let ok = X > 2 && Y > 2 && X < w - 4 && Y < h - 4; for (let j = -1; j <= 4 && ok; j++) for (let i = -1; i <= 4 && ok; i++) { const k = C[(Y + j) * W1 + X + i]; if (k !== DW && k !== LW) ok = false; } if (ok) { best = [u, v]; break; } }
+      if (best) placeAt(unfold(best[0] + 1.5, best[1] + 1.5), 3, LW, (x, y) => units.push(['unit-oil-patch', 15, x, y, 50000])); }
+    // make every tile's corners a pair the tileset has a tile for: corners that cannot share a tile step toward each other
+    const fixPass = () => { let changed = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const id = [y * W1 + x, y * W1 + x + 1, (y + 1) * W1 + x, (y + 1) * W1 + x + 1];
+        for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { const ka = C[id[a]], kb = C[id[b]]; if (near(ka, kb)) continue;
+          const ia = lock[id[a]] ? Infinity : WEIGHT[ka], ib = lock[id[b]] ? Infinity : WEIGHT[kb]; const m = ia <= ib ? id[a] : id[b], other = m === id[a] ? kb : ka; if (lock[m]) continue;
+          C[m] = step[C[m]][other]; changed++; }
+        // two kinds set diagonally (no tile for that): the lighter corner takes its neighbour's kind
+        const k = id.map(i => C[i]); if (k[0] === k[3] && k[1] === k[2] && k[0] !== k[1]) { const m = lock[id[1]] ? id[0] : id[1]; if (!lock[m]) { C[m] = C[m === id[1] ? id[0] : id[1]]; changed++; } } }
+      return changed; };
+    for (let i = 0; i < 40 && fixPass(); i++);
+    // the tiles
+    const tiles = new Uint16Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) tiles[y * w + x] = tileFor(T, [C[y * W1 + x], C[y * W1 + x + 1], C[(y + 1) * W1 + x], C[(y + 1) * W1 + x + 1]], r);
+    // can every base walk to every other (not for islands)?
+    const open = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) { const t = o.ts.tiles[tiles[i]], f = t ? t.flags : []; open[i] = f.includes('land') && !f.includes('unpassable') ? 1 : 0; }
+    for (const u of units) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) open[(u[3] + j) * w + u[2] + i] = 0;
+    const seen = new Uint8Array(w * h), q = []; const s0 = starts[0]; const st = s0[1] * w + s0[0]; if (open[st]) { seen[st] = 1; q.push(st); }
+    for (let i = 0; i < q.length; i++) { const p = q[i], x = p % w, y = (p / w) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy, k = Y * w + X; if (X < 0 || Y < 0 || X >= w || Y >= h || seen[k] || !open[k]) continue; seen[k] = 1; q.push(k); } }
+    const joined = starts.every(([x, y]) => seen[y * w + x]);
+    return { tiles, units, starts, joined, corners: C };
+  }
+
+  // the map's two script files, as Wargus writes them, so the game loads it like any other map
+  function scripts(o, g, tsFile) {
+    const n = g.starts.length, types = []; for (let p = 0; p < 16; p++) types.push(p === 15 ? '"neutral"' : p === 0 ? '"person"' : p < n ? '"computer"' : '"nobody"');
+    const smp = `-- Stratagus Map Presentation\n-- Made by Warcraft II JS's random map generator\n\nDefinePlayerTypes(${types.join(', ')})\nPresentMap("${o.desc}", ${n}, ${o.w}, ${o.h}, 1)\n`;
+    let sms = '-- Stratagus Map Setup\n-- Made by Warcraft II JS\'s random map generator\n\n';
+    g.starts.forEach(([x, y], p) => { sms += `SetStartView(${p}, ${x}, ${y})\nSetPlayerData(${p}, "Resources", "gold", 2000)\nSetPlayerData(${p}, "Resources", "wood", 1000)\nSetPlayerData(${p}, "Resources", "oil", 1000)\nSetPlayerData(${p}, "RaceName", "${p % 2 ? 'orc' : 'human'}")\nSetAiType(${p}, "wc2-land-attack")\n`; });
+    sms += `SetPlayerData(15, "RaceName", "neutral")\n\nLoadTileModels("${tsFile}")\n\n`;
+    const out = [sms]; for (let y = 0; y < o.h; y++) { let line = ''; for (let x = 0; x < o.w; x++) line += `SetTile(${g.tiles[y * o.w + x]}, ${x}, ${y}, 0)\n`; out.push(line); }
+    out.push('\nlocal unit\n'); for (const [t, p, x, y, res] of g.units) out.push(`unit = CreateUnit("${t}", ${p}, {${x}, ${y}})\n` + (res ? `SetResourcesHeld(unit, ${res})\n` : ''));
+    g.starts.forEach(([x, y], p) => out.push(`unit = CreateUnit("unit-peasant", ${p}, {${x}, ${y}})\n`));
+    return { smp, sms: out.join('') };
+  }
+  // a random map's name carries its settings: maps/random/<tileset>-<size>-<players>p-<water>-t<trees>-<seed>
+  const parse = path => { const m = /^maps\/random\/([a-z]+)-(\d+)-(\d)p-(land|lakes|islands)-t(\d)-(\d+)$/.exec(path); return m && { tileset: m[1], w: +m[2], h: +m[2], players: +m[3], water: m[4], trees: +m[5], seed: +m[6] }; };
+  const name = o => `maps/random/${o.tileset}-${o.w}-${o.players}p-${o.water}-t${o.trees}-${o.seed}`;
+  return { generate, scripts, parse, name, tilesOf, tileFor };
+})();
+
+const RandMapUI = {
+  // make the map's scripts and add them to the data, as if the map had always been there
+  async install(game, path) {
+    const o = RandMap.parse(path); if (!o) throw new Error('not a random map name: ' + path);
+    const tsFile = `scripts/tilesets/${o.tileset}.lua`; for (const f of [tsFile, `scripts/tilesets/wargus/${o.tileset}.lua`]) await game.fs.readText(f);
+    game.env.run(tsFile); const ts = game.db.tileset;
+    let g = null; for (let k = 0; k < 8; k++) { g = RandMap.generate({ ts, w: o.w, h: o.h, players: o.players, seed: o.seed + k * 7919, water: o.water, trees: o.trees }); if (g.joined || o.water === 'islands') break; }
+    const nice = { summer: 'Forest', winter: 'Winter', wasteland: 'Wasteland', swamp: 'Swamp' }, wt = { land: 'land', lakes: 'lakes', islands: 'islands' };
+    o.desc = `Random ${nice[o.tileset] || o.tileset}, ${wt[o.water]}, ${o.players} players (seed ${o.seed})`;
+    const { smp, sms } = RandMap.scripts(o, g, tsFile);
+    for (const [ext, t] of [['.smp', smp], ['.sms', sms]]) { game.fs.text.set(path + ext, t); game.fs.entries.set(path + ext, { virtual: true }); }
+  },
+  opts() { const o = UI.opts.randMap || (UI.opts.randMap = { tileset: 'summer', w: 96, players: 4, water: 'lakes', trees: 1, seed: 1 + ((Math.random() * 99999) | 0) }); return o; },
+};
+class RandomMapScreen {
+  constructor(sk) { this.sk = sk; }
+  back() { UI.pop(); }
+  draw(ctx) {
+    menuBg(ctx); const [ox, oy] = UI.frame640(), o = RandMapUI.opts(), x = ox + 150, w = 340; let y = oy + 70;
+    title('Random Map', ox + 320, oy + 18);
+    { let ty = oy + 42; for (const l of UI.wrap('A fair map for every player: one player\'s share is designed, then mirrored round the middle like a kaleidoscope, so everyone gets the same land, gold, trees, water and oil.', 'game', 440)) { UI.text(l, ox + 320, ty, 'game', 'white', 'center'); ty += 14; } }
+    y = oy + 96;
+    UI.picker(x, y, w, 'Land', [['summer', 'Forest'], ['winter', 'Winter'], ['wasteland', 'Wasteland'], ['swamp', 'Swamp']], o.tileset, v => { o.tileset = v; UI.save(); }); y += 28;
+    UI.picker(x, y, w, 'Size', [[64, '64 x 64'], [96, '96 x 96'], [128, '128 x 128']], o.w, v => { o.w = v; UI.save(); }); y += 28;
+    UI.picker(x, y, w, 'Players', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8']], o.players, v => { o.players = v; UI.save(); }); y += 28;
+    UI.picker(x, y, w, 'Water', [['land', 'No water'], ['lakes', 'Lakes'], ['islands', 'Islands (ships!)']], o.water, v => { o.water = v; UI.save(); }); y += 28;
+    UI.picker(x, y, w, 'Trees', [[0, 'Few'], [1, 'Some'], [2, 'Lots']], o.trees, v => { o.trees = v; UI.save(); }); y += 28;
+    UI.text(`Map number ${o.seed}`, x + 4, y + 6, 'game', 'yellow'); UI.button(x + 190, y, '~!New number', () => { o.seed = 1 + ((Math.random() * 99999) | 0); UI.save(); }, { key: 'n', size: 'small' }); y += 40;
+    UI.text('The same number and settings always make the same map.', ox + 320, y, 'game', 'white', 'center');
+    UI.button(ox + 208, oy + 360, this.busy ? 'Making…' : '~!Make Map', () => this.make(), { key: 'm', disabled: !!this.busy });
+    UI.button(ox + 512 - 6, oy + 404, '~!Cancel', () => this.back(), { key: 'escape', size: 'small' });
+    if (this.err) UI.text(this.err, ox + 320, oy + 340, 'game', 'red', 'center');
+  }
+  async make() {
+    const o = RandMapUI.opts(), path = RandMap.name({ tileset: o.tileset, w: o.w, players: o.players, water: o.water, trees: o.trees, seed: o.seed }); this.busy = true; this.err = null;
+    try { await V.game.loadMap(path); this.sk.addRandom(path); UI.pop(); } catch (e) { console.error(e); this.err = 'Could not make the map: ' + e.message; } finally { this.busy = false; }
+  }
+  key(e) { if (e.key === 'Escape') { this.back(); return true; } }
+}
 class SkirmishScreen {
   constructor() {
     this.maps = V.game.maps().filter(m => !/^Campaign/.test(m.group));
@@ -4023,7 +4224,7 @@ class SkirmishScreen {
   draw(ctx) {
     menuBg(ctx); const [ox, oy] = UI.frame640(), o = UI.opts;
     title('Single Player Game', ox + 320, oy + 18);
-    UI.list(ox + 16, oy + 48, 300, 336, this.items, this.st, k => this.pick(k), { name: 'maps' });
+    MapSearch.draw(this, ox + 20, oy + 36); UI.list(ox + 16, oy + 48, 300, 336, this.items, this.st, k => this.pick(k), { name: 'maps' });
     const rx = ox + 336, m = this.map;
     if (this.preview) { ctx.drawImage(this.preview, rx, oy + 48, 128, 128); ctx.strokeStyle = '#7a6a40'; ctx.strokeRect(rx - 0.5, oy + 47.5, 129, 129); }
     if (m) {
@@ -4043,9 +4244,17 @@ class SkirmishScreen {
     UI.picker(rx, y, w, 'Game speed', [[0.75, 'Slow'], [1, 'Normal'], [1.5, 'Fast'], [2, 'Faster'], [3, 'Fastest']], o.speed, v => { o.speed = v; UI.save(); }); y += 26;
     UI.button(ox + 336, oy + 404, '~!Start Game', () => { if (this.map) Game.start(this.map, { human: this.slot, race: o.race, resources: o.resources, ffa: o.ffa, difficulty: o.difficulty, aiStyle: o.aiStyle }); }, { key: 's', disabled: !this.map, size: 'medium' });
     UI.button(ox + 512 - 6, oy + 404, '~!Cancel', () => this.back(), { key: 'escape', size: 'small' });
+    UI.button(ox + 16, oy + 404, '~!Random Map…', () => UI.push(new RandomMapScreen(this)), { key: 'r', size: 'medium' });
     if (this.loading && (!m || m.path !== this.loading)) UI.text('Loading…', ox + 400, oy + 100, 'game', 'white');
   }
-  key(e) { if (e.key === 'Escape') { this.back(); return true; } }
+  key(e) { if (MapSearch.key(this, e)) return true; if (e.key === 'Escape') { this.back(); return true; } }
+  addRandom(path) {
+    const m = V.game.maps().find(x => x.path === path) || { path, group: 'random', file: path.split('/').pop() };
+    let h = this.items.findIndex(i => i.header && i.label === 'Random maps'); if (h < 0) { this.items.unshift({ label: 'Random maps', header: true }); h = 0; }
+    const label = (() => { const o = RandMap.parse(path); return `(${o.players}) ${{ summer: 'Forest', winter: 'Winter', wasteland: 'Wasteland', swamp: 'Swamp' }[o.tileset]} ${o.water} #${o.seed}`; })();
+    let k = this.items.findIndex(i => i.map && i.map.path === path); if (k < 0) { this.items.splice(h + 1, 0, { label, map: m }); k = h + 1; }
+    this.st.top = Math.max(0, k - 2); this.pick(k);
+  }
 }
 // a small picture of the map from the average colour of each tile
 async function mapPreview(m) {
@@ -4127,6 +4336,7 @@ const PrefsScreen = {
     cb(13, 'Fog of War', 'fog', true);
     cb(14, 'Simplified auto targ.', 'simpleTarget', false);
     cb(15, 'Animated shadows', 'fancyShadows', false);
+    cb(16, 'Full-screen map', 'fullView', true, () => { if (Game.g) Game.clampCam(); });
     UI.text('Selection style:', x + 205, y + 28, 'game', 'yellow');
     UI.picker(x + 205, y + 28 + 19, 140, '', [['rectangle', 'rectangle'], ['alpha-rectangle', 'alpha-rect.'], ['circle', 'circle'], ['alpha-circle', 'alpha-circle'], ['corners', 'corners'], ['ellipse', 'ellipse']], o.selStyle || 'corners', v => { o.selStyle = v; UI.save(); });
     UI.text('Fog of War type:', x + 205, y + 28 + 19 * 3, 'game', 'yellow');
@@ -4443,7 +4653,7 @@ const HELP = [
   ]],
   ['Menus and the rest', [
     ['Highlighted letter', 'Presses that button'], ['Arrows / Tab', 'Move between buttons'], ['Enter / Space', 'Press the chosen button'], ['Esc', 'Back'],
-    ['F6 F7 F8 F9', 'Options: speeds, sound, preferences, video'], ['F11', 'Full screen'], ['Any key / click', 'Skips a video or title screen'],
+    ['F6 F7 F8 F9', 'Options menu: speeds, sound, preferences, video'], ['F7 (in the game)', 'Show or hide stats: APM, workers, army, income'], ['G (results screen)', 'Graphs; G again for the next graph'], ['F11', 'Full screen'], ['Any key / click', 'Skips a video or title screen'],
   ]],
 ];
 class HelpScreen {
@@ -4462,9 +4672,60 @@ class HelpScreen {
   key(e) { if (e.key === 'Escape' || e.key === 'F1') { this.back(); return true; } if (e.key === 'ArrowRight' || e.key === 'PageDown') { this.page = (this.page + 1) % HELP.length; return true; } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { this.page = (this.page + HELP.length - 1) % HELP.length; return true; } }
 }
 
+// ---------- stats: the F7 box in the game, graphs after it, and your record (kept in this browser) ----------
+const WStats = {
+  acts: [],
+  act() { const G = Game; if (!G || !G.g || G.replay || G.g.result || UI.screen !== G) return; this.acts.push(performance.now()); if (this.acts.length > 2000) this.acts.splice(0, 1000); G.g._apmN = (G.g._apmN || 0) + 1; },
+  apm() { const t = performance.now() - 60000; while (this.acts.length && this.acts[0] < t) this.acts.shift(); return this.acts.length; },
+  workers(g, p) { let n = 0; for (const u of g.units) if (u.player === p && !u.dying && !u.removed && u.type.CanGatherResources && !u.type.Building) n++; return n; },
+  army(g, p) { let n = 0; for (const u of g.units) if (u.player === p && !u.dying && !u.removed && u.type.CanAttack && !u.type.Building && !u.type.CanGatherResources) n++; return n; },
+  got(P) { const G = P.gathered || {}; return (G.gold || 0) + (G.wood || 0) + (G.oil || 0); },
+  // every 10 seconds of game time
+  sample(g) { const L = g.statLog || (g.statLog = { rows: [] }); if (g.cycle % 300) return;
+    const row = { c: g.cycle, p: {} }; for (const P of g.players) { if (!P || P.type === 'nobody' || P.index === 15) continue; if (P.index !== g.human && !g.units.some(u => u.player === P.index)) continue; row.p[P.index] = [this.got(P), this.workers(g, P.index), this.army(g, P.index), P.kills || 0]; } L.rows.push(row); },
+  income(g, p) { const R = g.statLog && g.statLog.rows; if (!R || R.length < 2) return 0; const a = R[Math.max(0, R.length - 7)], b = R[R.length - 1]; if (!a.p[p] || !b.p[p] || b.c <= a.c) return 0; return Math.round((b.p[p][0] - a.p[p][0]) * 1800 / (b.c - a.c)); },
+  draw(ctx, scr) {
+    if (!UI.opts.stats || !scr.g) return; const g = scr.g, p = g.human, P = g.players[p]; if (!P) return;
+    const s = Math.floor(g.cycle / 30), rows = [['Time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`], ['APM', String(this.apm())], ['Workers', String(this.workers(g, p))], ['Army', String(this.army(g, p))], ['Income/min', String(this.income(g, p))], ['Kills / Lost', `${(P.kills || 0) + (P.razings || 0)} / ${P.lost || 0}`]];
+    const w = 132, x = UI.W - w - 4 - (UI.quickW || 0), y = 18; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x, y, w, rows.length * 13 + 6); ctx.strokeStyle = '#806838'; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, rows.length * 13 + 5);
+    ctx.font = 'bold 11px Arial, sans-serif'; ctx.textBaseline = 'top';
+    rows.forEach(([k, v], i) => { ctx.textAlign = 'left'; ctx.fillStyle = '#e0c880'; ctx.fillText(k, x + 6, y + 4 + i * 13); ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.fillText(v, x + w - 6, y + 4 + i * 13); });
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  },
+  toggle(scr) { UI.opts.stats = !UI.opts.stats; UI.save(); scr.msg && scr.msg(UI.opts.stats ? 'Stats shown (F7 hides them)' : 'Stats hidden'); },
+  load() { try { return JSON.parse(localStorage.getItem('w2-stats')) || {}; } catch (e) { return {}; } },
+  record(g, result) {
+    if (!g || g._recorded || Game.replay) return; g._recorded = true; const L = g.statLog || (g.statLog = { rows: [] }), last = L.rows[L.rows.length - 1];
+    if (!last || last.c !== g.cycle) { const c = g.cycle; g.cycle = 0; this.sample(g); g.cycle = c; L.rows[L.rows.length - 1].c = c; }
+    const S = this.load(), P = g.players[g.human], won = result === 'victory', race = P.race === 'orc' ? 'Orc' : 'Human', mins = g.cycle / 1800, apm = mins > 0.5 ? Math.round((g._apmN || 0) / mins) : 0;
+    if (result === 'draw') S.draws = (S.draws || 0) + 1; else S[won ? 'wins' : 'losses'] = (S[won ? 'wins' : 'losses'] || 0) + 1;
+    S.games = (S.games || 0) + 1; S.minutes = Math.round(((S.minutes || 0) + mins) * 10) / 10; S.race = S.race || {}; const R = S.race[race] || (S.race[race] = { w: 0, l: 0 }); if (result !== 'draw') R[won ? 'w' : 'l']++;
+    S.kills = (S.kills || 0) + (P.kills || 0) + (P.razings || 0); S.gathered = (S.gathered || 0) + this.got(P); S.bestApm = Math.max(S.bestApm || 0, apm);
+    S.streak = won ? Math.max(0, S.streak || 0) + 1 : Math.min(0, S.streak || 0) - 1; S.bestStreak = Math.max(S.bestStreak || 0, S.streak);
+    try { localStorage.setItem('w2-stats', JSON.stringify(S)); } catch (e) {} g._apm = apm;
+  },
+  recordText() { const S = this.load(); if (!S.games) return ''; const r = S.race || {}, rr = k => r[k] ? `${k} ${r[k].w}-${r[k].l}` : '';
+    return `Record ${S.wins || 0}-${S.losses || 0} in ${S.games} games   ${['Human', 'Orc'].map(rr).filter(Boolean).join('  ')}   Best APM ${S.bestApm || 0}   Best streak ${S.bestStreak || 0}`; },
+  // a graph page for the results screen
+  drawGraph(ctx, g, which, ox, oy) {
+    const R = (g.statLog && g.statLog.rows) || [], names = ['Resources gathered', 'Workers', 'Army units', 'Kills'], x0 = ox + 60, y0 = oy + 140, w = 540, h = 250;
+    UI.text(names[which] + '   (G: next graph)', ox + 320, oy + 116, 'game', 'yellow', 'center');
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x0, y0, w, h); ctx.strokeStyle = '#806838'; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w, h);
+    if (R.length < 2) { UI.text('Not enough game time for a graph', ox + 320, y0 + h / 2, 'game', 'white', 'center'); return; }
+    const cMax = R[R.length - 1].c || 1; let vMax = 1; for (const r of R) for (const k in r.p) vMax = Math.max(vMax, r.p[k][which]);
+    ctx.font = '10px Arial'; ctx.fillStyle = '#e0c880';
+    for (let i = 0; i <= 4; i++) { const y = y0 + h - h * i / 4; ctx.textAlign = 'right'; ctx.fillText(String(Math.round(vMax * i / 4)), x0 - 4, y + 3); const s = Math.round(cMax / 30 * i / 4); ctx.textAlign = 'center'; ctx.fillText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, x0 + w * i / 4, y0 + h + 13); }
+    const ps = new Set(); for (const r of R) for (const k in r.p) ps.add(+k); let li = 0;
+    for (const p of ps) { const P = g.players[p], col = P && P.color ? `rgb(${P.color})` : '#ddd'; ctx.strokeStyle = col; ctx.lineWidth = p === g.human ? 2.5 : 1.5; ctx.beginPath(); let first = true;
+      for (const r of R) { if (!r.p[p]) continue; const x = x0 + w * r.c / cMax, y = y0 + h - h * r.p[p][which] / vMax; if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); } ctx.stroke();
+      ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = 'bold 11px Arial'; ctx.fillText(p === g.human ? 'You' : `Player ${p + 1}`, x0 + li * 80, y0 + h + 30); li++; }
+    ctx.lineWidth = 1; ctx.textAlign = 'left';
+  },
+};
+
 // ---------- results after a mission (Wargus results.lua) ----------
 class ResultsScreen {
-  constructor(g, result, opts) { this.g = g; this.result = result; this.opts = opts; this.t = 0; }
+  constructor(g, result, opts) { this.g = g; this.result = result; this.opts = opts; this.t = 0; this.graph = -1; try { WStats.record(g, result); } catch (e) { console.error(e); } }
   enter() { const race = this.g.players[this.g.human].race; Music.play(`music/${RACE_NAME(race)} ${this.result === 'victory' ? 'Victory' : 'Defeat'}.ogg`, false); UI.race = race; }
   update(dt) { this.t += dt; }
   draw(ctx) {
@@ -4476,6 +4737,10 @@ class ResultsScreen {
     const ranks = race === 'orc' ? ['Servant', 'Peon', 'Grunt', 'Slasher', 'Marauder', 'Commander', 'Captain', 'Major', 'Knight', 'General', 'Master', 'Marshall', 'Chief', 'Overlord', 'War Chief', 'Warlord'] : ['Servant', 'Peasant', 'Squire', 'Footman', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Major', 'Knight', 'General', 'Admiral', 'Marshall', 'Lord', 'Grand Admiral', 'Highlord'];
     UI.text('Rank', ox + 320, oy + 60, 'large', 'yellow', 'center'); UI.text(ranks[Math.min(ranks.length - 1, Math.floor(Math.sqrt(score / 30)))], ox + 320, oy + 82, 'large', 'white', 'center');
     UI.text('Score', ox + 534, oy + 60, 'large', 'yellow', 'center'); UI.text(String(Math.min(score, Math.floor(this.t * score / 2500))), ox + 534, oy + 82, 'large', 'white', 'center');
+    const graphBtn = () => UI.button(ox + 238, oy + 404, this.graph < 0 ? '~!Graphs' : '~!Score', () => { this.graph = this.graph < 0 ? 0 : -1; }, { key: 'g', size: 'small' });
+    { const rt = WStats.recordText(); if (rt) UI.text(rt + (g._apm ? `   This game: APM ${g._apm}` : ''), ox + 320, oy + 386, 'small', 'white', 'center'); }
+    if (this.graph >= 0) { WStats.drawGraph(ctx, g, this.graph, ox, oy); graphBtn(); this.buttons(ox, oy); return; }
+    graphBtn();
     const cols = [['Units', p => p.made || 0], ['Buildings', p => p.builtN || 0], ['Gold', p => (p.gathered || {}).gold || 0], ['Lumber', p => (p.gathered || {}).wood || 0], ['Oil', p => (p.gathered || {}).oil || 0], ['Kills', p => p.kills], ['Razings', p => p.razings || 0]];
     const pls = g.players.filter(p => p.type !== 'nobody' && p.index !== 15 && (p.index === g.human || g.units.some(u => u.player === p.index) || p.lost)).slice(0, 8);
     cols.forEach(([n], c) => UI.text(n, ox + 80 + c * 80, oy + 130, 'game', 'yellow', 'center'));
@@ -4485,12 +4750,16 @@ class ResultsScreen {
       cols.forEach(([n, f], c) => { const v = f(p), mx = Math.max(1, ...pls.map(f)); ctx.fillStyle = `rgb(${pc})`; ctx.fillRect(ox + 45 + c * 80, y + 18, 70 * k * v / mx, 6); UI.text(String(Math.round(v * k)), ox + 80 + c * 80, y, 'game', 'white', 'center'); });
       UI.text(p.index === g.human ? 'You' : `Player ${p.index + 1}`, ox + 20, y + 28, 'small', 'white');
     });
+    this.buttons(ox, oy);
+  }
+  buttons(ox, oy) {
     const camp = this.opts.campaign;
     if (camp && this.result === 'victory') UI.button(ox + 208, oy + 440, '~!Continue', () => Campaign.run(camp.c, camp.i + 1), { key: 'c' });
     else if (camp) { UI.button(ox + 100, oy + 440, '~!Restart mission', () => Campaign.run(camp.c, camp.i), { key: 'r', size: 'medium' }); UI.button(ox + 376, oy + 440, '~!Main menu', () => UI.set(MainMenu), { key: 'm', size: 'medium' }); }
     else { UI.button(ox + 100, oy + 440, '~!Play again', () => Game.restart(), { key: 'p', size: 'medium' }); UI.button(ox + 376, oy + 440, '~!Main menu', () => UI.set(MainMenu), { key: 'm', size: 'medium' }); }
   }
-  key(e) { if (e.key === 'Enter') { if (this.opts.campaign && this.result === 'victory') Campaign.run(this.opts.campaign.c, this.opts.campaign.i + 1); else UI.set(MainMenu); return true; } }
+  key(e) { if ((e.key === 'g' || e.key === 'G') && this.graph >= 0) { this.graph = (this.graph + 1) % 4; return true; }
+    if (e.key === 'Enter') { if (this.opts.campaign && this.result === 'victory') Campaign.run(this.opts.campaign.c, this.opts.campaign.i + 1); else UI.set(MainMenu); return true; } }
 }
 
 // ---------- the in-game menu (F10) ----------
@@ -5099,7 +5368,7 @@ class LobbyScreen {
     UI.text(host ? (Net.code ? `Your game, room code: ${Net.code}` : 'Your game (invite players with codes)') : 'Joined game', ox + 320, oy + 8, 'large', 'yellow', 'center');
     if (!L) { UI.text(host ? 'Choose a map…' : 'Waiting for the host…', ox + 320, oy + 200, 'large', 'white', 'center'); UI.button(ox + 208, oy + 440, '~!Leave', () => this.back(), { key: 'escape' }); return; }
     // left: maps (host) or the chosen map (guest)
-    if (host) UI.list(ox + 8, oy + 34, 250, 210, this.items, this.st, k => this.pick(k), { name: 'mpmaps' });
+    if (host) { UI.list(ox + 8, oy + 34, 250, 210, this.items, this.st, k => this.pick(k), { name: 'mpmaps' }); MapSearch.draw(this, ox + 10, oy + 252); }
     else { UI.text('Map:', ox + 10, oy + 40, 'game', 'yellow'); UI.text(L.map.split('/').pop().replace(/-/g, ' '), ox + 50, oy + 40, 'game', 'white'); }
     if (this.preview) { ctx.drawImage(this.preview, ox + 266, oy + 34, 96, 96); ctx.strokeStyle = '#7a6a40'; ctx.strokeRect(ox + 265.5, oy + 33.5, 97, 97); }
     // settings
@@ -5138,7 +5407,7 @@ class LobbyScreen {
     try { const inv = await Net.createInvite(); const ans = await askText('1. Send this invite code to a friend.  2. Paste the answer code they send back:', '', { show: inv.code, area: true, okText: 'Connect' }); if (ans) { await inv.accept(ans); UI.msg('Connecting…'); } }
     catch (e) { UI.msg('Invite failed: ' + e.message, 7000); }
   }
-  key(e) { if (e.key === 'Escape') { this.back(); return true; } }
+  key(e) { if (Net.role === 'host' && MapSearch.key(this, e)) return true; if (e.key === 'Escape') { this.back(); return true; } }
 }
 
 // Warcraft II JS — the game screen: the map, units, fog of war and the Warcraft II side panel (Wargus ui_pandora.lua layout),
@@ -5215,11 +5484,19 @@ const Game = {
   stop() { if (!this.replay) this.saveReplay(); this.result = null; this.rec = null; this.replay = null; if (this.g && this.g.aiMgr) this.g.aiMgr.stop(); V.db.rt = null; this.g = null; Music.stop(); },
   msg(t, ms) { UI.msg(t, ms); },
   // ---------------- layout (Wargus 640x480 layout, stretched to the window) ----------------
-  get mx0() { return 176; }, get my0() { return 16; }, get mx1() { return UI.W - 16; }, get my1() { return UI.H - 16; },
+  get full() { return UI.opts.fullView !== false; },   // the map fills the window; the panel floats over it (Preferences)
+  get mx0() { return this.full ? 0 : 176; }, get my0() { return this.full ? 0 : 16; }, get mx1() { return this.full ? UI.W : UI.W - 16; }, get my1() { return this.full ? UI.H : UI.H - 16; },
+  // the floating panel: shown while something is selected, a command is waiting for a target, or the pointer is over it; the pin keeps it
+  panelWanted() { if (!this.full || UI.opts.panelPin || this.sel.length || this.mode || this.speedPick) return true; const p = UI.ptr; return p.inside && p.x < (this.panelA > 0.5 ? 200 : 150) && p.y > 18; },
+  panelStep() { const t = performance.now(), dt = Math.min(50, t - (this.panelT || t)); this.panelT = t; if (this.panelWanted()) this.panelWant = t;
+    const want = t - (this.panelWant || 0) < 500, a = this.panelA ?? 1; this.panelA = want ? Math.min(1, a + dt / 220) : Math.max(0, a - dt / 350); const e = this.panelA * this.panelA * (3 - 2 * this.panelA); return Math.round((1 - e) * -184); },
   viewTiles() { return [(this.mx1 - this.mx0) / 32 / this.zoom, (this.my1 - this.my0) / 32 / this.zoom]; },
-  clampCam() { const g = this.g; if (!g) return; const [vw, vh] = this.viewTiles(); this.cam.x = Math.max(0, Math.min(g.W - vw, this.cam.x)); this.cam.y = Math.max(0, Math.min(g.H - vh, this.cam.y)); if (g.W < vw) this.cam.x = (g.W - vw) / 2; if (g.H < vh) this.cam.y = (g.H - vh) / 2; },
+  // full-screen map: the view may go past the map's edges by the panel's width (left) and the strips (top, bottom),
+  // so the edge of the map can be brought out from under them
+  clampCam() { const g = this.g; if (!g) return; const [vw, vh] = this.viewTiles(), k = 32 * this.zoom, L = this.full ? 184 / k : 0, T = this.full ? 18 / k : 0;
+    this.cam.x = Math.max(-L, Math.min(g.W - vw, this.cam.x)); this.cam.y = Math.max(-T, Math.min(g.H - vh + T, this.cam.y)); if (g.W < vw) this.cam.x = (g.W - vw) / 2; if (g.H < vh) this.cam.y = (g.H - vh) / 2; },
   centerOn(x, y) { const [vw, vh] = this.viewTiles(); this.cam.x = x - vw / 2; this.cam.y = y - vh / 2; this.clampCam(); },
-  inMap(x, y) { return x >= this.mx0 && y >= this.my0 && x < this.mx1 && y < this.my1; },
+  inMap(x, y) { if (this.full && (this.panelA ?? 1) > 0.5 && x < 176 && y > 18) return false; return x >= this.mx0 && y >= this.my0 && x < this.mx1 && y < this.my1; },
   toWorld(x, y) { return [(x - this.mx0) / 32 / this.zoom + this.cam.x, (y - this.my0) / 32 / this.zoom + this.cam.y]; },
   resize() { this.clampCam(); },
   // ---------------- the frame ----------------
@@ -5247,7 +5524,7 @@ const Game = {
     this.stepParticles(dt);
   },
   // ---------------- replays: the seed and every command, replayed on the same game ----------------
-  stepped() { const g = this.g; if (this.rec && g.cycle % 150 === 0) { this.rec.hashes[g.cycle] = gameHash(g); if (g.cycle % 1800 === 0) this.saveReplay(); } },
+  stepped() { const g = this.g; WStats.sample(g); if (this.rec && g.cycle % 150 === 0) { this.rec.hashes[g.cycle] = gameHash(g); if (g.cycle % 1800 === 0) this.saveReplay(); } },
   async playReplay(rec) {
     this.stop(); this.rec = null; this.loadingReplay = true;
     try {
@@ -5523,6 +5800,7 @@ const Game = {
   // ---------------- the panel ----------------
   drawPanel(ctx, under) {
     const g = this.g, me = g.players[g.human], W = UI.W, H = UI.H, im = n => UI.rimg(n);
+    if (this.full) return this.drawFloating(ctx, under);
     const fr = im('filler-right'); if (fr) ctx.drawImage(fr.canvas, 0, 0, fr.w, fr.h, W - 16, 0, 16, H);
     const rs = im('resource'); if (rs) ctx.drawImage(rs.canvas, 0, 0, rs.w, rs.h, 176, 0, W - 192, 16);
     const sl = im('statusline'); if (sl) ctx.drawImage(sl.canvas, 0, 0, sl.w, sl.h, 176, H - 16, W - 192, 16);
@@ -5538,6 +5816,7 @@ const Game = {
     if (food) ctx.drawImage(food.canvas, 0, 0, 14, 14, W - 16 - 154 - UI.quickW, 0, 14, 14);
     UI.text(`${me.demand}/${me.supply}`, W - 16 - 154 - UI.quickW + 18, 1, 'game', me.demand >= me.supply ? 'red' : 'white');
     UI.text(`${Math.floor(g.cycle / 1800)}:${String(Math.floor(g.cycle / 30) % 60).padStart(2, '0')}`, W - 16 - 70 - UI.quickW, 1, 'game', 'white');
+    try { WStats.draw(ctx, this); } catch (e) {}
     // pause and speed: small buttons in the status line
     this.drawMinimap(ctx);
     this.drawInfo(ctx);
@@ -5548,6 +5827,45 @@ const Game = {
     const sx = W - 16 - 104;
     UI.button(sx, H - 17, this.paused ? 'Resume' : '~!Pause', () => this.togglePause(), { size: 'thin-small', key: 'Pause', id: 'pausebtn' });
     // the speed: tap it for a list of speeds
+    { const lab = `x${this.speed}`, lw = UI.textW(lab, 'game') + 8; UI.text(lab, sx - 4, H - 14, 'game', UI.hover === 'speedbtn' || this.speedPick ? 'white' : 'yellow', 'right');
+      UI.hit(sx - lw - 2, H - 17, lw + 2, 17, () => { this.speedPick = !this.speedPick; }, { id: 'speedbtn', nav: false });
+      if (this.speedPick) {
+        const S = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], rh = 16, bw = 56, bx = sx - bw, by = H - 19 - S.length * rh;
+        ctx.fillStyle = 'rgba(16,12,8,0.94)'; ctx.fillRect(bx, by, bw, S.length * rh); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, S.length * rh - 1);
+        S.forEach((v, i) => { const y = by + i * rh, id = 'spd' + v, cur = v === this.speed;
+          if (UI.hover === id) { ctx.fillStyle = 'rgba(90,40,16,0.95)'; ctx.fillRect(bx + 1, y + 1, bw - 2, rh - 2); }
+          UI.text(`x${v}`, bx + bw / 2, y + 3, 'game', cur ? 'white' : 'yellow', 'center'); UI.hit(bx, y, bw, rh, () => { this.speedPick = false; this.setSpeed(v); }, { id, nav: false }); });
+      } }
+  },
+  // the full-screen layout: the map fills the window; resources, the status line and the panel are drawn over it
+  drawFloating(ctx, under) {
+    const g = this.g, me = g.players[g.human], W = UI.W, H = UI.H, im = n => UI.rimg(n), dx = this.panelStep();
+    // top: a see-through strip with the Menu button, the pin, resources, food and time
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, W, 17);
+    UI.button(24, 2, 'Menu (~<F10~>)', () => this.openMenu(), { size: 'thin-medium', key: 'F10', id: 'menubtn' });
+    { const px = 160, on = !!UI.opts.panelPin, hov = UI.hover === 'pinbtn'; ctx.save(); ctx.globalAlpha = on || hov ? 1 : 0.6; ctx.translate(px + 8, 9); ctx.rotate(on ? 0 : 0.7);
+      ctx.fillStyle = on ? '#fcd820' : '#c8c0a8'; ctx.fillRect(-1, 0, 2, 7); ctx.fillRect(-4, -1, 8, 2); ctx.fillRect(-2.5, -6, 5, 5); ctx.fillRect(-3.5, -7, 7, 1.6); ctx.restore();
+      UI.hit(px, 0, 17, 17, () => { UI.opts.panelPin = !UI.opts.panelPin; UI.save(); this.msg(UI.opts.panelPin ? 'Panel pinned: it stays on screen' : 'Panel unpinned: it hides when nothing is selected'); }, { id: 'pinbtn', nav: false }); }
+    const ri = UI.img('ui/gold,wood,oil,mana.png'), food = UI.img('ui/food.png');
+    [['gold', 0, 196], ['wood', 1, 196 + 75], ['oil', 2, 196 + 150]].forEach(([k, f, x]) => { if (ri) ctx.drawImage(ri.canvas, 0, f * 14, 14, 14, x, 1, 14, 14); UI.text(String(me[k] | 0), x + 18, 2, 'game', 'white'); });
+    if (food) ctx.drawImage(food.canvas, 0, 0, 14, 14, W - 154 - UI.quickW, 1, 14, 14);
+    UI.text(`${me.demand}/${me.supply}`, W - 154 - UI.quickW + 18, 2, 'game', me.demand >= me.supply ? 'red' : 'white');
+    UI.text(`${Math.floor(g.cycle / 1800)}:${String(Math.floor(g.cycle / 30) % 60).padStart(2, '0')}`, W - 70 - UI.quickW, 2, 'game', 'white');
+    try { WStats.draw(ctx, this); } catch (e) {}
+    // the panel: minimap, unit info and commands, in their own frames, sliding off to the left when not wanted
+    if (dx > -184) {
+      const n0 = UI.hits.length; ctx.save(); ctx.translate(dx, 0);
+      const mm = im('minimap'); if (mm) ctx.drawImage(mm.canvas, 0, 24); else { ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 22, 176, 138); }
+      const ip = im('infopanel'); if (ip) ctx.drawImage(ip.canvas, 0, 0, 176, 176, 0, 160, 176, 176);
+      const bp = im('buttonpanel'); if (bp) ctx.drawImage(bp.canvas, 0, 0, bp.w, bp.h, 0, 336, 176, 144);
+      this.drawMinimap(ctx); this.drawInfo(ctx); this.drawButtons(ctx);
+      ctx.restore(); if (dx !== 0) { UI.hits.length = n0; this.miniBox = null; }   // while it slides, its buttons do not take clicks
+    } else { this.miniBox = null; this.hint = ''; }
+    // bottom: the hint of the hovered button, pause and speed
+    const hint = this.hint || (this.mode ? this.modeHint() : ''), sx = W - 104;
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; if (hint) ctx.fillRect(184 + Math.min(0, dx + 184) * 0, H - 17, Math.max(0, sx - 230), 17); ctx.fillRect(sx - 50, H - 18, W - sx + 50, 18);
+    if (hint) { UI.clip(186, H - 17, sx - 240, 17); UI.text(hint, 188, H - 14, 'game', 'white'); UI.unclip(); }
+    UI.button(sx, H - 17, this.paused ? 'Resume' : '~!Pause', () => this.togglePause(), { size: 'thin-small', key: 'Pause', id: 'pausebtn' });
     { const lab = `x${this.speed}`, lw = UI.textW(lab, 'game') + 8; UI.text(lab, sx - 4, H - 14, 'game', UI.hover === 'speedbtn' || this.speedPick ? 'white' : 'yellow', 'right');
       UI.hit(sx - lw - 2, H - 17, lw + 2, 17, () => { this.speedPick = !this.speedPick; }, { id: 'speedbtn', nav: false });
       if (this.speedPick) {
@@ -5950,6 +6268,8 @@ const Game = {
       if (e.key === 'f' || e.key === 'F') { this.replayFog(true); return true; }
     }
     if (e.key === 'F1') { UI.push(new HelpScreen()); return true; }
+    if (e.key === 'F7') { WStats.toggle(this); return true; }
+    if (!e.repeat && e.key.length === 1 && !e.altKey) WStats.act();
     if (e.key === 'F10' || e.key === 'Escape' && !this.mode && !this.level) { this.openMenu(); return true; }
     if (e.key === 'Escape') { if (this.mode) this.mode = null; else this.level = 0; return true; }
     if (e.key === 'Pause' || (e.key === 'p' || e.key === 'P') && (e.ctrlKey || e.altKey)) { this.togglePause(); return true; }

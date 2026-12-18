@@ -39,7 +39,7 @@ on the StarCraft CDs (no code was taken from it), and to the OpenBW project, whi
 only as a reference (no code was taken from it).
 -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StarCraft JS data tool 2.9.0</title>
+<title>StarCraft JS data tool 2.12.8</title>
 <style>
 body{background:#0b0d12;color:#cfd6e0;font:14px system-ui,sans-serif;margin:0;padding:20px;max-width:760px}
 h1{font-size:20px;color:#8fd0ff;margin:0 0 4px}p{color:#9aa4b2;margin:6px 0 14px}
@@ -52,7 +52,7 @@ button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
 #log{height:220px;overflow:auto;font:12px ui-monospace,monospace;background:#090b10;border-radius:6px;padding:8px}
 .err{color:#ff8a80}.ok{color:#9be59b}a{color:#8fd0ff}
 </style></head><body>
-<h1>StarCraft JS data tool <small style="color:#6b7686">2.9.0</small></h1>
+<h1>StarCraft JS data tool <small style="color:#6b7686">2.12.8</small></h1>
 <p style="color:#9aa4b2">By GigaJunky with Claude (Anthropic) · <a href="https://gigajunky.github.io/ai/StarCraft-Tool.html" target="_blank">latest version</a></p>
 <p>Makes one data file, <b>starcraft-data.zip</b>, with everything the game needs: the game archives, maps, campaign missions with their voices, music, and cutscenes (converted to WebM so any modern browser can play them). Nothing leaves your computer.</p>
 <div class="box"><b>1. Your StarCraft folder</b> (with StarDat.mpq, BrooDat.mpq, Patch_rt.mpq and the maps folder)<br>
@@ -76,7 +76,7 @@ button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
 <button id="sample" style="display:none" title="Saves one original cutscene file, to help check the converter">Save a sample cutscene (.smk)</button><br><button id="build" disabled>3. Make starcraft-data.zip</button> <a id="download" style="display:none">Download again</a>
 <div id="barw"><div id="bar"></div></div><div id="step"></div></div>
 <div id="timer" style="font:13px monospace;color:#9ab;margin:4px 0"></div><div id="log"></div>
-<script>// MPQ archive reader (StarCraft / Brood War): hash and block tables, file decryption, and the
+<script>/*@@js*//*@@file:mpq.js*/// MPQ archive reader (StarCraft / Brood War): hash and block tables, file decryption, and the
 // decompressors those archives use (PKWARE implode, zlib, bzip2 is not used by SC 1.16, Huffman + ADPCM for sounds).
 // Works in the browser and in Node. Written from the public MPQ format documentation.
 'use strict';
@@ -502,7 +502,7 @@ MPQ.openCD = async function (blob, name) {
 };
 MPQ.CHK_TAGS = ['TYPE', 'VER ', 'IVER', 'IVE2', 'VCOD'];
 
-// Zip files: a writer that streams entries out one by one (stored, or deflated with the browser's CompressionStream),
+/*@@file:zip.js*/// Zip files: a writer that streams entries out one by one (stored, or deflated with the browser's CompressionStream),
 // and a reader that lists a zip's entries and hands back each one as a slice of the original Blob (nothing is held in memory).
 'use strict';
 (() => {
@@ -582,7 +582,7 @@ MPQ.CHK_TAGS = ['TYPE', 'VER ', 'IVER', 'IVE2', 'VCOD'];
   if (typeof module !== 'undefined') module.exports = api; else window.ZIP = api;
 })();
 
-// StarCraft data files: maps (CHK), tilesets, string tables, palettes.
+/*@@file:scdata.js*/// StarCraft data files: maps (CHK), tilesets, string tables, palettes.
 // Formats from public community documentation (Staredit.net wiki, Stargus's startool).
 'use strict';
 const SCData = (() => {
@@ -643,7 +643,7 @@ const SCData = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = SCData;
 
-// Finding the campaign missions inside a CD's install.exe (shared by the game and the data tool).
+/*@@file:sccamp.js*/// Finding the campaign missions inside a CD's install.exe (shared by the game and the data tool).
 'use strict';
 (() => {
   const RACES = ['terran', 'zerg', 'protoss'];
@@ -692,7 +692,7 @@ if (typeof module !== 'undefined') module.exports = SCData;
   if (typeof module !== 'undefined') module.exports = api; else window.SCCamp = api;
 })();
 
-// Smacker video (.smk, SMK2/SMK4): the format of StarCraft's cutscenes and unit portraits.
+/*@@file:smk.js*/// Smacker video (.smk, SMK2/SMK4): the format of StarCraft's cutscenes and unit portraits.
 // Written from the published format description: Huffman-coded 4x4 blocks with a palette, and DPCM audio.
 'use strict';
 (() => {
@@ -829,7 +829,7 @@ if (typeof module !== 'undefined') module.exports = SCData;
   if (typeof module !== 'undefined') module.exports = api; else window.SMK = api;
 })();
 
-// A small WebM (Matroska) writer for VP9 video and Opus audio from the browser's encoders (WebCodecs).
+/*@@file:webm.js*/// A small WebM (Matroska) writer for VP9 video and Opus audio from the browser's encoders (WebCodecs).
 'use strict';
 (() => {
   const enc = new TextEncoder();
@@ -922,7 +922,7 @@ if (typeof module !== 'undefined') module.exports = SCData;
   if (typeof module !== 'undefined') module.exports = api; else window.WEBM = api;
 })();
 
-// Blizzard's StarCraft patch installers (e.g. SC-1161.exe / BW-1161.exe), read without running them.
+/*@@file:scpatch.js*/// Blizzard's StarCraft patch installers (e.g. SC-1161.exe / BW-1161.exe), read without running them.
 // The installer holds an MPQ with the new files and a list of 'name in Patch_rt.mpq;name in the installer;language'.
 // Each file starts with a 24-byte header: 0x18, 0x00, 0x04, then 1 for a whole file or 0 for a difference from the
 // file on the CD (CRC-32 and size of that original, new size, a date). A difference has two parts:
@@ -1019,7 +1019,7 @@ const SCPatch = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = SCPatch;
 
-// Reading a Blizzard CASC install (the free StarCraft / StarCraft: Remastered, 1.18 and later) in the browser.
+/*@@file:casc.js*/// Reading a Blizzard CASC install (the free StarCraft / StarCraft: Remastered, 1.18 and later) in the browser.
 // The folder the user picks has .build.info, Data/config/xx/yy/<key> (text), Data/data/*.idx (where each file is)
 // and Data/data/data.NNN (the files themselves, each wrapped in BLTE: chunks stored plain or zlib-compressed).
 // A name is looked up in the root file (name -> content key), the content key in the encoding file
@@ -1097,7 +1097,7 @@ const CASC = (() => {
   return { open, blte, hex, unhex };
 })();
 if (typeof module !== 'undefined') module.exports = CASC;
-// The free StarCraft (Remastered) as the game's only source: its original-size ("SD") pictures come as DDS textures
+/*@@file:scfree.js*/// The free StarCraft (Remastered) as the game's only source: its original-size ("SD") pictures come as DDS textures
 // and DDS frame sets, its terrain index as .vx4ex, its menu layouts as .ui.json; this turns them back into the formats
 // the game reads (PCX, raw GRP, .vx4, dialog layouts), so the data file needs no CD.
 // Written for StarCraft JS from the files themselves.
@@ -1200,7 +1200,7 @@ const SCFree = (() => {
   return { dds, ddsGrp, pcx, rawGrp, vx4, layout };
 })();
 if (typeof module !== 'undefined') module.exports = SCFree;
-// StarCraft data tool: reads your StarCraft folder and CD images, and writes one data file (starcraft-data.zip) for the game:
+/*@@file:tool.js*/// StarCraft data tool: reads your StarCraft folder and CD images, and writes one data file (starcraft-data.zip) for the game:
 // the game archives and maps as they are, the campaign missions with their voices, the music, and the cutscenes as WebM.
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1515,4 +1515,5 @@ addEventListener('load', () => {
   if (!ok) Tool.log('Note: this browser cannot convert music and cutscenes (it needs WebCodecs). Chrome or Edge on a computer can.', 'err');
   Tool.summary();
 });
-</script></body></html>
+/*@@/js*/</script></body></html>
+<!--@@version:2.12.8-->
