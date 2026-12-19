@@ -1,0 +1,1621 @@
+<!doctype html>
+<!--
+StarCraft II Reader, part of StarCraft JS: an unofficial, fan-made project. Not affiliated with, endorsed or sponsored by Blizzard Entertainment.
+Created by GigaJunky with Claude (Anthropic).
+
+This page only reads the StarCraft II install on your own computer, in your browser. It does not extract, save or send any of the game's files.
+StarCraft II and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.
+
+The MNDX root file layout follows CascLib's CascRootFile_MNDX.cpp (used as a format reference):
+CascLib - Copyright (c) 2014 Ladislav Zezula. MIT licence:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarCraft II Reader – StarCraft JS</title>
+<style>
+body{margin:0;background:#0b0f14;color:#d6e2ee;font:14px/1.45 system-ui,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:22px}
+h1{font-size:22px;margin:0 0 4px;color:#9fd3ff}
+.sub{color:#8aa0b4;margin:0 0 18px}
+.card{background:#121a23;border:1px solid #223244;border-radius:8px;padding:14px 16px;margin:0 0 14px}
+button,label.btn{background:#1d4f7a;color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer;display:inline-block}
+button:disabled{opacity:.45;cursor:default}
+button.alt{background:#2a3a4a}
+input[type=text]{background:#0b1118;color:#e6f0fa;border:1px solid #2d4257;border-radius:6px;padding:7px 10px;font:inherit;width:min(520px,100%)}
+#log,#out{white-space:pre-wrap;font:12.5px/1.5 Consolas,monospace;background:#0a0e13;border:1px solid #1c2a38;border-radius:6px;padding:10px;max-height:340px;overflow:auto;margin:10px 0 0}
+#out{max-height:460px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hit{cursor:pointer}.hit:hover{color:#fff;background:#173049}
+.note{color:#8aa0b4;font-size:12.5px}
+.err{color:#ff9a8a}
+</style></head><body><main>
+<h1>StarCraft II Reader</h1>
+<p class="sub">Using StarCraft II's 3D models in StarCraft JS: step 1 reads your own StarCraft II install, step 2 shows a model from it.
+It only reads; nothing is extracted, saved or sent.</p>
+
+<div class="card">
+  <div class="row">
+    <label class="btn">Choose your StarCraft II folder<input id="dir" type="file" webkitdirectory hidden></label>
+    <span class="note">Usually <b>C:\Program Files (x86)\StarCraft II</b>. If the browser asks whether to upload the files, that is its standard wording: they stay on your computer.</span>
+  </div>
+  <div id="log">Waiting for the folder…</div>
+</div>
+
+<div class="card">
+  <div class="row"><b id="mname">Model viewer</b><span class="note" id="minfo">Opens the Marine after loading. Drag to turn, wheel to zoom.</span></div>
+  <div class="row" style="margin-top:6px"><label><input type="checkbox" id="team" checked> Team colour</label>
+    <input type="color" id="teamc" value="#d0281e"><label><input type="checkbox" id="spin" checked> Turn slowly</label>
+    <label><input type="checkbox" id="tex" checked> Texture</label> <label><input type="checkbox" id="bump" checked> Bumps</label>
+    <label><input type="checkbox" id="shine" checked> Shine</label> <label><input type="checkbox" id="flipg"> Flip bumps</label>
+    <label><input type="checkbox" id="play" checked> Animate</label> <select id="seq" disabled><option>(no moves)</option></select></div>
+  <div id="parts" class="note" style="margin-top:6px"></div>
+  <canvas id="view" width="940" height="540" style="width:100%;max-width:940px;background:#05080c;border-radius:6px;margin-top:8px;touch-action:none"></canvas>
+</div>
+
+<div class="card">
+  <div class="row">
+    <input id="q" type="text" placeholder="Search names, e.g.  marine.m3   or  \.m3$" disabled>
+    <button id="go" disabled>Search</button>
+    <button id="check" disabled>Check units</button>
+    <button id="copy" class="alt">Copy report</button>
+  </div>
+  <p class="note">Click a found .m3 file to view it, or any other file to test reading it (size and first bytes only). Searches use text, or a pattern if it has \ ^ $ or *.</p>
+  <div id="out"></div>
+</div>
+<div class="card">
+  <b>Make a personal pack</b>
+  <p class="note">For StarCraft II models on phones, the Meta Quest, or a computer without StarCraft II: a zip made from your own install.
+  Give it to StarCraft JS like the data file (the same file picker). <b>For your own devices only: never share it or put it on a website.</b></p>
+  <div class="row">
+    <label><input type="checkbox" id="pkunits" checked> Units</label>
+    <label><input type="checkbox" id="pkbld" checked> Buildings</label>
+    <label><input type="checkbox" id="pkport" checked> Portraits</label>
+    <label>Textures <select id="pksize"><option value="0">full size</option><option value="1024">1024</option><option value="512" selected>512 (PC, Quest)</option><option value="256">256 (phones)</option><option value="128">128 (smallest)</option></select></label>
+    <label><input type="checkbox" id="pkbump" checked> Bumps and shine</label>
+    <label><input type="checkbox" id="pkglow" checked> Glows</label>
+    <button id="pkgo" disabled>Make pack</button>
+  </div>
+  <div class="note" id="pkest" style="color:#cfe3f5"></div>
+  <div class="note" id="pkinfo">Pick your StarCraft II folder first.</div>
+  <a id="pkdown" style="display:none;color:#9fd3ff"></a>
+</div>
+<p class="note">Unofficial fan project, not affiliated with Blizzard Entertainment. Created by GigaJunky with Claude (Anthropic). Name format reference: CascLib by Ladislav Zezula (MIT).</p>
+</main>
+<script>// Reading a Blizzard CASC install (the free StarCraft / StarCraft: Remastered, 1.18 and later) in the browser.
+// The folder the user picks has .build.info, Data/config/xx/yy/<key> (text), Data/data/*.idx (where each file is)
+// and Data/data/data.NNN (the files themselves, each wrapped in BLTE: chunks stored plain or zlib-compressed).
+// A name is looked up in the root file (name -> content key), the content key in the encoding file
+// (-> encoded key), and the encoded key in the .idx files (-> data.NNN, offset, size).
+// Written from the publicly documented CASC format, for StarCraft JS.
+'use strict';
+const CASC = (() => {
+  const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  const unhex = s => { const b = new Uint8Array(s.length >> 1); for (let i = 0; i < b.length; i++) b[i] = parseInt(s.substr(i * 2, 2), 16); return b; };
+  const be32 = (b, o) => (b[o] << 24 | b[o + 1] << 16 | b[o + 2] << 8 | b[o + 3]) >>> 0;
+  const le32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+  const bytes = async (blob, s, n) => new Uint8Array(await blob.slice(s, s + n).arrayBuffer());
+  async function inflate(b) {   // zlib (with header) via the browser, or Node's zlib when testing
+    if (typeof DecompressionStream !== 'undefined') return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    return new Uint8Array(require('zlib').inflateSync(b));
+  }
+  async function blte(b) {
+    if (b[0] !== 0x42 || b[1] !== 0x4c || b[2] !== 0x54 || b[3] !== 0x45) throw new Error('not BLTE');
+    const hs = be32(b, 4), chunks = []; let p;
+    if (!hs) { chunks.push(b.length - 8); p = 8; }
+    else { const n = b[9] << 16 | b[10] << 8 | b[11]; for (let i = 0, q = 12; i < n; i++, q += 24) chunks.push(be32(b, q)); p = hs; }
+    const parts = []; let total = 0;
+    for (const cs of chunks) {
+      const c = b.subarray(p, p + cs); p += cs; let d;
+      if (c[0] === 0x4e) d = c.subarray(1);              // N: stored
+      else if (c[0] === 0x5a) d = await inflate(c.subarray(1));   // Z: zlib
+      else if (c[0] === 0x46) d = await blte(c.subarray(1));      // F: BLTE inside
+      else throw new Error('BLTE chunk kind ' + String.fromCharCode(c[0]));   // E (encrypted), 4 (LZ4): not used here
+      parts.push(d); total += d.length;
+    }
+    if (parts.length === 1) return parts[0];
+    const out = new Uint8Array(total); let o = 0; for (const d of parts) { out.set(d, o); o += d.length; } return out;
+  }
+  // files: the picked folder's File objects (webkitRelativePath tells where each is)
+  async function open(files) {
+    const rel = f => (f.webkitRelativePath || f.name).replace(/\\/g, '/'), find = re => files.find(f => re.test(rel(f)));
+    const info = find(/(^|\/)\.build\.info$/i); if (!info) throw new Error('no .build.info here: pick the StarCraft folder itself');
+    const lines = (await info.text()).split(/\r?\n/).filter(Boolean), head = lines[0].split('|').map(h => h.split('!')[0]);
+    const rows = lines.slice(1).map(l => Object.fromEntries(l.split('|').map((v, i) => [head[i], v])));
+    const row = rows.find(r => r.Active === '1') || rows[0], buildKey = row['Build Key'], version = row.Version;
+    const cfgFile = find(new RegExp(`config/${buildKey.slice(0, 2)}/${buildKey.slice(2, 4)}/${buildKey}$`, 'i')); if (!cfgFile) throw new Error('the build configuration is missing');
+    const cfg = {}; for (const l of (await cfgFile.text()).split(/\r?\n/)) { const m = l.match(/^\s*([\w-]+)\s*=\s*(.*)$/); if (m) cfg[m[1]] = m[2].trim().split(/\s+/); }
+    // where each file is: the newest .idx of each of the 16 buckets
+    const idxs = {}; for (const f of files) { const m = rel(f).match(/data\/([0-9a-f]{2})([0-9a-f]{8})\.idx$/i); if (m) { const b = m[1].toLowerCase(), v = parseInt(m[2], 16); if (!idxs[b] || idxs[b].v < v) idxs[b] = { v, f }; } }
+    const loc = new Map();
+    for (const { f } of Object.values(idxs)) {
+      const b = new Uint8Array(await f.arrayBuffer()), hsz = le32(b, 0); let p = (8 + hsz + 15) & ~15; const esz = le32(b, p); p += 8;
+      for (let e = p; e + 18 <= p + esz; e += 18) { const k = hex(b.subarray(e, e + 9)), hi = b[e + 9], lo = be32(b, e + 10); loc.set(k, { arc: hi << 2 | lo >>> 30, off: lo & 0x3fffffff, size: le32(b, e + 14) }); }
+    }
+    const datas = {}; for (const f of files) { const m = rel(f).match(/data\/data\.(\d{3})$/i); if (m) datas[+m[1]] = f; }
+    async function readE(ekey) {
+      const l = loc.get(ekey.slice(0, 18)); if (!l) return null; const f = datas[l.arc]; if (!f) throw new Error('data.' + String(l.arc).padStart(3, '0') + ' is missing');
+      return blte(await bytes(f, l.off + 30, l.size - 30));   // a 30-byte header comes before each file
+    }
+    // the encoding file: content key -> encoded key
+    const enc = await readE(cfg.encoding[1]); if (!enc || enc[0] !== 0x45 || enc[1] !== 0x4e) throw new Error('could not read the encoding table');
+    const ck = enc[3], ek = enc[4], cPage = (enc[5] << 8 | enc[6]) * 1024, cCount = be32(enc, 9), especSize = be32(enc, 18);
+    let p = 22 + especSize + cCount * (ck + 16); const c2e = new Map();
+    for (let pg = 0; pg < cCount; pg++, p += cPage) {
+      for (let q = p; q + 6 + ck <= p + cPage;) { const n = enc[q]; if (!n) break; const key = hex(enc.subarray(q + 6, q + 6 + ck)); c2e.set(key, hex(enc.subarray(q + 6 + ck, q + 6 + ck + ek))); q += 6 + ck + ek * n; }
+    }
+    // the root file: StarCraft's is text, one 'name|content key' per line
+    const rootE = c2e.get(cfg.root[0]); if (!rootE) throw new Error('the root file is not in the encoding table');
+    const root = await readE(rootE), names = new Map();
+    const text = new TextDecoder('latin1').decode(root);
+    for (const l of text.split(/\r?\n/)) { const i = l.lastIndexOf('|'); if (i > 0) { const k = l.slice(i + 1).trim().toLowerCase(); if (/^[0-9a-f]{32}$/.test(k)) names.set(l.slice(0, i).replace(/\//g, '\\').toLowerCase(), k); } }
+    const ekeyOf = n => { const c = names.get(String(n).replace(/\//g, '\\').toLowerCase()); return c ? c2e.get(c) : null; };
+    return {
+      version, build: (cfg['build-name'] || [''])[0], names, rootHead: text.slice(0, 400), count: names.size,
+      has: n => { const e = ekeyOf(n); return !!(e && loc.has(e.slice(0, 18))); },
+      read: async n => { const e = ekeyOf(n); return e ? readE(e) : null; },
+      list: re => [...names.keys()].filter(n => !re || re.test(n)),
+    };
+  }
+  return { open, blte, hex, unhex };
+})();
+
+</script>
+<script>// Reading a StarCraft II install in the browser (CASC storage with an "MNDX" root file).
+// It only reads what is on the user's own computer. Nothing is extracted, saved or sent anywhere.
+//
+// The MNDX root holds the file names in compressed trie databases ("MAR" files), plus a table of content keys.
+// Layout and meaning are taken from CascLib's CascRootFile_MNDX.cpp by Ladislav Zezula (MIT licence),
+// which is used here as a format reference only; the code below is written separately for StarCraft JS.
+// Each MAR database is a LOUDS trie: a bit vector of the tree's shape, a "has a file here" bit per node,
+// a "label is longer than one letter" bit per node, the one-letter labels, and the long labels kept either
+// in a text table or in a second (child) trie that stores them backwards.
+// Created by GigaJunky with Claude (Anthropic).
+'use strict';
+const SC2CASC = (() => {
+  const enc = new TextDecoder('latin1');
+  const pop = v => { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24); };
+
+  // a little-endian byte stream over a part of the root file
+  class Rd {
+    constructor(u8, p) { this.u8 = u8; this.p = p || 0; this.dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); }
+    need(n) { if (this.p + n > this.u8.length) throw new Error('MAR data ends too soon (at ' + this.p + ')'); }
+    u32() { this.need(4); const v = this.dv.getUint32(this.p, true); this.p += 4; return v; }
+    u64() { const lo = this.u32(), hi = this.u32(); if (hi) throw new Error('MAR value too large'); return lo; }
+    // an array: 8-byte byte count, the bytes, then padding to 8
+    arr(size) {
+      const n = this.u64(); if (n % size) throw new Error('MAR array size ' + n + ' is not a multiple of ' + size);
+      this.need(n); const b = this.u8.slice(this.p, this.p + n); this.p += n; this.p += (8 - (n & 7)) & 7; return b;
+    }
+  }
+  const words = b => new Uint32Array(b.buffer, b.byteOffset, b.byteLength >> 2);
+
+  // a bit vector with rank and select (the file's own speed-up tables are skipped; small ones are built here)
+  function bits(rd) {
+    const w = words(rd.arr(4)), size = rd.u32(), ones = rd.u32();
+    if (ones > size) throw new Error('bit vector count is wrong '+ones+'>'+size+' at '+rd.p);
+    rd.arr(12); rd.arr(4); rd.arr(4);       // rank table, select-0 table, select-1 table (not needed)
+    let pre = null, z = null, o = null;
+    const B = {
+      size, ones, empty: size === 0,
+      get: i => (w[i >>> 5] >>> (i & 31)) & 1,
+      rank1(i) {                             // how many 1 bits come before position i
+        if (!pre) { pre = new Uint32Array(w.length + 1); for (let k = 0; k < w.length; k++) pre[k + 1] = pre[k] + pop(w[k]); }
+        const r = i & 31; return pre[i >>> 5] + (r ? pop(w[i >>> 5] & ((1 << r) - 1 >>> 0)) : 0);
+      },
+      select0(k) { if (!z) z = table(0); return z[k]; },   // position of the k-th 0 bit (from 0)
+      select1(k) { if (!o) o = table(1); return o[k]; },   // position of the k-th 1 bit (from 0)
+    };
+    function table(bit) {
+      const t = new Uint32Array(bit ? ones : size - ones); let n = 0;
+      for (let k = 0; k < w.length; k++) {
+        let v = bit ? w[k] : ~w[k] >>> 0; const base = k << 5;
+        if (base + 32 > size) v &= size - base >= 32 ? 0xffffffff : ((1 << (size - base)) - 1) >>> 0;
+        while (v) { const lo = v & -v; t[n++] = base + 31 - Math.clz32(lo); v = (v ^ lo) >>> 0; }
+      }
+      return t;
+    }
+    return B;
+  }
+
+  // one MAR database (and its child database, if the long labels are kept as a trie)
+  function loadDB(rd) {
+    const db = {};
+    db.louds = bits(rd);       // the tree's shape
+    db.term = bits(rd);        // 1 = a file name ends at this node
+    db.link = bits(rd);        // 1 = this node's label is longer than one letter
+    db.lo = rd.arr(1);         // low 8 bits of each label (the letter itself, or the low byte of a long label's place)
+    const xw = words(rd.arr(4)), xb = rd.u32(), xm = rd.u32(); rd.u64();
+    if (xb > 32) throw new Error('bad bit-entry size');
+    db.hi = i => {             // the high bits of a long label's place, packed xb bits each
+      const at = i * xb, k = Math.floor(at / 32), s = at % 32;
+      const v = s + xb > 32 ? (xw[k] >>> s | xw[k + 1] << (32 - s)) : xw[k] >>> s;
+      return (v & xm) >>> 0;
+    };
+    db.tail = rd.arr(1);       // long labels as text (zero-ended, or ended by the marks below)
+    db.tailEnd = bits(rd);
+    db.next = db.link.ones && !db.tail.length ? loadDB(rd) : null;
+    rd.arr(12);                // look-up cache (not needed)
+    db.numL1 = rd.u32();       // nodes right below the root
+    db.cfg = rd.u32();
+    db.nodes = db.louds.ones;  // the root counts as one too
+    return db;
+  }
+  const linkOf = (db, n) => (db.hi(db.link.rank1(n)) << 8 | db.lo[n]) >>> 0;
+  // write a long label into out[]
+  function label(db, at, out) {
+    if (db.next) return up(db.next, at, out);
+    const t = db.tail;
+    if (db.tailEnd.empty) { while (t[at]) out.push(t[at++]); }
+    else { do out.push(t[at]); while (!db.tailEnd.get(at++)); }
+  }
+  // the child trie stores labels backwards, so walking from a node up to the root gives the label forwards
+  function up(db, n, out) {
+    for (;;) {
+      if (db.link.get(n)) label(db, linkOf(db, n), out); else out.push(db.lo[n]);
+      if (n <= db.numL1) return;
+      n = db.louds.select1(n) - n - 1;
+    }
+  }
+  // every name in a database: cb(name, index)
+  function each(db, cb) {
+    const buf = [];
+    if (db.term.get(0)) cb('', db.term.rank1(0));
+    const st = [];
+    const push = (n, len) => { const pos = db.louds.select0(n) + 1; st.push({ pos, child: pos - n - 1, len }); };
+    push(0, 0);
+    while (st.length) {
+      const f = st[st.length - 1];
+      if (!db.louds.get(f.pos)) { st.pop(); continue; }
+      const c = f.child; f.pos++; f.child++;
+      buf.length = f.len;
+      if (db.link.get(c)) label(db, linkOf(db, c), buf); else buf.push(db.lo[c]);
+      if (db.term.get(c)) {
+        let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode.apply(null, buf.slice(i, i + 8192));
+        cb(s, db.term.rank1(c));
+      }
+      push(c, buf.length);
+    }
+  }
+
+  // the MNDX root file -> { packages, count, find(re), names() }
+  function parseRoot(u8) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), u = o => dv.getUint32(o, true);
+    if (enc.decode(u8.subarray(0, 4)) !== 'MNDX') throw new Error('the root file is not MNDX (it starts with "' + enc.decode(u8.subarray(0, 4)) + '")');
+    const hv = u(4), fv = u(8); let p = 12; if (hv === 2) p += 8;
+    const [marOff, marCnt, marSize, ckOff, ckCnt, nameCnt, ckSize] = [0, 1, 2, 3, 4, 5, 6].map(i => u(p + i * 4));
+    if (marCnt < 3 || marSize !== 20 || ckSize !== 24) throw new Error(`unexpected MNDX header (MARs ${marCnt}, size ${marSize}, entry ${ckSize})`);
+    const mars = [];
+    for (let i = 0; i < marCnt; i++) {
+      const q = marOff + marSize * i, size = u(q + 4), off = u(q + 12);
+      const d = u8.subarray(off, off + size);
+      if (u32le(d, 0) !== 0x0052414d) throw new Error('MAR ' + i + ' has no MAR signature');
+      mars.push(loadDB(new Rd(d, 4)));
+    }
+    // content key table: entries with the same name come together; the last one of each group has the top bit set
+    const group = new Uint32Array(nameCnt + 1); let g = 0; group[g++] = 0;
+    for (let i = 0; i < ckCnt && g <= nameCnt; i++) if (u(ckOff + i * 24) & 0x80000000) group[g++] = i + 1;
+    if (g - 1 !== nameCnt) throw new Error(`name groups ${g - 1} do not match ${nameCnt} names`);
+    const packages = []; each(mars[0], (s, i) => { packages[i] = s; });
+    const hex = o => { let s = ''; for (let k = 0; k < 16; k++) s += (u8[o + k] < 16 ? '0' : '') + u8[o + k].toString(16); return s; };
+    // every file: cb(full name, content key, size). Full name = package + '/' + name.
+    function all(cb, test) {
+      each(mars[1], (s, idx) => {
+        if (idx >= nameCnt) return;
+        for (let e = group[idx]; e < ckCnt; e++) {
+          const o = ckOff + e * 24, fl = u(o), pk = packages[fl & 0xffffff];
+          const full = (pk === undefined ? '#' + (fl & 0xffffff) : pk) + '/' + s;
+          if (!test || test(full)) cb(full, hex(o + 4), u(o + 20));
+          if (fl & 0x80000000) break;
+        }
+      });
+    }
+    return {
+      headerVersion: hv, formatVersion: fv, nameCount: nameCnt, entryCount: ckCnt, packages,
+      marNodes: mars.map(m => m.nodes), marNames: mars.map(m => m.term.ones), all,
+    };
+  }
+  const u32le = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+
+  // open the picked StarCraft II folder: .build.info, SC2Data/config, SC2Data/data/*.idx and data.NNN
+  async function open(files, log) {
+    log = log || (() => {});
+    const rel = f => (f.webkitRelativePath || f.name).replace(/\\/g, '/'), find = re => files.find(f => re.test(rel(f)));
+    const info = find(/(^|\/)\.build\.info$/i); if (!info) throw new Error('no .build.info here: pick the StarCraft II folder itself');
+    const lines = (await info.text()).split(/\r?\n/).filter(Boolean), head = lines[0].split('|').map(h => h.split('!')[0]);
+    const rows = lines.slice(1).map(l => Object.fromEntries(l.split('|').map((v, i) => [head[i], v])));
+    const row = rows.find(r => r.Active === '1') || rows[0], buildKey = row['Build Key'], version = row.Version;
+    log(`Version ${version}, build key ${buildKey}`);
+    const cfgFile = find(new RegExp(`config/${buildKey.slice(0, 2)}/${buildKey.slice(2, 4)}/${buildKey}$`, 'i')); if (!cfgFile) throw new Error('the build configuration is missing');
+    const cfg = {}; for (const l of (await cfgFile.text()).split(/\r?\n/)) { const m = l.match(/^\s*([\w-]+)\s*=\s*(.*)$/); if (m) cfg[m[1]] = m[2].trim().split(/\s+/); }
+    const idxs = {}; for (const f of files) { const m = rel(f).match(/data\/([0-9a-f]{2})([0-9a-f]{8})\.idx$/i); if (m) { const b = m[1].toLowerCase(), v = parseInt(m[2], 16); if (!idxs[b] || idxs[b].v < v) idxs[b] = { v, f }; } }
+    const loc = new Map();
+    for (const { f } of Object.values(idxs)) {
+      const b = new Uint8Array(await f.arrayBuffer()), hsz = u32le(b, 0); let p = (8 + hsz + 15) & ~15; const esz = u32le(b, p); p += 8;
+      for (let e = p; e + 18 <= p + esz && e + 18 <= b.length; e += 18) {
+        let k = ''; for (let j = 0; j < 9; j++) k += (b[e + j] < 16 ? '0' : '') + b[e + j].toString(16);
+        const hi = b[e + 9], lo = (b[e + 10] << 24 | b[e + 11] << 16 | b[e + 12] << 8 | b[e + 13]) >>> 0;
+        loc.set(k, { arc: hi << 2 | lo >>> 30, off: lo & 0x3fffffff, size: u32le(b, e + 14) });
+      }
+    }
+    log(`${Object.keys(idxs).length} index files, ${loc.size} stored files`);
+    const datas = {}; for (const f of files) { const m = rel(f).match(/data\/data\.(\d{3})$/i); if (m) datas[+m[1]] = f; }
+    async function readE(ekey) {
+      const l = loc.get(ekey.slice(0, 18)); if (!l) return null; const f = datas[l.arc]; if (!f) throw new Error('data.' + String(l.arc).padStart(3, '0') + ' is missing');
+      return CASC.blte(new Uint8Array(await f.slice(l.off + 30, l.off + l.size).arrayBuffer()));
+    }
+    // the encoding file, looked up page by page (it is large, so it is not turned into a map)
+    const E = await readE(cfg.encoding[1]); if (!E || E[0] !== 0x45 || E[1] !== 0x4e) throw new Error('could not read the encoding table');
+    const ck = E[3], ek = E[4], cPage = (E[5] << 8 | E[6]) * 1024, cCount = (E[9] << 24 | E[10] << 16 | E[11] << 8 | E[12]) >>> 0, especSize = (E[18] << 24 | E[19] << 16 | E[20] << 8 | E[21]) >>> 0;
+    const idx0 = 22 + especSize, pages0 = idx0 + cCount * (ck + 16);
+    log(`Encoding table ${(E.length / 1048576).toFixed(1)} MB, ${cCount} pages`);
+    const cmp = (a, o, b) => { for (let i = 0; i < ck; i++) { const d = a[o + i] - b[i]; if (d) return d; } return 0; };
+    function ekeyOf(ckeyHex) {
+      const key = CASC.unhex(ckeyHex); let lo = 0, hi = cCount - 1;
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cmp(E, idx0 + m * (ck + 16), key) <= 0) lo = m; else hi = m - 1; }
+      const p = pages0 + lo * cPage;
+      for (let q = p; q + 6 + ck <= p + cPage;) {
+        const n = E[q]; if (!n) break;
+        if (!cmp(E, q + 6, key)) return CASC.hex(E.subarray(q + 6 + ck, q + 6 + ck + ek));
+        q += 6 + ck + ek * n;
+      }
+      return null;
+    }
+    const rootE = ekeyOf(cfg.root[0]); if (!rootE) throw new Error('the root file is not in the encoding table');
+    const rootBytes = await readE(rootE); if (!rootBytes) throw new Error('the root file is not in the index');
+    log(`Root file ${(rootBytes.length / 1048576).toFixed(1)} MB, starts with "${enc.decode(rootBytes.subarray(0, 4))}"`);
+    const root = parseRoot(rootBytes);
+    return {
+      version, build: (cfg['build-name'] || [''])[0], root, ekeyOf,
+      has: ckey => { const e = ekeyOf(ckey); return !!(e && loc.has(e.slice(0, 18))); },
+      readCKey: async ckey => { const e = ekeyOf(ckey); return e ? readE(e) : null; },
+    };
+  }
+  return { open, parseRoot, loadDB, each, Rd };
+})();
+
+</script>
+<script>// The free StarCraft (Remastered) as the game's only source: its original-size ("SD") pictures come as DDS textures
+// and DDS frame sets, its terrain index as .vx4ex, its menu layouts as .ui.json; this turns them back into the formats
+// the game reads (PCX, raw GRP, .vx4, dialog layouts), so the data file needs no CD.
+// Written for StarCraft JS from the files themselves.
+'use strict';
+const SCFree = (() => {
+  const u16 = (b, o) => b[o] | b[o + 1] << 8, u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+  // ---------- DDS: 32-bit RGBA, or DXT1 / DXT5 blocks ----------
+  function c565(v) { return [((v >> 11) & 31) * 255 / 31 | 0, ((v >> 5) & 63) * 255 / 63 | 0, (v & 31) * 255 / 31 | 0]; }
+  function dds(b) {
+    if (u32(b, 0) !== 0x20534444) throw new Error('not DDS');
+    const h = u32(b, 12), w = u32(b, 16), pf = u32(b, 80), four = String.fromCharCode(b[84], b[85], b[86], b[87]), out = new Uint8Array(w * h * 4), d = b.subarray(128);
+    if (!(pf & 4)) {   // uncompressed: 32 bits, channel masks say where each colour is
+      const bits = u32(b, 88), m = [u32(b, 92), u32(b, 96), u32(b, 100), u32(b, 104)], sh = m.map(x => x ? Math.log2(x & -x) : 0), bpp = bits >> 3;
+      for (let i = 0; i < w * h; i++) { const v = bpp === 4 ? u32(d, i * 4) : bpp === 3 ? (d[i * 3] | d[i * 3 + 1] << 8 | d[i * 3 + 2] << 16) : u16(d, i * 2);
+        for (let c = 0; c < 4; c++) out[i * 4 + c] = m[c] ? ((v & m[c]) >>> sh[c]) * 255 / ((m[c] >>> sh[c]) || 1) | 0 : 255; }
+      return { w, h, rgba: out };
+    }
+    const dxt5 = four === 'DXT5' || four === 'DXT4', dxt3 = four === 'DXT3' || four === 'DXT2', bs = dxt5 || dxt3 ? 16 : 8; let o = 0;
+    for (let by = 0; by < h; by += 4) for (let bx = 0; bx < w; bx += 4, o += bs) {
+      const a = new Uint8Array(16).fill(255), cb = o + (bs - 8);
+      if (dxt5) { const a0 = d[o], a1 = d[o + 1], t = [a0, a1]; for (let k = 2; k < 8; k++) t.push(a0 > a1 ? ((8 - k) * a0 + (k - 1) * a1) / 7 | 0 : k < 6 ? ((6 - k) * a0 + (k - 1) * a1) / 5 | 0 : k === 6 ? 0 : 255);
+        let bits = 0; for (let k = 0; k < 6; k++) bits += d[o + 2 + k] * 2 ** (8 * k); for (let k = 0; k < 16; k++) { a[k] = t[bits % 8]; bits = Math.floor(bits / 8); } }
+      else if (dxt3) for (let k = 0; k < 16; k++) a[k] = ((d[o + (k >> 1)] >> ((k & 1) * 4)) & 15) * 17;
+      const v0 = u16(d, cb), v1 = u16(d, cb + 2), c0 = c565(v0), c1 = c565(v1), cs = [c0, c1], idx = u32(d, cb + 4), three = !dxt5 && !dxt3 && v0 <= v1;
+      cs.push(three ? c0.map((x, i) => (x + c1[i]) >> 1) : c0.map((x, i) => (2 * x + c1[i]) / 3 | 0)); cs.push(three ? [0, 0, 0] : c0.map((x, i) => (x + 2 * c1[i]) / 3 | 0));
+      for (let k = 0; k < 16; k++) { const x = bx + (k & 3), y = by + (k >> 2); if (x >= w || y >= h) continue; const s = (idx >>> (k * 2)) & 3, p = (y * w + x) * 4, c = cs[s];
+        out[p] = c[0]; out[p + 1] = c[1]; out[p + 2] = c[2]; out[p + 3] = three && s === 3 ? 0 : a[k]; }
+    }
+    return { w, h, rgba: out };
+  }
+  // a .dds.grp: a frame count, then each frame as a small header and a DDS
+  function ddsGrp(b) {
+    const n = u16(b, 4), fr = []; let o = 8;
+    for (let i = 0; i < n; i++) { const len = u32(b, o + 8); fr.push(dds(b.subarray(o + 12, o + 12 + len))); o += 12 + len; }
+    return fr;
+  }
+  // ---------- PCX: 256 colours of the picture's own (the SD pictures use few), colour 0 for see-through ----------
+  function pcx(img) {
+    const { w, h, rgba } = img, map = new Map(), pal = new Uint8Array(768), px = new Uint8Array(w * h); let n = 1;
+    for (let i = 0; i < w * h; i++) {
+      if (rgba[i * 4 + 3] < 128) { px[i] = 0; continue; }
+      let k = rgba[i * 4] << 16 | rgba[i * 4 + 1] << 8 | rgba[i * 4 + 2], v = map.get(k);
+      if (v === undefined) { if (n < 256) { v = n++; map.set(k, v); pal.set([rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]], v * 3); }
+        else { let best = 1, bd = 1e9; for (let j = 1; j < 256; j++) { const dr = pal[j * 3] - rgba[i * 4], dg = pal[j * 3 + 1] - rgba[i * 4 + 1], db = pal[j * 3 + 2] - rgba[i * 4 + 2], dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = j; } } v = best; } }
+      px[i] = v;
+    }
+    const rows = []; let size = 128;
+    for (let y = 0; y < h; y++) { const r = []; let x = 0; const bpl = w + (w & 1);
+      while (x < bpl) { const v = x < w ? px[y * w + x] : 0; let run = 1; while (run < 63 && x + run < bpl && (x + run < w ? px[y * w + x + run] : 0) === v) run++;
+        if (run > 1 || (v & 0xc0) === 0xc0) r.push(0xc0 | run, v); else r.push(v); x += run; }
+      rows.push(r); size += r.length; }
+    const out = new Uint8Array(size + 769), dv = new DataView(out.buffer);
+    out[0] = 10; out[1] = 5; out[2] = 1; out[3] = 8; dv.setUint16(8, w - 1, true); dv.setUint16(10, h - 1, true); dv.setUint16(12, 72, true); dv.setUint16(14, 72, true); out[65] = 1; dv.setUint16(66, w + (w & 1), true); dv.setUint16(68, 1, true);
+    let o = 128; for (const r of rows) { out.set(r, o); o += r.length; } out[o] = 12; out.set(pal, o + 1);
+    return out;
+  }
+  // ---------- a raw (uncompressed) GRP in the game's palette: the dialog borders ----------
+  // Remastered pads its original-size pieces with empty rows and columns at the right and bottom (to a multiple of 4):
+  // cut them off, or tiled pieces leave see-through lines
+  function trim(f) {
+    const op = (x, y) => f.rgba[(y * f.w + x) * 4 + 3] >= 128; let w = f.w, h = f.h;
+    while (h > 1 && ![...Array(w).keys()].some(x => op(x, h - 1))) h--;
+    while (w > 1 && ![...Array(h).keys()].some(y => op(w - 1, y))) w--;
+    if (w === f.w && h === f.h) return f;
+    const r = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) r.set(f.rgba.subarray(y * f.w * 4, (y * f.w + w) * 4), y * w * 4); return { w, h, rgba: r };
+  }
+  function rawGrp(frames, pal) {
+    frames = frames.map(trim);
+    const near = new Map(), idx = (r, g, b) => { const k = r << 16 | g << 8 | b; let v = near.get(k); if (v !== undefined) return v; let bd = 1e9; v = 1;
+      for (let j = 1; j < 256; j++) { const dr = pal[j * 3] - r, dg = pal[j * 3 + 1] - g, db = pal[j * 3 + 2] - b, d = dr * dr + dg * dg + db * db; if (d < bd) { bd = d; v = j; } } near.set(k, v); return v; };
+    const n = frames.length, head = 6 + n * 8; let size = head; for (const f of frames) size += f.w * f.h;
+    const out = new Uint8Array(size), dv = new DataView(out.buffer); dv.setUint16(0, n, true); dv.setUint16(2, Math.max(...frames.map(f => f.w)), true); dv.setUint16(4, Math.max(...frames.map(f => f.h)), true);
+    let o = head;
+    frames.forEach((f, i) => { const e = 6 + i * 8; out[e] = 0; out[e + 1] = 0; out[e + 2] = Math.min(255, f.w); out[e + 3] = Math.min(255, f.h); dv.setUint32(e + 4, o, true);
+      for (let k = 0; k < f.w * f.h; k++) out[o + k] = f.rgba[k * 4 + 3] < 128 ? 0 : idx(f.rgba[k * 4], f.rgba[k * 4 + 1], f.rgba[k * 4 + 2]); o += f.w * f.h; });
+    return out;
+  }
+  // ---------- terrain: .vx4ex (32-bit entries) back to .vx4 (16-bit) ----------
+  function vx4(ex) { const n = ex.length >> 2, out = new Uint8Array(n * 2); for (let i = 0; i < n; i++) { const v = u32(ex, i * 4); out[i * 2] = v & 255; out[i * 2 + 1] = (v >> 8) & 255; } return out; }
+  // ---------- a .ui.json layout as the game's dialog layout: the dialog and its controls, with the text looked up ----------
+  const TYPES = { DIALOG: 0, DEFPUSHBUTTON: 1, PUSHBUTTON: 2, RADIOBUTTON: 3, CHECKBOX: 4, RECT: 5, SCROLLBAR: 6, EDITTEXT: 8, LTEXT: 9, CTEXT: 10, RTEXT: 11, LISTBOX: 12, COMBOBOX: 13, FLCBTN: 14, TEXTBOX: 8 };
+  const unesc = s => String(s || '').replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\n/g, '\n');
+  // where Remastered's layouts differ from the original ones the game knows: renumbered controls, added ones (left out), a few put back
+  const FIX = {
+    abrtmenu: { drop: [-14] }, glucmpgn: { drop: [12, 13] }, options: { drop: [5, 6] }, objctdlg: { type: { 2: 9 } },
+    gamemenu: { ids: { 5: 4, 6: 5, 7: 6, 8: 7, 9: 8 } },
+    glumain: { drop: [9, 10, 11, 12, 13, 15, 21, 22, 23, 24, 25, 26, 27, 28], ids: { 16: 9 },
+      add: [{ id: 5, type: 14, x: 375, y: 104, w: 225, h: 148, raw: 'cCampaign Editor', flags: 8 }, { id: 10, type: 11, x: 4, y: 466, w: 632, h: 14, raw: '', flags: 8 }] },
+  };
+  function layout(j, rc, name) {
+    const one = c => { const [x, y, w, h] = c.rect || [0, 0, 0, 0], fl = c.flags || c.style || [], raw = c.content == null ? '' : rc[c.content] != null ? unesc(rc[c.content]) : String(c.content).replace(/\.dds$/i, '.pcx');
+      return { x, y, w, h, raw, flags: (fl.includes('WS_VISIBLE') || c.type === 'DIALOG' ? 8 : 0), id: c.id || 0, type: TYPES[c.type] ?? 15, kind: c.type }; };
+    const d = one(j), fx = FIX[name] || {};
+    d.items = (j.children || []).filter(c => c.type !== 'WEBBROWSER').map(one).filter(it => !(fx.drop || []).includes(it.id));
+    for (const it of d.items) { if (fx.ids && fx.ids[it.id] !== undefined) it.id2 = fx.ids[it.id]; if (fx.type && fx.type[it.id] !== undefined) it.type = fx.type[it.id]; }
+    for (const it of d.items) if (it.id2 !== undefined) { it.id = it.id2; delete it.id2; }
+    for (const a of fx.add || []) if (!d.items.some(it => it.id === a.id && it.type === a.type)) d.items.push(Object.assign({}, a));
+    return d;
+  }
+  return { dds, ddsGrp, pcx, rawGrp, vx4, layout };
+})();
+
+</script>
+<script>// Reading a StarCraft II model (.m3) from the user's own install, for showing it in the browser.
+// Layout from the public M3 descriptions (m3addon's structures.xml and the Hive Workshop "M3 specifications" notes);
+// written for StarCraft JS. Where a structure's size changes between versions, it is worked out from the data
+// itself and noted in the report, so a wrong guess shows up there.
+// Created by GigaJunky with Claude (Anthropic).
+'use strict';
+const M3 = (() => {
+  function parse(b) {
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), u32 = o => dv.getUint32(o, true), f32 = o => dv.getFloat32(o, true);
+    const tagAt = o => String.fromCharCode(b[o + 3], b[o + 2], b[o + 1], b[o]);   // tags are stored backwards
+    const magic = tagAt(0); if (magic !== 'MD34' && magic !== 'MD33') throw new Error('not an M3 model (starts with "' + String.fromCharCode(...b.subarray(0, 4)) + '")');
+    const io = u32(4), n = u32(8), E = [];
+    for (let i = 0; i < n; i++) { const o = io + i * 16; E.push({ i, tag: tagAt(o), off: u32(o + 4), count: u32(o + 8), ver: u32(o + 12) }); }
+    // size of each entry's data: up to the next entry (they are packed in order, padded to 16)
+    const byOff = [...E].sort((a, c) => a.off - c.off);
+    byOff.forEach((e, k) => { e.bytes = (k + 1 < byOff.length ? byOff[k + 1].off : io) - e.off; });
+    const ref = o => ({ count: u32(o), index: u32(o + 4) }), at = r => E[r.index];
+    const notes = [];
+    const model = at(ref(12)); if (!model || model.tag !== 'MODL') throw new Error('no MODL entry');
+    const m = model.off;
+    notes.push(`MODL version ${model.ver}, ${n} index entries`);
+    // vertex flags, vertices, divisions (offsets 96, 100, 112 of MODL)
+    let vFlags = u32(m + 96), vRef = at(ref(m + 100)), dRef = at(ref(m + 112));
+    if (!vRef || vRef.tag !== 'U8__' || !dRef || dRef.tag !== 'DIV_') {
+      notes.push('MODL fields not where expected; finding vertices and divisions by tag');
+      dRef = E.find(e => e.tag === 'DIV_'); vRef = E.filter(e => e.tag === 'U8__').sort((a, c) => c.count - a.count)[0]; vFlags = 0;
+    }
+    if (!dRef || !vRef) throw new Error('no vertices or divisions found');
+    const d = dRef.off, tri = at(ref(d)), reg = at(ref(d + 12));
+    if (!tri || tri.tag !== 'U16_' || !reg || reg.tag !== 'REGN') throw new Error('division has no triangles / regions');
+    // regions: first vertex, vertex count, first index, index count at bytes 8..23. The entry size depends on the version:
+    // try sizes until the regions follow on from each other.
+    const rAt = (s, k) => { const o = reg.off + s * k; return { fv: u32(o + 8), nv: u32(o + 12), fi: u32(o + 16), ni: u32(o + 20) }; };
+    let rs = 0;
+    for (let s = 24; s <= 96 && !rs; s += 2) {
+      if (s * reg.count > reg.bytes) break;
+      let ok = true, v = 0, f = 0;
+      for (let k = 0; k < reg.count && ok; k++) { const r = rAt(s, k); ok = r.fv === v && r.fi === f && r.nv > 0; v += r.nv; f += r.ni; }
+      if (ok && f <= tri.count) rs = s;
+    }
+    if (!rs) throw new Error(`could not work out the region layout (REGN version ${reg.ver}, ${reg.count} regions, ${reg.bytes} bytes)`);
+    const regions = []; for (let k = 0; k < reg.count; k++) regions.push(rAt(rs, k));
+    const nVerts = regions.reduce((a, r) => Math.max(a, r.fv + r.nv), 0);
+    const stride = Math.floor(vRef.count / nVerts);
+    notes.push(`REGN version ${reg.ver}: ${reg.count} regions, ${rs} bytes each; ${nVerts} vertices, ${stride} bytes each, ${tri.count / 3 | 0} triangles; vertex flags 0x${vFlags.toString(16)}`);
+    // vertex layout: position (12), bone weights (4), bone indices (4), normal (4), [colour (4)], UVs (4 each), tangent (4)
+    let nuv = vFlags & 0x100000 ? 4 : vFlags & 0x80000 ? 3 : vFlags & 0x40000 ? 2 : vFlags & 0x20000 ? 1 : 0, col = 0;
+    if (!nuv || 28 + 4 * nuv !== stride) {
+      if (nuv && 32 + 4 * nuv === stride) col = 4;
+      else { nuv = Math.max(1, Math.round((stride - 28) / 4)); notes.push(`vertex size ${stride} does not match the flags; guessing ${nuv} UV sets`); }
+    }
+    const V = vRef.off, pos = new Float32Array(nVerts * 3), nor = new Float32Array(nVerts * 3), uv = new Float32Array(nVerts * 2), tan = new Float32Array(nVerts * 4), wt = new Float32Array(nVerts * 4), bl = new Uint8Array(nVerts * 4);
+    const uvOff = 24 + col, sgn = o => dv.getInt16(o, true);
+    for (let i = 0; i < nVerts; i++) {
+      const o = V + i * stride;
+      pos[i * 3] = f32(o); pos[i * 3 + 1] = f32(o + 4); pos[i * 3 + 2] = f32(o + 8);
+      for (let c = 0; c < 3; c++) nor[i * 3 + c] = b[o + 20 + c] / 255 * 2 - 1;
+      uv[i * 2] = sgn(o + uvOff) / 2048; uv[i * 2 + 1] = sgn(o + uvOff + 2) / 2048;
+      for (let c = 0; c < 4; c++) { wt[i * 4 + c] = b[o + 12 + c] / 255; bl[i * 4 + c] = b[o + 16 + c]; }
+      const to = o + stride - 4; for (let c = 0; c < 3; c++) tan[i * 4 + c] = b[to + c] / 255 * 2 - 1; tan[i * 4 + 3] = b[o + 23] < 128 ? -1 : 1;   // tangent (last 4 bytes); the normal's 4th byte: which way the bitangent goes
+    }
+    // triangles (indices are relative to each region's first vertex)
+    const T = new Uint16Array(b.buffer.slice(b.byteOffset + tri.off, b.byteOffset + tri.off + tri.count * 2));
+    const total = regions.reduce((a, r) => a + r.ni, 0), idx = new Uint32Array(total); let p = 0, bad = 0;
+    for (const r of regions) { r.io = p; for (let k = 0; k < r.ni; k++) { const v = T[r.fi + k]; if (v >= r.nv) bad++; idx[p++] = r.fv + v; } }   // r.io: where its triangles start in idx
+    if (bad) notes.push(`${bad} triangle corners point past their region (indices may not be region-relative)`);
+    // texture names (CHAR entries ending in .dds)
+    const textures = [];
+    for (const e of E) if (e.tag === 'CHAR' && e.count > 4) {
+      let s = ''; for (let k = 0; k < e.count && b[e.off + k]; k++) s += String.fromCharCode(b[e.off + k]);
+      if (/\.dds$/i.test(s) && !textures.includes(s)) textures.push(s);
+    }
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < nVerts; i++) for (let c = 0; c < 3; c++) { const v = pos[i * 3 + c]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; }
+    notes.push(`size ${hi.map((h, c) => (h - lo[c]).toFixed(2)).join(' x ')} (x y z)`);
+    const tags = {}; for (const e of E) tags[e.tag] = (tags[e.tag] || 0) + 1;
+    // ---------- materials: which part is drawn how (solid, see-through, glowing) and with which textures ----------
+    const strAt = r => { const e = at(r); if (!e || e.tag !== 'CHAR') return ''; let t = ''; for (let k = 0; k < e.count && b[e.off + k]; k++) t += String.fromCharCode(b[e.off + k]); return t; };
+    let materials = [], groups = [];
+    try {
+      const batE = at(ref(d + 24)), mmE = E.find(e => e.tag === 'MATM'), matE = E.find(e => e.tag === 'MAT_');
+      if (!batE || batE.tag !== 'BAT_' || !mmE || !matE) throw new Error('no batches or materials');
+      // entry sizes: the data is padded to 16 bytes at the end, so dividing would be wrong; batches are 14 bytes,
+      // a material's size depends on its version: the size whose entries all start with a layer reference
+      const bs = 14; if (batE.count * bs > batE.bytes) throw new Error('batch entries are too small');
+      // the layer references start at byte 52 in the versions described publicly; older versions put them elsewhere,
+      // so try where they start (L) and the entry size (S) until every material starts with layer references
+      let ms = 0, L0 = 52;
+      const isL = o => { const le = at(ref(o)); return !!le && le.tag === 'LAYR' && le.count === 1; };
+      for (const L of [52, 48, 56, 44, 60, 40, 64, 36, 68]) {
+        for (let S = 100; S <= 800 && !ms; S += 2) {
+          if (S * matE.count > matE.bytes || S * matE.count + 16 <= matE.bytes) continue;
+          let ok = true; for (let k = 0; k < matE.count && ok; k++) { const o = matE.off + k * S; ok = isL(o + L) && isL(o + L + 12); }
+          if (ok) { ms = S; L0 = L; }
+        }
+        if (ms) break;
+      }
+      if (!ms) throw new Error(`could not work out the material layout (MAT_ version ${matE.ver}, ${matE.count} materials, ${matE.bytes} bytes)`);
+      for (let k = 0; k < matE.count; k++) {
+        const o = matE.off + k * ms, tex = { list: [] };
+        for (let q = L0, pos = 0; q + 12 <= ms; q += 12, pos++) {   // the layer references, in order (diffuse first)
+          const le = at(ref(o + q)); if (!le || le.tag !== 'LAYR') break;
+          const path = strAt(ref(le.off + 4)); if (!path) continue; tex.list.push(path);
+          (tex.layers || (tex.layers = [])).push({ pos, path, col: [b[le.off + 26], b[le.off + 25], b[le.off + 24], b[le.off + 27]], br: f32(le.off + 56), flags: u32(le.off + 36) });
+          // its animated colour (with transparency) and brightness: a glow that only shows in some moves is faded out by these
+          { const L = le.off, f = { cid: u32(L + 20), c: [b[L + 26], b[L + 25], b[L + 24], b[L + 27]].map(x => x / 255), bid: u32(L + 52), br: f32(L + 56) };
+            if (!isFinite(f.br) || f.br < 0 || f.br > 100) f.br = 1; (tex.fades || (tex.fades = {}))[path + '|' + pos] = f; if (pos === 0) tex.fade = f; }
+          if (pos === 0) tex.d = path; else if (/normal|_n\.dds$/i.test(path)) tex.n = tex.n || path; else if (/spec|_s\.dds$/i.test(path)) tex.s = tex.s || path;
+          else if (/emis|glow|_e\.dds$/i.test(path)) tex.e = tex.e || path; else if (/alpha|mask|opac/i.test(path)) tex.a = tex.a || path;
+        }
+        // a part with no texture in the colour slot (a glow whose texture sits in another slot) takes its colour from that other layer
+        if (!tex.d && tex.layers) { const L = tex.layers.find(x => x.path !== tex.n && x.path !== tex.s) || tex.layers[0]; if (L) { tex.d = L.path; tex.fade = tex.fades[L.path + '|' + L.pos]; if (tex.e === L.path) delete tex.e; } }
+        // its brightness when nothing animates it (0: not showing, as with an effect that only plays while working)
+        tex.br = tex.fade ? tex.fade.br : 1;
+        // flags and blend mode stay at bytes 16 and 20 in every version (older versions add their extra fields after them, before the layers)
+        let blend = u32(o + 20); if (blend > 5) { notes.push(`material ${k}: unknown blend mode ${blend}, drawn solid`); blend = 0; }
+        materials.push({ name: strAt(ref(o)), flags: u32(o + 16), blend, tex });
+      }
+      const mm = []; for (let k = 0; k < mmE.count; k++) mm.push({ type: u32(mmE.off + k * 8), index: u32(mmE.off + k * 8 + 4) });
+      for (let k = 0; k < batE.count; k++) {
+        const o = batE.off + k * bs, r = regions[dv.getUint16(o + 4, true)], ref1 = mm[dv.getUint16(o + 10, true)];
+        if (!r) continue; const mat = ref1 && ref1.type === 1 ? materials[ref1.index] || null : null;
+        groups.push({ start: r.io, count: r.ni, mat, mi: ref1 && ref1.type === 1 ? ref1.index : -1 });
+      }
+      notes.push(`${materials.length} materials (version ${matE.ver}), ${ms} bytes each, layers at ${L0} (${materials.map(m => `${m.name || '?'}: ${['solid', 'see-through', 'add', 'add', 'mod', 'mod2x'][m.blend] || 'blend ' + m.blend}${m.flags & 0x10 ? ', unshaded' : ''}`).join('; ')}), ${groups.length} batches`);
+    } catch (e) { notes.push('materials not read (' + e.message + '); drawing every part solid'); materials = []; groups = []; }
+    if (!groups.length) groups = regions.map(r => ({ start: r.io, count: r.ni, mat: null }));
+    const out = { version: model.ver, pos, nor, uv, tan, idx, materials, groups, regions, textures, lo, hi, notes, tags, stride, vFlags, anim: null };
+    try { out.anim = anims(); } catch (e) { notes.push('animation not read: ' + e.message); }
+    return out;
+
+    // ---------- bones and animations ----------
+    function anims() {
+      const str = r => { const e = at(r); if (!e || e.tag !== 'CHAR') return ''; let t = ''; for (let k = 0; k < e.count && b[e.off + k]; k++) t += String.fromCharCode(b[e.off + k]); return t; };
+      const size = (e, want) => { const sz = e.count ? Math.floor(e.bytes / e.count) : want; if (sz < want || sz > want + 15) throw new Error(`${e.tag} entries are ${sz} bytes, not ${want}`); return want; };
+      const f3 = o => [f32(o), f32(o + 4), f32(o + 8)], f4 = o => [f32(o), f32(o + 4), f32(o + 8), f32(o + 12)];
+      const boneE = at(ref(m + 80)); if (!boneE || boneE.tag !== 'BONE') throw new Error('no bones');
+      const bs = size(boneE, 160);
+      // a bone: parent, and for location / rotation / scale an animation id and a rest value
+      const bones = [];
+      for (let k = 0; k < boneE.count; k++) {
+        const o = boneE.off + k * bs;
+        // visible (byte 140): an animated number; 0 hides the bone and everything on it (a landed building's jets, for one)
+        const vb = u32(o + 148), vis = vb === 1 ? 1 : f32(o + 148);
+        bones.push({ name: str(ref(o + 4)), parent: dv.getInt16(o + 20, true), loc: { id: u32(o + 28), v: f3(o + 32) }, rot: { id: u32(o + 64), v: f4(o + 68) }, scl: { id: u32(o + 108), v: f3(o + 112) }, vis: { id: u32(o + 144), v: isFinite(vis) ? vis : 1 } });
+      }
+      bones.forEach((bn, k) => { if (bn.parent >= k) throw new Error('a bone comes before its parent'); });
+      const lookE = at(ref(m + 124)), look = lookE && lookE.tag === 'U16_' ? Array.from({ length: lookE.count }, (_, k) => dv.getUint16(lookE.off + k * 2, true)) : [];
+      const irE = E.find(e => e.tag === 'IREF'); if (!irE || irE.count !== bones.length) throw new Error('no rest-pose matrices (IREF)');
+      const iref = []; for (let k = 0; k < irE.count; k++) iref.push(new Float32Array(b.buffer.slice(b.byteOffset + irE.off + k * 64, b.byteOffset + irE.off + k * 64 + 64)));
+      // each vertex: up to 4 (bone, weight) pairs, bone numbers through the region's part of the look-up list
+      const vb = new Uint16Array(nVerts * 4);
+      for (const r of regions) {
+        const o = reg.off + regions.indexOf(r) * rs, first = dv.getUint16(o + 26, true);
+        for (let i = r.fv; i < r.fv + r.nv; i++) for (let c = 0; c < 4; c++) vb[i * 4 + c] = look[first + bl[i * 4 + c]] || 0;
+      }
+      // sequences (the moves), their groups, and the key tables
+      const seqE = at(ref(m + 16)), stcE = at(ref(m + 28)), stgE = at(ref(m + 40));
+      if (!seqE || seqE.tag !== 'SEQS' || !stcE || stcE.tag !== 'STC_' || !stgE || stgE.tag !== 'STG_') throw new Error('no sequences');
+      const ss = size(seqE, seqE.ver < 2 ? 96 : 92), cs = size(stcE, 204), gs = size(stgE, 24);
+      const u32s = r => { const e = at(r); return e ? Array.from({ length: e.count }, (_, k) => u32(e.off + k * 4)) : []; };
+      const sdList = (o, n) => { const e = at(ref(o)); if (!e || !e.count) return []; const L = [];
+        for (let k = 0; k < e.count; k++) { const q = e.off + k * 32, ke = at(ref(q)), ve = at(ref(q + 20));
+          const keys = ke ? Array.from({ length: ke.count }, (_, j) => dv.getInt32(ke.off + j * 4, true)) : [];
+          const vals = []; if (ve) for (let j = 0; j < ve.count; j++) { const q2 = ve.off + j * 4; vals.push(n === 1 ? f32(q2) : n === 5 ? [b[q2 + 2] / 255, b[q2 + 1] / 255, b[q2] / 255, b[q2 + 3] / 255] : n === 3 ? f3(ve.off + j * 12) : f4(ve.off + j * 16)); }
+          L.push({ keys, vals }); } return L; };
+      const stcs = [];
+      for (let k = 0; k < stcE.count; k++) {
+        const o = stcE.off + k * cs, ids = u32s(ref(o + 20)), refs = u32s(ref(o + 32)), map = new Map();
+        const sd3 = sdList(o + 72, 3), sd4 = sdList(o + 84, 4), sdc = sdList(o + 96, 5), sdr = sdList(o + 108, 1);   // positions, rotations, colours, plain numbers
+        ids.forEach((id, j) => { const r = refs[j], type = r >>> 16, i = r & 0xffff; const t = type === 2 ? sd3[i] : type === 3 ? sd4[i] : type === 4 ? sdc[i] : type === 5 ? sdr[i] : null; if (t) map.set(id, t); });
+        stcs.push({ name: str(ref(o)), map });
+      }
+      // only bones that some move switches on and off use their visible value; the rest always show
+      let switching = 0; for (const bn of bones) { if (stcs.some(c => c.map.has(bn.vis.id))) switching++; else bn.vis = null; }
+      const seqs = [];
+      for (let k = 0; k < seqE.count; k++) {
+        const o = seqE.off + k * ss, g = stgE.off + k * gs;
+        seqs.push({ name: str(ref(o + 8)), start: u32(o + 20), end: u32(o + 24), loop: !(u32(o + 32) & 1), stc: k < stgE.count ? u32s(ref(g + 12)).map(i => stcs[i]).filter(Boolean) : [] });
+      }
+      // are key times counted from the start of each move, or on one long timeline? check against the moves
+      let rel = 0, abs = 0;
+      for (const q of seqs) for (const c of q.stc) for (const t of c.map.values()) if (t.keys.length) { const mx = t.keys[t.keys.length - 1]; if (mx <= q.end - q.start + 1) rel++; if (t.keys[0] >= q.start && mx <= q.end + 1) abs++; }
+      const relative = rel >= abs;
+      notes.push(`${bones.length} bones (${switching} switched on and off), ${seqs.length} moves (${seqs.slice(0, 8).map(q => q.name).join(', ')}${seqs.length > 8 ? ', …' : ''}), ${stcs.length} key sets; key times ${relative ? 'from each move\'s start' : 'on one timeline'} (${rel}/${abs})`);
+      // the materials whose strength some move animates
+      const anyTrack = id => stcs.some(c => c.map.has(id));
+      const mats = materials.map(mt => { const f = mt.tex.fade; return f && (anyTrack(f.cid) || anyTrack(f.bid)) ? f : null; });
+      notes.push(`${mats.filter(Boolean).length} materials fade in and out with the moves`);
+      return { bones, iref, vb, wt, seqs, relative, mats: mats.some(Boolean) ? mats : null };
+    }
+  }
+  // pick the colour (diffuse) texture from a model's texture names
+  function diffuse(names) {
+    const bad = /(_normal|_spec|_emis\w*|_glow\w*|_gloss|_height|_n|_s|_e|_g|_h)\.dds$/i;
+    return names.find(t => /diff/i.test(t) && !bad.test(t)) || names.find(t => !bad.test(t)) || names[0] || null;
+  }
+  // ---------- posing ----------
+  function sample(t, time, n) {
+    const K = t.keys; if (!K.length) return null;
+    if (time <= K[0]) return t.vals[0]; if (time >= K[K.length - 1]) return t.vals[K.length - 1];
+    let lo = 0, hi = K.length - 1; while (hi - lo > 1) { const md = (lo + hi) >> 1; if (K[md] <= time) lo = md; else hi = md; }
+    const f = (time - K[lo]) / ((K[hi] - K[lo]) || 1), a = t.vals[lo], c = t.vals[hi];
+    if (n === 1) return a + (c - a) * f;
+    if (n === 5) return [0, 1, 2, 3].map(i => a[i] + (c[i] - a[i]) * f);
+    if (n === 3) return [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, a[2] + (c[2] - a[2]) * f];
+    const dot = a[0] * c[0] + a[1] * c[1] + a[2] * c[2] + a[3] * c[3], sg = dot < 0 ? -1 : 1, q = [0, 1, 2, 3].map(i => a[i] + (sg * c[i] - a[i]) * f);
+    const l = Math.hypot(...q) || 1; return q.map(x => x / l);
+  }
+  function mul(a, c) { const r = new Float32Array(16); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) r[j * 4 + i] = a[i] * c[j * 4] + a[4 + i] * c[j * 4 + 1] + a[8 + i] * c[j * 4 + 2] + a[12 + i] * c[j * 4 + 3]; return r; }
+  function trs(t, q, s) {
+    const [x, y, z, w] = q;
+    return new Float32Array([(1 - 2 * (y * y + z * z)) * s[0], 2 * (x * y + z * w) * s[0], 2 * (x * z - y * w) * s[0], 0,
+      2 * (x * y - z * w) * s[1], (1 - 2 * (x * x + z * z)) * s[1], 2 * (y * z + x * w) * s[1], 0,
+      2 * (x * z + y * w) * s[2], 2 * (y * z - x * w) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0, t[0], t[1], t[2], 1]);
+  }
+  // bone matrices for move q at ms into it (null move = rest pose)
+  function pose(A, q, ms) {
+    const time = q ? (A.relative ? ms : q.start + ms) : 0, get = (r, n) => { if (q) for (const c of q.stc) { const t = c.map.get(r.id); if (t) { const v = sample(t, time, n); if (v != null) return v; } } return r.v; };
+    const world = [], fin = [];
+    // each material's strength now (its first layer's colour alpha x brightness): 0 = not showing in this move
+    fin.fade = A.mats ? A.mats.map(f => f ? Math.max(0, get({ id: f.cid, v: f.c }, 5)[3] * get({ id: f.bid, v: f.br }, 1)) : 1) : null;
+    A.bones.forEach((bn, k) => {
+      const l = trs(get(bn.loc, 3), get(bn.rot, 4), get(bn.scl, 3));
+      world[k] = bn.parent >= 0 ? mul(world[bn.parent], l) : l;
+      if (bn.vis && get(bn.vis, 1) < 0.01) world[k] = new Float32Array(16);   // hidden: shrinks to nothing (and so does everything on it)
+      fin[k] = mul(world[k], A.iref[k]);
+    });
+    fin.world = world;   // each bone's own matrix (where it is now), for cameras and such
+    return fin;
+  }
+  // move the vertices by their bones
+  function skin(M, fin, P, N, TG) {
+    const A = M.anim, p = M.pos, n = M.nor, tg = M.tan;
+    for (let i = 0, nv = p.length / 3; i < nv; i++) {
+      let x = 0, y = 0, z = 0, a = 0, bb = 0, c = 0, tw = 0;
+      for (let j = 0; j < 4; j++) {
+        const w = A.wt[i * 4 + j]; if (!w) continue; const m = fin[A.vb[i * 4 + j]]; if (!m) continue; tw += w;
+        const px = p[i * 3], py = p[i * 3 + 1], pz = p[i * 3 + 2], nx = n[i * 3], ny = n[i * 3 + 1], nz = n[i * 3 + 2];
+        x += w * (m[0] * px + m[4] * py + m[8] * pz + m[12]); y += w * (m[1] * px + m[5] * py + m[9] * pz + m[13]); z += w * (m[2] * px + m[6] * py + m[10] * pz + m[14]);
+        a += w * (m[0] * nx + m[4] * ny + m[8] * nz); bb += w * (m[1] * nx + m[5] * ny + m[9] * nz); c += w * (m[2] * nx + m[6] * ny + m[10] * nz);
+      }
+      if (TG) { let tx = 0, ty = 0, tz = 0; const gx = tg[i * 4], gy = tg[i * 4 + 1], gz = tg[i * 4 + 2];
+        if (tw > 0) for (let j = 0; j < 4; j++) { const w = A.wt[i * 4 + j]; if (!w) continue; const m = fin[A.vb[i * 4 + j]]; if (!m) continue;
+          tx += w * (m[0] * gx + m[4] * gy + m[8] * gz); ty += w * (m[1] * gx + m[5] * gy + m[9] * gz); tz += w * (m[2] * gx + m[6] * gy + m[10] * gz); }
+        else { tx = gx; ty = gy; tz = gz; }
+        TG[i * 4] = tx; TG[i * 4 + 1] = ty; TG[i * 4 + 2] = tz; TG[i * 4 + 3] = tg[i * 4 + 3]; }
+      if (tw > 0) { P[i * 3] = x / tw; P[i * 3 + 1] = y / tw; P[i * 3 + 2] = z / tw; N[i * 3] = a; N[i * 3 + 1] = bb; N[i * 3 + 2] = c; }
+      else { P[i * 3] = p[i * 3]; P[i * 3 + 1] = p[i * 3 + 1]; P[i * 3 + 2] = p[i * 3 + 2]; N[i * 3] = n[i * 3]; N[i * 3 + 1] = n[i * 3 + 1]; N[i * 3 + 2] = n[i * 3 + 2]; }
+    }
+  }
+  // the other textures: bumps (normal map) and shine (specular map)
+  const normalMap = names => names.find(t => /normal|_n\.dds$/i.test(t)) || null;
+  const specMap = names => names.find(t => /spec|_s\.dds$/i.test(t)) || null;
+  const emisMap = names => names.find(t => /emis|glow|_e\.dds$/i.test(t)) || null;   // parts that light up by themselves
+  // is a normal map stored with x in alpha and y in green (the usual for DXT5), or in red and green?
+  function nmSwizzle(img) { const d = img.rgba; let s = 0, s2 = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 61) { s += d[i]; s2 += d[i] * d[i]; n++; } const m = s / n; return Math.sqrt(Math.max(0, s2 / n - m * m)) < 12; }
+  // shading shared by the reader page and the game: colour with team colour, bumps, shine
+  // attributes p (position), n (normal), t (uv), g (tangent + bitangent sign); M: view-projection, D: model -> world
+  const GLSL = {
+    vs: 'attribute vec3 p; attribute vec3 n; attribute vec2 t; attribute vec4 g; uniform mat4 M; uniform mat4 D; varying vec3 vn; varying vec4 vg; varying vec2 vt;' +
+      'void main(){ gl_Position = M * D * vec4(p, 1.0); vn = (D * vec4(n, 0.0)).xyz; vg = vec4((D * vec4(g.xyz, 0.0)).xyz, g.w); vt = t; }',
+    fs: 'precision mediump float; uniform sampler2D s; uniform sampler2D nm; uniform sampler2D sp; uniform float hasTex; uniform float hasNm; uniform float hasSp;' +
+      'uniform sampler2D em; uniform float hasEm; uniform sampler2D am; uniform float hasAm; uniform float mode; uniform float unshaded; uniform float fade; uniform float swz; uniform float flipG; uniform float hand; uniform float team1; uniform vec3 team; uniform vec3 sun; uniform vec3 view; varying vec3 vn; varying vec4 vg; varying vec2 vt;' +
+      // mode: 0 solid (alpha = team colour mask), 1 see-through (alpha blend), 2 added light, 3 multiply
+      'void main(){ vec4 c = texture2D(s, vt); float a = 1.0; vec3 col;' +
+      ' if (mode < 0.5) col = hasTex > 0.5 ? mix(c.rgb, mix(team, c.rgb, c.a), team1) : vec3(0.6, 0.62, 0.66);' +
+      ' else { col = hasTex > 0.5 ? c.rgb : vec3(1.0); a = hasTex > 0.5 ? c.a : 1.0; if (hasAm > 0.5) a *= texture2D(am, vt).r; }' +
+      ' vec3 N = normalize(vn);' +
+      ' if (hasNm > 0.5) { vec3 T = vg.xyz - N * dot(N, vg.xyz); float tl = length(T);' +
+      '  if (tl > 0.001) { T /= tl; vec3 B = cross(N, T) * vg.w * hand; vec4 q = texture2D(nm, vt); vec2 xy = (swz > 0.5 ? vec2(q.a, q.g) : q.rg) * 2.0 - 1.0; xy.y *= flipG;' +
+      '   N = normalize(T * xy.x + B * xy.y + N * sqrt(max(0.0, 1.0 - dot(xy, xy)))); } }' +
+      ' float d = max(dot(N, sun), 0.0); vec3 H = normalize(sun + view); vec3 sc = hasSp > 0.5 ? texture2D(sp, vt).rgb : vec3(0.12);' +
+      ' float sh = pow(max(dot(N, H), 0.0), 28.0) * step(0.0, dot(N, sun));' +
+      ' vec3 glow = hasEm > 0.5 ? texture2D(em, vt).rgb : vec3(0.0);' +
+      ' vec3 lit = unshaded > 0.5 ? col : col * (0.42 + 0.78 * d) + sc * sh * 1.2; lit += glow;' +
+      ' a *= fade; if (mode > 2.5) gl_FragColor = vec4(mix(vec3(1.0), lit, a), 1.0); else if (mode > 1.5) gl_FragColor = vec4(lit * a, 1.0); else gl_FragColor = vec4(lit, a);' +
+      ' if (mode > 0.5 && mode < 1.5 && a < 0.004) discard; }',
+  };
+  // how to draw a material: { mode (shader), blend: [src, dst] or null for solid, depthWrite, shadow }
+  function drawMode(gl, mat) {
+    const bl = mat ? mat.blend : 0, fl = mat ? mat.flags : 0;
+    if (bl === 1) return { mode: 1, blend: [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA], depthWrite: false, shadow: false, unshaded: fl & 0x10 ? 1 : 0 };
+    if (bl === 2 || bl === 3) return { mode: 2, blend: [gl.ONE, gl.ONE], depthWrite: false, shadow: false, unshaded: 1 };
+    if (bl === 4 || bl === 5) return { mode: 3, blend: [gl.DST_COLOR, gl.ZERO], depthWrite: false, shadow: false, unshaded: 1 };
+    return { mode: 0, blend: null, depthWrite: true, shadow: !(fl & 0x20), unshaded: fl & 0x10 ? 1 : 0 };
+  }
+  return { drawMode, parse, diffuse, normalMap, specMap, emisMap, nmSwizzle, GLSL, pose, skin };
+})();
+
+</script>
+<script>// Zip files: a writer that streams entries out one by one (stored, or deflated with the browser's CompressionStream),
+// and a reader that lists a zip's entries and hands back each one as a slice of the original Blob (nothing is held in memory).
+'use strict';
+(() => {
+  const CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; }
+  const crc32 = (b, c = 0) => { c = ~c >>> 0; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return ~c >>> 0; };
+  const enc = new TextEncoder();
+  const DOSDATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
+  async function deflate(b) {
+    if (typeof CompressionStream === 'undefined') return null;
+    const cs = new CompressionStream('deflate-raw'), w = cs.writable.getWriter(); w.write(b); w.close();
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+  class Writer {
+    // sink(Uint8Array) writes bytes out in order (a file stream, or collecting Blob parts)
+    constructor(sink) { this.sink = sink; this.pos = 0; this.dir = []; }
+    async write(b) { await this.sink(b); this.pos += b.length; }
+    // add a file; compress: try deflate and keep it if it saves space
+    async add(name, data, compress = false) {
+      if (!(data instanceof Uint8Array)) data = new Uint8Array(data);
+      const crc = crc32(data); let method = 0, body = data;
+      if (compress && data.length > 64) { const d = await deflate(data); if (d && d.length < data.length * 0.95) { method = 8; body = d; } }
+      const nm = enc.encode(name.replace(/\\/g, '/')), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true);
+      h.setUint32(14, crc, true); h.setUint32(18, body.length, true); h.setUint32(22, data.length, true); h.setUint16(12, DOSDATE, true); h.setUint16(26, nm.length, true);
+      const offset = this.pos;
+      await this.write(new Uint8Array(h.buffer)); await this.write(nm); await this.write(body);
+      this.dir.push({ nm, crc, csize: body.length, size: data.length, method, offset });
+    }
+    // a big file already on disk (a Blob): stored as it is, copied through in pieces
+    async addBlob(name, blob, onProgress) {
+      const CH = 8 << 20; let crc = 0;
+      for (let p = 0; p < blob.size; p += CH) crc = crc32(new Uint8Array(await blob.slice(p, p + CH).arrayBuffer()), crc);
+      const nm = enc.encode(name.replace(/\\/g, '/')), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+      h.setUint32(14, crc, true); h.setUint32(18, blob.size, true); h.setUint32(22, blob.size, true); h.setUint16(12, DOSDATE, true); h.setUint16(26, nm.length, true);
+      const offset = this.pos; await this.write(new Uint8Array(h.buffer)); await this.write(nm);
+      for (let p = 0; p < blob.size; p += CH) { await this.write(new Uint8Array(await blob.slice(p, p + CH).arrayBuffer())); if (onProgress) onProgress(p / blob.size); }
+      this.dir.push({ nm, crc, csize: blob.size, size: blob.size, method: 0, offset });
+    }
+    async finish() {
+      const start = this.pos;
+      for (const e of this.dir) {
+        const h = new DataView(new ArrayBuffer(46)); h.setUint32(0, 0x02014b50, true); h.setUint16(4, 20, true); h.setUint16(6, 20, true); h.setUint16(8, 0x0800, true); h.setUint16(10, e.method, true); h.setUint16(14, DOSDATE, true);
+        h.setUint32(16, e.crc, true); h.setUint32(20, e.csize, true); h.setUint32(24, e.size, true); h.setUint16(28, e.nm.length, true); h.setUint32(42, e.offset, true);
+        await this.write(new Uint8Array(h.buffer)); await this.write(e.nm);
+      }
+      const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, this.dir.length, true); end.setUint16(10, this.dir.length, true);
+      end.setUint32(12, this.pos - start, true); end.setUint32(16, start, true); await this.write(new Uint8Array(end.buffer));
+    }
+  }
+  // reading: the central directory, then each entry on demand
+  async function open(blob) {
+    const tail = Math.min(blob.size, 65536 + 22), t = new Uint8Array(await blob.slice(blob.size - tail).arrayBuffer()), dv = new DataView(t.buffer);
+    let e = -1; for (let i = t.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('not a zip file');
+    const n = dv.getUint16(e + 10, true), dsize = dv.getUint32(e + 12, true), dpos = dv.getUint32(e + 16, true);
+    const d = new Uint8Array(await blob.slice(dpos, dpos + dsize).arrayBuffer()), dd = new DataView(d.buffer), dec = new TextDecoder();
+    const entries = new Map(); let o = 0;
+    for (let i = 0; i < n; i++) {
+      const method = dd.getUint16(o + 10, true), csize = dd.getUint32(o + 20, true), size = dd.getUint32(o + 24, true), nl = dd.getUint16(o + 28, true), xl = dd.getUint16(o + 30, true), cl = dd.getUint16(o + 32, true), off = dd.getUint32(o + 42, true);
+      const name = dec.decode(d.subarray(o + 46, o + 46 + nl)); entries.set(name.toLowerCase(), { name, method, csize, size, off }); o += 46 + nl + xl + cl;
+    }
+    const dataStart = async ent => { const h = new DataView(await blob.slice(ent.off, ent.off + 30).arrayBuffer()); return ent.off + 30 + h.getUint16(26, true) + h.getUint16(28, true); };
+    return {
+      blob, entries, names: () => [...entries.values()].map(x => x.name),
+      has: name => entries.has(name.toLowerCase()),
+      // a stored entry as a Blob slice (no copying); a deflated one is inflated
+      async blobOf(name, type = '') {
+        const ent = entries.get(name.toLowerCase()); if (!ent) return null; const s = await dataStart(ent);
+        if (ent.method === 0) return blob.slice(s, s + ent.csize, type);
+        const ds = new DecompressionStream('deflate-raw'); return new Blob([await new Response(blob.slice(s, s + ent.csize).stream().pipeThrough(ds)).arrayBuffer()], { type });
+      },
+      async bytes(name) { const b = await this.blobOf(name); return b ? new Uint8Array(await b.arrayBuffer()) : null; },
+    };
+  }
+  const api = { Writer, open, crc32 };
+  if (typeof module !== 'undefined') module.exports = api; else window.ZIP = api;
+})();
+
+</script>
+<script>// StarCraft II models in the 3D view: units drawn as 3D models read at run time from the player's own StarCraft II
+// install (picked in Preferences). Nothing is copied, saved or sent; without the install the game keeps its sprites.
+// Uses sc2casc.js (the storage), m3.js (the models) and scfree.js (DDS textures). Created by GigaJunky with Claude (Anthropic).
+'use strict';
+const SC2Models = (() => {
+  // which StarCraft units use which StarCraft II model: the first of these that the install has (race/name -> units/race/name/name.m3).
+  // Units StarCraft II never had use the nearest one (the Dropship a Medivac, the Dragoon a Stalker, and so on).
+  const DEFS = {
+    0: ['terran/marine'], 1: ['terran/ghost'], 2: ['terran/vulture', 'terran/hellion'], 3: ['terran/goliath'], 5: ['terran/siegetank'], 30: ['terran/siegetanksieged', 'terran/siegetank'],
+    7: ['terran/scv'], 8: ['terran/wraith', 'terran/banshee'], 9: ['terran/sciencevessel', 'terran/raven'], 11: ['terran/dropship', 'terran/medivac'], 12: ['terran/battlecruiser'],
+    32: ['terran/firebat'], 34: ['terran/medic'], 58: ['terran/valkyrie', 'terran/vikingfighter'],
+    35: ['zerg/larva'], 37: ['zerg/zergling'], 38: ['zerg/hydralisk'], 39: ['zerg/ultralisk'], 40: ['zerg/broodling'], 41: ['zerg/drone'], 42: ['zerg/overlord'], 43: ['zerg/mutalisk'],
+    44: ['zerg/guardian', 'zerg/broodlord'], 46: ['zerg/defiler'], 47: ['zerg/scourge'], 50: ['zerg/infestedterran'], 62: ['zerg/devourer', 'zerg/devourermp'], 103: ['zerg/lurker', 'zerg/lurkermp'],
+    60: ['protoss/corsair', 'protoss/phoenix'], 61: ['protoss/darktemplar'], 63: ['protoss/darkarchon', 'protoss/archon'], 64: ['protoss/probe'], 65: ['protoss/zealot'], 66: ['protoss/dragoon', 'protoss/stalker'],
+    67: ['protoss/hightemplar'], 68: ['protoss/archon'], 69: ['protoss/shuttle', 'protoss/warpprism'], 70: ['protoss/scout', 'protoss/voidray'], 71: ['protoss/arbiter', 'protoss/mothership'],
+    72: ['protoss/carrier'], 73: ['protoss/interceptor'], 83: ['protoss/reaver', 'protoss/colossus'], 84: ['protoss/observer'],
+    // buildings (Brood War's add-ons and buildings StarCraft II dropped use the nearest one)
+    106: ['terran/commandcenter'], 107: ['terran/techlab'], 108: ['terran/techlab'], 109: ['terran/supplydepot'], 110: ['terran/refinery'], 111: ['terran/barracks'], 112: ['terran/ghostacademy'],
+    113: ['terran/factory'], 114: ['terran/starport'], 115: ['terran/techlab'], 116: ['terran/fusioncore'], 117: ['terran/techlab'], 118: ['terran/techlab'], 120: ['terran/techlab'],
+    122: ['terran/engineeringbay'], 123: ['terran/armory'], 124: ['terran/missileturret'], 125: ['terran/bunker'],
+    131: ['zerg/hatchery'], 132: ['zerg/lair'], 133: ['zerg/hive'], 134: ['zerg/nydusnetwork'], 135: ['zerg/hydraliskden'], 136: ['zerg/defilermound', 'zerg/infestationpit'], 137: ['zerg/greaterspire'],
+    138: ['zerg/queensnest', 'zerg/infestationpit'], 139: ['zerg/evolutionchamber'], 140: ['zerg/ultraliskcavern'], 141: ['zerg/spire'], 142: ['zerg/spawningpool'], 144: ['zerg/sporecrawler'], 146: ['zerg/spinecrawler'], 149: ['zerg/extractor'],
+    154: ['protoss/nexus'], 155: ['protoss/roboticsfacility'], 156: ['protoss/pylon'], 157: ['protoss/assimilator'], 159: ['protoss/observatory', 'protoss/roboticsbay'], 160: ['protoss/gateway'],
+    162: ['protoss/photoncannon'], 163: ['protoss/citadelofadun', 'protoss/twilightcouncil'], 164: ['protoss/cyberneticscore'], 165: ['protoss/templararchives', 'protoss/templararchive'], 166: ['protoss/forge'],
+    167: ['protoss/stargate'], 169: ['protoss/fleetbeacon'], 170: ['protoss/arbitertribunal', 'protoss/darkshrine'], 171: ['protoss/roboticssupportbay', 'protoss/roboticsbay'], 172: ['protoss/shieldbattery'],
+  };
+  const BUILDING = t => t >= 106 && t <= 172;
+  // StarCraft's player colours, for the models' team-colour parts
+  const TEAM = [[244, 4, 4], [12, 72, 204], [44, 180, 148], [136, 64, 156], [248, 140, 20], [112, 48, 20], [204, 224, 208], [252, 252, 56]];
+  const st = { S: null, state: 'off', why: '', index: new Map(), pindex: new Map(), portraits: new Map(), models: new Map(), spr: new WeakMap(), corpses: [], queue: [], busy: false, units: new WeakMap(), input: null, ui: null, dat: null };
+  const enabled = () => st.state === 'ready' && typeof Prefs !== 'undefined' && Prefs.o.sc2models !== false;
+
+  // ---------- opening the install ----------
+  function label() {
+    if (st.state === 'loading') return 'StarCraft II models: reading...';
+    if (st.state === 'off' && st.handle && st.perm === 'prompt') return 'StarCraft II models: reconnect (one click)';
+    if (st.state === 'ready') return `StarCraft II models: ${Prefs.o.sc2models !== false ? 'On' : 'Off'} (${st.src && st.src.kind === 'pack' ? 'pack, ' : ''}${[...st.models.values()].filter(Boolean).length} kinds so far)`;
+    return st.state === 'failed' ? 'StarCraft II models: failed, try again' : 'StarCraft II models: choose folder...';
+  }
+  function prefClick(ui) {
+    st.ui = ui;
+    if (st.state === 'ready') { Prefs.o.sc2models = Prefs.o.sc2models === false; Prefs.save(); return; }
+    if (st.state === 'loading') return;
+    if (st.handle && st.perm === 'prompt') { reconnect(true); return; }
+    // the folder picker that can be remembered (Chrome, Edge); if it is not there or refuses the folder, the older one
+    // Chrome will not let a page remember a folder inside Program Files ("contains system files"): it then reports the same as Cancel,
+    // and the browser only allows one picker per click, so the next click uses the older picker (and remembers to from then on)
+    if (!Prefs.o.sc2pick2) { delete Prefs.o.sc2oldPicker; Prefs.o.sc2pick2 = 1; Prefs.save(); }   // 2.18.2: try the rememberable picker again once (for a game moved out of Program Files)
+    if (window.showDirectoryPicker && !Prefs.o.sc2oldPicker) {
+      window.showDirectoryPicker({ id: 'sc2', mode: 'read' }).then(async h => { st.handle = h; await idb('put', h); load(await filesOf(h)); },
+        e => { console.warn('folder picker:', e && e.name, e && e.message); Prefs.o.sc2oldPicker = true; Prefs.save();
+          ui.msg('Chrome would not let the game remember that folder (it is inside Program Files). Click the button again to pick it the usual way.', 9000); });
+      return;
+    }
+    oldPicker();
+  }
+  function oldPicker() {
+    if (!st.input) {
+      const i = st.input = document.createElement('input'); i.type = 'file'; i.webkitdirectory = true; i.style.display = 'none'; document.body.appendChild(i);
+      i.onchange = () => { const f = [...i.files]; i.value = ''; if (f.length) load(f); };
+    }
+    st.input.click();
+  }
+  // ---------- remembering the folder (the browser keeps a handle to it; nothing is copied) ----------
+  function idb(op, val) {
+    return new Promise((res, rej) => { let r; try { r = indexedDB.open('scjs-sc2', 1); } catch (e) { return res(null); }
+      r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onerror = () => res(null);
+      r.onsuccess = () => { const db = r.result, tx = db.transaction('h', op === 'get' ? 'readonly' : 'readwrite'), os = tx.objectStore('h'), q = op === 'get' ? os.get('dir') : op === 'put' ? os.put(val, 'dir') : os.delete('dir');
+        q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }; });
+  }
+  // the files the reader needs from a remembered folder, as File objects with their paths
+  async function filesOf(h) {
+    const out = [], add = async (fh, path) => { const f = await fh.getFile(); Object.defineProperty(f, 'webkitRelativePath', { value: path }); out.push(f); };
+    const walk = async (dh, path, deep) => { for await (const [name, e] of dh.entries()) { if (e.kind === 'file') await add(e, path + name); else if (deep) await walk(e, path + name + '/', deep); } };
+    for await (const [name, e] of h.entries()) {
+      if (e.kind === 'file' && name === '.build.info') await add(e, h.name + '/.build.info');
+      if (e.kind === 'directory' && /data$/i.test(name) && name !== 'Data') {   // SC2Data: its config (all of it) and data folders
+        for await (const [n2, e2] of e.entries()) if (e2.kind === 'directory' && /^(config|data)$/i.test(n2)) await walk(e2, `${h.name}/${name}/${n2}/`, true);
+      }
+    }
+    return out;
+  }
+  // at the start of a game: if a folder is remembered, use it (asking for the browser's OK on the first click, if needed)
+  async function auto(ui) {
+    if (st.autoDone || st.state !== 'off' || typeof Prefs === 'undefined' || Prefs.o.sc2models === false) return; st.autoDone = true; st.ui = ui;
+    // a pack kept in this browser comes first (phones, the Quest, any computer without StarCraft II)
+    try { const app = ui && ui.app, blob = (app && app.sessionFiles && app.sessionFiles['sc2pack.zip']) || (typeof Store !== 'undefined' ? await Store.get('sc2pack.zip') : null);
+      if (blob) { st.state = 'loading'; if (await loadPack(blob, ui)) return; st.state = 'off'; } } catch (e) { console.warn('SC2 pack:', e.message); }
+    if (!window.showDirectoryPicker) return;
+    const h = await idb('get'); if (!h || !h.queryPermission) return; st.handle = h;
+    st.perm = await h.queryPermission({ mode: 'read' });
+    if (st.perm === 'granted') return reconnect(false);
+    if (st.perm === 'prompt') {
+      const once = () => { removeEventListener('pointerdown', once, true); removeEventListener('keydown', once, true); reconnect(true); };
+      addEventListener('pointerdown', once, true); addEventListener('keydown', once, true);
+    }
+  }
+  async function reconnect(ask) {
+    const h = st.handle; if (!h || st.state === 'loading' || st.state === 'ready') return;
+    try {
+      if (ask) { const p = h.requestPermission({ mode: 'read' }); st.perm = await p; if (st.perm !== 'granted') { st.ui && st.ui.msg('StarCraft II models: not allowed this time (Preferences to try again)', 5000); return; } }
+      load(await filesOf(h));
+    } catch (e) { console.warn('StarCraft II folder:', e.message); st.handle = null; idb('del'); }
+  }
+  async function load(files) {
+    const ui = st.ui, msg = (t, ms) => ui && ui.msg(t, ms || 4000);
+    st.state = 'loading'; msg('Reading your StarCraft II folder (about 10 seconds)...', 12000);
+    try {
+      await new Promise(r => setTimeout(r, 30));
+      const S = await SC2CASC.open(files); st.S = S; use(cascSource(S));
+      const kinds = st.src.kinds();
+      if (!kinds) throw new Error('no unit models were found in that folder');
+      st.state = 'ready'; if (Prefs.o.sc2models === undefined) Prefs.o.sc2models = true; Prefs.save();
+      msg(`StarCraft II models ready for ${kinds} kinds of unit and building (each loads when first seen).` + (Prefs.o.view3d ? '' : ' Press F8 for the 3D view to see them.'), 6000);
+    } catch (e) {
+      st.state = 'failed'; st.why = e.message; msg('StarCraft II models: ' + e.message + ' (please tell Claude)', 9000);
+      if (ui && ui.app.reportError) ui.app.reportError(e, 'StarCraft II models');
+    }
+  }
+  // ---------- where models come from: the install (CASC), or a personal pack made from it ----------
+  // a source: kinds(), model(type) and portrait(type) -> a file or null, bytes(file), texture(name, package) -> image or null
+  function use(src) { st.src = src; st.models.clear(); st.portraits.clear(); st.units = new WeakMap(); st.corpses = []; }
+  const simple = t => t.toLowerCase().replace(/portrait|[_\s-]/g, '');
+  function cascSource(S) {
+    const index = new Map(), pindex = new Map(), dds = new Map(), want = new Set(Object.values(DEFS).flat()), main = n => /^mods\/liberty\.sc2mod\//.test(n);
+    // every unit and building model: race/name -> the file (the main game's copy first)
+    S.root.all((name, ck) => { const m = name.match(/\/(?:units|buildings)\/(terran|zerg|protoss)\/([^/]+)\/([^/]+)\.m3$/); if (!m || m[2] !== m[3]) return; const k = m[1] + '/' + m[2];
+      if (!want.has(k) || !S.has(ck)) return; const old = index.get(k); if (!old || (main(name) && !main(old.name))) index.set(k, { name, ck }); }, s => /\/(units|buildings)\/(terran|zerg|protoss)\//.test(s) && s.endsWith('.m3'));
+    // the textures, by file name
+    S.root.all((name, ck, size) => { const k = name.slice(name.lastIndexOf('/') + 1).toLowerCase(); let l = dds.get(k); if (!l) dds.set(k, l = []); l.push({ name, ck, size }); }, s => s.endsWith('.dds') && s.includes('/textures/'));
+    // the talking portraits, by a simple name (folder or file name, without "portrait", "_" and spaces)
+    S.root.all((name, ck) => { if (!S.has(ck)) return; const parts = name.split('/'), file = parts.pop().replace(/\.m3$/i, ''), dir = parts.pop() || '';
+      for (const k of new Set([simple(file), simple(dir)])) { if (!k) continue; const old = pindex.get(k);
+        const score = (main(name) ? 2 : 0) + (simple(file) === simple(dir) ? 1 : 0) - (/static|_hd|anim/i.test(file) ? 2 : 0);
+        if (!old || score > old.score) pindex.set(k, { name, ck, score }); } }, s => s.includes('/portraits/') && s.endsWith('.m3'));
+    const texFile = (tn, prefer) => { const end = '/' + tn.toLowerCase().replace(/\\/g, '/'), all = (dds.get(end.slice(end.lastIndexOf('/') + 1)) || []).filter(x => x.name.toLowerCase().endsWith(end));
+      all.sort((a, b) => (b.name.startsWith(prefer) - a.name.startsWith(prefer))); return all.find(x => S.has(x.ck)) || null; };
+    return {
+      kind: 'install', index, pindex, texFile,
+      kinds: () => Object.values(DEFS).filter(c => c.some(k => index.has(k))).length,
+      model: type => { const k = DEFS[type] && DEFS[type].find(k => index.has(k)); return k ? Object.assign({ key: k }, index.get(k)) : null; },
+      portrait: type => { const k = portraitKeys(type).find(n => pindex.has(n)); return k ? Object.assign({ key: k }, pindex.get(k)) : null; },
+      bytes: f => S.readCKey(f.ck),
+      async texture(tn, prefer) { const tf = texFile(tn, prefer); if (!tf) return null; try { return SCFree.dds(await S.readCKey(tf.ck)); } catch (e) { console.warn('SC2 texture', tn, e.message); return null; } },
+    };
+  }
+  // a personal pack (sc2pack.json + models/ + textures/, made by StarCraft2-Reader.html)
+  async function packSource(z) {
+    const ix = JSON.parse(new TextDecoder().decode(await z.bytes('sc2pack.json')));
+    if (ix.format !== 'scjs-sc2pack') throw new Error('this is not a StarCraft II models pack');
+    return {
+      kind: 'pack', info: ix,
+      kinds: () => Object.keys(ix.units || {}).length,
+      model: type => ix.units[type] ? { name: ix.units[type].file, key: ix.units[type].key } : null,
+      portrait: type => ix.portraits && ix.portraits[type] ? { name: ix.portraits[type].file, key: ix.portraits[type].key } : null,
+      bytes: f => z.bytes(f.name),
+      async texture(tn) {
+        const t = ix.textures[tn.split(/[\\/]/).pop().toLowerCase()]; if (!t) return null;
+        const blob = await z.blobOf(t.file, 'image/webp'); if (!blob) return null;
+        const bitmap = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        return { bitmap, w: bitmap.width, h: bitmap.height, swz: t.swz || 0 };
+      },
+    };
+  }
+  // a new pack: used at once if a game is running (or else at the next game start)
+  function packAdded(blob) { st.autoDone = false; if (st.state === 'loading') return; st.state = 'off'; if (blob && st.ui) { st.state = 'loading'; loadPack(blob, st.ui).then(ok => { if (!ok) st.state = 'off'; }); } }
+  // for the Storage window: what is set up, and forgetting it
+  async function info() { const h = await idb('get'); return { folder: h ? h.name || 'StarCraft II' : null, kind: st.src ? st.src.kind : null, state: st.state, version: st.S ? st.S.version : '' }; }
+  async function forgetFolder() { await idb('del'); st.handle = null; st.perm = null; if (st.src && st.src.kind === 'install') { st.src = null; st.S = null; st.state = 'off'; st.models.clear(); st.portraits.clear(); } st.autoDone = false; }
+  function packRemoved() { if (st.src && st.src.kind === 'pack') { st.src = null; st.state = 'off'; st.models.clear(); st.portraits.clear(); } st.autoDone = false; }
+  async function loadPack(blob, ui) {
+    st.ui = ui || st.ui; const msg = (t, ms) => st.ui && st.ui.msg(t, ms || 5000);
+    try {
+      const src = await packSource(await ZIP.open(blob)); use(src); st.state = 'ready';
+      if (Prefs.o.sc2models === undefined) Prefs.o.sc2models = true; Prefs.save();
+      msg(`StarCraft II models pack ready: ${src.kinds()} kinds of unit and building` + (Prefs.o.view3d ? '' : ' (press F8 for the 3D view)'));
+      return true;
+    } catch (e) { msg('StarCraft II models pack: ' + e.message); console.warn('SC2 pack', e); return false; }
+  }
+
+  // load one unit type's model (in the background, one at a time)
+  async function loadType(type) {
+    const f = st.src.model(type); if (!f) return null; const key = f.key;
+    const md = await loadFile(f); if (!md) return null; const m = md.m;
+    // size: the StarCraft unit's width, a little more, over the model's width
+    const d = st.dat && st.dat.units, w = d && d.dimL ? d.dimL[type] + d.dimR[type] + 1 : 20, mw = Math.max(m.hi[0] - m.lo[0], m.hi[1] - m.lo[1], 0.1);
+    md.px = Math.max(6, Math.min(90, w * (BUILDING(type) ? 1.1 : 1.35) / mw)); md.def = { name: key }; md.building = BUILDING(type);
+    return md;
+  }
+  // a model file with its textures, parts and moves
+  async function loadFile(f) {
+    const rest = () => new Promise(r => setTimeout(r, 0));   // let the game run between the steps
+    const m = M3.parse(await st.src.bytes(f)); if (!m.anim) return null; await rest();
+    const pkg = (f.name.match(/^.*?\.sc2(mod|campaign)\//) || [''])[0];
+    // each part (batch) with its material's textures; a model whose materials could not be read gets one set picked by name
+    const fall = { d: M3.diffuse(m.textures), n: M3.normalMap(m.textures), s: M3.specMap(m.textures), e: M3.emisMap(m.textures) };
+    const parts = m.groups.map(gr => ({ start: gr.start, count: gr.count, mat: gr.mat, mi: gr.mi, tex: gr.mat ? gr.mat.tex : fall }));
+    const imgs = new Map(), swz = new Map();
+    for (const pt of parts) for (const k of ['d', 'n', 's', 'e', 'a']) { const t = pt.tex[k]; if (!t || imgs.has(t)) continue;
+      const img = await st.src.texture(t, pkg); imgs.set(t, img); await rest();
+      if (k === 'n' && img) swz.set(t, img.swz != null ? img.swz : M3.nmSwizzle(img) ? 1 : 0); }
+    const pick = re => { const i = m.anim.seqs.findIndex(q => re[0].test(q.name)); return i >= 0 ? i : m.anim.seqs.findIndex(q => re[1].test(q.name)); };
+    const seq = { stand: pick([/^stand$/i, /^stand/i]), walk: pick([/^walk$/i, /^walk/i]), attack: pick([/^attack$/i, /^attack/i]), work: pick([/^work$/i, /^(stand )?work/i]), death: pick([/^death$/i, /^death/i]),
+      talk: pick([/^talk$/i, /talk/i]), fidget: pick([/^fidget$/i, /fidget/i]) };
+    if (seq.stand < 0) seq.stand = 0;
+    return { m, parts, imgs, swz, seq, cache: new Map(), name: f.name };
+  }
+  function pump() {
+    if (st.busy || !st.queue.length) return; st.busy = true; const job = st.queue.shift(), type = job.type, map = job.portrait ? st.portraits : st.models;
+    (job.portrait ? loadPortrait(type) : loadType(type)).then(md => { map.set(type, md); }, e => { map.set(type, null); console.warn('SC2 model for unit', type, e.message); })
+      .finally(() => { st.busy = false; setTimeout(pump, 0); });
+  }
+
+  // ---------- talking portraits in the panel ----------
+  // which portrait for a unit: its unit name first; buildings use their race's advisor
+  const ADVISOR = { terran: ['adjutant', 'terranadvisor', 'scv'], zerg: ['zergadvisor', 'overmind', 'drone'], protoss: ['protossadvisor', 'executor', 'probe'] };
+  function portraitKeys(type) {
+    const c = DEFS[type]; if (!c) return [];
+    const race = c[0].split('/')[0], names = c.map(k => k.split('/')[1]);
+    return BUILDING(type) ? ADVISOR[race] : names.concat(names.map(n => n.replace(/mp$/, '')));
+  }
+  async function loadPortrait(type) {
+    const f = st.src.portrait(type); if (!f) return null; const k = f.key;
+    const md = await loadFile(f); if (!md) return null;
+    // the artists' camera bone and the head, for framing the face
+    const B = md.m.anim.bones, find = res => { for (const re of res) { const i = B.findIndex(b => re.test(b.name)); if (i >= 0) return i; } return -1; };
+    md.camBones = [find([/^camera/i, /portrait.*cam|cam.*portrait/i, /cam/i]), find([/^(bone)?head$/i, /head/i, /neck/i])];
+    console.log('SC2 portrait', k, 'camera bone', md.camBones[0] >= 0 ? B[md.camBones[0]].name : 'none', 'head bone', md.camBones[1] >= 0 ? B[md.camBones[1]].name : 'none');
+    return md;
+  }
+  // draw unit type's portrait into ctx at x, y, w, h; false if there is none (yet): the panel then shows StarCraft's own
+  function portrait(ctx, type, talking, owner, x, y, w, h) {
+    if (!enabled() || Prefs.o.sc2portraits === false || !DEFS[type]) return false;
+    if (!st.portraits.has(type)) { st.portraits.set(type, null); st.queue.push({ type, portrait: true }); pump(); return false; }
+    const md = st.portraits.get(type); if (!md) return false;
+    try {
+      let P = st.pv;
+      if (!P) { const cv = document.createElement('canvas'); cv.width = w * 3; cv.height = h * 3; const gl = cv.getContext('webgl', { antialias: true }); if (!gl) throw new Error('no WebGL');
+        P = st.pv = { cv, gl, R: { gl } }; }
+      const gl = P.gl, now = performance.now();
+      // the move: talking while it speaks; otherwise standing, with a fidget now and then
+      let a = st.pstate; if (!a || a.type !== type || a.talking !== talking) a = st.pstate = { type, talking, t0: now, which: talking && md.seq.talk >= 0 ? 'talk' : 'stand', next: now + 3000 + Math.random() * 6000 };
+      const q = md.m.anim.seqs[md.seq[a.which]], dur = Math.max(1, q.end - q.start);
+      if (!talking) { if (a.which === 'fidget' && now - a.t0 > dur) { a.which = 'stand'; a.t0 = now; a.next = now + 4000 + Math.random() * 7000; }
+        else if (a.which === 'stand' && now > a.next && md.seq.fidget >= 0) { a.which = 'fidget'; a.t0 = now; } }
+      const pose = framePose(md, md.seq[a.which], now - a.t0, a.which === 'fidget');
+      // the camera: from the model's own camera bone toward its head; without them, in front (+x) of its upper part
+      const m = md.m, lo = m.lo, hi = m.hi, sz = Math.max(hi[1] - lo[1], hi[2] - lo[2]) || 1, at = pose.at || [];
+      let eye, look;
+      if (at[1]) { look = at[1]; eye = at[0] && Math.hypot(at[0][0] - look[0], at[0][1] - look[1], at[0][2] - look[2]) > sz * 0.05 ? at[0] : [look[0] + sz * 0.9, look[1], look[2] + sz * 0.05]; }
+      else { const cz = hi[2] - sz * 0.25; look = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, cz]; eye = at[0] || [hi[0] + sz * 1.2, look[1], cz]; }
+      const dir = norm([eye[0] - look[0], eye[1] - look[1], eye[2] - look[2]]), dist = Math.hypot(eye[0] - look[0], eye[1] - look[1], eye[2] - look[2]) || sz;
+      // frame about a head and shoulders: what the face needs, whatever the distance
+      const want = at[1] ? sz * 0.32 : sz * 0.6, fov = Math.max(0.15, Math.min(1.2, 2 * Math.atan(want / 2 / dist)));
+      const Mx = mulM(persp(fov, w / h, dist * 0.05, dist * 20 + sz * 4), lookAt(eye, look));
+      // light from beside and above the camera, so the face is lit
+      const side = norm([-dir[1], dir[0], 0]), sun = norm([dir[0] + side[0] * 0.6, dir[1] + side[1] * 0.6, dir[2] + 0.7]);
+      gl.viewport(0, 0, P.cv.width, P.cv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      drawOne(P.R, Mx, { md, p: pose, D: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), owner, sun, view: dir, team: false });
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(P.cv, x, y, w, h);
+      return true;
+    } catch (e) { console.warn('SC2 portrait:', e.message); Prefs.o.sc2portraits = false; return false; }
+  }
+  const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+  const persp = (f, asp, n, fa) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]); };
+  function lookAt(eye, at) {   // z is up
+    const f = norm([at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]]), r = norm([f[1], -f[0], 0]), u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    const d = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    return new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -d(r, eye), -d(u, eye), d(f, eye), 1]);
+  }
+  const mulM = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
+
+  // ---------- which model, which move, which moment ----------
+  function modelFor(u, dat) {
+    if (!enabled() || !u || u.dead || u.cloaked || u.burrowed || u.constructing || u.lifted || !DEFS[u.type]) return null;   // (being built or lifted off: the sprite)
+    if (dat) st.dat = dat;
+    if (!st.models.has(u.type)) { st.models.set(u.type, null); st.queue.push({ type: u.type }); pump(); return null; }
+    return st.models.get(u.type);
+  }
+  function poseFor(md, u, now) {
+    let a = st.units.get(u);
+    const busy = md.building && (u.research || (u.queue && u.queue.length));
+    const want = u.attacking && md.seq.attack >= 0 ? 'attack' : u.moving && md.seq.walk >= 0 ? 'walk' : busy && md.seq.work >= 0 ? 'work' : 'stand';
+    if (!a) { a = { which: '', t0: 0 }; st.units.set(u, a); }
+    if (a.which !== want) { a.which = want; a.t0 = now - (want === 'stand' ? (u.id * 977) % 4000 : 0); }
+    return framePose(md, md.seq[want], now - a.t0, want === 'attack');
+  }
+  // the pose of move si at ms (looping, or held at the end), skinned once per 1/30 s and shared by every unit showing it
+  function framePose(md, si, ms, once) {
+    const q = md.m.anim.seqs[si], dur = Math.max(1, q.end - q.start);
+    ms = q.loop && !once ? ms % dur : Math.min(Math.max(0, ms), dur - 1);
+    const fr = Math.floor(ms / 33), key = si + '|' + fr;
+    let p = md.cache.get(key);
+    if (!p) { if (md.cache.size > 600) md.cache.clear(); p = { P: new Float32Array(md.m.pos.length), N: new Float32Array(md.m.nor.length), T: new Float32Array(md.m.tan.length) };
+      const fin = M3.pose(md.m.anim, q, fr * 33); M3.skin(md.m, fin, p.P, p.N, p.T); p.fade = fin.fade;
+      if (md.camBones) p.at = md.camBones.map(i => i >= 0 && fin.world[i] ? [fin.world[i][12], fin.world[i][13], fin.world[i][14]] : null);   // where the portrait camera and head are
+      md.cache.set(key, p); }
+    return p;
+  }
+  // a unit that has just died: its sprite stays to play StarCraft's death; the model plays its own Death instead (and the sprite is hidden)
+  function dying(s) {
+    const r = st.spr.get(s); if (!r || !enabled() || r.md.seq.death < 0) return false;
+    if (!r.t0) { r.t0 = performance.now(); st.corpses.push(r); }
+    return true;
+  }
+  function corpses() {
+    const now = performance.now();
+    st.corpses = st.corpses.filter(c => { const q = c.md.m.anim.seqs[c.md.seq.death]; return now - c.t0 < Math.max(1, q.end - q.start) + 1200; });
+    return st.corpses.map(c => ({ u: c.u, md: c.md, x: c.x, y: c.y, z: c.z, air: c.air, corpse: c }));
+  }
+
+  // ---------- drawing (inside the 3D view's WebGL context R, after the ground and pictures) ----------
+  // the shading (colour with team colour, bumps, shine) is shared with the reader page: M3.GLSL
+  function context(gl) {
+    const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader'); return s; };
+    const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, M3.GLSL.vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, M3.GLSL.fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link');
+    const U = n => gl.getUniformLocation(prog, n), A = n => gl.getAttribLocation(prog, n);
+    // shadows: the model flattened onto the ground (height h) along the sunlight
+    const sp = gl.createProgram();
+    gl.attachShader(sp, sh(gl.VERTEX_SHADER, 'attribute vec3 p; uniform mat4 M; uniform mat4 D; uniform vec3 sun; uniform float h; void main(){ vec4 w = D * vec4(p, 1.0); w.xy -= sun.xy * max(w.z - h, 0.0) / sun.z; w.z = h + 1.0; gl_Position = M * w; }'));
+    gl.attachShader(sp, sh(gl.FRAGMENT_SHADER, 'precision mediump float; void main(){ gl_FragColor = vec4(0.0, 0.0, 0.0, 0.38); }'));
+    gl.linkProgram(sp); if (!gl.getProgramParameter(sp, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(sp) || 'link');
+    const shadow = { prog: sp, p: gl.getAttribLocation(sp, 'p'), M: gl.getUniformLocation(sp, 'M'), D: gl.getUniformLocation(sp, 'D'), sun: gl.getUniformLocation(sp, 'sun'), h: gl.getUniformLocation(sp, 'h') };
+    return { prog, shadow, a: { p: A('p'), n: A('n'), t: A('t'), g: A('g') }, u: Object.fromEntries(['M', 'D', 's', 'nm', 'sp', 'em', 'am', 'hasEm', 'hasAm', 'mode', 'unshaded', 'fade', 'team', 'team1', 'sun', 'view', 'hasTex', 'hasNm', 'hasSp', 'swz', 'flipG', 'hand'].map(n => [n, U(n)])), bp: gl.createBuffer(), bn: gl.createBuffer(), bt: gl.createBuffer(), models: new Map(), u32: gl.getExtension('OES_element_index_uint') };
+  }
+  function upload(gl, G, md) {
+    const m = md.m, big = m.pos.length / 3 > 65535; if (big && !G.u32) return null;
+    const uv = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, uv); gl.bufferData(gl.ARRAY_BUFFER, m.uv, gl.STATIC_DRAW);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? m.idx : Uint16Array.from(m.idx), gl.STATIC_DRAW);
+    const mk = img => { if (!img) return null; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      if (img.bitmap) { gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img.bitmap); }   // from a pack
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, img.w, img.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, img.rgba);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+    const tex = new Map(); for (const [path, img] of md.imgs) tex.set(path, mk(img));
+    const parts = md.parts.map(pt => ({ ...pt, dm: M3.drawMode(gl, pt.mat) }));
+    const g = { uv, ib, n: m.idx.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, bytes: big ? 4 : 2, tex, parts,
+      solid: parts.filter(p => !p.dm.blend), clear: parts.filter(p => p.dm.blend) }; G.models.set(md, g); return g;
+  }
+  // one model's buffers and per-unit values (d: { md, g, p (pose), D (model matrix), tc (team colour) })
+  function useBuf(gl, G, d) {
+    gl.uniformMatrix4fv(G.u.D, false, d.D); gl.uniform3f(G.u.team, d.tc[0] / 255, d.tc[1] / 255, d.tc[2] / 255);
+    gl.bindBuffer(gl.ARRAY_BUFFER, G.bp); gl.bufferData(gl.ARRAY_BUFFER, d.p.P, gl.STREAM_DRAW); gl.vertexAttribPointer(G.a.p, 3, gl.FLOAT, false, 0, 0);
+    if (G.a.n >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, G.bn); gl.bufferData(gl.ARRAY_BUFFER, d.p.N, gl.STREAM_DRAW); gl.vertexAttribPointer(G.a.n, 3, gl.FLOAT, false, 0, 0); }
+    if (G.a.g >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, G.bt); gl.bufferData(gl.ARRAY_BUFFER, d.p.T, gl.STREAM_DRAW); gl.vertexAttribPointer(G.a.g, 4, gl.FLOAT, false, 0, 0); }
+    if (G.a.t >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, d.g.uv); gl.vertexAttribPointer(G.a.t, 2, gl.FLOAT, false, 0, 0); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ib);
+  }
+  // how strongly a see-through or glowing part shows now: its animated strength, else its layer's fixed brightness (solid parts: always 1)
+  function partFade(p, pt) {
+    if (!pt.dm.blend) return 1;
+    if (p.fade && pt.mi >= 0 && p.fade[pt.mi] != null) return p.fade[pt.mi];
+    return pt.tex.br != null ? pt.tex.br : 1;
+  }
+  // one part: its textures, how it blends, its triangles
+  function drawPart(gl, G, d, pt) {
+    const T = k => pt.tex[k] ? d.g.tex.get(pt.tex[k]) || null : null, t0 = T('d'), tn = T('n'), ts = T('s'), te = T('e'), ta = T('a');
+    gl.uniform1f(G.u.hasTex, t0 ? 1 : 0); gl.uniform1f(G.u.hasNm, tn ? 1 : 0); gl.uniform1f(G.u.hasSp, ts ? 1 : 0); gl.uniform1f(G.u.hasEm, te ? 1 : 0); gl.uniform1f(G.u.hasAm, ta ? 1 : 0);
+    gl.uniform1f(G.u.swz, d.md.swz.get(pt.tex.n) || 0); gl.uniform1f(G.u.mode, pt.dm.mode); gl.uniform1f(G.u.unshaded, pt.dm.unshaded);
+    gl.uniform1f(G.u.fade, partFade(d.p, pt));   // a glow faded out in this move, or dimmed by its layer's brightness
+    [[0, t0], [1, tn], [2, ts], [3, te], [4, ta]].forEach(([u, t]) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.activeTexture(gl.TEXTURE0);
+    gl.drawElements(gl.TRIANGLES, pt.count, d.g.type, pt.start * d.g.bytes);
+  }
+  // one model on its own (the portrait): o: { md, p, D, owner, sun, view }
+  function drawOne(R, M, o) {
+    const gl = R.gl, G = R.sc2 || (R.sc2 = context(gl)), g = G.models.get(o.md) || upload(gl, G, o.md); if (!g) return;
+    gl.useProgram(G.prog); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    gl.uniformMatrix4fv(G.u.M, false, M); gl.uniform3f(G.u.sun, ...o.sun); gl.uniform3f(G.u.view, ...o.view);
+    gl.uniform1i(G.u.s, 0); gl.uniform1i(G.u.nm, 1); gl.uniform1i(G.u.sp, 2); gl.uniform1i(G.u.em, 3); gl.uniform1i(G.u.am, 4);
+    gl.uniform1f(G.u.team1, o.team === false ? 0 : 1); gl.uniform1f(G.u.flipG, Prefs.o.m3flipg ? -1 : 1); gl.uniform1f(G.u.hand, 1);   // portraits: no team colour (their textures' alpha means something else)
+    for (const k of ['p', 'n', 't', 'g']) if (G.a[k] >= 0) gl.enableVertexAttribArray(G.a[k]);
+    const d = { md: o.md, g, p: o.p, D: o.D, tc: TEAM[o.owner] || [150, 150, 150] }; useBuf(gl, G, d);
+    gl.disable(gl.BLEND); gl.depthMask(true); for (const pt of g.solid) drawPart(gl, G, d, pt);
+    gl.enable(gl.BLEND); gl.depthMask(false); for (const pt of g.clear) { if (partFade(o.p, pt) <= 0.002 || !pt.tex.d) continue; gl.blendFunc(pt.dm.blend[0], pt.dm.blend[1]); drawPart(gl, G, d, pt); }
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
+  // list: [{ u, md, x, y, z }]; o: { sun, view (toward the camera), hits, W, H, xf }
+  function draw(R, M, list, o) {
+    const gl = R.gl; let G = R.sc2;
+    if (!G) { try { G = R.sc2 = context(gl); } catch (e) { console.warn('SC2 models:', e.message); st.state = 'failed'; st.why = e.message; return; } }
+    gl.useProgram(G.prog); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    const v = o.view || [0, 0, 1];
+    gl.uniformMatrix4fv(G.u.M, false, M); gl.uniform3f(G.u.sun, o.sun[0], o.sun[1], o.sun[2]); gl.uniform3f(G.u.view, v[0], v[1], v[2]);
+    gl.uniform1i(G.u.s, 0); gl.uniform1i(G.u.nm, 1); gl.uniform1i(G.u.sp, 2); gl.uniform1i(G.u.em, 3); gl.uniform1f(G.u.team1, 1); gl.uniform1f(G.u.flipG, Prefs.o.m3flipg ? -1 : 1);
+    gl.uniform1f(G.u.hand, -1);   // the model matrix mirrors (model y points north, map y south), so the bitangent turns round
+    for (const k of ['p', 'n', 't', 'g']) if (G.a[k] >= 0) gl.enableVertexAttribArray(G.a[k]);
+    const now = performance.now(), turn = ((Prefs.o.m3turn || 0) & 3) * Math.PI / 2, drawn = [];
+    gl.uniform1i(G.u.am, 4);
+    const use = d => useBuf(gl, G, d), part = (d, pt) => drawPart(gl, G, d, pt);
+    // 1. the solid parts of every model
+    for (const e of list) {
+      const md = e.md, g = G.models.get(md) || upload(gl, G, md); if (!g) continue;
+      if (e.s) st.spr.set(e.s, { md, u: { dir: e.u.dir, owner: e.u.owner, id: e.u.id }, x: e.x, y: e.y, z: e.z, air: e.air, t0: 0 });   // remembered, for its death
+      const p = e.corpse ? framePose(md, md.seq.death, now - e.corpse.t0, true) : poseFor(md, e.u, now);
+      // facing: the game's direction (0 = north, clockwise) turned so the model's front (+x) points that way; model y points north
+      const a = md.building ? 0 : e.u.dir / 256 * Math.PI * 2 - Math.PI / 2 + turn, c = Math.cos(a), s = Math.sin(a), k = md.px;
+      const D = new Float32Array([c * k, s * k, 0, 0, s * k, -c * k, 0, 0, 0, 0, k, 0, e.x, e.y, e.z - (e.air ? md.m.lo[2] * k : 0), 1]);
+      const d = { md, g, p, D, tc: TEAM[e.u.owner] || [150, 150, 150], h: e.z - 0.3 - (e.air ? 40 : 0) }; drawn.push(d);
+      use(d); for (const pt of g.solid) part(d, pt);
+      // its box on screen, for clicking it
+      if (o.hits && !e.corpse) { const MD = mul(M, D), lo = md.m.lo, hi = md.m.hi, xs = [], ys = [];
+        for (let i = 0; i < 8; i++) { const q = o.xf(MD, i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]); if (q[3] <= 0) continue; xs.push((q[0] + 1) / 2 * o.W); ys.push((1 - q[1]) / 2 * o.H); }
+        if (xs.length) o.hits.push({ u: e.u, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }); }
+    }
+    for (const k of ['p', 'n', 't', 'g']) if (G.a[k] >= 0) gl.disableVertexAttribArray(G.a[k]);
+    // 2. the shadows, after the solid parts (so they never cover them); one layer deep: where they overlap, the second is turned away by the depth test
+    if (Prefs.o.m3shadow !== false && drawn.length) {
+      const S = G.shadow; gl.useProgram(S.prog); gl.uniformMatrix4fv(S.M, false, M); gl.uniform3f(S.sun, o.sun[0], o.sun[1], Math.max(0.25, o.sun[2]));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(S.p);
+      // each pixel darkened at most once, however many parts overlap there: with the stencil buffer if there is one,
+      // otherwise by the depth test (which can shimmer where parts lie at almost the same height)
+      const stencil = !!(gl.getContextAttributes && gl.getContextAttributes().stencil);
+      if (stencil) { gl.enable(gl.STENCIL_TEST); gl.clearStencil(0); gl.clear(gl.STENCIL_BUFFER_BIT); gl.stencilFunc(gl.EQUAL, 0, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); }
+      else { gl.depthFunc(gl.LESS); gl.depthMask(true); }
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -8);   // drawn just above the ground, so the two don't fight
+      for (const d of drawn) {
+        gl.uniformMatrix4fv(S.D, false, d.D); gl.uniform1f(S.h, d.h);
+        gl.bindBuffer(gl.ARRAY_BUFFER, G.bp); gl.bufferData(gl.ARRAY_BUFFER, d.p.P, gl.STREAM_DRAW); gl.vertexAttribPointer(S.p, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ib); for (const pt of d.g.solid) if (pt.dm.shadow) gl.drawElements(gl.TRIANGLES, pt.count, d.g.type, pt.start * d.g.bytes);
+      }
+      gl.disableVertexAttribArray(S.p); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.STENCIL_TEST); gl.disable(gl.POLYGON_OFFSET_FILL);
+    }
+    // 3. the see-through and glowing parts, over everything solid (they don't hide what is behind them)
+    const clear = drawn.filter(d => d.g.clear.length);
+    if (clear.length) {
+      gl.useProgram(G.prog); gl.enable(gl.BLEND); gl.depthMask(false);
+      for (const k of ['p', 'n', 't', 'g']) if (G.a[k] >= 0) gl.enableVertexAttribArray(G.a[k]);
+      for (const d of clear) { use(d); for (const pt of d.g.clear) { if (partFade(d.p, pt) <= 0.002 || !pt.tex.d) continue; gl.blendFunc(pt.dm.blend[0], pt.dm.blend[1]); part(d, pt); } }
+      for (const k of ['p', 'n', 't', 'g']) if (G.a[k] >= 0) gl.disableVertexAttribArray(G.a[k]);
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    }
+  }
+  return { label, prefClick, load, loadPack, packAdded, info, forgetFolder, packRemoved, cascSource, DEFS, BUILDING, portraitKeys, auto, filesOf, modelFor, dying, corpses, draw, portrait, get state() { return st.state; }, _st: st };
+})();
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), logEl = $('log'), outEl = $('out');
+let S = null, report = [], found = [];
+const t0 = performance.now(), secs = () => ((performance.now() - t0) / 1000).toFixed(1) + 's';
+function log(m, err) { report.push(m); if (logEl.textContent.startsWith('Waiting')) logEl.textContent = ''; const d = document.createElement('div'); d.textContent = m; if (err) d.className = 'err'; logEl.appendChild(d); logEl.scrollTop = 1e9; }
+function out(lines) { outEl.textContent = ''; for (const l of lines) { const d = document.createElement('div'); d.textContent = typeof l === 'string' ? l : l.text; if (l.click) { d.className = 'hit'; d.onclick = l.click; } outEl.appendChild(d); } }
+function fail(e, where) {
+  const m = `ERROR (${where}): ${e && e.message || e}`; log(m, true);
+  if (e && e.stack) log(String(e.stack).split('\n').slice(1, 6).join('\n'));
+  copy(true);
+}
+async function copy(auto) {
+  const t = ['StarCraft II Reader report', 'Browser: ' + navigator.userAgent, '', ...report, '', ...[...outEl.children].map(d => d.textContent)].join('\n');
+  try { await navigator.clipboard.writeText(t); log(auto ? '(The report was copied to the clipboard: paste it to Claude.)' : 'Report copied to the clipboard.'); }
+  catch (e) { log('Could not copy automatically: select the text above and copy it.'); }
+}
+const tick = () => new Promise(r => setTimeout(r, 0));
+$('dir').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  report = []; logEl.textContent = '';
+  log(`Picked ${files.length} files (${(files.reduce((a, f) => a + f.size, 0) / 1073741824).toFixed(1)} GB).`);
+  try {
+    await tick();
+    S = await SC2CASC.open(files, m => log(`[${secs()}] ${m}`));
+    const r = S.root;
+    log(`[${secs()}] MNDX root: header ${r.headerVersion}, format ${r.formatVersion}, ${r.nameCount} names, ${r.entryCount} entries, ${r.packages.length} packages`);
+    log(`Name trees: ${r.marNodes.join(' / ')} nodes, ${r.marNames.join(' / ')} names`);
+    log('Packages: ' + r.packages.slice(0, 12).join(', ') + (r.packages.length > 12 ? ', …' : ''));
+    await tick();
+    // one full pass: count files by kind, and find a few models
+    const kinds = new Map(); let n = 0, bytes = 0, m3 = 0; const marine = [];
+    r.all((name, ck, size) => {
+      n++; bytes += size; const k = (name.match(/\.([a-z0-9]{1,8})$/i) || [, '(none)'])[1].toLowerCase(); kinds.set(k, (kinds.get(k) || 0) + 1);
+      if (k === 'm3') { m3++; if (/marine/i.test(name) && marine.length < 12) marine.push(name); }
+    });
+    log(`[${secs()}] Listed ${n} files, ${(bytes / 1073741824).toFixed(1)} GB when unpacked. Models (.m3): ${m3}.`);
+    log('Kinds: ' + [...kinds].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, c]) => `${k} ${c}`).join(', '));
+    log('Marine models: ' + (marine.join(' | ') || 'none found'));
+    $('q').disabled = $('go').disabled = $('check').disabled = $('pkgo').disabled = false; $('pkinfo').textContent = 'Ready: choose what to include, then Make pack.'; setTimeout(() => scanPack().catch(e => { $('pkest').textContent = 'Could not work out the size: ' + e.message; }), 50); $('q').value = 'marine.m3'; search();
+    const mar = []; S.root.all((name, ck, size) => mar.push({ name, ck, size }), s => /\/units\/terran\/marine\/marine\.m3$/.test(s));
+    if (mar.length) await viewModel(mar.find(f => /liberty\.sc2mod/.test(f.name)) || mar[0]);
+    log('Ready. Click "Copy report" and paste it to Claude.');
+  } catch (err) { fail(err, 'opening'); }
+};
+function search() {
+  if (!S) return; const q = $('q').value.trim(); if (!q) return;
+  let test; try { test = /[\\^$*]/.test(q) ? new RegExp(q.replace(/(^|[^\\.])\*/g, '$1.*'), 'i') : { test: s => s.toLowerCase().includes(q.toLowerCase()) }; } catch (e) { out(['Bad pattern: ' + e.message]); return; }
+  found = []; let more = 0;
+  try { S.root.all((name, ck, size) => { if (found.length < 300) found.push({ name, ck, size }); else more++; }, s => test.test(s)); } catch (e) { fail(e, 'search'); return; }
+  report.push(`Search "${q}": ${found.length + more} found`);
+  out([`${found.length + more} found for "${q}"` + (more ? ` (first 300 shown)` : ''),
+    ...found.map(f => ({ text: `${f.name}   ${f.size.toLocaleString()} bytes`, click: () => /\.m3$/i.test(f.name) ? viewModel(f) : tryRead(f) }))]);
+}
+async function tryRead(f) {
+  try {
+    if (!S.has(f.ck)) { log(`${f.name}: not stored on this computer (it may be downloaded only when needed).`); return; }
+    const d = await S.readCKey(f.ck), head = String.fromCharCode(...d.subarray(0, 4)).replace(/[^\x20-\x7e]/g, '.');
+    log(`Read ${f.name}: ${d.length.toLocaleString()} bytes, starts with "${head}"` + (d.length === f.size ? ' (size matches)' : ` (expected ${f.size})`));
+  } catch (e) { fail(e, 'reading ' + f.name); }
+}
+
+// ---------- step 2: show a model ----------
+const cv = $('view'); let gl = null, prog = null, cur = null, yaw = 0.6, pitch = 0.25, dist = 3, lastT = 0;
+function initGL() {
+  gl = cv.getContext('webgl2') || cv.getContext('webgl');
+  if (!gl) throw new Error('WebGL is not available in this browser');
+  if (!(gl instanceof (window.WebGL2RenderingContext || Object)) && !gl.getExtension('OES_element_index_uint')) throw new Error('WebGL cannot draw large models here');
+  const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, M3.GLSL.vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, M3.GLSL.fs));
+  gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+}
+const mul = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; r[i * 4 + j] = s; } return r; };
+const rotX = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); };
+const rotY = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); };
+const trans = (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+const persp = (f, asp, n, fa) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]); };
+const ZUP = new Float32Array([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1]);   // the game's z-up -> y-up
+async function findFile(path, prefer) {
+  const want = '/' + path.toLowerCase().replace(/\\/g, '/'), all = [];
+  S.root.all((name, ck, size) => all.push({ name, ck, size }), s => s.toLowerCase().endsWith(want));
+  all.sort((x, y) => (prefer && y.name.startsWith(prefer)) - (prefer && x.name.startsWith(prefer)));
+  return all.find(f => S.has(f.ck)) || null;   // the first copy that is on this computer
+}
+async function viewModel(f) {
+  try {
+    if (!gl) initGL();
+    $('mname').textContent = f.name.split('/').pop(); $('minfo').textContent = 'loading…';
+    const d = await S.readCKey(f.ck); if (!d) throw new Error('not stored on this computer');
+    const m = M3.parse(d);
+    log(`Model ${f.name}: ${d.length.toLocaleString()} bytes`); for (const n of m.notes) log('  ' + n);
+    log('  entries: ' + Object.entries(m.tags).map(([k, v]) => k + ' ' + v).join(', '));
+    log('  textures: ' + (m.textures.join(' | ') || 'none'));
+    const B = k => { const x = gl.createBuffer(); gl.bindBuffer(k === 'i' ? gl.ELEMENT_ARRAY_BUFFER : gl.ARRAY_BUFFER, x); gl.bufferData(k === 'i' ? gl.ELEMENT_ARRAY_BUFFER : gl.ARRAY_BUFFER, m[k === 'i' ? 'idx' : k], gl.STATIC_DRAW); return x; };
+    const c = m.lo.map((l, i) => (l + m.hi[i]) / 2), size = Math.max(...m.hi.map((h, i) => h - m.lo[i]));
+    cur = { m, pos: B('pos'), nor: B('nor'), uv: B('uv'), tan: B('tan'), idx: B('i'), n: m.idx.length, c, size, tex: null, nm: null, sp: null, swz: 0, t0: performance.now() };
+    const sel = $('seq'); sel.textContent = '';
+    if (m.anim && m.anim.seqs.length) {
+      cur.P = new Float32Array(m.pos.length); cur.N = new Float32Array(m.nor.length); cur.TG = new Float32Array(m.tan.length);
+      m.anim.seqs.forEach((q, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${q.name} (${((q.end - q.start) / 1000).toFixed(1)}s)`; sel.appendChild(o); });
+      const pick = m.anim.seqs.findIndex(q => /^stand( 0*1)?$/i.test(q.name)); sel.value = pick >= 0 ? pick : Math.max(0, m.anim.seqs.findIndex(q => /^stand/i.test(q.name)));
+      sel.disabled = false;
+    } else { sel.innerHTML = '<option>(no moves)</option>'; sel.disabled = true; }
+    dist = size * 1.9;
+    // the colour texture, from the same package if it has one
+    const pkg = (f.name.match(/^.*?\.sc2(mod|campaign)\//) || [''])[0];
+    const loadTex = async (tn, what) => {
+      if (!tn) return null; const tf = await findFile(tn, pkg); if (!tf) { log(`  ${what} texture not found on this computer: ${tn}`); return null; }
+      const td = await S.readCKey(tf.ck), four = String.fromCharCode(...td.subarray(84, 88)).replace(/\0/g, '');
+      try { const img = SCFree.dds(td), t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, img.w, img.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, img.rgba);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        log(`  ${what} texture ${tf.name.split('/').pop()}: ${img.w}x${img.h} ${four}`); return { t, img };
+      } catch (e) { log(`  ${what} texture ${tf.name} (${four}) could not be decoded: ${e.message}`); return null; }
+    };
+    // each part (batch) with its material's textures (or one set picked by name, if the materials could not be read)
+    const fall = { d: M3.diffuse(m.textures), n: M3.normalMap(m.textures), s: M3.specMap(m.textures), e: M3.emisMap(m.textures) };
+    const what = { d: 'colour', n: 'bump', s: 'shine', e: 'glow', a: 'see-through mask' };
+    cur.texs = new Map(); cur.swzs = new Map();
+    cur.parts = m.groups.map(gr => ({ start: gr.start, count: gr.count, mi: gr.mi, tex: gr.mat ? gr.mat.tex : fall, dm: M3.drawMode(gl, gr.mat) }));
+    for (const pt of cur.parts) for (const k of ['d', 'n', 's', 'e', 'a']) { const tn = pt.tex[k]; if (!tn || cur.texs.has(tn)) continue;
+      const r = await loadTex(tn, what[k]); cur.texs.set(tn, r && r.t);
+      if (k === 'n' && r) { cur.swzs.set(tn, M3.nmSwizzle(r.img) ? 1 : 0); log(`  bump map channels: ${cur.swzs.get(tn) ? 'x in alpha, y in green' : 'x in red, y in green'}`); } }
+    cur.tex = [...cur.texs.values()].some(Boolean);
+    // the parts, for finding which is which: material, how it blends, size, the bones it hangs on (and whether they switch on and off)
+    const A0 = m.anim, pl = $('parts'); pl.textContent = 'Parts (untick to hide): ';
+    cur.parts.forEach((pt, i) => {
+      const gr = m.groups[i], mat = gr.mat, bones = new Map();
+      if (A0) for (let k = pt.start; k < pt.start + pt.count; k++) { const v = m.idx[k]; for (let j = 0; j < 4; j++) { const w = A0.wt[v * 4 + j]; if (w > 0) { const b = A0.vb[v * 4 + j]; bones.set(b, (bones.get(b) || 0) + w); } } }
+      const top = [...bones].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([b]) => { const bn = A0.bones[b]; return (bn ? bn.name : '#' + b) + (bn && bn.vis ? ' (switched)' : ''); });
+      const kind = mat ? (['solid', 'see-through', 'add', 'add', 'mod', 'mod2x'][mat.blend] || '?') + (mat.flags & 0x10 ? ', unshaded' : '') : 'solid';
+      const fd = A0 && A0.mats && gr.mi >= 0 ? A0.mats[gr.mi] : null, f0 = mat && mat.tex.fade;
+      const fadeTxt = fd ? `fades with the moves (rest ${(f0.c[3] * f0.br).toFixed(2)}${A0.seqs.findIndex(q => /^stand$/i.test(q.name)) >= 0 ? ', in Stand ' + (M3.pose(A0, A0.seqs.find(q => /^stand$/i.test(q.name)), 0).fade[gr.mi]).toFixed(2) : ''})` : f0 ? `strength ${(f0.c[3] * f0.br).toFixed(2)}, not animated` : '';
+      log(`  part ${i + 1}: ${mat ? mat.name || '?' : '(no material)'}, ${kind}, ${pt.count / 3} triangles, bones: ${top.join(', ') || 'none'}${fadeTxt ? ', ' + fadeTxt : ''}`);
+      if (mat && mat.tex.layers) log('      layers: ' + mat.tex.layers.map(L => `${L.pos}:${L.path.split(/[\\/]/).pop()} colour ${L.col.join(',')} bright ${isFinite(L.br) ? +L.br.toFixed(2) : '?'} flags ${L.flags.toString(16)}`).join(' | ') +
+        ` -> using colour ${pt.tex.d ? pt.tex.d.split(/[\\/]/).pop() : '-'}, mask ${pt.tex.a ? pt.tex.a.split(/[\\/]/).pop() : '-'}, glow ${pt.tex.e ? pt.tex.e.split(/[\\/]/).pop() : '-'}`);
+      const l = document.createElement('label'); l.style.marginRight = '10px'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true; pt.on = true;
+      c.onchange = () => { pt.on = c.checked; }; l.append(c, ` ${i + 1} ${mat ? mat.name || '' : ''} (${kind})`); pl.appendChild(l);
+    });
+    $('minfo').textContent = `${(m.idx.length / 3).toLocaleString()} triangles, ${m.regions.length} parts, ${cur.parts.filter(p => p.dm.blend).length} see-through or glowing` + (cur.tex ? '' : ', no texture');
+    if (!lastT) requestAnimationFrame(draw);
+  } catch (e) { $('minfo').textContent = 'could not show it: ' + e.message; fail(e, 'model ' + f.name); }
+}
+function draw(t) {
+  requestAnimationFrame(draw); const dt = lastT ? t - lastT : 0; lastT = t;
+  if (!cur) return;
+  if ($('spin').checked && !drag) yaw += dt * 0.0004;
+  const w = cv.clientWidth * devicePixelRatio | 0, h = cv.clientHeight * devicePixelRatio | 0; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  gl.viewport(0, 0, w, h); gl.clearColor(0.02, 0.03, 0.05, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+  const model = mul(mul(rotX(pitch), rotY(yaw)), mul(ZUP, trans(-cur.c[0], -cur.c[1], -cur.c[2])));
+  const mvpOnly = mul(persp(0.7, w / h, cur.size * 0.02, cur.size * 20), trans(0, 0, -dist));
+  gl.useProgram(prog);
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'M'), false, mvpOnly); gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'D'), false, model);
+  const tc = $('teamc').value, hex = i => parseInt(tc.substr(i, 2), 16) / 255;
+  gl.uniform3f(gl.getUniformLocation(prog, 'team'), hex(1), hex(3), hex(5));
+  gl.uniform1f(gl.getUniformLocation(prog, 'team1'), $('team').checked ? 1 : 0);
+  const U = n => gl.getUniformLocation(prog, n);
+  ['s', 'nm', 'sp', 'em', 'am'].forEach((n, i) => gl.uniform1i(U(n), i));
+  gl.uniform1f(U('flipG'), $('flipg').checked ? -1 : 1); gl.uniform1f(U('hand'), 1);
+  const sl = Math.hypot(0.4, 0.8, 0.55); gl.uniform3f(U('sun'), 0.4 / sl, 0.8 / sl, 0.55 / sl); gl.uniform3f(U('view'), 0, 0, 1);
+  const A = cur.m.anim;
+  if (A && cur.P) {
+    const q = $('play').checked ? A.seqs[+$('seq').value] : null, dur = q ? Math.max(1, q.end - q.start) : 1;
+    let ms = q ? (t - cur.t0) : 0; if (q) ms = q.loop ? ms % dur : Math.min(ms, dur);
+    try {
+      const fin = M3.pose(A, q, ms); M3.skin(cur.m, fin, cur.P, cur.N, cur.TG); cur.fade = fin.fade;
+      gl.bindBuffer(gl.ARRAY_BUFFER, cur.pos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, cur.P);
+      gl.bindBuffer(gl.ARRAY_BUFFER, cur.nor); gl.bufferSubData(gl.ARRAY_BUFFER, 0, cur.N);
+      gl.bindBuffer(gl.ARRAY_BUFFER, cur.tan); gl.bufferSubData(gl.ARRAY_BUFFER, 0, cur.TG);
+    } catch (e) { cur.P = null; fail(e, 'animation'); }
+  }
+  const at = (name, buf, n) => { const l = gl.getAttribLocation(prog, name); if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); };
+  at('p', cur.pos, 3); at('n', cur.nor, 3); at('t', cur.uv, 2); at('g', cur.tan, 4);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cur.idx);
+  // solid parts first, then see-through and glowing parts over them
+  const part = pt => {
+    const T = k => pt.tex[k] ? cur.texs.get(pt.tex[k]) || null : null, on = { d: $('tex').checked, n: $('bump').checked, s: $('shine').checked, e: true, a: true };
+    const ts = ['d', 'n', 's', 'e', 'a'].map(k => on[k] ? T(k) : null);
+    ts.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.activeTexture(gl.TEXTURE0);
+    ['hasTex', 'hasNm', 'hasSp', 'hasEm', 'hasAm'].forEach((n, i) => gl.uniform1f(U(n), ts[i] ? 1 : 0));
+    gl.uniform1f(U('swz'), cur.swzs.get(pt.tex.n) || 0); gl.uniform1f(U('mode'), pt.dm.mode); gl.uniform1f(U('unshaded'), pt.dm.unshaded);
+    gl.uniform1f(U('fade'), !pt.dm.blend ? 1 : cur.fade && pt.mi >= 0 && cur.fade[pt.mi] != null ? cur.fade[pt.mi] : pt.tex.br != null ? pt.tex.br : 1);
+    gl.drawElements(gl.TRIANGLES, pt.count, gl.UNSIGNED_INT, pt.start * 4);
+  };
+  gl.disable(gl.BLEND); gl.depthMask(true); for (const pt of cur.parts) if (!pt.dm.blend && pt.on !== false) part(pt);
+  gl.enable(gl.BLEND); gl.depthMask(false); for (const pt of cur.parts) if (pt.dm.blend && pt.on !== false && pt.tex.d) { gl.blendFunc(pt.dm.blend[0], pt.dm.blend[1]); part(pt); }
+  gl.disable(gl.BLEND); gl.depthMask(true);
+}
+let drag = null;
+cv.onpointerdown = e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => { if (!drag) return; yaw += (e.clientX - drag[0]) * 0.01; pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; };
+cv.onpointerup = () => { drag = null; };
+cv.onwheel = e => { e.preventDefault(); if (cur) dist = Math.max(cur.size * 0.3, Math.min(cur.size * 8, dist * Math.exp(e.deltaY * 0.001))); };
+$('seq').onchange = () => { if (cur) cur.t0 = performance.now(); };
+// open a set of common units' models and report on each (no drawing), so problems show up in one go
+const UNITS = ['terran/marine', 'terran/scv', 'terran/siegetank', 'terran/thor', 'terran/battlecruiser', 'terran/commandcenter', 'terran/barracks',
+  'zerg/zergling', 'zerg/hydralisk', 'zerg/ultralisk', 'zerg/mutalisk', 'zerg/overlord', 'zerg/drone', 'zerg/hatchery',
+  'protoss/zealot', 'protoss/stalker', 'protoss/probe', 'protoss/carrier', 'protoss/archon', 'protoss/nexus', 'protoss/pylon'];
+async function checkUnits() {
+  $('check').disabled = true; const lines = [], hits = [];
+  try {
+    const want = new Map(UNITS.map(u => [`/${u}/${u.split('/')[1]}.m3`, u])), got = new Map(), tail = s => { const m = s.match(/\/(units|buildings)(\/.*)$/); return m ? m[2] : ''; };
+    S.root.all((name, ck, size) => { const u = want.get(tail(name));
+      if (u && (!got.has(u) || /liberty\.sc2mod/.test(name))) got.set(u, { name, ck, size }); }, s => want.has(tail(s)));
+    let ok = 0;
+    for (const u of UNITS) {
+      const f = got.get(u); if (!f) { lines.push(`${u}: not found`); continue; }
+      await tick();
+      try {
+        const d = await S.readCKey(f.ck), m = M3.parse(d), A = m.anim, warn = m.notes.filter(n => /not|could|guess|past|expected/i.test(n));
+        let pose = '';
+        if (A) { const q = A.seqs.find(x => /^walk/i.test(x.name)) || A.seqs[0], P = new Float32Array(m.pos.length), N = new Float32Array(m.nor.length);
+          M3.skin(m, M3.pose(A, q, 300), P, N); let mx = 0; for (let i = 0; i < P.length; i++) mx = Math.max(mx, Math.abs(P[i] - m.pos[i]));
+          const sz = Math.max(...m.hi.map((h, i) => h - m.lo[i])); pose = `, ${q ? q.name : ''} moves it ${(mx / sz * 100).toFixed(0)}% of its size` + (mx > sz * 2 ? ' (TOO FAR?)' : '') + (!isFinite(mx) ? ' (BROKEN)' : ''); }
+        const txt = `${u}: ${(m.idx.length / 3).toLocaleString()} triangles, ${m.regions.length} parts, ${m.stride}-byte vertices, ` +
+          (A ? `${A.bones.length} bones, ${A.seqs.length} moves` : 'no animation') + pose + (warn.length ? ' | ' + warn.join(' | ') : '') + (m.notes.filter(n => /^\d+ materials/.test(n)).map(n => ' | ' + n).join(''));
+        lines.push(txt); hits.push({ text: txt, click: () => viewModel(f) }); if (A && !warn.length) ok++;
+      } catch (e) { lines.push(`${u}: ERROR ${e.message}`); hits.push({ text: `${u}: ERROR ${e.message}`, click: () => viewModel(f) }); }
+    }
+    report.push('Unit check:', ...lines.map(l => '  ' + l)); log(`Unit check: ${ok} of ${UNITS.length} read with animation and no warnings (details below; click one to view it).`);
+    out(['Unit check (click one to view it):', ...hits, ...lines.filter(l => /not found/.test(l))]);
+  } catch (e) { fail(e, 'unit check'); }
+  $('check').disabled = false;
+}
+// ---------- a personal pack: the models StarCraft JS uses, their textures shrunk and saved as WebP ----------
+async function makePack() {
+  const o = { units: $('pkunits').checked, bld: $('pkbld').checked, port: $('pkport').checked, size: +$('pksize').value, bump: $('pkbump').checked, glow: $('pkglow').checked };
+  const SM = SC2Models, src = SM.cascSource(S), info = $('pkinfo'), say = t => { info.textContent = t; };
+  const name = `sc2-models-personal${o.size ? '-' + o.size : ''}.zip`;
+  let sink, done, parts = null;
+  if (window.showSaveFilePicker) {
+    try { const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: 'StarCraft II models pack', accept: { 'application/zip': ['.zip'] } }] });
+      const w = await h.createWritable(); sink = b => w.write(b); done = async () => { await w.close(); return h.name; };
+    } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  if (!sink) { parts = []; sink = b => { parts.push(b); }; done = async () => { const a = $('pkdown'), url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' })); a.href = url; a.download = name; a.textContent = 'Download ' + name; a.style.display = ''; a.click(); return name; }; }
+  $('pkgo').disabled = true; const t0 = performance.now();
+  const note = 'Personal copy made from your own StarCraft II install, for your own devices only. Do not share it or put it on a website. StarCraft II is a trademark of Blizzard Entertainment, Inc.';
+  const ix = { format: 'scjs-sc2pack', version: 1, note, from: 'StarCraft II ' + (S.version || ''), made: new Date().toISOString(), texSize: o.size || 'full', options: o, units: {}, portraits: {}, textures: {} };
+  const zw = new ZIP.Writer(sink), stats = { models: 0, mb: 0, tex: 0, texMb: 0 }, models = new Map();
+  try {
+    // a texture: decoded, shrunk, bump maps turned into plain red/green (so nothing is lost in the browser's alpha handling), saved as WebP
+    const addTex = async (tn, kind, pkg) => {
+      const key = tn.split(/[\\/]/).pop().toLowerCase(); if (ix.textures[key]) return;
+      if ((kind === 'n' || kind === 's') && !o.bump) return; if (kind === 'e' && !o.glow) return;
+      const tf = src.texFile(tn, pkg); if (!tf) return;
+      let img; try { img = SCFree.dds(await S.readCKey(tf.ck)); } catch (e) { return; }
+      const px = new Uint8ClampedArray(img.rgba);
+      if (kind === 'n') { const sw = M3.nmSwizzle(img); for (let i = 0; i < px.length; i += 4) { if (sw) px[i] = px[i + 3]; px[i + 2] = 255; px[i + 3] = 255; } }
+      else if (kind === 's' || kind === 'e') for (let i = 3; i < px.length; i += 4) px[i] = 255;
+      const sc = o.size ? Math.min(1, o.size / Math.max(img.w, img.h)) : 1, W = Math.max(1, Math.round(img.w * sc)), H = Math.max(1, Math.round(img.h * sc));
+      const c1 = new OffscreenCanvas(img.w, img.h); c1.getContext('2d').putImageData(new ImageData(px, img.w, img.h), 0, 0);
+      const c2 = new OffscreenCanvas(W, H), x2 = c2.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(c1, 0, 0, W, H);
+      const blob = await c2.convertToBlob({ type: 'image/webp', quality: kind === 'n' ? 0.95 : 0.88 });
+      const file = 'textures/' + key.replace(/\.dds$/i, '.webp'); await zw.add(file, new Uint8Array(await blob.arrayBuffer()), false);
+      ix.textures[key] = { file, swz: 0, w: W, h: H }; stats.tex++; stats.texMb += blob.size / 1048576;
+    };
+    // a model: kept whole (compressed in the zip); its textures, as its materials use them
+    const addModel = async f => {
+      if (models.has(f.name)) return models.get(f.name);
+      const file = 'models/' + (f.key || f.name.split('/').pop()).replace(/[\\/]/g, '_').replace(/\.m3$/i, '') + '.m3', bytes = await S.readCKey(f.ck);
+      await zw.add(file, bytes, true); models.set(f.name, file); stats.models++; stats.mb += bytes.length / 1048576;
+      let m; try { m = M3.parse(bytes); } catch (e) { return file; }
+      const pkg = (f.name.match(/^.*?\.sc2(mod|campaign)\//) || [''])[0];
+      const fall = { d: M3.diffuse(m.textures), n: M3.normalMap(m.textures), s: M3.specMap(m.textures), e: M3.emisMap(m.textures) };
+      for (const gr of m.groups) { const t = gr.mat ? gr.mat.tex : fall; for (const k of ['d', 'n', 's', 'e', 'a']) if (t[k]) await addTex(t[k], k, pkg); }
+      return file;
+    };
+    const types = Object.keys(SM.DEFS).map(Number), want = types.filter(t => SM.BUILDING(t) ? o.bld : o.units);
+    let i = 0;
+    const left = () => { const e = estimatePack(), el = (performance.now() - t0) / 1000; return e ? ` · ${fmtSecs(el)} so far, about ${fmtSecs(Math.max(0, e.secs - el))} left` : ''; };
+    for (const t of want) { i++; const f = src.model(t); say(`Models ${i} of ${want.length}: ${f ? f.key : '(none)'} — ${stats.models} models, ${stats.tex} textures so far${left()}`); if (!f) continue;
+      ix.units[t] = { file: await addModel(f), key: f.key }; await tick(); }
+    if (o.port) { i = 0; for (const t of types) { i++; const f = src.portrait(t); if (!f) continue; say(`Portraits ${i} of ${types.length}: ${f.key}${left()}`); ix.portraits[t] = { file: await addModel(f), key: f.key }; await tick(); } }
+    await zw.add('sc2pack.json', new TextEncoder().encode(JSON.stringify(ix)), true);
+    await zw.add('PERSONAL-COPY.txt', new TextEncoder().encode(note + '\r\n'), false);
+    await zw.finish(); const fname = await done();
+    const total = zw.pos / 1048576, line = `Pack made: ${fname}, ${total.toFixed(1)} MB (${stats.models} models ${stats.mb.toFixed(1)} MB before compression; ${stats.tex} textures ${stats.texMb.toFixed(1)} MB at ${o.size || 'full size'}) in ${((performance.now() - t0) / 1000).toFixed(0)} s. Keep it to your own devices.`;
+    const est = estimatePack(); if (est && est.texMb > 0 && stats.texMb > 2) { const c = +(localStorage.getItem('sc2-pack-cal') || 1) * (stats.texMb * 1048576) / est.texMb; try { localStorage.setItem('sc2-pack-cal', String(Math.max(0.2, Math.min(5, c)))); } catch (e) {} }
+    if (stats.models + stats.tex > 20) { const sec = (performance.now() - t0) / 1000, d = stats.models * 1.6 + stats.tex;   // a model takes about 1.6 textures' time
+      try { localStorage.setItem('sc2-pack-time', JSON.stringify({ model: sec / d * 1.6, tex: sec / d })); } catch (e) {} }
+    say(line + (est ? ` (estimated ${(est.total / 1048576).toFixed(1)} MB; later estimates use this pack's sizes)` : '')); log(line); showEstimate();
+  } catch (e) { fail(e, 'making the pack'); say('Could not make the pack: ' + e.message); }
+  $('pkgo').disabled = false;
+}
+// ---------- the pack's size, before making it ----------
+// after the folder is read: each model's size and its textures (kind and stored size), looked up once in the background
+let PK = null;
+async function scanPack() {
+  const SM = SC2Models, src = SM.cascSource(S), list = { units: [], bld: [], port: [] }, seen = new Map();
+  const one = async f => { if (seen.has(f.name)) return seen.get(f.name); const by = await S.readCKey(f.ck); const r = { bytes: by.length, tex: [] }; seen.set(f.name, r);
+    try { const m = M3.parse(by), pkg = (f.name.match(/^.*?\.sc2(mod|campaign)\//) || [''])[0], fall = { d: M3.diffuse(m.textures), n: M3.normalMap(m.textures), s: M3.specMap(m.textures), e: M3.emisMap(m.textures) };
+      for (const gr of m.groups) { const t = gr.mat ? gr.mat.tex : fall; for (const k of ['d', 'n', 's', 'e', 'a']) if (t[k]) { const tf = src.texFile(t[k], pkg); if (tf) r.tex.push({ key: t[k].split(/[\\/]/).pop().toLowerCase(), kind: k, size: tf.size || 0 }); } }
+    } catch (e) {} return r; };
+  const types = Object.keys(SM.DEFS).map(Number); let i = 0;
+  for (const t of types) { const f = src.model(t); if (f) (SM.BUILDING(t) ? list.bld : list.units).push(await one(f)); const p = src.portrait(t); if (p) list.port.push(await one(p));
+    if (++i % 8 === 0) { $('pkest').textContent = `Working out the size... ${i} of ${types.length}`; await tick(); } }
+  PK = list; showEstimate();
+}
+function estimatePack() {
+  if (!PK) return null;
+  const o = { units: $('pkunits').checked, bld: $('pkbld').checked, port: $('pkport').checked, size: +$('pksize').value, bump: $('pkbump').checked, glow: $('pkglow').checked };
+  const ms = new Set(), tex = new Map(); let mb = 0;
+  for (const [k, on] of [['units', o.units], ['bld', o.bld], ['port', o.port]]) if (on) for (const r of PK[k]) { if (ms.has(r)) continue; ms.add(r); mb += r.bytes; for (const t of r.tex) tex.set(t.key, t); }
+  // a texture: its pixels from its stored size (about 1 byte a pixel, with its smaller copies), shrunk to the chosen size, at the rate WebP usually comes to
+  const cal = +(localStorage.getItem('sc2-pack-cal') || 1), rate = { d: 0.2, n: 0.28, s: 0.12, e: 0.1, a: 0.1 };
+  let tb = 0, nt = 0;
+  for (const t of tex.values()) { if ((t.kind === 'n' || t.kind === 's') && !o.bump) continue; if (t.kind === 'e' && !o.glow) continue;
+    const px = Math.max(1, (t.size - 128) / 1.33), out = o.size ? Math.min(px, o.size * o.size * 0.75) : px; tb += out * rate[t.kind] * cal; nt++; }
+  // time: seconds per model and per texture, from the last pack this browser made (first time: about what a pack of 119 models and 522 textures took)
+  const r = JSON.parse(localStorage.getItem('sc2-pack-time') || 'null') || { model: 0.12, tex: 0.075 }, secs = ms.size * r.model + nt * r.tex;
+  return { total: mb * 0.48 + tb, models: ms.size, modelMb: mb * 0.48, textures: nt, texMb: tb, secs };
+}
+const fmtSecs = t => t < 90 ? Math.max(5, Math.round(t / 5) * 5) + ' seconds' : Math.round(t / 60) + ' minutes';
+function showEstimate() {
+  const e = estimatePack(), el = $('pkest'); if (!e) return; const f = b => (b / 1048576).toFixed(1) + ' MB';
+  el.textContent = `Estimated pack: about ${f(e.total)} (${e.models} models about ${f(e.modelMb)}, ${e.textures} textures about ${f(e.texMb)}), taking about ${fmtSecs(e.secs)}`;
+}
+for (const id of ['pkunits', 'pkbld', 'pkport', 'pksize', 'pkbump', 'pkglow']) $(id).addEventListener('change', showEstimate);
+$('pkgo').onclick = makePack;
+$('check').onclick = checkUnits;
+$('go').onclick = search; $('q').onkeydown = e => { if (e.key === 'Enter') search(); };
+$('copy').onclick = () => copy(false);
+addEventListener('error', e => fail(e.error || e.message, 'page'));
+addEventListener('unhandledrejection', e => fail(e.reason, 'page'));
+</script></body></html>

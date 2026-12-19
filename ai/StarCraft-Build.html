@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- StarCraft JS – Build. Makes StarCraft.html and StarCraft-Tool.html from the src folder, in the browser (no Node or Python needed).
+     Created by GigaJunky with Claude (Anthropic). Latest version: https://gigajunky.github.io/ai/StarCraft.html -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarCraft JS – Build</title>
+<style>
+body{margin:0;background:#0b0f14;color:#d6e2ee;font:15px/1.5 system-ui,Segoe UI,sans-serif;cursor:default}
+main{max-width:760px;margin:0 auto;padding:22px}
+h1{color:#6cf;font-size:24px;margin:0 0 4px}h1 span{color:#8aa;font-size:13px;font-weight:normal}
+.card{background:#121a24;border:1px solid #24364a;border-radius:8px;padding:14px 16px;margin:14px 0}
+label.opt{display:block;padding:8px 10px;margin:6px 0;border:1px solid #24364a;border-radius:6px;cursor:pointer}label.opt:hover{border-color:#3a6a9a}
+label.opt b{color:#fcfc80}label.opt small{display:block;color:#8aa;margin-left:24px}
+button,label.btn{display:inline-block;background:#1f3b5c;color:#e6f1ff;border:1px solid #3a6a9a;border-radius:6px;padding:9px 16px;cursor:pointer;font:inherit;margin:6px 8px 0 0}
+button:hover,label.btn:hover{background:#28507a}input[type=file]{display:none}
+#log{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;color:#9fdc9f;background:#070a0e;border-radius:6px;padding:10px;min-height:60px;margin-top:10px}
+.dim{color:#8aa;font-size:13px}code{color:#fcfc80}a{color:#8cf;cursor:pointer}
+</style></head><body><main>
+<h1>StarCraft JS – Build <span>makes the game pages from the src folder</span></h1>
+<div class="card">
+  <label class="opt"><input type="radio" name="mode" value="single" checked> <b>Single file</b> – everything inside <code>StarCraft.html</code> and <code>StarCraft-Tool.html</code>
+    <small>For your web site, or to copy the game anywhere: each page works on its own.</small></label>
+  <label class="opt"><input type="radio" name="mode" value="separate"> <b>Separate files</b> – small pages that load the code from <code>src</code>
+    <small>For working on the code: change a .js file in src\src, reload the page, and it's in – no build needed. Keep the pages next to the src folder.</small></label>
+</div>
+<div class="card">
+  <div>Choose your <b>StarcraftJS</b> folder (the one with the <code>src</code> folder in it). The pages are written straight into it, replacing the ones there.</div>
+  <button id="pick">Choose the StarcraftJS folder and build</button>
+  <div class="dim" style="margin-top:10px">If Chrome says it can't use the folder ("contains system files"; it can happen on shared or network drives), use this instead: it reads the folder, then asks where to save each page.</div>
+  <label class="btn" id="pick2">Read the StarcraftJS folder, then save the pages<input id="dir" type="file" webkitdirectory multiple></label>
+  <div class="dim" id="how"></div>
+  <div id="log">Ready.</div>
+</div>
+<div class="card">
+  <div><b>Un-build</b>: split a built <code>StarCraft.html</code> or <code>StarCraft-Tool.html</code> (single file, version 2.12.8 or later) back into its source files.
+    Choose the page, then a folder to put the files in (an empty folder, or <code>src\unbuilt</code>: not your real <code>src</code> unless you mean to replace it).</div>
+  <label class="btn">Choose a built page to un-build<input id="ubpage" type="file" accept=".html,text/html"></label>
+  <div id="ublog" class="dim"></div>
+</div>
+<p class="dim">The list of code files in each page is <code>src\build.json</code>: add a new .js file there.<br>
+StarCraft is a trademark of Blizzard Entertainment; this is an unofficial fan project. Nothing from the game is in these pages.</p>
+</main>
+<script src="src/buildcore.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), log = t => { $('log').textContent += '\n' + t; }, mode = () => document.querySelector('input[name=mode]:checked').value;
+const NEED = ['buildcore.js', 'build.json', 'VERSION', 'template.html', 'tool.html.tpl', 'font.css', 'README.md', 'LICENSE-THIRD-PARTY.txt'];
+
+// the build: the shared steps in src\buildcore.js (build.js uses the same file)
+function build(read, separate) {
+  if (typeof BuildCore === 'undefined') throw new Error('src\\buildcore.js did not load: keep this page in the StarcraftJS folder, next to src');
+  const r = BuildCore.build(read, separate); for (const [n, h] of Object.entries(r.out)) log(`${n}: ${(new Blob([h]).size / 1024).toFixed(0)} KB`); return r;
+}
+
+// read the src folder's files (from the folder handle, or from the picked folder's file list)
+async function readAll(get) {
+  const files = {}; for (const n of NEED) { const t = await get(n); if (t == null) throw new Error(`src\\${n} is missing: choose the StarcraftJS folder (the one with src in it)`); files[n] = t; }
+  const spec = JSON.parse(files['build.json']); for (const f of new Set([...spec.game, ...spec.tool])) { const t = await get('src/' + f); if (t == null) throw new Error(`src\\src\\${f} is missing`); files['src/' + f] = t; }
+  return n => files[n];
+}
+
+// Chrome and Edge: write the pages straight into the folder
+$('pick').onclick = async () => {
+  $('log').textContent = 'Building (' + (mode() === 'single' ? 'single file' : 'separate files') + ')...';
+  try {
+    const dir = await showDirectoryPicker({ id: 'starcraftjs', mode: 'readwrite' });
+    let src; try { src = await dir.getDirectoryHandle('src'); } catch (e) { throw new Error('There is no src folder in "' + dir.name + '": choose the StarcraftJS folder'); }
+    const get = async path => { try { let h = src; const parts = path.split('/'); for (const p of parts.slice(0, -1)) h = await h.getDirectoryHandle(p); return await (await (await h.getFileHandle(parts[parts.length - 1])).getFile()).text(); } catch (e) { return null; } };
+    const { out, version } = build(await readAll(get), mode() === 'separate');
+    for (const [name, html] of Object.entries(out)) { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(html); await w.close(); }
+    log(`Done: version ${version} written to ${dir.name}\\ (${Object.keys(out).join(', ')}).`);
+  } catch (e) { if (e.name !== 'AbortError') log('Stopped: ' + e.message); else log('No folder chosen.'); }
+};
+// other browsers: read the folder, then download the pages
+if (!window.showDirectoryPicker) { $('pick').style.display = 'none'; $('how').textContent = 'This browser cannot write into folders: the pages are saved as downloads; put them in the StarcraftJS folder.'; }
+$('dir').onchange = async () => {
+  const list = [...$('dir').files]; $('log').textContent = 'Building (' + (mode() === 'single' ? 'single file' : 'separate files') + ')...';
+  try {
+    const byPath = new Map(list.map(f => [f.webkitRelativePath.split('/').slice(1).join('/'), f]));
+    const get = async path => { const f = byPath.get('src/' + path); return f ? await f.text() : null; };
+    const { out, version } = build(await readAll(get), mode() === 'separate');
+    let downloaded = 0;
+    for (const [name, html] of Object.entries(out)) {
+      // a Save dialog for each page (choose the StarcraftJS folder; it is remembered); where that is refused, a download
+      let saved = false;
+      if (window.showSaveFilePicker) try { const h = await showSaveFilePicker({ id: 'starcraftjs-out', suggestedName: name, types: [{ description: 'Web page', accept: { 'text/html': ['.html'] } }] }); const w = await h.createWritable(); await w.write(html); await w.close(); saved = true; log(`Saved ${h.name}`); }
+        catch (e) { if (e.name === 'AbortError') { log(`${name}: not saved`); continue; } }
+      if (!saved) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); downloaded++; }
+    }
+    log(`Done: version ${version}.` + (downloaded ? ' Some pages were downloaded: move them into the StarcraftJS folder.' : ''));
+  } catch (e) { log('Stopped: ' + e.message); }
+  $('dir').value = '';
+};
+
+// un-build: the page -> its files, written into a folder you choose
+$('ubpage').onchange = async () => {
+  const f = $('ubpage').files[0]; $('ubpage').value = ''; if (!f) return; const L = t => { $('ublog').textContent = t; };
+  try {
+    const u = BuildCore.unbuild(await f.text()); L(`${f.name}: version ${u.version || 'unknown'}, ${u.list.length} code files. Now choose the folder to put them in...`);
+    if (!window.showDirectoryPicker) { L('This browser cannot write into folders: use Chrome or Edge, or run  node build.js unbuild ' + f.name); return; }
+    const dir = await showDirectoryPicker({ id: 'starcraftjs-unbuild', mode: 'readwrite' });
+    const write = async (p, text) => { const parts = p.split('/'); let h = dir; for (const q of parts.slice(0, -1)) h = await h.getDirectoryHandle(q, { create: true }); const w = await (await h.getFileHandle(parts[parts.length - 1], { create: true })).createWritable(); await w.write(text); await w.close(); };
+    for (const [p, t] of Object.entries(u.files)) await write(p, t);
+    let old = null; try { old = await (await (await dir.getFileHandle('build.json')).getFile()).text(); } catch (e) {}
+    await write('build.json', BuildCore.mergeSpec(old, u));
+    L(`Done: ${Object.keys(u.files).length + 1} files written to ${dir.name}\\ (the code in its src folder).`);
+  } catch (e) { L(e.name === 'AbortError' ? 'No folder chosen.' : 'Stopped: ' + e.message); }
+};
+</script></body></html>

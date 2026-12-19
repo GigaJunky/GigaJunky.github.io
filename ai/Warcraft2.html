@@ -69,7 +69,7 @@
 </div>
 <div id="app"><canvas id="screen"></canvas><canvas id="crt"></canvas><canvas id="txt"></canvas></div>
 <script>
-const W2_VERSION = '1.0.44', W2_BUILT = '2026-12-17';
+const W2_VERSION = '1.0.45', W2_BUILT = '2026-12-17';
 // Lua 5.1 → JavaScript converter and runtime, for the Wargus / Stratagus scripts.
 // Lua functions become JS functions that return an array of results; tables become LuaTable objects.
 'use strict';
@@ -3595,6 +3595,7 @@ const UI = {
       if (!this.screen || document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || $('app').style.display === 'none') return;
       audio(); this.keysDown.add(e.key);
       if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
+      if ((e.key === 'E' || e.key === 'e') && e.ctrlKey && e.shiftKey) { e.preventDefault(); ErrorReport.copy(true); return; }   // copy the last error again
       if (this.screen.key && this.screen.key(e) === true) { e.preventDefault(); return; }
       // buttons with hotkeys
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -3646,6 +3647,25 @@ async function playFile(file, onend) {
   return { stop() { stopped = true; try { src && src.stop(); } catch (e) {} } };
 }
 
+// ======================= errors: copied to the clipboard, ready to paste to Claude =======================
+const ErrorReport = {
+  last: '', shown: 0,
+  report(e, where) {
+    const st = e && e.stack ? String(e.stack).split('\n').slice(0, 7).join('\n') : '';
+    this.last = `Warcraft2.html ${typeof W2_VERSION !== 'undefined' ? W2_VERSION : ''} error (${where || 'page'}): ${e && e.message || e}\n${st}\n${navigator.userAgent}`;
+    console.error(this.last); this.copy(false);
+  },
+  copy(again) {
+    if (!this.last) { UI.msg && UI.msg('No error to copy'); return; }
+    const say = t => { if (UI.msg) UI.msg(t, 6000); };
+    if (!again && performance.now() - this.shown < 3000) return; this.shown = performance.now();   // not over and over for one failure
+    if (navigator.clipboard) navigator.clipboard.writeText(this.last).then(() => say('An error was copied to the clipboard: paste it to Claude (Ctrl+Shift+E copies it again)'), () => say('Error: ' + this.last.split('\n')[0] + ' (Ctrl+Shift+E to copy)'));
+    else say('Error: ' + this.last.split('\n')[0]);
+  },
+};
+addEventListener('error', e => ErrorReport.report(e.error || e.message, 'page'));
+addEventListener('unhandledrejection', e => ErrorReport.report(e.reason, 'page'));
+
 // ======================= gamepads: a cursor on the left stick, buttons as mouse buttons =======================
 const Pad = {
   prev: [], active: false, cx: 0, cy: 0,
@@ -3658,8 +3678,13 @@ const Pad = {
       const any = ax || ay || rx || ry || g.buttons.some(x => x.pressed);
       if (any && !this.active) { this.active = true; UI.ptr.type = 'pad'; UI.virtualCursor = true; UI.ptr.inside = true; }
       if (!this.active) { this.prev[g.index] = g.buttons.map(x => x.pressed); continue; }
-      const p = UI.ptr, sp = dt * 0.55 * (b(10) ? 2.2 : 1);
-      if (ax || ay) { UI.move(Math.max(0, Math.min(UI.W - 1, p.x + ax * Math.abs(ax) * sp)), Math.max(0, Math.min(UI.H - 1, p.y + ay * Math.abs(ay) * sp))); }
+      // the cursor: gentle near the centre (|v|^1.7), faster the longer the stick is held right over (x2 in 0.6 s),
+      // slower over units (easier to pick), and much faster with the stick pressed in
+      const p = UI.ptr, mag = Math.hypot(ax, ay), scr0 = UI.screen;
+      this.full = mag > 0.9 ? (this.full || 0) + dt : 0;
+      const ramp = 1 + Math.min(1, (this.full || 0) / 600), over = scr0 && scr0.game && scr0.hoverUnit ? 0.5 : 1;
+      const sp = dt * 0.3 * ramp * over * (b(10) ? 2.5 : 1), cv = v => Math.sign(v) * Math.pow(Math.abs(v), 1.7);
+      if (ax || ay) { UI.move(Math.max(0, Math.min(UI.W - 1, p.x + cv(ax) * sp)), Math.max(0, Math.min(UI.H - 1, p.y + cv(ay) * sp))); }
       const scr = UI.screen;
       if (scr && scr.padScroll && (rx || ry || b(12) || b(13) || b(14) || b(15))) scr.padScroll((rx + (b(15) ? 1 : 0) - (b(14) ? 1 : 0)) * dt, (ry + (b(13) ? 1 : 0) - (b(12) ? 1 : 0)) * dt);
       else if (scr && !scr.game) { if (edge(12)) UI.nav(0, -1); if (edge(13)) UI.nav(0, 1); if (edge(14)) UI.nav(-1, 0); if (edge(15)) UI.nav(1, 0); }
@@ -3908,7 +3933,9 @@ const XR = {
       if (b(5) && this.bDown[h] && !this.grab && performance.now() - this.bDown[h] > 300) { this.grabStart(src, f); this.bDown[h] = 0; UI.msg('Moving the screen: stick up / down = farther / closer, left / right = smaller / bigger', 4000); }
       if (!b(5) && pv[5]) { if (grabbing) this.grab = null; else if (this.bDown[h] && UI.screen && UI.screen.game) UI.screen.togglePause(); this.bDown[h] = 0; }
       if (this.grab) { this.prev[h] = g.buttons.map(x => x.pressed); continue; }   // while the screen is held, sticks move it instead of the map
-      if ((Math.abs(ax) > 0.25 || Math.abs(ay) > 0.25) && UI.screen && UI.screen.padScroll) UI.screen.padScroll(ax * 16, ay * 16);
+      const scrG = UI.screen;
+      if (h === 'right' && scrG && scrG.game && scrG.g && Math.abs(ay) > 0.25) { scrG.zoom = Math.max(0.5, Math.min(3, scrG.zoom * Math.exp(-ay * 0.03))); if (scrG.clampCam) scrG.clampCam(); }   // right stick up / down: zoom
+      else if ((Math.abs(ax) > 0.25 || Math.abs(ay) > 0.25) && scrG && scrG.padScroll) scrG.padScroll(ax * 16, ay * 16);
       else if (UI.screen && !UI.screen.game && Math.abs(ay) > 0.6 && !this.navT) { const h = UI.findHit(UI.ptr.x, UI.ptr.y, 'wheel'); if (h) h.wheel(ay); this.navT = 12; }
       if (this.navT) this.navT--;
       if (edge(4)) { if (UI.screen && UI.screen.game) UI.screen.openMenu(); else if (UI.screen && UI.screen.back) UI.screen.back(); }
@@ -4645,7 +4672,7 @@ const HELP = [
   ]],
   ['VR and AR', [
     ['Trigger', 'Click (point the controller ray)'], ['Grip', 'Right click (commands)'], ['Stick', 'Scroll the map'], ['A / X', 'Game menu'],
-    ['B / Y (press)', 'Pause'], ['B / Y (hold)', 'Grab the screen: move and tilt it with your hand'], ['Either stick while holding', 'Up / down: farther / closer; left / right: bigger / smaller'],
+    ['Right stick up / down', 'Zoom the map in / out'], ['B / Y (press)', 'Pause'], ['B / Y (hold)', 'Grab the screen: move and tilt it with your hand'], ['Either stick while holding', 'Up / down: farther / closer; left / right: bigger / smaller'],
     ['Center button', 'Put the screen in front of where you look'], ['Right stick click', 'VR view / AR view'],
   ]],
   ['Replays', [

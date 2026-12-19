@@ -39,7 +39,7 @@ on the StarCraft CDs (no code was taken from it), and to the OpenBW project, whi
 only as a reference (no code was taken from it).
 -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StarCraft JS data tool 2.12.8</title>
+<title>StarCraft JS data tool 2.22.5</title>
 <style>
 body{background:#0b0d12;color:#cfd6e0;font:14px system-ui,sans-serif;margin:0;padding:20px;max-width:760px}
 h1{font-size:20px;color:#8fd0ff;margin:0 0 4px}p{color:#9aa4b2;margin:6px 0 14px}
@@ -52,15 +52,19 @@ button:disabled{opacity:.45;cursor:default}input[type=file]{display:none}
 #log{height:220px;overflow:auto;font:12px ui-monospace,monospace;background:#090b10;border-radius:6px;padding:8px}
 .err{color:#ff8a80}.ok{color:#9be59b}a{color:#8fd0ff}
 </style></head><body>
-<h1>StarCraft JS data tool <small style="color:#6b7686">2.12.8</small></h1>
+<h1>StarCraft JS data tool <small style="color:#6b7686">2.22.5</small></h1>
 <p style="color:#9aa4b2">By GigaJunky with Claude (Anthropic) · <a href="https://gigajunky.github.io/ai/StarCraft-Tool.html" target="_blank">latest version</a></p>
 <p>Makes one data file, <b>starcraft-data.zip</b>, with everything the game needs: the game archives, maps, campaign missions with their voices, music, and cutscenes (converted to WebM so any modern browser can play them). Nothing leaves your computer.</p>
-<div class="box"><b>1. Your StarCraft folder</b> (with StarDat.mpq, BrooDat.mpq, Patch_rt.mpq and the maps folder)<br>
-<label class="btn">Choose folder<input type="file" id="folder" webkitdirectory multiple></label></div>
-<div class="box"><b>2. The CDs</b> (StarCraft and Brood War: the .iso images, or INSTALL.EXE from each CD) for campaigns, music and cutscenes<br>
-<label class="btn">Add CDs<input type="file" id="cdfiles" accept=".iso,.exe" multiple></label></div>
-<div class="box"><b>Optional: the free StarCraft</b> (the Remastered download from Blizzard, e.g. <code>C:\Program Files (x86)\StarCraft</code>) for better music, sounds, speech, portraits and cutscenes<br>
-<label class="btn">Choose the StarCraft folder<input type="file" id="install" webkitdirectory multiple></label></div>
+<div class="box"><b>1. Your StarCraft files</b>: pick any of these, as many as you have. The tool works out what each one is and uses the best of them.
+<ul style="margin:6px 0 8px 18px;padding:0;color:#b8c2cc">
+<li><b>The free StarCraft</b> from Battle.net (StarCraft: Remastered), e.g. <code>C:\Program Files (x86)\StarCraft</code>: the whole game, with better music, sounds, speech, portraits and cutscenes.</li>
+<li><b>The original install</b> from the CDs (1.16.1 or earlier): the folder with StarDat.mpq, BrooDat.mpq, Patch_rt.mpq and maps.</li>
+<li><b>The CDs</b> (StarCraft and Brood War): the .iso images, or INSTALL.EXE from each CD, for campaigns, music and cutscenes.</li>
+</ul>
+<label class="btn">Choose a folder<input type="file" id="folder" webkitdirectory multiple></label>
+<label class="btn">Choose files (CD images, .mpq, maps)<input type="file" id="anyfiles" multiple accept=".iso,.exe,.mpq,.scm,.scx"></label>
+<span style="color:#8a96a3;font-size:12.5px">Not StarCraft II: its 3D models pack is made with StarCraft2-Reader.html.</span>
+<input type="file" id="install" webkitdirectory multiple style="display:none"><input type="file" id="cdfiles" multiple style="display:none"></div>
 <div class="box"><div id="summary"></div>
 <div class="opts" style="margin-top:10px">
 <label><input type="checkbox" id="o-camp" checked> Campaign missions</label>
@@ -1248,7 +1252,9 @@ const Tool = {
   mpqs: {}, maps: [], cds: [], casc: null,
   log(t, cls = '') { const d = document.createElement('div'); if (this.tm && !/^Times:/.test(t)) { const now = performance.now(); t = `[${fmtTime(now - this.tm.t0)}] ${t}  (${fmtTime(now - this.tm.last)})`; this.tm.last = now; } d.textContent = t; if (cls) d.className = cls; $('log').appendChild(d); $('log').scrollTop = 1e9; },
   // the build's clock: total time, and time per kind of work
-  phase(name) { const tm = this.tm; if (!tm) return; const now = performance.now(); if (tm.cur) tm.cat[tm.cur] = (tm.cat[tm.cur] || 0) + now - tm.since; tm.cur = name; tm.since = now; },
+  phase(name) { const tm = this.tm; if (!tm) return; const now = performance.now(); if (tm.cur) tm.cat[tm.cur] = (tm.cat[tm.cur] || 0) + now - tm.since;
+    if (this.zipw) { const pos = this.zipw.pos; if (tm.cur) tm.bytes[tm.cur] = (tm.bytes[tm.cur] || 0) + pos - (tm.pos0 || 0); tm.pos0 = pos; }   // how big each part came out
+    tm.cur = name; tm.since = now; },
   clock() { const tm = this.tm; if (!tm) return; const now = performance.now(); $('timer').textContent = `Total ${fmtTime(now - tm.t0)}` + (tm.cur ? ` · ${tm.cur} ${fmtTime(now - tm.since + (tm.cat[tm.cur] || 0))}` : ''); },
   progress(frac, label) { $('bar').style.width = Math.round(frac * 100) + '%'; if (label != null) $('step').textContent = label; },
   summary() {
@@ -1261,11 +1267,14 @@ const Tool = {
       : `✘ game files: need StarDat.mpq or the StarCraft CD${has('broodat') ? ' (the Brood War CD and BrooDat.mpq only hold the expansion\'s files, not the whole game)' : ''}`);
     parts.push(`${this.maps.length ? '✔' : '–'} maps: ${this.maps.length}`);
     parts.push(this.cds.length ? '✔ CDs: ' + this.cds.map(c => c.kind).join(', ') : '– no CDs (no campaigns, music or cutscenes)');
-    $('summary').innerHTML = parts.map(p => `<div>${p}</div>`).join('');
+    $('summary').innerHTML = parts.map(p => `<div>${p}</div>`).join('') + this.estimate();
     $('build').disabled = !ok; $('sample').style.display = this.cds.length ? '' : 'none';
   },
   // the free StarCraft (Remastered) install: better music, sounds, speech, portraits and cutscenes
+  // StarCraft II's folder picked by mistake? (it has SC2Data; the free StarCraft does not)
+  isSC2(files) { return files.some(f => /(^|\/)SC2Data\//i.test(f.webkitRelativePath || '')); },
   async addInstall(files) {
+    if (this.isSC2(files)) { this.log('That is the StarCraft II folder. This tool uses the free StarCraft (the original game, e.g. C:\\Program Files (x86)\\StarCraft). To make a StarCraft II models pack, open StarCraft2-Reader.html instead.', 'err'); return; }
     try { this.log('Reading the free StarCraft install...'); const c = await CASC.open(files); this.casc = c;
       for (const f of files) { const rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/'), low = rel.toLowerCase(), i = low.indexOf('/maps/'); if (i >= 0 && /\.(scm|scx)$/.test(low) && !this.maps.some(m => m.path === rel.slice(i + 1))) this.maps.push({ path: 'maps/' + rel.slice(i + 6), file: f }); }
       this.log(`Free StarCraft ${c.version}: ${c.count} files.`, 'ok'); }
@@ -1308,13 +1317,25 @@ const Tool = {
     const js = new TextEncoder().encode(JSON.stringify(ix)), head = new Uint8Array(12); head.set([83, 67, 80, 75]); new DataView(head.buffer).setUint32(4, 1, true); new DataView(head.buffer).setUint32(8, js.length, true);
     return { bytes: new Uint8Array(await new Blob([head, js, ...parts]).arrayBuffer()), files: out.size, converted, layouts, anims };
   },
+  // anything picked (a folder or files): worked out from what is in it
+  //   SC2Data -> StarCraft II (explained, not used); .build.info -> the free StarCraft; .iso / a big install.exe -> a CD;
+  //   StarDat.mpq, BrooDat.mpq, Patch_rt.mpq, maps, a patch installer -> the original install
+  async addAny(files) {
+    if (!files.length) return;
+    if (this.isSC2(files)) return this.addInstall(files);
+    if (files.some(f => /(^|\/)\.build\.info$/i.test(f.webkitRelativePath || f.name))) { this.log('Recognised: the free StarCraft (from Battle.net).', 'ok'); return this.addInstall(files); }
+    const cds = files.filter(f => /\.iso$/i.test(f.name) || (/^install\.exe$/i.test(f.name) && f.size > 50e6)), rest = files.filter(f => !cds.includes(f));
+    for (const f of cds) { this.log(`Recognised: a CD (${f.name}).`, 'ok'); await this.addCD(f); }
+    if (rest.length) this.pickFolder(rest);
+  },
   pickFolder(files) {
     if (files.some(f => /(^|\/)\.build\.info$/i.test(f.webkitRelativePath || f.name))) return this.addInstall(files);
+    if (files.some(f => GAME_MPQS.includes((f.name || '').toLowerCase()))) this.log('Recognised: the original StarCraft install' + (files.some(f => /^broodat\.mpq$/i.test(f.name)) ? ' with Brood War.' : '.'), 'ok');
     for (const f of files) {
       const rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/'), low = rel.toLowerCase(), base = low.split('/').pop();
       if (GAME_MPQS.includes(base)) this.mpqs[base] = f;
       else if (base.endsWith('.exe') && /patch|sc-|bw-|1\.1/i.test(base) && f.size < 50e6) this.addPatch(f);
-      else if (/\.(scm|scx)$/.test(base) && /(^|\/)maps\//.test(low)) this.maps.push({ path: rel.slice(low.indexOf('maps/')), file: f });
+      else if (/\.(scm|scx)$/.test(base) && (/(^|\/)maps\//.test(low) || !f.webkitRelativePath) && !this.maps.some(m => m.file && m.file.size === f.size && m.file.name.toLowerCase() === f.name.toLowerCase())) this.maps.push({ path: /(^|\/)maps\//.test(low) ? rel.slice(low.indexOf('maps/')) : 'maps/' + f.name, file: f });   // loose map files too
       else if (base === 'install.exe' && f.size > 50e6) this.addCD(f);
     }
     this.log(`Folder: ${Object.keys(this.mpqs).length} game archives, ${this.maps.length} maps.`); this.summary();
@@ -1340,6 +1361,37 @@ const Tool = {
     this.summary();
   },
 
+  // the choices on the page
+  opts() { const owned = !!($('o-owned') && $('o-owned').checked);
+    return { owned, hdsound: $('o-hdsnd') && $('o-hdsnd').checked, hdport: $('o-hdport') && $('o-hdport').value, vidsize: $('o-vidsize') ? $('o-vidsize').value : 'hd2\\', campaigns: $('o-camp').checked, voices: $('o-voices').checked, music: $('o-music').checked, videos: $('o-video').checked, quality: +$('o-quality').value }; },
+  // what each part of the data file came to last time, by the choices that change its size (kept in this browser)
+  sizeKey(phase, o) {
+    if (phase === 'Free StarCraft') return `free|${o.owned}|${o.hdsound}|${o.hdport}`;
+    if (phase === 'Missions & voices' || phase === 'Missions') return `missions|${o.voices}`;
+    if (phase === 'Music') return `music|${o.owned}`;
+    if (phase === 'Cutscenes') return `video|${o.owned}|${o.vidsize}|${o.quality}`;
+    return phase;
+  },
+  timesKept() { try { return JSON.parse(localStorage.getItem('sc-tool-times') || '{}'); } catch (e) { return {}; } },
+  sizesKept() { try { return JSON.parse(localStorage.getItem('sc-tool-sizes') || '{}'); } catch (e) { return {}; } },
+  // the estimate: exact for what is copied as it is (archives, maps), last time's size for what is converted
+  estimate() {
+    const o = this.opts(), kept = this.sizesKept(), keptT = this.timesKept(), mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB', rows = []; let total = 0, unknown = [];
+    let secs = 0, tUnknown = 0;
+    const add = (label, bytes, exact, tk) => { const t = tk ? keptT[tk] : null; if (t != null) secs += t; else if (tk) tUnknown++;
+      if (bytes == null) { unknown.push(label); rows.push(`${label}: ?`); return; } total += bytes; rows.push(`${label}: ${exact ? '' : 'about '}${mb(bytes)}${t != null && t >= 1 ? ', ' + fmtTime(t * 1000) : ''}`); };
+    const arch = ['stardat.mpq', 'broodat.mpq', 'patch_rt.mpq'].filter(k => this.mpqs[k]).reduce((a, k) => a + this.mpqs[k].size, 0);
+    if (arch) add('Game archives', arch, true, 'Game files'); else if (this.cds.length || this.casc) add('Game files', kept['Game files'] != null ? kept['Game files'] + (kept['Patch'] || 0) : null, false, 'Game files');
+    if (this.maps.length) add(`Maps (${this.maps.length})`, this.maps.reduce((a, m) => a + ((m.file && m.file.size) || 0), 0), true, 'Maps');
+    if (this.casc) add('Free StarCraft (sounds, portraits)', kept[this.sizeKey('Free StarCraft', o)], false, this.sizeKey('Free StarCraft', o));
+    if (this.cds.length && o.campaigns) add(o.voices ? 'Campaign missions and voices' : 'Campaign missions', kept[this.sizeKey('Missions', o)], false, this.sizeKey('Missions', o));
+    if ((this.cds.length || this.casc) && o.music) add('Music', kept[this.sizeKey('Music', o)], false, this.sizeKey('Music', o));
+    if ((this.cds.length || this.casc) && o.videos) add('Cutscenes', kept[this.sizeKey('Cutscenes', o)], false, this.sizeKey('Cutscenes', o));
+    if (!rows.length) return '';
+    const timeTxt = secs >= 1 ? ` · ${tUnknown ? 'at least ' : 'about '}${fmtTime(secs * 1000)} to make` : tUnknown ? ' · time: shown after the first data file made with these choices' : '';
+    return `<div style="margin-top:6px;color:#cfe3f5"><b>Estimated size: ${unknown.length ? 'at least ' : 'about '}${mb(total)}</b>${timeTxt}</div><div style="color:#9aa4b2;font-size:12.5px">${rows.join(' · ')}` +
+      (unknown.length ? `<br>? = not known yet: shown after the first data file made with these choices` : '') + '</div>';
+  },
   async build() {
     const owned = !!($('o-owned') && $('o-owned').checked);
     const opt = { owned, hdsound: $('o-hdsnd') && $('o-hdsnd').checked, hdport: $('o-hdport') && $('o-hdport').value, vidsize: $('o-vidsize') ? $('o-vidsize').value : 'hd2\\', campaigns: $('o-camp').checked, voices: $('o-voices').checked, music: $('o-music').checked, videos: $('o-video').checked, quality: +$('o-quality').value };
@@ -1353,9 +1405,11 @@ const Tool = {
       } catch (e) { if (e.name === 'AbortError') return; }
     }
     if (!sink) { parts = []; sink = b => { parts.push(b); }; done = async () => { const url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' })); const a = $('download'); a.href = url; a.download = 'starcraft-data.zip'; a.style.display = ''; a.click(); return 'starcraft-data.zip'; }; }
-    $('build').disabled = true; const t0 = performance.now(); this.tm = { t0, last: t0, cat: {}, cur: null, since: t0 }; const tick = setInterval(() => this.clock(), 500); this.phase('Game files');
+    $('build').disabled = true; this.zipw = null; const t0 = performance.now(); this.tm = { t0, last: t0, cat: {}, bytes: {}, cur: null, since: t0, pos0: 0 }; const tick = setInterval(() => this.clock(), 500); this.phase('Game files');
     try {
-      const zip = new ZIP.Writer(sink), index = { version: 1, made: new Date().toISOString(), cds: this.cds.map(c => c.kind), missions: [], music: [], videos: [] };
+      const zip = this.zipw = new ZIP.Writer(sink), index = { version: 1, made: new Date().toISOString(), cds: this.cds.map(c => c.kind), missions: [], music: [], videos: [],
+        // where it came from (shown in the game's Storage window)
+        from: { tool: ((document.querySelector('h1 small') || {}).textContent || '').trim(), free: this.casc ? this.casc.version : null, original: ['stardat.mpq', 'broodat.mpq', 'patch_rt.mpq'].filter(k => this.mpqs[k]), maps: this.maps.length, options: opt } };
       // 1. game archives and maps, as they are
       let k = 0; for (const [n, f] of Object.entries(this.mpqs)) { this.progress(0, `Copying ${f.name}...`); await zip.addBlob('game/' + n, f, p => this.progress((k + p) / Object.keys(this.mpqs).length)); k++; this.log(`Game archive ${f.name}`); }
       this.phase('Patch');
@@ -1468,6 +1522,10 @@ const Tool = {
       this.progress(1, `Done: ${name} (${(zip.pos / 1e6).toFixed(0)} MB) in ${mins} min.`);
       this.phase(null); const cat = Object.entries(this.tm.cat).filter(([, v]) => v >= 50);
       this.log(`Finished: ${name}, ${(zip.pos / 1e6).toFixed(0)} MB. Load it in the game with "Load data file".`, 'ok');
+      { const kept = this.sizesKept(), B = this.tm.bytes, parts = [];   // remember each part's size, for the next estimate
+        const keptT = this.timesKept(), T = this.tm.cat;
+        for (const ph of Object.keys(B)) { if (ph === 'Finishing') continue; kept[this.sizeKey(ph, opt)] = B[ph]; keptT[this.sizeKey(ph, opt)] = (T[ph] || 0) / 1000; parts.push(`${ph} ${(B[ph] / 1048576).toFixed(1)} MB in ${fmtTime(T[ph] || 0)}`); }
+        try { localStorage.setItem('sc-tool-sizes', JSON.stringify(kept)); localStorage.setItem('sc-tool-times', JSON.stringify(keptT)); } catch (e) {} this.log('Sizes: ' + parts.join(', '), 'ok'); this.summary(); }
       this.log('Times: ' + cat.map(([k, v]) => `${k} ${fmtTime(v)}`).join(' · ') + ` · total ${fmtTime(performance.now() - t0)}`, 'ok');
     } catch (e) { console.error(e); this.log('Failed: ' + e.message, 'err'); }
     clearInterval(tick); this.clock(); this.tm = null; $('build').disabled = false;
@@ -1505,10 +1563,10 @@ async function smkToWebM(bytes, quality, onProgress) {
 }
 
 addEventListener('load', () => {
-  $('folder').onchange = e => Tool.pickFolder([...e.target.files]);
-  $('install').onchange = e => Tool.addInstall([...e.target.files]);
+  // every button takes anything: the tool works out what it is
+  for (const id of ['folder', 'install', 'cdfiles', 'anyfiles']) if ($(id)) $(id).onchange = e => { const f = [...e.target.files]; e.target.value = ''; Tool.addAny(f); };
   $('o-owned').onchange = () => Tool.summary();
-  $('cdfiles').onchange = async e => { for (const f of e.target.files) await Tool.addCD(f); };
+  for (const id of ['o-camp', 'o-voices', 'o-music', 'o-video', 'o-hdsnd', 'o-hdport', 'o-vidsize', 'o-quality']) if ($(id)) $(id).addEventListener('change', () => Tool.summary());
   $('build').onclick = () => Tool.build();
   $('sample').onclick = async () => { for (const cd of Tool.cds) for (const n of ['blizzard', 'terran1', 'zerg1']) { const b = await cd.a.read(`smk\\${n}.smk`); if (b) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b])); a.download = n + '.smk'; a.click(); Tool.log(`Saved ${n}.smk (${(b.length / 1e6).toFixed(1)} MB)`); return; } } Tool.log('No cutscene files found on the CDs.', 'err'); };
   const ok = typeof VideoEncoder !== 'undefined' && typeof AudioEncoder !== 'undefined';
@@ -1516,4 +1574,4 @@ addEventListener('load', () => {
   Tool.summary();
 });
 /*@@/js*/</script></body></html>
-<!--@@version:2.12.8-->
+<!--@@version:2.22.5-->
