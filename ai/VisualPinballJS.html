@@ -28,7 +28,7 @@ body.nocur,body.nocur *{cursor:none!important}
 #touch .tz{position:absolute;top:25%;bottom:0;width:50%}
 #tzl{left:0}#tzr{right:0}
 #touch button{position:absolute;font-size:15px;padding:12px 16px;z-index:4}
-#tlaunch{right:14px;bottom:20px}#tstart{left:50%;bottom:20px;transform:translateX(-50%)}#tnudge{left:50%;bottom:80px;transform:translateX(-50%)}
+#tlaunch{right:14px;bottom:20px}
 #err{cursor:pointer;position:fixed;left:10px;bottom:10px;right:10px;background:#5a0000;color:#fff;padding:8px 10px;font:12px/1.4 monospace;display:none;white-space:pre-wrap;z-index:20;border-radius:6px}
 #tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font:13px system-ui,sans-serif;color:#bbb;text-shadow:0 1px 2px #000;pointer-events:none;text-align:center}
 </style>
@@ -55,7 +55,7 @@ body.nocur,body.nocur *{cursor:none!important}
  <button id="bMenu" title="Show or hide the menu">☰</button>
 </div>
 <div id="touch"><div class="tz" id="tzl"></div><div class="tz" id="tzr"></div>
- <button id="tstart">Start</button><button id="tlaunch">Hold to launch</button><button id="tnudge">Nudge</button></div>
+ <button id="tlaunch">Hold to launch</button></div>
 <div id="help" hidden>
  <button class="x" id="hx">Close</button>
  <h2>VisualPinballJS – Comet</h2>
@@ -105,7 +105,7 @@ body.nocur,body.nocur *{cursor:none!important}
 <div id="err"><div class="msg" title="Click to close"></div><div class="eb"><button id="eCopy">Copy (with debug info)</button><button id="eClose">Close</button></div></div>
 <script>
 'use strict';
-const VERSION='0.9.5';
+const VERSION='0.9.12';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 
@@ -129,7 +129,7 @@ function debugInfo(){const L2=[];const f=v=>typeof v==='number'?+v.toFixed(3):v;
     if(typeof TABLE!=='undefined'){const J=TABLE.J||{};L2.push('Table: '+TABLE.name+(J.from?' · file '+(J.from.download||J.from.file)+' · VPX '+J.from.vpxVersion+' · converted with '+J.from.toolVersion:''));
       if(TABLE.notes&&TABLE.notes.length)L2.push('Notes: '+TABLE.notes.join(' | '))}
     if(typeof G!=='undefined')L2.push('Game: mode '+G.mode+' · paused '+!!G.paused+(typeof SCR!=='undefined'?' · script '+(SCR.on?'running':'off'):'')+' · view '+(typeof VIEWS!=='undefined'?VIEWS[PREF.view%VIEWS.length]:''));
-    if(typeof balls!=='undefined')balls.forEach((b,i)=>L2.push('Ball '+(i+1)+': '+(b.live?'live':'gone')+' x '+f(b.x)+' y '+f(b.y)+' z '+f(b.z||0)+' v '+f(b.vx)+','+f(b.vy)+(b.cap?' · held'+(b.capK&&b.capK.name?' in '+b.capK.name:''):'')+(b.ramp?' · on ramp '+(b.ramp.R&&b.ramp.R.name||''):'')+(b.floor?' · on raised floor':'')+(b.movedT!==undefined&&typeof PT!=='undefined'?' · last moved '+f(PT-b.movedT)+' s ago':'')));
+    if(typeof balls!=='undefined')balls.forEach((b,i)=>L2.push('Ball '+(i+1)+': '+(b.live?'live':'gone'+(b.lostWhy?' ('+b.lostWhy+')':''))+' x '+f(b.x)+' y '+f(b.y)+' z '+f(b.z||0)+' v '+f(b.vx)+','+f(b.vy)+(b.cap?' · held'+(b.capK&&b.capK.name?' in '+b.capK.name:''):'')+(b.ramp?' · on ramp '+(b.ramp.R&&b.ramp.R.name||''):'')+(b.floor?' · on raised floor':'')+(b.movedT!==undefined&&typeof PT!=='undefined'?' · last moved '+f(PT-b.movedT)+' s ago':'')));
     if(typeof SCR!=='undefined'&&SCR.errs&&SCR.errs.size)L2.push('Script errors:\n  '+[...SCR.errs].map(([k,n])=>k+(n>1?' (×'+n+')':'')).join('\n  '));
     try{const dbg=gl.getExtension('WEBGL_debug_renderer_info');L2.push('Graphics: '+(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'?')+' · canvas '+cv.width+'x'+cv.height+' · quality '+PREF.quality)}catch(_){}
     if(typeof PERF!=='undefined')L2.push('Frames: '+PERF.n+' · slow (over 50 ms): '+PERF.slow+' · worst '+Math.round(PERF.worst)+' ms · average work '+PERF.work.toFixed(1)+' ms · lost the keyboard '+(PERF.blurs||0)+'×'+(PERF.last.length?'\n  slow frames: '+PERF.last.join('\n  '):''));
@@ -336,9 +336,10 @@ function stepBall(b,dt,nz){
   if(TABLE.comet){const dx=SAU.x-b.x,dy=SAU.y-b.y,d=Math.hypot(dx,dy);
    if(d<0.024&&d>1e-5){const a=3.0*(1-d/0.024);b.vx+=dx/d*a*dt;b.vy+=dy/d*a*dt;
      const sp=Math.hypot(b.vx,b.vy);if(d<0.007&&sp<0.75&&G.mode!=='attract'&&!balls.some(o=>o.cap)){b.cap=true;b.capK=SAU;b.capT=0;game.saucer(b)}}}
-  if(TABLE.kickers)for(const k of TABLE.kickers){if(k.z&&(b.z||0)<k.z-0.015)continue;  // a kicker up on a raised level only catches balls up there
+  if(TABLE.kickers)for(const k of TABLE.kickers){if(k.z&&Math.max(b.z||0,b.floor||0)<k.z-0.015)continue;  // a kicker up on a raised level only catches balls up there
+    if(Math.max(b.z||0,b.floor||0)>(k.z||0)+0.025)continue;  // nor does a hole catch a ball rolling over it on a raised level above (Visual Pinball's hit height, 40 units)
     const dx=k.x-b.x,dy=k.y-b.y,d=Math.hypot(dx,dy);
-    if(d<k.r*1.1&&d>1e-5){const a=2.5*(1-d/(k.r*1.1));b.vx+=dx/d*a*dt;b.vy+=dy/d*a*dt}
+    if(d<k.r*1.1&&d>1e-5&&!(b.kickT&&PT-b.kickT<0.6)){const a=2.5*(1-d/(k.r*1.1));b.vx+=dx/d*a*dt;b.vy+=dy/d*a*dt}  // (not a ball just kicked out of a hole nearby)
     // a ball that crosses a hole fast and comes back over it within 1.5 s (bounced off the wall behind) drops in
     const inC=d<k.r*0.45;if(inC&&!b.cap&&(b.kOverK!==k||PT-b.kOverT>1.5)){b.kOverK=k;b.kOverT=PT;b.kOverOut=false}else if(!inC&&b.kOverK===k)b.kOverOut=true;
     const back=b.kOverK===k&&b.kOverOut&&PT-b.kOverT<1.5;
@@ -376,8 +377,8 @@ function stepBall(b,dt,nz){
     // table's drain, so its script sees the drain and serves the next ball, as the apron would in Visual Pinball
     if(SCR.on){const dk=(TABLE.kickers||[]).filter(k=>k.drain||/drain/i.test(k.name||'')).sort((a,c)=>Math.abs(a.x-b.x)-Math.abs(c.x-b.x))[0];
       if(dk){b.x=dk.x;b.y=dk.y;b.z=0;b.vx=b.vy=0;b.ramp=null;b.air=0;b.cap=true;b.capK=dk;b.capT=0;scriptFire(dk.name,'hit',[],b);return}
-      const ds=SENS.find(s=>s.name&&/drain/i.test(s.name));if(ds){b.live=false;scriptFire(ds.name,'hit',[],b);return}}
-    b.live=false;if(!SCR.on)b.drained=true;return}
+      const ds=SENS.find(s=>s.name&&/drain/i.test(s.name));if(ds){b.live=false;b.lostWhy='fell past the bottom into '+ds.name;scriptFire(ds.name,'hit',[],b);return}}
+    b.live=false;b.lostWhy='fell off the table at x '+b.x.toFixed(3)+' y '+b.y.toFixed(3)+' (no drain found)';console.log('ball '+b.lostWhy);if(!SCR.on)b.drained=true;return}
   sp=Math.hypot(b.vx,b.vy);
   const onPlunger=laneBall(b),cradled=flips.some(f=>Math.hypot(b.x-f.px,b.y-f.py)<(f.len||0.07)+0.03);  // a ball held on a flipper is not stuck
   if(sp<0.03&&!onPlunger&&!cradled)b.still+=dt;else b.still=0;
@@ -447,7 +448,7 @@ function kick(b,nx,ny,v){const vn=b.vx*nx+b.vy*ny;if(vn<v){b.vx+=nx*(v-vn);b.vy+
 function hit(c,sp,nx,ny,cx,cy,b){
   const since=PT-c.last;
   switch(c.kind){
-    case 'bumper':if(since>0.07){c.last=PT;kick(b,nx,ny,1.75);game.bumper(c.id);if(SCR.on&&TABLE.bumpers[c.id])scriptFire(TABLE.bumpers[c.id].name,'hit',[],b)}break;
+    case 'bumper':if(since>0.07){c.last=PT;{const tb=TABLE&&TABLE.vpx&&TABLE.bumpers[c.id];if(tb){const vn=b.vx*nx+b.vy*ny,add=(tb.f===undefined?15:tb.f)*0.055;b.vx+=nx*add;b.vy+=ny*add;if(vn+add<0.35)kick(b,nx,ny,0.35)}else kick(b,nx,ny,1.75)}game.bumper(c.id);if(SCR.on&&TABLE.bumpers[c.id])scriptFire(TABLE.bumpers[c.id].name,'hit',[],b)}break;
     case 'sling':if(sp>0.25&&since>0.1){c.last=PT;kick(b,nx,ny,1.45);game.sling(c.id)}else if(sp>0.12&&since>0.04){c.last=PT;SND.play('rubber',[cx,cy,0.01],sp)}break;
     case 'target':if(sp>0.12&&since>0.1){c.last=PT;game.target(c.id,sp)}break;
     case 'vsling':if(sp>0.2&&since>0.1&&!(c.api&&$t0(c.api.disabled))){c.last=PT;kick(b,nx,ny,Math.min(2.4,(c.id>0?c.id:80)/80*1.5));SND.play('sling',[cx,cy,0.02],1);if(SCR.on&&c.obj)scriptFire(c.obj,'slingshot',[],b)}else if(sp>0.12&&since>0.04){c.last=PT;SND.play('rubber',[cx,cy,0.01],sp)}break;
@@ -1400,9 +1401,9 @@ const DIK=(()=>{const m={};'1234567890'.split('').forEach((c,i)=>m['Digit'+c]=2+
 const tableHasKeys=()=>SCR.on&&SCR.P&&!!SCR.P[SCR.tname+'_keydown'];
 function scriptKeys(){
   const k=IN.keys,st={l:!!(k.ShiftLeft||k.KeyZ||k.ArrowLeft||IN.touch.l.size>0||IN.pad.l||IN.xr.l),r:!!(k.ShiftRight||k.Slash||k.ArrowRight||IN.touch.r.size>0||IN.pad.r||IN.xr.r),
-    pl:!!(k.Enter||k.ArrowDown||k.NumpadEnter||IN.touchPl||IN.pad.pl||IN.xr.pl),start:!!(k.Digit1||IN.startBtn),coin:!!k.Digit5,ml:!!k.ControlLeft,mr:!!k.ControlRight};
+    pl:!!(k.Enter||k.ArrowDown||k.NumpadEnter||IN.touchPl||IN.pad.pl||IN.xr.pl),start:!!(k.Digit1||IN.startBtn),coin:!!(k.Digit5||IN.coinBtn),ml:!!k.ControlLeft,mr:!!k.ControlRight};
   const prev=SCR.keys||(SCR.keys={});
-  for(const n in st)if(st[n]!==!!prev[n]){prev[n]=st[n];if(!scriptKey(st[n],VPKEYS[n])){ // no key handler: work the table directly
+  for(const n in st)if(st[n]!==!!prev[n]){prev[n]=st[n];if(n==='start'&&!st[n])SCR.started=true;if(n==='pl'&&st[n]&&tableIdle()){coinStart();toast('No ball in play: coin in, Start')}if(!scriptKey(st[n],VPKEYS[n])){ // no key handler: work the table directly
       if(n==='l'||n==='r'){flips.filter(f=>f.i===(n==='l'?0:1)).forEach(f=>f.on=st[n])}else if(n==='pl'){if(st[n])PL.held=true;else release()}}
     if((n==='l'||n==='r')&&st[n])haptic(n==='l'?'left':'right',0.35,18)}
 }
@@ -1438,7 +1439,11 @@ const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 // with a mouse and keyboard; the controls would cover the table and take the mouse's drags); the mouse or a key hides them again
 function showTouch(on){$('touch').style.display=on?'block':'none';if(on)$('tip').textContent='Touch left / right for the flippers · hold Launch to plunge'}
 if(isTouch&&!matchMedia('(pointer:fine)').matches)showTouch(true);
-addEventListener('touchstart',()=>showTouch(true),{passive:true,capture:true});
+// a phone or tablet: the first touch goes full screen, and in portrait the overhead view fits the whole table
+let touchSet=false;
+addEventListener('touchstart',()=>{showTouch(true);
+  const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!XR.session)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+  if(!touchSet){touchSet=true;if(innerHeight>innerWidth&&PREF.view===0){PREF.view=1;try{savePref()}catch(_){}}}},{passive:true,capture:true});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&$('touch').style.display==='block')showTouch(false)});
 addEventListener('keydown',()=>{if($('touch').style.display==='block'&&matchMedia('(pointer:fine)').matches)showTouch(false)});
 function tz(el,set){
@@ -1449,14 +1454,14 @@ function tz(el,set){
 tz($('tzl'),IN.touch.l);tz($('tzr'),IN.touch.r);
 const tb=(id,down,up)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();SND.init();down()},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();up&&up()},{passive:false});
   b.addEventListener('mousedown',()=>{SND.init();down()});b.addEventListener('mouseup',()=>up&&up())};
-tb('tlaunch',()=>{IN.touchPl=true;flipState()},()=>{IN.touchPl=false;flipState()});
-tb('tstart',()=>{if(SCR.on){IN.startBtn=true;flipState();setTimeout(()=>{IN.startBtn=false;flipState()},150)}else game.start()});tb('tnudge',()=>game.nudge(0,1));
+tb('tlaunch',()=>{if(!SCR.on&&G.mode==='attract')game.start();IN.touchPl=true;flipState()},()=>{IN.touchPl=false;flipState()});
+// phones: Launch also starts a game (a Visual Pinball table gets a coin and Start when no ball is in play); there are no Start or Nudge buttons to cover the table
 // gamepad
 function pollPads(){
   if(XR.session)return;const pads=navigator.getGamepads?navigator.getGamepads():[];let l=false,r=false,pl=false;
   for(const p of pads){if(!p||!p.connected)continue;const b=i=>p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>0.4);
     l=l||b(4)||b(6)||b(14);r=r||b(5)||b(7)||b(15);pl=pl||b(0)||b(13);
-    const ed=p._ed||(p._ed={});for(const [i,fn] of [[9,()=>game.start()],[1,()=>game.nudge(0,1)],[2,()=>game.nudge(1,0.3)],[3,()=>game.nudge(-1,0.3)]]){const d=b(i);if(d&&!ed[i])fn();ed[i]=d}}
+    const ed=p._ed||(p._ed={});for(const [i,fn] of [[9,()=>coinStart()],[1,()=>game.nudge(0,1)],[2,()=>game.nudge(1,0.3)],[3,()=>game.nudge(-1,0.3)]]){const d=b(i);if(d&&!ed[i])fn();ed[i]=d}}
   if(l!==IN.pad.l||r!==IN.pad.r||pl!==IN.pad.pl){IN.pad={l,r,pl};flipState()}
 }
 // buttons
@@ -1521,8 +1526,8 @@ function rescueBall(){
   if(!b&&!balls.some(o=>o.live&&!o.cap)&&inGame)b=balls.find(o=>!o.live)||null;  // none left on the table during a game: bring one back
   if(!b){toast(balls.some(o=>o.live&&onPl(o))?'The ball is on the plunger':'No ball to rescue');return}
   // say where the ball was, so "Copy debug info" afterwards still shows the stuck spot
-  {const f=v=>(+v).toFixed(3);console.log('rescue ball: was '+(b.live?'at x '+f(b.x)+' y '+f(b.y)+' z '+f(b.z||0)+' v '+f(b.vx)+','+f(b.vy)+(b.cap?' held'+(b.capK&&b.capK.name?' in '+b.capK.name:''):'')+(b.ramp?' on ramp '+(b.ramp.R&&b.ramp.R.name||''):'')+(b.floor?' on a raised floor':'')+(b.movedT!==undefined?', still for '+(PT-b.movedT).toFixed(1)+' s':''):'lost (off the table)'))}
-  Object.assign(b,{live:true,drained:false,cap:false,capK:null,ramp:null,fall:0,air:0,floor:0,z:0,x:PL.x,y:PL.rest+R+0.002,vx:0,vy:0,still:0,anc:null,kickT:PT,movedT:PT});
+  {const f=v=>(+v).toFixed(3);console.log('rescue ball: was '+(b.live?'at x '+f(b.x)+' y '+f(b.y)+' z '+f(b.z||0)+' v '+f(b.vx)+','+f(b.vy)+(b.cap?' held'+(b.capK&&b.capK.name?' in '+b.capK.name:''):'')+(b.ramp?' on ramp '+(b.ramp.R&&b.ramp.R.name||''):'')+(b.floor?' on a raised floor':'')+(b.movedT!==undefined?', still for '+(PT-b.movedT).toFixed(1)+' s':''):'not in play'+(b.lostWhy?' – '+b.lostWhy:'')+(b.lostT!==undefined?', '+(PT-b.lostT).toFixed(1)+' s ago':'')))}
+  Object.assign(b,{lostWhy:'',live:true,drained:false,cap:false,capK:null,ramp:null,fall:0,air:0,floor:0,z:0,x:PL.x,y:PL.rest+R+0.002,vx:0,vy:0,still:0,anc:null,kickT:PT,movedT:PT});
   if(!balls.includes(b))balls.push(b);toast('Ball back on the plunger');console.log('rescue ball: put back on the plunger')}$('hx').onclick=()=>{$('help').hidden=true};
 
 // ---------------------------------------------------------------- WebXR
@@ -1573,12 +1578,26 @@ function placeInFront(pose){
   setAnchor(M4.mul(M4.tr(...pos),M4.ry(yaw)));XR.placed=true;
 }
 // plunger grab and cabinet nudges, for controllers and bare hands (wp: hand position in the world)
+// a Visual Pinball table's script wants a coin (5) and then Start (1): press both, as the keys would
+// no ball in play: none loose on the table, and none has moved for 5 s (captive balls sit held in kickers)
+// or Start hasn't been pressed since the table loaded (some tables leave a ball waiting in the plunger lane)
+const tableIdle=()=>SCR.on&&PT-(XR.csT||-99)>10&&(!SCR.started||!balls.some(b=>b.live&&(!b.cap||(b.movedT!==undefined&&PT-b.movedT<5))));
+function coinStart(){if(!SCR.on){game.start();return}XR.csT=PT;
+  IN.coinBtn=true;flipState();setTimeout(()=>{IN.coinBtn=false;flipState()},150);
+  setTimeout(()=>{IN.startBtn=true;flipState();setTimeout(()=>{IN.startBtn=false;flipState()},150)},500)}
+// VR/AR: touch the cabinet's own Start button (front, left) or a coin slot on the coin door
+function pressKey(k){IN[k]=true;flipState();setTimeout(()=>{IN[k]=false;flipState()},150)}
+function cabButtons(side,hp,h,key){if(!SCR.on)return;const fy=-0.1355,d=(x,y,z)=>Math.hypot(hp[0]-x,hp[1]-y,hp[2]-z);
+  const hit=d(0.06,fy-0.01,0.02)<0.035?'start':(d(0.215,fy-0.01,-0.12)<0.04||d(0.305,fy-0.01,-0.12)<0.04)?'coin':'';
+  if(hit&&h[key]!==hit&&PT-(XR.btT||-9)>0.6){XR.btT=PT;if(hit==='start'){pressKey('startBtn');SCR.started=true;toast('Start')}else{pressKey('coinBtn');toast('Coin in')}haptic(side,0.7,60)}
+  h[key]=hit}
 function handsOn(side,wp,grip,h,reach){
   const hp=M4.pt(TLi,M4.pt(M4.inv(ANCHOR),wp));h.wpos=wp;h.tpos=hp;
   const knob=[PL.x,-0.19-PL.travel*PL.pull,0.008],nearKnob=Math.hypot(hp[0]-knob[0],hp[1]-knob[1],hp[2]-knob[2])<reach;
   if(nearKnob&&!h.near)haptic(side,0.25,15);h.near=nearKnob;if(nearKnob)XR.knobNear=1;
+  cabButtons(side,hp,h,'onB');
   // grab: squeeze near the knob, or reach it while already squeezing
-  if(grip&&nearKnob&&!PL.grab&&PL.fireT<=0){if(G.mode==='attract')game.start();
+  if(grip&&nearKnob&&!PL.grab&&PL.fireT<=0){if(G.mode==='attract')game.start();else if(tableIdle()){coinStart();toast('No ball in play: coin in, Start')}
     PL.grab={side,y0:hp[1]+PL.pull*0.05};PL.held=false;haptic(side,0.5,30)}
   if(PL.grab&&PL.grab.side===side){if(grip){const np=clamp((PL.grab.y0-hp[1])/0.05,0,1);if(Math.abs(np-PL.pull)>0.08)haptic(side,0.1,10);PL.pull=np}else release()}
   if(h.last){const v=V3.mul(V3.sub(hp,h.last),1/Math.max(0.005,XR.dt||0.014));
@@ -1609,7 +1628,7 @@ function handInput(src,frame,side,st){
   const dk=w=>{const q=toT(w);return Math.hypot(q[0]-knob[0],q[1]-knob[1],q[2]-knob[2])};
   const usePalm=dk(palm)<dk(mid),at=usePalm?palm:mid,nearKnob=dk(at)<0.11;
   const grabbing=PL.grab&&PL.grab.side===side,hold=pinch||fist;
-  handsOn(side,at,hold&&(nearKnob||grabbing),h,0.11);h.wpos=palm;h.tpos=toT(palm);h.hold=fist;h.seen=XR.frameNo;
+  handsOn(side,at,hold&&(nearKnob||grabbing),h,0.11);cabButtons(side,toT(ix),h,'onBi');h.wpos=palm;h.tpos=toT(palm);h.hold=fist;h.seen=XR.frameNo;
   if(pinch&&!h.ed.t&&G.mode==='attract'&&!nearKnob)game.start();
   else if(!(PL.grab&&PL.grab.side===side)&&!nearKnob){if(side==='left')st.l=pinch;else if(side==='right')st.r=pinch}
   h.ed.t=pinch;h.ed.g=hold&&(nearKnob||grabbing);
@@ -1633,10 +1652,11 @@ function xrInput(frame){XR.joints=[];XR.knobNear=0;XR.frameNo=(XR.frameNo||0)+1;
       if(pose){const m=pose.transform.matrix;handsOn(side,[m[12]-m[8]*0.035,m[13]-m[9]*0.035,m[14]-m[10]*0.035],grip,h,0.12)}
       h.hold=grip;h.seen=XR.frameNo;
       if(ax||(grip&&!PL.grab&&side==='right'&&!h.near&&!h.ed.gNear)){if(G.mode==='attract'&&ax&&!h.ed.a)game.start();else if(G.mode!=='attract')st.pl=true}
-      if(by&&!h.ed.b){if(G.mode==='attract')game.start();else{game.nudge(0,1);haptic(side,0.7,40)}}
+      if(by&&!h.ed.b){if(SCR.on&&side==='left'){coinStart();haptic(side,0.6,50);toast('Coin in, Start')}else if(G.mode==='attract')game.start();else{game.nudge(0,1);haptic(side,0.7,40)}}
       if(side==='left'){const sx=gp.axes[2]||0,sy3=gp.axes[3]||0,fl=Math.abs(sx)>0.8||sy3<-0.8;
         if(fl&&!h.ed.n&&G.mode!=='attract'){if(sy3<-0.8)game.nudge(0,1);else game.nudge(sx<0?1:-1,0.3);haptic('left',0.7,40)}h.ed.n=fl}
-      if(stick&&!h.ed.s)placeInFront(frame.getViewerPose(XR.ref));
+      // thumbstick click: left brings the machine in front of you, right rescues a stuck ball (as the B key; the debug info logs where it was)
+      if(stick&&!h.ed.s){if(side==='right'){rescueBall();haptic(side,0.6,60);toast('Rescue ball')}else placeInFront(frame.getViewerPose(XR.ref))}
       const sy=gp.axes[3]||0;if(side==='right'&&Math.abs(sy)>0.6&&!XR.ar){PREF.height=clamp(PREF.height-sy*0.002,-0.3,0.3);const m=ANCHOR.slice();m[13]=PREF.height;setAnchor(m);XR.hSave=1}
       else if(XR.hSave){XR.hSave=0;savePref()}
       if(XR.ar&&b(1)&&XR.hands.left&&XR.hands.right&&XR.hands.left.ed.g&&XR.hands.right.ed.g){XR.placing=true;XR.rpos=null;XR.ryaw=null}
@@ -2262,7 +2282,7 @@ ${code}  }
 
 // ---------------------------------------------------------------- table scripts: the runtime script.js runs on
 const PACK_TOOL='1.5.0';
-const CONVERTER='1.9.13';                  // the built-in converter; a new one converts tables again                  // packs older than this miss things the game now uses (ramps)
+const CONVERTER='1.9.17';                  // the built-in converter; a new one converts tables again                  // packs older than this miss things the game now uses (ramps)
 const VPXK=0.00054;                       // metres per Visual Pinball unit (ball radius 25 units)
 const SCR={on:false,P:null,init:null,objs:new Map(),list:[],colls:new Map(),errs:new Map(),active:null,keyDown:false,dmd:'',t0:performance.now(),lights:[],warned:new Set()};
 function vbStr(v){if(v===undefined||v===null)return '';if(v===true)return 'True';if(v===false)return 'False';if(typeof v==='number')return Number.isInteger(v)?String(v):String(+v.toPrecision(15));return String(v)}
@@ -2405,10 +2425,10 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
       case 'Flipper':{const f=flipOf.get(key);o=new Obj(m);defProps(o,{rotatetoend(){if(f&&!G.tilted)f.on=true},rotatetostart(){if(f)f.on=false},get currentangle(){return f?vpAngle(f.a):0},get startangle(){return f?vpAngle(f.rest):0},
         get endangle(){return f?vpAngle(f.up):0},strength:2000,elasticity:0.8,returnstrength:0.06,rampup:0,eostorque:0.3,eostorqueangle:6,flipperradiusmin:0,mass:1});break}
       case 'Kicker':{const k=kickOf.get(key);o=new Obj(m);defProps(o,{
-        createball(){if(!k)return null;const nb=mkBall(k.x,k.y);nb.cap=true;nb.capK=k;nb.z=-0.004;if(k.ft){nb.cap=false;nb.capK=null;nb.z=0;nb.kickT=PT;nb.vy=-0.05}  /* a fall-through hole drops the new ball to the playfield below */balls.push(nb);if(!ball.live)ball=nb;return ballAPI(nb)},createsizedball(){return this.createball()},createsizedballwithmass(){return this.createball()},
-        kick(angle,speed,incl){if(!k)return;const a=$n(angle)*Math.PI/180,v=Math.max(0.2,$n(speed)*0.055);for(const b of balls)if(b.cap&&b.capK===k){b.cap=false;b.capK=null;b.z=0;b.x=k.x+Math.sin(a)*0.006;b.y=k.y+Math.cos(a)*0.006;b.vx=Math.sin(a)*v;b.vy=Math.cos(a)*v;b.kickT=PT;SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit')}},
+        createball(){if(!k)return null;const nb=mkBall(k.x,k.y);nb.cap=true;nb.capK=k;nb.z=(k.z||0)-0.004;  /* a hole up on a raised level makes the ball up there */if(k.ft){nb.cap=false;nb.capK=null;nb.z=0;nb.kickT=PT;nb.vy=-0.05}  /* a fall-through hole drops the new ball to the playfield below */balls.push(nb);if(!ball.live)ball=nb;return ballAPI(nb)},createsizedball(){return this.createball()},createsizedballwithmass(){return this.createball()},
+        kick(angle,speed,incl){if(!k)return;const a=$n(angle)*Math.PI/180,v=Math.max(0.2,$n(speed)*0.055);for(const b of balls)if(b.cap&&b.capK===k){b.cap=false;b.capK=null;b.z=k.z||0;if(k.z){b.air=b.air0=k.z;b.vza=0}  /* from a hole up high the ball falls (clearing low walls), as in Visual Pinball */b.x=k.x+Math.sin(a)*0.006;b.y=k.y+Math.cos(a)*0.006;b.vx=Math.sin(a)*v;b.vy=Math.cos(a)*v;b.kickT=PT;SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit')}},
         kickxyz(a,s){this.kick(a,s)},kickz(a,s){this.kick(a,s)},
-        destroyball(){if(!k)return 0;let n=0;for(let i=balls.length-1;i>=0;i--){const b=balls[i];if((b.cap&&b.capK===k)||(b.live&&Math.hypot(b.x-k.x,b.y-k.y)<k.r)){b.live=false;b.cap=false;n++;if(balls.length>1){balls.splice(i,1);if(b===ball)ball=balls[0]}}}return n},
+        destroyball(){if(!k)return 0;let n=0;for(let i=balls.length-1;i>=0;i--){const b=balls[i];if((b.cap&&b.capK===k)||(b.live&&Math.hypot(b.x-k.x,b.y-k.y)<k.r)){b.live=false;b.lostWhy='removed by the script ('+(k.name||'kicker')+'.DestroyBall)';b.cap=false;n++;if(balls.length>1){balls.splice(i,1);if(b===ball)ball=balls[0]}}}return n},
         get lastcapturedball(){const b=balls.find(q=>q.cap&&q.capK===k);return b?ballAPI(b):null},ballcntover(){return balls.filter(b=>b.cap&&b.capK===k).length}});
         if(k)k.script=o;break}
       case 'Light':{const L=lightOf.get(key);o=new Obj(m);defProps(o,{get state(){return L?L.state:0},set state(v){if(L){L.state=$n(v);L.t0=performance.now()}},get color(){return L?vbColor(L.color):0},set color(v){if(L)L.color=fromVB(v)},
@@ -2519,7 +2539,7 @@ function scriptKey(down,code){if(!SCR.on)return false;if(!SCR.P[SCR.tname+(down?
 async function startScript(z,J){
   tableSoundsStop();if(SND.ac)tsndPreload();
   for(const c of COL)c.api=null;
-  SCR.on=false;SCR.P=null;SCR.dyn={};dynCache.clear();SCR.errs.clear();SCR.warned.clear();SCR.dmd='';SCR.dq=[];SCR.board=null;SCR.t0=performance.now();SCR.frame=0;
+  SCR.on=false;SCR.started=false;XR.csT=-99;SCR.P=null;SCR.dyn={};dynCache.clear();SCR.errs.clear();SCR.warned.clear();SCR.dmd='';SCR.dq=[];SCR.board=null;SCR.t0=performance.now();SCR.frame=0;
   if(!J.script||!z.has(J.script.file)){if(z.has('script.vbs'))setTimeout(()=>toast('This pack was made with an older Pinball-Tool and has no converted script – make the pack again with the current tool'),2500);return false}
   let code=new TextDecoder().decode(await z.bytes(J.script.file));
   let factory;try{factory=new Function('return ('+code+')')()}catch(e){showErr('The table script could not be read: '+e.message);return false}
@@ -2594,7 +2614,9 @@ function workerConvert(buf,name,extra,onProgress){
   });
 }
 async function openVpx(blob,name,extra){
-  const key=[name,blob.size,extra.srcTime||0,CONVERTER].join('|');
+  let hk='';try{hk=Object.keys((await helperScripts())||{}).sort().join(',')}catch(_){}
+  // the helper scripts are part of the key: choosing the Scripts folder later makes the table convert again with them
+  const key=[name,blob.size,extra.srcTime||0,CONVERTER,hk].join('|');
   let pack=null;try{pack=await cacheDB('readonly',st=>st.get(key))}catch(_){}
   if(pack)toast('Opening '+name+' (converted before) …');
   else{
@@ -2649,7 +2671,7 @@ function step(dt){
   if(!G.paused){let acc=(step.acc||0)+dt,n=0;const h=1/1000;while(acc>=h&&n<70){physStep(h);acc-=h;n++}step.acc=n>=70?0:acc}
   if(!G.paused)scriptTick(dt);
   gameUpdate(dt);lampsUpdate(dt,performance.now()/1000);setLights();fillGlows();dmdUpdate(performance.now()/1000);SND.update();
-  $('tlaunch').style.display=balls.some(b=>b.live&&laneBall(b))&&(G.mode==='play'||SCR.on)?'block':'none';$('tstart').style.display=(G.mode==='attract'||SCR.on)?'block':'none';
+  {const st=(!SCR.on&&G.mode==='attract')||tableIdle(),lb=$('tlaunch');lb.style.display=st||balls.some(b=>b.live&&laneBall(b))&&(G.mode==='play'||SCR.on)?'block':'none';const tx=st?'Launch to start':'Hold to launch';if(lb.textContent!==tx)lb.textContent=tx}
 }
 function resize(){const d=Math.min(window.devicePixelRatio||1,QUAL[PREF.quality].dpr);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d)}
 addEventListener('resize',resize);resize();
@@ -2683,7 +2705,7 @@ window.PB={loadPack,SCR,followBall,TSND,get DYNCOL(){return DYNCOL},get SOLIDS()
 </script>
 <script type="text/plain" id="vpxw">// VisualPinballJS background converter: reads a Visual Pinball table and turns it into the game's table data.
 // (Made by GigaJunky with Claude (Anthropic); the same code as Pinball-Tool.)
-const TOOL_VERSION='1.9.13',R=0.0135,clamp=(v,a,b)=>v<a?a:v>b?b:v;let HELPERS=new Map();
+const TOOL_VERSION='1.9.17',R=0.0135,clamp=(v,a,b)=>v<a?a:v>b?b:v;let HELPERS=new Map();
 const V3={
   sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
   mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -2829,7 +2851,7 @@ const VPX=(()=>{
   // field readers per tag: f=float, i=int, b=bool, s=string, w=wide string, v2/v3=vectors, c=colour
   const F={VCEN:'v2',VPOS:'v3',VSIZ:'v3',HTTP:'f',HTBT:'f',HGHT:'f',HIGH:'f',RADI:'f',BASR:'f',ENDR:'f',FLPR:'f',ANGS:'f',ANGE:'f',ROTA:'f',ROTZ:'f',
     WDTH:'f',LGTH:'f',THCK:'f',WDBT:'f',WDTP:'f',HTBT_:'f',HTTP_:'f',ALGN:'i',HTHI:'f',ROTX:'f',ROTY:'f',SVBL:'b',IMAG:'s',SIMG:'s',MATR:'s',TOMA:'s',SIMA:'s',SLMA:'s',NAME:'w',TYPE:'i',TRTY:'i',
-    VSBL:'b',RVIS:'b',ISBS:'b',DTOP:'b',DSID:'b',COLR:'c',COL2:'c',FCOL:'c',CLDR:'b',CLDW:'b',HTEV:'b',RTV0:'f',RTV1:'f',RTV2:'f',RTV3:'f',RTV4:'f',RTV5:'f',RTV6:'f',RTV7:'f',RTV8:'f',
+    VSBL:'b',RVIS:'b',ISBS:'b',DTOP:'b',DSID:'b',COLR:'c',COL2:'c',FCOL:'c',CLDR:'b',CLDW:'b',HTEV:'b',CAVI:'b',BSVS:'b',RADX:'f',RADY:'f',RIVS:'b',SKVS:'b',WVHL:'f',WVHR:'f',RTV0:'f',RTV1:'f',RTV2:'f',RTV3:'f',RTV4:'f',RTV5:'f',RTV6:'f',RTV7:'f',RTV8:'f',
     SURF:'s',ELAS:'f',ELFO:'f',FRIC:'f',SCAT:'f',STRG:'f',FORC:'f',THRS:'f',STAT:'i',SHAP:'i',KSHP:'i',GATY:'i',TWOW:'b',MSPD:'f',MXST:'f',SPRK:'f',
     M3VN:'i',M3FN:'i',M3CY:'i',M3CJ:'i',M3CX:'raw',M3DX:'raw',M3DI:'raw',M3CI:'raw',U3DM:'b',ISTO:'b',BMSK:'b',EBFC:'b',
     OFFI:'s',BULT:'b',BHHI:'f',IMGF:'s',SPRG:'f',LEFT:'f',TOPX:'f',RGHT:'f',BOTM:'f',GLAS:'f',PLMA:'s',BIMG:'s',BLIM:'s',SLOP:'f',SLPX:'f',SVOL:'f',
@@ -3388,7 +3410,9 @@ async function convert(T,file,opts,progress,extra){
   {let m;const re=/\b(\w+)\s*\.\s*(visible|image|isdropped|imagea|imageb)\s*=/gi;while((m=re.exec(SRC)))DYN.add(m[1].toLowerCase());
    const fe=/for\s+each\s+(\w+)\s+in\s+(\w+)([\s\S]{0,400}?)\bnext\b/gi;while((m=fe.exec(SRC)))if(new RegExp('\\b'+m[1]+'\\s*\\.\\s*(visible|image)\\s*=','i').test(m[3])){const c=(T.collections||[]).find(c=>(c.name||'').toLowerCase()===m[2].toLowerCase());if(c)for(const n of c.items||[])DYN.add(String(n).toLowerCase())}
    const mv=/\b(\w+)\s*\.\s*(rotx|roty|rotz|objrotx|objroty|objrotz|transx|transy|transz|size_x|size_y|size_z|x|y|z)\s*=/gi;while((m=mv.exec(SRC)))MOVE.add(m[1].toLowerCase());
-   const im=/\.\s*image[ab]?\s*=\s*"([^"]+)"/gi;while((m=im.exec(SRC)))SWAP.add(m[1])}
+   const im=/\.\s*image[ab]?\s*=\s*"([^"]+)"(\s*[+&])?/gi;while((m=im.exec(SRC))){SWAP.add(m[1]);
+      // a picture name built while playing ("IC_" & number): every picture of the table whose name starts that way
+      if(m[2])for(const k in T.images)if(k.startsWith(m[1].toLowerCase()))SWAP.add(T.images[k].name||k)}}
   let curDyn=null;const OVER=[0,0];
   // low walls that a ramp runs up onto are floors the ball rolls over, not walls it hits (a raised shooter lane, a step up)
   const FLOOR=new Set();
@@ -3465,9 +3489,10 @@ async function convert(T,file,opts,progress,extra){
       break}
     case 'Plunger':{const stroke=it.STRK||80;P.plunger={obj:curObj,x:r5(X(it.VCEN[0])),hw:r5(Math.max(0.016,(it.WDTH||25)*k*0.9)),rest:r5(Y(it.VCEN[1]-stroke*0.833)),travel:r5(stroke*0.7*k)};break}
     case 'Bumper':{
-      const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||45)*k,id=P.bumpers.length;P.bumpers.push({obj:curObj,name:it.NAME,x:r5(x),y:r5(y),r:r5(r)});circ(x,y,r*0.62,{kind:'bumper',id,e:0.6});
-      const g=geo(null);g.cyl(x,y,0,0.006,r*0.68,24,mcol(it.BASM,[0.1,0.1,0.1]),MAT.plastic,true);g.cyl(x,y,0.006,0.012,r*0.62,24,mcol(it.SKMA,[0.9,0.2,0.3]),MAT.plastic,true);
-      g.cyl(x,y,0.012,0.041,r*0.4,20,[0.92,0.92,0.95],MAT.plastic,true);g.cyl(x,y,0.041,0.054,r*0.7,24,mcol(it.CAPM,[1,0.5,0.2]),MAT.gloss,true);break}
+      const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||45)*k,id=P.bumpers.length;P.bumpers.push({obj:curObj,name:it.NAME,x:r5(x),y:r5(y),r:r5(r),f:it.FORC===undefined?15:r5(it.FORC)});circ(x,y,r*0.62,{kind:'bumper',id,e:0.6});
+      // each part shows only if the table says so (a table often hides the cap and puts its own model on top)
+      const g=geo(null);if(it.BSVS!==false)g.cyl(x,y,0,0.006,r*0.68,24,mcol(it.BAMA||it.BASM,[0.1,0.1,0.1]),MAT.plastic,true);if(it.SKVS!==false)g.cyl(x,y,0.006,0.012,r*0.62,24,mcol(it.SKMA,[0.9,0.2,0.3]),MAT.plastic,true);
+      if(it.RIVS!==false)g.cyl(x,y,0.012,0.041,r*0.4,20,[0.92,0.92,0.95],MAT.plastic,true);if(it.CAVI!==false)g.cyl(x,y,0.041,0.054,r*0.7,24,mcol(it.CAPM,[1,0.5,0.2]),MAT.gloss,true);break}
     case 'Kicker':{
       const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||25)*k;P.kickers.push({obj:curObj,x:r5(x),y:r5(y),r:r5(r),drain:/drain/i.test(it.NAME||''),ft:it.FATH===true||undefined,z:surfTop(it.SURF)>30?r5(Z(surfTop(it.SURF))):undefined,name:it.NAME});
       if(it.TYPE!==0){const g=geo(null);g.cyl(x,y,-0.01,0.0005,r*0.8,20,[0.02,0.02,0.02],MAT.dark,false);g.ring(x,y,0.0006,r*0.8,r*0.95,20,[0.85,0.86,0.9],MAT.chrome)}
@@ -3491,21 +3516,24 @@ async function convert(T,file,opts,progress,extra){
       {const Pq=vpSpline(it.pts,false);if(Pq.length>=2&&it.CLDR!==false){
         const ln=[0];for(let i=1;i<Pq.length;i++)ln.push(ln[i-1]+Math.hypot(Pq[i][0]-Pq[i-1][0],Pq[i][1]-Pq[i-1][1]));const tt=ln[ln.length-1]||1;
         const hb=it.HTBT||0,ht=it.HTTP||0,wb=it.WDBT||75,wt=it.WDTP||60;
-        if(Math.max(hb,ht)<20){if(it.TYPE)for(let i=0;i<Pq.length-1;i++)seg(X(Pq[i][0]),Y(Pq[i][1]),X(Pq[i+1][0]),Y(Pq[i+1][1]),{r:0.003,kind:'metal',e:0.4})}
+        // a low wire, or a one-wire guide (type 5), is a rail beside the ball's path, not a ramp to ride
+        if(Math.max(hb,ht)<20||it.TYPE===5){if(it.TYPE)for(let i=0;i<Pq.length-1;i++)seg(X(Pq[i][0]),Y(Pq[i][1]),X(Pq[i+1][0]),Y(Pq[i+1][1]),{r:0.003,kind:'metal',e:0.4})}
         else P.ramps.push({name:it.NAME,obj:curObj,wire:!!it.TYPE,pts:Pq.map((p,i)=>{const f=ln[i]/tt;return [r5(X(p[0])),r5(Y(p[1])),r5(Z(hb+(ht-hb)*f)),r5((wb+(wt-wb)*f)/2*k)]})})}}
       const Pp=vpSpline(it.pts,false);if(Pp.length<2||it.VSBL===false||it.RVIS===false)break;
       const len=[0];for(let i=1;i<Pp.length;i++)len.push(len[i-1]+Math.hypot(Pp[i][0]-Pp[i-1][0],Pp[i][1]-Pp[i-1][1]));const tot=len[len.length-1]||1;
       const hb=it.HTBT||0,ht=it.HTTP||0,wb=it.WDBT||75,wt=it.WDTP||60,flat=!it.TYPE;
       const im=flat?imgFile(it.IMAG):null,g=geo(im),c=im?[1,1,1]:mcol(it.MATR,[0.6,0.6,0.7]);
       const F=Pp.map((_,i)=>{const t=len[i]/tot,a=Pp[Math.max(0,i-1)],b=Pp[Math.min(Pp.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,w=(wb+(wt-wb)*t)/2;
-        return {c:[X(Pp[i][0]),Y(Pp[i][1]),Z(hb+(ht-hb)*t)],s:[-dy/l*w*k,dx/l*w*k],t}});
-      if(flat){const wall=Z(it.WLGT||62);
+        return {c:[X(Pp[i][0]),Y(Pp[i][1]),Z(hb+(ht-hb)*t)+(flat?0.0007:0)],s:[-dy/l*w*k,dx/l*w*k],t}});  // a flat ramp lies just above a wall top at its height (cards on an apron)
+      if(flat){const wvl=Z(it.WVHL===undefined?62:it.WVHL),wvr=Z(it.WVHR===undefined?62:it.WVHR);  // the side walls' visible heights
         for(let i=0;i<F.length-1;i++){const a=F[i],b=F[i+1];const al=[a.c[0]-a.s[0],a.c[1]+a.s[1],a.c[2]],ar=[a.c[0]+a.s[0],a.c[1]-a.s[1],a.c[2]],bl=[b.c[0]-b.s[0],b.c[1]+b.s[1],b.c[2]],br=[b.c[0]+b.s[0],b.c[1]-b.s[1],b.c[2]];
           // image mode: 'world' (Visual Pinball's default) lays the picture over the whole table, 'wrap' stretches it along the ramp
           const wuv=q=>[q[0]/W,q[1]/L];g.quad(al,ar,br,bl,c,mm(it.MATR),it.ALGN===1?[[0,a.t],[1,a.t],[1,b.t],[0,b.t]]:[wuv(al),wuv(ar),wuv(br),wuv(bl)]);
-          if(it.WLGT!==0&&hb+ht>1){const up=[0,0,wall*0.4],gw=geo(null),wc=mcol(it.MATR,[0.6,0.6,0.7]);gw.quad(al,bl,V3.add(bl,up),V3.add(al,up),wc,mm(it.MATR));gw.quad(br,ar,V3.add(ar,up),V3.add(br,up),wc,mm(it.MATR))}}}
+          if(wvl+wvr>0&&hb+ht>1){const gw=geo(null),wc=mcol(it.MATR,[0.6,0.6,0.7]);if(wvl>0){const up=[0,0,wvl];gw.quad(al,bl,V3.add(bl,up),V3.add(al,up),wc,mm(it.MATR))}if(wvr>0){const up=[0,0,wvr];gw.quad(br,ar,V3.add(ar,up),V3.add(br,up),wc,mm(it.MATR))}}}}
       else{const gw=geo(null),wc=it.MATR&&mat(it.MATR)?mcol(it.MATR,[0.85,0.86,0.9]):[0.85,0.86,0.9],wr=Math.max(0.0012,Math.min(0.006,(it.RADI||8)*k/2));  // the wires' own colour (material) and thickness, as in Visual Pinball
-        for(const [o,hz] of [[-0.6,0],[0.6,0],[-1,0.5],[1,0.5]])tubeGeo(gw,F.map(f=>[f.c[0]+f.s[0]*o,f.c[1]-f.s[1]*o,f.c[2]+hz*0.02]),wr,wc,MAT.chrome,false,6)}
+        // Visual Pinball's wire types: 1 four wires, 2 two (bottom), 3 three (top wire on the left), 4 three (top on the right), 5 one wire in the middle
+        const bx=(it.RADX||38)/2,top=(it.RADY||88)/2*k,WS={1:[[-1,0],[1,0],[-2,1],[2,1]],2:[[-1,0],[1,0]],3:[[-1,0],[1,0],[-2,1]],4:[[-1,0],[1,0],[2,1]],5:[[0,0]]}[it.TYPE]||[[-1,0],[1,0],[-2,1],[2,1]];
+        for(const [o0,hz] of WS)tubeGeo(gw,F.map(f=>{const hw=Math.hypot(f.s[0],f.s[1])||1e-9,o=Math.abs(o0)===2?Math.sign(o0):o0*Math.min(1,bx*k/hw);return [f.c[0]+f.s[0]*o,f.c[1]-f.s[1]*o,f.c[2]+hz*top]}),wr,wc,MAT.chrome,false,6)}
       break}
     case 'Primitive':{
       if(!it.mesh)break;const M=vpMatrix(it),v=it.mesh.v,ix=it.mesh.i,nv=v.length/8,vis=it.VSBL!==false,coll=it.CLDR&&!it.ISTO;if(!vis&&!coll)break;
