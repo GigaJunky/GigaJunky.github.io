@@ -31,6 +31,11 @@ body.nocur,body.nocur *{cursor:none!important}
 #store[hidden]{display:none}#store .top{display:flex;justify-content:space-between;align-items:center;font-size:16px}#store .rows{overflow:auto;display:flex;flex-direction:column}
 #store .r{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #3a3166}#store .r.sub{padding-left:16px}#store .n{flex:1;min-width:0;overflow-wrap:anywhere}#store .n small{display:block;color:#b9b0d8}#store .z{white-space:nowrap;font-variant-numeric:tabular-nums;color:#b9b0d8}#store .foot{color:#b9b0d8;font-size:14px}
 #store button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:7px 11px;font:600 15px system-ui,sans-serif;cursor:pointer;min-width:74px}#store button:hover,#store button:focus-visible{background:#3a3170}#store button.arm{background:#8a1f2a;border-color:#ff8f8f}
+#opts{position:fixed;right:10px;top:58px;width:min(400px,calc(100% - 20px));max-height:calc(100% - 78px);overflow:auto;box-sizing:border-box;background:rgba(14,10,30,.95);border:1px solid #6a5a9a;border-radius:12px;padding:12px 14px 14px;z-index:8;font:16px/1.4 system-ui,sans-serif;color:#eee}
+#opts[hidden]{display:none}#opts .top{display:flex;align-items:center;gap:10px}#opts .top b{flex:1;font-size:18px}#opts h3{margin:12px 0 6px;font:600 14px system-ui,sans-serif;color:#b9b0d8}#opts .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#opts button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:9px 10px;font:600 15px system-ui,sans-serif;cursor:pointer;text-align:left}#opts .top button{text-align:center}#opts button:hover,#opts button:focus-visible{background:#46388a}#opts button[hidden]{display:none}
+#tlist .tabs{display:flex;gap:6px}#tlist .tabs button{flex:1;padding:10px 8px;background:transparent;color:#b9b0d8}#tlist .tabs button[aria-selected=true]{background:#46388a;color:#fff;border-color:#9a86e0}
+#tlist .mk{display:flex;gap:6px}#tlist .rows .mk button{width:auto;flex:none;align-items:center}#tlist .rows .mk button:first-child{flex:1 1 0;min-width:0}#tlist .rows .mk button.arm{background:#8a1f2a;border-color:#ff8f8f}#tlist .mk .m{overflow:hidden;text-overflow:ellipsis;max-width:45%}#tlist .big{justify-content:center;background:#46388a!important;border-color:#9a86e0!important;font-weight:600!important;padding:12px!important}
 #tlist[hidden]{display:none}#tlist .top{display:flex;gap:8px;flex-wrap:wrap}#tlist input{flex:1 1 180px;min-width:0;background:#1c1638;color:#fff;border:1px solid #6a5a9a;border-radius:8px;padding:8px 10px;font:16px system-ui,sans-serif}
 #tlist button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:8px 11px;font:600 15px system-ui,sans-serif;cursor:pointer}#tlist button:hover,#tlist button:focus-visible{background:#46388a}
 #tlist .rows{overflow:auto;display:flex;flex-direction:column;gap:4px}#tlist .rows button{display:flex;gap:10px;align-items:baseline;text-align:left;font-weight:500;width:100%;border-color:#3a3166}
@@ -62,25 +67,16 @@ body.bytouch #bar.closed #bMenu,#touch #tview{background:transparent;border-colo
  <button id="bVR" hidden>Enter VR</button>
  <button id="bAR" hidden>Enter AR</button>
  <button id="bTable">Table: JS Comet</button>
- <input type="file" id="fTable" accept=".vpx,.vpt,.zip" hidden>
- <button id="bScripts" title="Choose your Visual Pinball Scripts folder (core.vbs, controller.vbs …) – many tables need it">Scripts…</button>
- <input type="file" id="fScripts" webkitdirectory multiple hidden>
  <button id="bView">View</button>
- <button id="bFull" title="Full screen on or off">Full screen</button>
- <button id="bSeat">Seat: auto</button>
- <button id="bQ">Quality</button>
- <button id="bClear" title="Metal ramps, gutters and raised levels. auto: see-through only the one hiding a ball; clear: all see-through; solid">Ramps: auto</button>
- <button id="bDmd" title="The score screen (DMD) as a panel beside the table, whenever the machine's own screen is out of view or too small to read: left, right or off">DMD: left</button>
- <button id="bTilt" title="How much the picture follows when you tilt the phone, tablet or laptop, in every view (needs a motion sensor)">3D tilt: slight</button>
- <button id="bXray" title="A ball hidden under a ramp or behind something shows as a blue glow. auto: only when the ball is blocked from view; on: any hidden part; off">X-ray ball: auto</button>
- <button id="bSnd">Sound on</button>
  <button id="bBall" title="A ball is stuck or lost? Put it back on the plunger (key B)">Rescue ball</button>
- <button id="bInfo" title="About this table: version, author, dates, scripts it needs ">Table info</button><button id="bTest" title="Test mode: switch lights on and off, see the walls and balls from above, put a ball anywhere">Test</button><button id="bDbg" title="Copy debug info for a bug report (key F9)">Copy debug info</button>
- <button id="bStore" title="What the game keeps in this browser, and how to delete it">Storage</button>
+ <button id="bSnd">Sound on</button>
+ <button id="bOpts" title="Picture, score screen and table tools" aria-expanded="false">Options</button>
  <button id="bHelp">?</button>
- <span id="barVer" title="VisualPinballJS version"></span>
  <button id="bMenu" title="Show or hide the menu">☰</button>
+ <input type="file" id="fTable" accept=".vpx,.vpt,.zip" hidden>
+ <input type="file" id="fScripts" webkitdirectory multiple hidden>
 </div>
+<div id="opts" role="dialog" aria-label="Options" hidden><div class="top"><b>Options</b><span id="barVer" title="VisualPinballJS version"></span><button id="opClose">Close</button></div><h3>Picture</h3><div class="g"><button id="bFull" title="Full screen on or off">Full screen</button><button id="bQ">Quality</button><button id="bTilt" title="How much the picture follows when you tilt the phone, tablet or laptop, in every view (needs a motion sensor)">3D tilt: slight</button><button id="bDmd" title="The score screen (DMD) as a panel beside the table, whenever the machine's own screen is out of view or too small to read: left, right or off">DMD: left</button><button id="bClear" title="Metal ramps, gutters and raised levels. auto: see-through only the one hiding a ball; clear: all see-through; solid">Ramps: auto</button><button id="bXray" title="A ball hidden under a ramp or behind something shows as a blue glow. auto: only when the ball is blocked from view; on: any hidden part; off">X-ray ball: auto</button><button id="bSeat">Seat: auto</button></div><h3>This table</h3><div class="g"><button id="bInfo" title="About this table: version, author, dates, scripts it needs ">Table info</button><button id="bTest" title="Test mode: switch lights on and off, see the walls and balls from above, put a ball anywhere">Test</button><button id="bDbg" title="Copy debug info for a bug report (key F9)">Copy debug info</button></div><h3>Files</h3><div class="g"><button id="bScripts" title="Choose your Visual Pinball Scripts folder (core.vbs, controller.vbs …) – many tables need it">Scripts…</button><button id="bStore" title="What the game keeps in this browser, and how to delete it">Storage</button></div></div>
 <div id="touch"><div class="tz" id="tzl"></div><div class="tz" id="tzr"></div><div id="tlook"></div><div class="nz" id="nzl"><span>Nudge ▸</span></div><div class="nz" id="nzr"><span>◂ Nudge</span></div>
  <button id="tview" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
  <button id="tlaunch">Hold to launch</button></div>
@@ -130,17 +126,19 @@ body.bytouch #bar.closed #bMenu,#touch #tview{background:transparent;border-colo
  <div>Put the controllers down. <b>Pinch</b> your thumb and index finger: left hand = left flipper, right hand = right flipper. Reach for the red plunger knob at the front right (it glows when your hand is close), pinch it or make a fist, pull back, then open your hand to launch. Pinch to start a game. Shove the cabinet with your hand to nudge.</div>
  <h3>AR (passthrough)</h3>
  <div>Point a controller at the floor where you want to stand in front of the machine and pull its trigger to place it. Afterwards, the right stick turns it (left/right) and moves it nearer or farther (up/down). Squeeze both grips to place it again.</div>
- <h3>Phone / tablet</h3>
+<h3>Make your own table</h3>
+ <div><b>Table</b>, then <b>Random tables</b>, builds a new pinball table with its own art, name and rules. Or type any word or number there: the same word always makes the same table. <b>Share</b> beside a table copies a link, so a friend gets exactly the same one.</div>
+  <h3>Phone / tablet</h3>
  <div>Touch low on the left or right of the screen for the flippers. Tap higher up on the left or right side to <b>nudge</b> the table from that side (too much tilts). Hold the Launch button to pull the plunger. Drag one finger from the top middle to change the angle (anywhere when no ball is in play), <b>pinch</b> to zoom, drag two fingers to move the picture; double tap the top middle to put the view back. Tap with <b>three fingers</b>, or the View button, for the next view. The first tap goes full screen; <b>Exit full screen</b> in the menu leaves it, and the game remembers that. Every view follows a little as you tilt the device (anything with a motion sensor); <b>3D tilt</b> in the menu sets how much. The motion sensor only works on an https:// page.</div>
  <div style="margin-top:10px;color:#999;font-size:12px">Made by GigaJunky with Claude (Anthropic). Version <span id="ver"></span>.</div>
 </div>
 <div id="store" role="dialog" aria-label="Storage" hidden><div class="top"><b>Storage in this browser</b><button id="stClose">Close</button></div><div class="sum"></div><div class="rows"></div><div class="foot">Deleting here only removes the game's own copies in this browser. The table files on your computer stay where they are.</div></div>
-<div id="tlist" role="dialog" aria-label="Choose a table" hidden><div class="top"><input id="tlFind" type="search" placeholder="Find a table" aria-label="Find a table"><button id="tlFile">Choose a file…</button><button id="tlClose">Close</button></div><div class="rows"></div><div class="foot"></div></div>
+<div id="tlist" role="dialog" aria-label="Choose a table" hidden><div class="tabs" role="tablist"><button id="tabV" role="tab">My tables</button><button id="tabR" role="tab">🎲 Random tables</button></div><div class="top"><input id="tlFind" type="search" placeholder="Find a table" aria-label="Find a table"><button id="tlFile">Choose a file…</button><button id="tlClose">Close</button></div><div class="rows"></div><div class="foot"></div></div>
 <div id="err"><div class="msg" title="Click to close"></div><div class="eb"><button id="eCopy">Copy (with debug info)</button><button id="eClose">Close</button></div></div>
 <script>
 'use strict';
 const SITE='https://gigajunky.github.io/ai';  /* the page where the latest version is posted; the help shows it when it is filled in */
-const VERSION='0.9.167';
+const VERSION='0.9.170';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 
@@ -161,7 +159,7 @@ function copyText(t){const done=()=>toast('Copied – paste it into the chat',25
 // table status list, kept in this browser: times loaded, minutes played, best score, your verdict and notes; downloadable as a CSV
 const STATK='vpjs-tablestats';let STATS={};try{STATS=JSON.parse(localStorage.getItem(STATK)||'{}')||{}}catch(_){}
 const statSave=()=>{try{localStorage.setItem(STATK,JSON.stringify(STATS))}catch(_){}};
-function statKey(){return TABLE&&TABLE.comet?'comet':CURMD5}
+function statKey(){return TABLE&&TABLE.comet?'comet':TABLE&&TABLE.gen?'made':CURMD5}
 function statCur(){if(typeof TABLE==='undefined'||!TABLE||!TABLE.ready)return null;const k=statKey();if(!k)return null;return STATS[k]||(STATS[k]={loads:0,secs:0,best:0,play:'',fix:''})}
 let statPend=false;function statHashReady(){if(statPend&&TABLE&&TABLE.ready){statPend=false;statLoaded()}}
 function statLoaded(){const e=statCur();if(!e){statPend=true;return}statPend=false;const F=(TABLE.J&&TABLE.J.from)||{};e.loads++;e.last=new Date().toLocaleString();e.name=(F.info&&F.info.TableName)||TABLE.name;e.file=F.download||F.file||'';e.vpx=F.vpxVersion||'';e.author=(F.info&&F.info.AuthorName)||'';e.rom=F.rom||'';e.addons=(F.addons||[]).join('; ');e.md5=CURMD5||'';statSave()}
@@ -516,7 +514,7 @@ if(b.lvl&&!onF)b.lvl=0;  /* off the edge of an upper playfield: it falls */
       const vn=b.vx*sp.n[0]+b.vy*sp.n[1],nw=-vn/(sp.ph*0.55);  /* the ball passing through flips the plate round as fast as it goes */
       sp.w=Math.sign(nw)===Math.sign(sp.w)?Math.max(Math.abs(sp.w),Math.abs(nw))*Math.sign(nw):nw;if(Math.abs(sp.w)>260)sp.w=Math.sign(sp.w)*260;
       b.vx-=vn*0.06*sp.n[0];b.vy-=vn*0.06*sp.n[1]}}
-  for(let i=0;i<SENS.length;i++){const s=SENS[i],d2=(b.x-s.x)**2+(b.y-s.y)**2,inn=d2<s.r*s.r||(!!s.poly&&d2<0.04&&inPoly(s.poly,b.x,b.y));if(inn&&!b.sin[i]){game.sensor(s,b);if(s.name)scriptFire(s.name,'hit',[],b)}else if(!inn&&b.sin[i]&&s.name)scriptFire(s.name,'unhit',[],b);b.sin[i]=inn}
+  for(let i=0;i<SENS.length;i++){const s=SENS[i],d2=(b.x-s.x)**2+(b.y-s.y)**2,inn=!(TABLE.gen&&(s.z||0)>0.03!==(b.lvl||0)>0.03)&&d2<s.r*s.r||(!!s.poly&&d2<0.04&&inPoly(s.poly,b.x,b.y));if(inn&&!b.sin[i]){game.sensor(s,b);if(s.name)scriptFire(s.name,'hit',[],b)}else if(!inn&&b.sin[i]&&s.name)scriptFire(s.name,'unhit',[],b);b.sin[i]=inn}
   // safety net: a ball that somehow got out past the cabinet's sides or top is put back on the playfield
   if(TABLE.vpx&&(b.x<-0.03||b.x>W+0.03||b.y>L+0.03)){b.ramp=null;b.fall=0;b.z=0;b.x=clamp(b.x,R+0.01,W-R-0.01);b.y=Math.min(b.y,L-R-0.01);b.vx=-b.vx*0.3;b.vy=-Math.abs(b.vy)*0.3}
   // a ball that ended up under the plunger goes back on top of it (else it would drop out of the bottom unseen, and the script would wait for it for ever)
@@ -643,7 +641,7 @@ function hit(c,sp,nx,ny,cx,cy,b){
   }
 }
 function colFlip(f,b){
-  if((f.z||0)>0.02&&(b.z||0)<f.z-0.015)return;  // a flipper up on a raised level
+  {const h=Math.max(b.z||0,b.lvl||0);if((f.z||0)>0.02?h<f.z-0.015:h>0.035)return}  // a flipper up on a raised level, or a ball rolling on a raised level over a flipper below
   const ca=Math.cos(f.a),sa=Math.sin(f.a);
   const FL=f.len||FLEN,r1=f.r1||FR1,r2=f.r2||FR2;
   let t=((b.x-f.px)*ca+(b.y-f.py)*sa)/FL;t=t<0?0:t>1?1:t;
@@ -1372,7 +1370,26 @@ function dmdName(){const n=TABLE.name.toUpperCase();if(n.length<=19)return n;con
 // the table's own score screen (TABLE.board), laid flat on the cabinet's screen
 function boardMesh(){const B=TABLE.board;B.bb=MESH.bb;const {yb,zf}=MESH.bb,k=Math.min(0.41/B.w,0.17/B.h);
   for(const f of B.items){const g=new Geo();for(let i=0;i<f.v.length;i+=5)g.V([(f.v[i]-B.cx)*k,yb+0.125+(f.v[i+1]*B.dy+f.v[i+2]*B.dz-B.cs)*k,zf+0.004],[0,0,1],[1,1,1],[f.v[i+3],f.v[i+4]],MAT.plastic);for(let i=0;i<f.t.length;i+=3)g.T(f.t[i],f.t[i+1],f.t[i+2]);f.bmesh=g.upload()}}
+// the game's own tables: a colour score screen, drawn anew 25 times a second. The message picks the show
+const MD={t:0,k:'',t0:0,s:Array.from({length:26},()=>[Math.random()*128,Math.random()*32,8+Math.random()*30])};
+function madeDmd(t){if(t-MD.t<0.04&&t>=MD.t)return;const dt=Math.min(0.1,Math.max(0,t-MD.t));MD.t=t;const g=dmdG,G0=TABLE.gen,C=G0.col||['#ffcc33','#ff4f9a','#3fd9ff'],d=SCR.display(),a=String(d.a),b=String(d.b||''),key=d.big?'score':a+'|'+b;if(key!==MD.k){MD.k=key;MD.t0=t}const e=t-MD.t0,live=!!SCR.G.bgameinplay,multi=!!SCR.G.bmulti;
+  g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,128,32);g.textAlign='center';g.textBaseline='middle';const txt=(x,s,px,y,c,w)=>{g.font='bold '+px+'px Arial,sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.lineJoin='round';g.strokeText(x,s,y,w||124);g.fillStyle=c;g.fillText(x,s,y,w||124)};
+  const burst=(n,sp)=>{for(let i=0;i<n;i++){const q=i/n*6.2832+t*sp;g.fillStyle=C[i%3];g.globalAlpha=0.55;g.beginPath();g.moveTo(64,16);g.lineTo(64+90*Math.cos(q),16+90*Math.sin(q));g.lineTo(64+90*Math.cos(q+0.16),16+90*Math.sin(q+0.16));g.fill()}g.globalAlpha=1},
+    zap=n=>{for(let i=0;i<n;i++){g.strokeStyle=i%2?'#fff':'#8fe9ff';g.lineWidth=1;g.beginPath();let x=0,y=4+Math.random()*24;g.moveTo(x,y);while(x<128){x+=6+Math.random()*9;y=Math.max(1,Math.min(31,y+(Math.random()-0.5)*18));g.lineTo(x,y)}g.stroke()}},
+    stars=k=>{for(const q of MD.s){q[0]-=q[2]*dt*k;if(q[0]<0){q[0]=128;q[1]=Math.random()*32}g.fillStyle=q[2]>26?'#9aa':'#445';g.fillRect(q[0],q[1],1,1)}},pop=1+0.12*Math.sin(t*14),up=a.toUpperCase();
+  if(d.big&&live){stars(multi?5:1);if(multi){for(let i=0;i<3;i++){g.fillStyle=C[i];g.beginPath();g.arc(12+i*52+8*Math.sin(t*3+i),4+22*Math.abs(Math.sin(t*4+i*1.3)),3,0,7);g.fill()}}
+    const gr=g.createLinearGradient(0,2,0,20);gr.addColorStop(0,'#fff');gr.addColorStop(1,C[0]);txt(a,64,19,11,gr);
+    const w=G0.word||'',n=Number(SCR.G.letters)||0,rdy=!!SCR.G.mbready,x0=64-(w.length-1)*4.5;if(!multi)for(let i=0;i<w.length;i++)txt(w[i],x0+i*9,9,26,rdy?(Math.floor(t*6)%2?C[1]:'#fff'):i<n?C[1]:'#3a3a48');else txt('JACKPOT '+fmt(Number(SCR.G.jp)||0),64,8,26,C[2]);
+    txt('B'+(Number(SCR.G.ballnumber)||1),8,8,26,C[2]);if((Number(SCR.G.bonusx)||1)>1)txt(SCR.G.bonusx+'X',120,8,26,C[2])}
+  else if(!live&&!/GAME OVER|HIGH|TILT/.test(up)){const n=TABLE.name.toUpperCase(),k=Math.floor(t/4)%3,f=(t%4);if(G0.lab&&f<0.35)zap(3);stars(2);const y=Math.min(11,-8+f*50);if(k===1&&Number(SCR.G.highscore)>0){txt('HIGH SCORE',64,11,y-1,C[1]);txt(fmt(Number(SCR.G.highscore)),64,13,24,'#fff')}else{const gr=g.createLinearGradient(0,2,0,20);gr.addColorStop(0,'#fff');gr.addColorStop(1,C[k%3]);txt(n,64,17,y,gr);if(Math.floor(t*2)%2)txt(document.body.classList.contains('bytouch')?'TAP LAUNCH TO START':'PRESS 1 TO START',64,10,25,C[0])}}
+  else if(/JACKPOT|LIGHTNING/.test(up)){burst(9,2.4);if(/LIGHT/.test(up))zap(3);txt(a,64,(b?15:19)*pop,b?10:16,Math.floor(t*10)%2?'#fff':C[0]);if(b)txt(b,64,15,24,'#fff')}
+  else if(/MULTIBALL|REACTOR/.test(up+b)){burst(12,-1.6);for(let i=0;i<4;i++){g.fillStyle='#dfe8ee';g.beginPath();g.arc((e*70+i*38)%150-10,27-20*Math.abs(Math.sin(e*5+i)),4,0,7);g.fill()}txt(a,64,(b?15:19)*pop,b?10:16,'#fff');if(b)txt(b,64,10,25,C[0])}
+  else if(/TILT|DANGER/.test(up)){const s=(Math.random()-0.5)*5;if(Math.floor(t*8)%2){g.fillStyle='#7a0010';g.fillRect(0,0,128,32)}txt(a,64+s,22,16+s/2,'#fff')}
+  else if(/HIGH SCORE|EXTRA/.test(up)){for(let i=0;i<26;i++){g.fillStyle=C[i%3];g.fillRect((i*37+Math.sin(t*3+i)*6)%128,(i*13+t*26)%32,2,2)}txt(a,64,14*pop,b?10:16,'#fff');if(b)txt(b,64,14,24,C[0])}
+  else{stars(1.5);const x=64+Math.max(0,1-e*4)*130;txt(a,x,b?15:18,b?10:16,'#fff');if(b)txt(b,128-x,13,24,C[0])}
+  dmdKey='';gl.bindTexture(gl.TEXTURE_2D,TX.dmd);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,dmdCv);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
 function dmdUpdate(t){
+  if(TABLE.gen&&SCR.on){madeDmd(performance.now()/1000);return}
   if(SCR.flexDraw)SCR.flexDraw();
   let a,b='';
   let sb=false;if(SCR.on&&!G.msg){const d=SCR.display?SCR.display():{a:TABLE.name,b:''};a=String(d.a).slice(0,22);b=String(d.b||'').slice(0,30);sb=!!d.big}
@@ -1456,7 +1473,7 @@ function draw(m,mode,model,opt){
 const IDM=M4.I();
 const OPT=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('vpjs-opt')||'{}')}catch(_){}o=Object.assign({clear:'auto',xray:'auto',dmd:'left',tilt:'slight'},o);if(o.clear===true)o.clear='clear';if(o.clear===false)o.clear='solid';if(o.xray===true)o.xray='auto';if(o.xray===false)o.xray='off';return o})();
 function optSave(){try{localStorage.setItem('vpjs-opt',JSON.stringify(OPT))}catch(_){}}
-function drawDmd(){const F=SCR.FLX&&SCR.FLX.on&&SCR.on?SCR.FLX:null,gray=F&&!(Number(SCR.flex.rendermode)>=2),c=F?Number(SCR.flex.color)|0:0;gl.uniform3f(U.uDG,F?F.cv.width:128,F?F.cv.height:32,F?(gray?2:1):0);draw(MESH.dmd,5,TLi,{tex:F?F.tex:TX.dmd,tint:gray?[(c&255)/255,((c>>8)&255)/255,((c>>16)&255)/255]:[1,1,1]})}
+function drawDmd(){if(TABLE.gen&&SCR.on){gl.uniform3f(U.uDG,128,32,1);draw(MESH.dmd,5,TLi,{tex:TX.dmd,tint:[1,1,1]});return}const F=SCR.FLX&&SCR.FLX.on&&SCR.on?SCR.FLX:null,gray=F&&!(Number(SCR.flex.rendermode)>=2),c=F?Number(SCR.flex.color)|0:0;gl.uniform3f(U.uDG,F?F.cv.width:128,F?F.cv.height:32,F?(gray?2:1):0);draw(MESH.dmd,5,TLi,{tex:F?F.tex:TX.dmd,tint:gray?[(c&255)/255,((c>>8)&255)/255,((c>>16)&255)/255]:[1,1,1]})}
 function renderView(proj,view,ctrls,joints){
   // view: world -> eye. Everything is drawn in the table frame.
   const sh=shake[2]>0?M4.tr(shake[0]*Math.sin(G.t*80),shake[1]*Math.sin(G.t*90),0):IDM;
@@ -1851,21 +1868,45 @@ async function tableList(){if(location.protocol==='file:')return null;
       if(/\.directb2s$/i.test(n)){b2s.set(b2sKey(n),u.href);continue}
       if(seen.has(n)||/^scripts\.zip$/i.test(n))continue;seen.add(n);const z=a.querySelector('.size');out.push({n,u:u.href,size:z?+z.textContent||0:0})}
     return out.length?out.sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true,sensitivity:'base'})):null}catch(_){return null}}
-function tableRows(){const box=$('tlist').querySelector('.rows'),q=$('tlFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean),by={};for(const e of Object.values(STATS))if(e&&e.file)by[e.file]=e;
+// the two halves of the table window: tables from files, and tables the game makes itself
+let tab=PREF.tab==='r'?'r':'v';
+function setTab(t){tab=PREF.tab=t;savePref();$('tlFind').value='';tableRows()}
+function madeDrop(seed){try{localStorage.setItem(MADE,JSON.stringify(madeList().filter(q=>q.s!==seed)));lsDrop(lsKeys(/^pinjs-val-gen/).filter(k=>k.startsWith('pinjs-val-gen'+seed.replace(/[^\w]/g,'_')+'-')))}catch(_){}}
+function madeRows(){const box=$('tlist').querySelector('.rows'),v=$('tlFind').value.trim();box.textContent='';
+  const btn=(t,go,cls,tip)=>{const b=document.createElement('button');b.textContent=t;b.className=cls||'';if(tip){b.title=tip;b.setAttribute('aria-label',tip)}b.onclick=go;return b};
+  box.append(btn(v?'Make a table from "'+seedOf(v)+'"':'🎲 Make a new random table',()=>makeTable(v||undefined),'big'));
+  const L=madeList();for(const m of L){const r=document.createElement('div');r.className='mk';const a=btn('',()=>makeTable(m.s)),n=document.createElement('span'),z=document.createElement('span');n.className='n';n.textContent=m.n;z.className='m'+(TABLE.gen&&TABLE.gen.seed===m.s?' ok':'');z.textContent=TABLE.gen&&TABLE.gen.seed===m.s?'playing now':m.s;a.append(n,z);
+    r.append(a,btn('Share',()=>shareTable(m.s,m.n),'','Share '+m.n),btn('✕',e=>{const b=e.currentTarget;if(b.className!=='arm'){b.className='arm';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.className='';b.textContent='✕'}},4000);return}madeDrop(m.s);madeRows()},'','Delete '+m.n+' and its high score'));box.append(r)}
+  $('tlist').querySelector('.foot').textContent=L.length?'The same word or number always makes the same table, so a shared link gives your friend exactly this one.':'Each table gets its own art, name and rules. Type a word or number to make one from it.'}
+function tableRows(){$('tabV').setAttribute('aria-selected',tab==='v');$('tabR').setAttribute('aria-selected',tab==='r');$('tlFile').hidden=tab==='r';$('tlFind').placeholder=tab==='r'?'Type any word or number':'Find a table';$('tlFind').setAttribute('aria-label',$('tlFind').placeholder);if(tab==='r')return madeRows();
+  const box=$('tlist').querySelector('.rows'),q=$('tlFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean),by={};for(const e of Object.values(STATS))if(e&&e.file)by[e.file]=e;
   box.textContent='';const add=(name,meta,cls,go,tip)=>{const b=document.createElement('button'),n=document.createElement('span'),m=document.createElement('span');n.className='n';n.textContent=name;m.className='m '+(cls||'');m.textContent=meta;b.append(n,m);if(tip)b.title=tip;b.onclick=go;box.append(b)};
+  if(!q.length)add('⚡ JS Storm Lab','built in','',openLab);
   if(!q.length)add('JS Comet','built in','',()=>{location.href=location.pathname+'?comet'});
-  let k=0;for(const t of TLIST.items||[]){if(!q.every(w=>t.n.toLowerCase().includes(w)))continue;k++;const e=by[t.n],bad=TLIST.notes[t.n],v=e&&e.play;
+    let k=0;for(const t of TLIST.items||[]){if(!q.every(w=>t.n.toLowerCase().includes(w)))continue;k++;const e=by[t.n],bad=TLIST.notes[t.n],v=e&&e.play;
     add(t.n,[v||(bad?(/ROM/.test(bad)?'needs a ROM':"didn't open"):e?'opened before':''),b2sFor(t.n)?'backglass':'',t.size?(t.size/1048576).toFixed(t.size<1e7?1:0)+' MB':''].filter(Boolean).join(' · '),v==='Plays'?'ok':v==='Partly'?'part':v||bad?'bad':'',()=>openFromServer(t),v?(e.fix||''):(bad||''))}
-  $('tlist').querySelector('.foot').textContent=(q.length?k+' of ':'')+(TLIST.items||[]).length+' tables in the server\'s Tables folder'}
+  $('tlist').querySelector('.foot').textContent=(q.length&&TLIST.items?k+' of ':'')+(TLIST.items?TLIST.items.length+' tables in the server\'s Tables folder':'Choose a .vpx, .vpt or .zip file to play a Visual Pinball table')}
+// the table maker: a new table from a seed. Sharing one is a link with its seed in it, as the same seed always builds the same table
+const GENV=1,MADE='vpjs-made',madeList=()=>{try{return JSON.parse(localStorage.getItem(MADE)||'[]')||[]}catch(_){return []}},seedOf=t=>String(t||'').replace(/[^\w -]/g,'').trim().slice(0,24)||String(100000+Math.floor(Math.random()*900000));
+async function makeTable(seed){seed=seedOf(seed);$('tlist').hidden=true;const v=+new URLSearchParams(location.search).get('v');if(v&&v!==GENV)toast('This link was made with another version of the table maker: the table may look different',6000);
+  try{history.replaceState(null,'',location.pathname+'?make='+encodeURIComponent(seed)+'&v='+GENV)}catch(_){}lastErr='';await openTableFile(new File(['JSGEN\n'+seed+'\n'],seed+'.vpgen',{lastModified:1}))}
+// the built-in show table
+async function openLab(){$('tlist').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(_){}lastErr='';await openTableFile(new File(['JSGEN\n$lab\n'],'JS Storm Lab.vpgen',{lastModified:1}))}
+function madeNote(){const g=TABLE.gen;if(!g||g.lab)return;try{localStorage.setItem(MADE,JSON.stringify([{s:g.seed,n:TABLE.name}].concat(madeList().filter(m=>m.s!==g.seed)).slice(0,40)))}catch(_){}toast(TABLE.name+' · seed '+g.seed+' – to share it: Table, Random tables, Share',5000)}
+// the address a friend can open: this page if it is on a web site, else the game's home on the web
+const shareUrl=s=>(/^https:/.test(location.protocol)&&!/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)?location.origin+location.pathname:'https://gigajunky.github.io/ai/VisualPinballJS.html')+'?make='+encodeURIComponent(s)+'&v='+GENV;
+async function shareTable(s,n){const u=shareUrl(s),t='Play my pinball table "'+n+'" (seed '+s+')';
+  if(isTouch&&navigator.share)try{await navigator.share({title:n,text:t,url:u});return}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(u);toast('Link copied: '+u,6000)}catch(_){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast((ok?'Link copied: ':'The link: ')+u,9000)}}
 async function openFromServer(t){$('tlist').hidden=true;
   try{toast('Loading '+t.n+(t.size?' ('+(t.size/1048576).toFixed(0)+' MB)':'')+' …',600000);const r=await fetch(t.u);if(!r.ok)throw new Error(r.status+' '+r.statusText);const b=await r.blob();toast('');
-    lastErr='';if(new URLSearchParams(location.search).get('table')||/[?&]comet\b/i.test(location.search))history.replaceState(null,'',location.pathname);  /* so a reload opens this table again, not the one in the address */
+    lastErr='';if(new URLSearchParams(location.search).get('table')||/[?&](comet\b|make=)/i.test(location.search))history.replaceState(null,'',location.pathname);  /* so a reload opens this table again, not the one in the address */
     await openTableFile(new File([b],t.n,{lastModified:Date.parse(r.headers.get('last-modified')||'')||0}));
     if(lastErr)TLIST.notes[t.n]=lastErr.slice(0,300);else delete TLIST.notes[t.n];try{localStorage.setItem('vpjs-tablenotes',JSON.stringify(TLIST.notes))}catch(_){}
   }catch(e){toast('');showErr('Could not load '+t.n+': '+e.message)}}
 TLIST.ready=tableList().then(l=>{TLIST.items=l});
-$('bTable').onclick=()=>{if(!TLIST.items){$('fTable').click();return}$('tlist').hidden=false;$('tlFind').value='';tableRows();$('tlFind').focus();tableList().then(l=>{if(l){TLIST.items=l;if(!$('tlist').hidden)tableRows()}})};
-$('tlFind').oninput=tableRows;$('tlFile').onclick=()=>{$('tlist').hidden=true;$('fTable').click()};$('tlClose').onclick=()=>{$('tlist').hidden=true};
+$('bTable').onclick=()=>{optsShow(false);$('tlist').hidden=false;if(TABLE.gen&&!TABLE.gen.lab)tab='r';$('tlFind').value='';tableRows();if(!isTouch)$('tlFind').focus();tableList().then(l=>{if(l){TLIST.items=l;if(!$('tlist').hidden)tableRows()}})};
+$('tabV').onclick=()=>setTab('v');$('tabR').onclick=()=>setTab('r');$('tlFind').oninput=tableRows;$('tlFind').addEventListener('keydown',e=>{if(e.key==='Enter'&&tab==='r'){e.preventDefault();makeTable($('tlFind').value||undefined)}});$('tlFile').onclick=()=>{$('tlist').hidden=true;$('fTable').click()};$('tlClose').onclick=()=>{$('tlist').hidden=true};
 for(const k of ['keydown','keyup'])$('tlist').addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')$('tlist').hidden=true});  /* typing here must not work the flippers */
 // Storage: what the game keeps in this browser, and deleting it
 const CIDX='vpjs-cacheidx',cidx=()=>{try{return JSON.parse(localStorage.getItem(CIDX)||'{}')||{}}catch(_){return {}}},cidxSave=o=>{try{localStorage.setItem(CIDX,JSON.stringify(o))}catch(_){}};
@@ -1913,7 +1954,7 @@ setTimeout(()=>showScripts().catch(()=>{}),0);
 $('fTable').onchange=e=>{const f=e.target.files[0];if(f)openTableFile(f);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault()});
 addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer.files||[])].find(f=>/\.(zip|vpx|vpt)$/i.test(f.name));if(f)openTableFile(f)});
-{const q=new URLSearchParams(location.search).get('table');if(!q&&!/[?&]comet\b/i.test(location.search))setTimeout(()=>lastDB('readonly',st=>st.get('last')).then(f=>{if(f&&f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(bad===f.name){try{localStorage.removeItem('vpjs-opening')}catch(_){}toast(f.name+' did not finish opening last time, so it was not opened again');return}toast('Opening '+f.name+' again (add ?comet to the address for JS Comet)');openTableFile(f)}}).catch(()=>{}),300);if(q)setTimeout(()=>fetch(q).then(r=>{if(!r.ok)throw new Error(r.status+' '+r.statusText);return r.blob().then(b=>({b,t:Date.parse(r.headers.get('last-modified')||'')||0}))}).then(({b,t})=>{const nm=decodeURIComponent(q.split('/').pop().split('?')[0]);return openTableFile(new File([b],nm,{lastModified:t}))}).catch(e=>showErr('Could not load '+q+': '+e.message)),300)}
+{const q=new URLSearchParams(location.search).get('table'),mk=new URLSearchParams(location.search).get('make');if(mk!==null&&!q)setTimeout(()=>makeTable(mk),300);else if(!q&&!/[?&]comet\b/i.test(location.search))setTimeout(()=>lastDB('readonly',st=>st.get('last')).then(f=>{if(!f||!f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(typeof OffscreenCanvas!=='undefined'&&bad!=='JS Storm Lab.vpgen')openLab();else try{localStorage.removeItem('vpjs-opening')}catch(_){}return}if(f&&f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(bad===f.name){try{localStorage.removeItem('vpjs-opening')}catch(_){}toast(f.name+' did not finish opening last time, so it was not opened again');return}toast('Opening '+f.name+' again (add ?comet to the address for JS Comet)');openTableFile(f)}}).catch(()=>{}),300);if(q)setTimeout(()=>fetch(q).then(r=>{if(!r.ok)throw new Error(r.status+' '+r.statusText);return r.blob().then(b=>({b,t:Date.parse(r.headers.get('last-modified')||'')||0}))}).then(({b,t})=>{const nm=decodeURIComponent(q.split('/').pop().split('?')[0]);return openTableFile(new File([b],nm,{lastModified:t}))}).catch(e=>showErr('Could not load '+q+': '+e.message)),300)}
 // mouse look on a PC: drag to turn around the machine, right-drag (or Shift-drag) to move, wheel to zoom, double-click to go back to the player's view
 {const cvs=cv;let drag=null;
  const toFree=()=>{if(PREF.view%VIEWS.length===6&&FREE.init)return;freeFromCam();PREF.view=6;toast('Free view – drag to look around, wheel to zoom, double-click to go back')};
@@ -1939,9 +1980,15 @@ if(SITE){const h=$('hSite'),a=h.querySelector('a');h.hidden=false;a.href=SITE;a.
 $('bHelp').onclick=()=>{$('help').hidden=!$('help').hidden};
 // ☰ shows or hides the other buttons (remembered); it also shows the version
 $('barVer').textContent='v'+VERSION;
+function optsShow(on){$('opts').hidden=!on;$('bOpts').setAttribute('aria-expanded',on);if(on){const r=$('bar').getBoundingClientRect();$('opts').style.top=Math.min(r.bottom+8,innerHeight*0.5)+'px';$('opts').style.maxHeight='calc(100% - '+(Math.min(r.bottom+8,innerHeight*0.5)+12)+'px)'}}
+$('bOpts').onclick=()=>optsShow($('opts').hidden);$('opClose').onclick=()=>optsShow(false);
+// settings stay open to try several; tools that open something of their own, and a click beside it, close it
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/^(bInfo|bTest|bDbg|bScripts|bStore|bFull)$/.test(b.id))optsShow(false)});
+addEventListener('pointerdown',e=>{if(!$('opts').hidden&&!e.target.closest('#opts,#bOpts'))optsShow(false)},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('opts').hidden)optsShow(false)});
 // buttons never keep the keyboard: a click does not leave them focused, and Enter / Space always go to the game
 // (a focused button would be pressed again by the plunger key, even with the bar hidden)
-for(const el of [$('bar'),$('err'),$('touch')])el.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+for(const el of [$('bar'),$('opts'),$('err'),$('touch')])el.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
 for(const t of ['keydown','keyup'])addEventListener(t,e=>{const a=document.activeElement;if(a&&a!==document.body&&(a.tagName==='BUTTON'||a.tagName==='INPUT')&&['Enter','NumpadEnter','Space'].includes(e.code)&&$('help').hidden){e.preventDefault();a.blur()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)},true);
 // hide the mouse pointer while playing: at a key press, or after 2.5 s without moving; it comes back when the mouse moves
@@ -2376,7 +2423,7 @@ async function loadPack(blob,label){
   const P=J.physics;W=J.W;L=J.L;setTL();
   tableSoundsStop();TSND.buf.clear();TSND.pend.clear();
   balls.forEach(b=>{b.live=false;b.lostWhy='left over from the table before'});
-  TABLE={vpx:true,pack:true,z,ownSnd:!!(J.sounds&&Object.keys(J.sounds).length>=5),name:(J.name||label).trim(),kickers:(P.kickers||[]).map(k=>({...k})),bumpers:P.bumpers||[],draws:[],notes:J.notes||[],J};
+  TABLE={vpx:true,pack:true,z,gen:J.gen||null,ownSnd:!!(J.sounds&&Object.keys(J.sounds).length>=5),name:(J.name||label).trim(),kickers:(P.kickers||[]).map(k=>({...k})),bumpers:P.bumpers||[],draws:[],notes:J.notes||[],J};
   const texCache={},getTex=async name=>{if(!name)return null;if(name in texCache)return texCache[name];texCache[name]=null;
     try{const b=await z.blobOf(name);if(!b)return null;const bmp=await createImageBitmap(b),sc=Math.min(1,(name===J.playfield&&!/Quest|OculusBrowser|Mobile/i.test(navigator.userAgent)?4096:2048)/Math.max(bmp.width,bmp.height));  /* the playfield keeps its full detail on a PC (fine art like Bowie's bumper rings) */
       const [c,gg]=mk(Math.max(1,Math.round(bmp.width*sc)),Math.max(1,Math.round(bmp.height*sc)));gg.drawImage(bmp,0,0,c.width,c.height);
@@ -2870,7 +2917,7 @@ ${code}  }
 
 // ---------------------------------------------------------------- table scripts: the runtime script.js runs on
 const PACK_TOOL='1.5.0';
-const CONVERTER='1.9.101';                  // the built-in converter; a new one converts tables again                  // packs older than this miss things the game now uses (ramps)
+const CONVERTER='1.9.103';                  // the built-in converter; a new one converts tables again                  // packs older than this miss things the game now uses (ramps)
 const VPXK=0.00054;                       // metres per Visual Pinball unit (ball radius 25 units)
 const SCR={on:false,P:null,init:null,objs:new Map(),list:[],colls:new Map(),errs:new Map(),active:null,keyDown:false,dmd:'',t0:performance.now(),lights:[],warned:new Set()};
 function vbStr(v){if(v===undefined||v===null)return '';if(v===true)return 'True';if(v===false)return 'False';if(typeof v==='number')return Number.isInteger(v)?String(v):String(+v.toPrecision(15));return String(v)}
@@ -3069,7 +3116,7 @@ function scrDisplay(){const S=SCR,now=performance.now();
   if(S.board){const B=S.board,i=Math.max(1,Math.min(4,B.hi))-1;return {a:fmt(B.s[i]||0),b:[B.n>1?'PLAYER '+(i+1):'',B.ll,B.lr].filter(Boolean).join('   '),big:true}}
   const sc=scriptScore();if(sc)return {a:fmt(sc.score),b:sc.label,big:true};
   if(S.dmd){const l=S.dmd.split(/\r?\n/);return {a:l[0],b:l[1]||''}}
-  return {a:dmdName(),b:'PRESS 5, THEN 1'}}
+  return {a:dmdName(),b:TABLE.gen?'PRESS 1 TO START':'PRESS 5, THEN 1'}}
 SCR.display=scrDisplay;
 function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?false:k==='$ghost'?true:k==='name'?name:k==='$type'?'Object':k===Symbol.toPrimitive?(()=>0):k==='then'?undefined:ghost(name+'.'+String(k)),set:()=>true,apply:()=>gh});return gh}
   const objs=new Map();
@@ -3103,7 +3150,7 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
         createball(){if(!k)return null;const nb=mkBall(k.x,k.y);nb.cap=true;nb.capK=k;nb.z=(k.z||0)-0.004;if(!/rel|trough|drain|plung|eject|launch|serve/i.test(k.name||'')){nb.hx=k.x;nb.hy=k.y}  /* a hole up on a raised level makes the ball up there */if(k.ft){nb.cap=false;nb.capK=null;nb.z=0;nb.kickT=PT;nb.vy=-0.05}  /* a fall-through hole drops the new ball to the playfield below */nb.aux=!SCR.started;  /* made before anyone pressed Start: a trough ball, or a helper ball the script only watches (Munsters' shake sensor under the apron), until it reaches the plunger lane */balls.push(nb);if(!ball.live)ball=nb;return ballAPI(nb)},createsizedball(){return this.createball()},createsizedballwithmass(){return this.createball()},
         kick(angle,speed,incl,hz){if(!k)return;const a=$n(angle)*Math.PI/180,v=Math.max(0.2,$n(speed)*0.055*(TABLE.old?2.5:1));  /* old (VP5-7) tables kick harder for the same number (the Jetsons' Ramp9Kicker.Kick 300,5 sends the ball out past its dome) */for(const b of balls)if(b.cap&&b.capK===k&&!(b.tun>0)){
           if(k.sub&&hz===undefined){let q=null,qd=9;for(const c of TABLE.kickers){if(c===k||c.sub!==k.sub)continue;const dx=c.x-k.x,dy=c.y-k.y,d=Math.hypot(dx,dy);if((dx*Math.sin(a)+dy*Math.cos(a))/(d||1)>0.75&&d<qd){q=c;qd=d}}if(q){tunnelTo(b,q,v);SND.play('kick',[k.x,k.y,0],0.5);scriptFire(m.name,'unhit');continue}}  /* along the tunnel to its next hole */
-          b.cap=false;b.capK=null;b.z=k.z||0;if(TABLE.old&&k.z>0.015&&!k.sub){const f=FLOORS.find(f=>f.float&&Math.abs(f.top-k.z)<0.006&&inPoly(f.p,k.x,k.y));if(f){b.lvl=b.floor=b.air=b.air0=f.top;b.vza=0}}  /* kicked out up on a raised platform: it rolls on there */if(k.sub){const up=k.z0+$n(hz)*0.00054;b.z=0;if(up>0.012){b.air=b.air0=b.floor=up;b.vza=0}}  /* popped up out of the tunnel, up to a ramp or raised level if KickZ says so */if(k.z){b.air=b.air0=k.z;b.vza=0}  /* from a hole up high the ball falls (clearing low walls), as in Visual Pinball */b.x=k.x+Math.sin(a)*0.006;b.y=k.y+Math.cos(a)*0.006;b.vx=Math.sin(a)*v;b.vy=Math.cos(a)*v;b.kickT=PT;b.kickK=k;b.outK=k;if(/trough|drain|rel|plung/i.test(k.name||'')||Math.abs(k.x-PL.x)<0.05)b.offD=b.onD=null;else{const f=FLOORS.find(f=>!f.float&&f.top>0.012&&f.x0<PL.x&&f.x1>PL.x);if(f&&!b.offD&&!(k.z>0.012)&&!($n(hz)>20)){b.offD=f;b.offT=PT-1}}  /* kicked out of a hole on the playfield: it can't climb onto the lane's deck either */  /* another hole won't catch it for 0.6 s */if(k.sub&&b.air>0){let R0=null,e0=0,d0=0.03;for(const Rp of TABLE.ramps||[])for(const e of [0,1]){const q=Rp.pts[e?Rp.pts.length-1:0],d=Math.hypot(q[0]-k.x,q[1]-k.y);if(d<d0&&Math.abs(q[2]-b.air)<0.012){R0=Rp;e0=e;d0=d}}
+          b.cap=false;b.capK=null;b.z=k.z||0;if((TABLE.old||TABLE.gen)&&k.z>0.015&&!k.sub){const f=FLOORS.find(f=>f.float&&Math.abs(f.top-k.z)<0.006&&inPoly(f.p,k.x,k.y));if(f){b.lvl=b.floor=b.air=b.air0=f.top;b.vza=0}}  /* kicked out up on a raised platform: it rolls on there */if(k.sub){const up=k.z0+$n(hz)*0.00054;b.z=0;if(up>0.012){b.air=b.air0=b.floor=up;b.vza=0}}  /* popped up out of the tunnel, up to a ramp or raised level if KickZ says so */if(k.z){b.air=b.air0=k.z;b.vza=0}  /* from a hole up high the ball falls (clearing low walls), as in Visual Pinball */b.x=k.x+Math.sin(a)*0.006;b.y=k.y+Math.cos(a)*0.006;b.vx=Math.sin(a)*v;b.vy=Math.cos(a)*v;b.kickT=PT;b.kickK=k;b.outK=k;if(/trough|drain|rel|plung/i.test(k.name||'')||Math.abs(k.x-PL.x)<0.05)b.offD=b.onD=null;else{const f=FLOORS.find(f=>!f.float&&f.top>0.012&&f.x0<PL.x&&f.x1>PL.x);if(f&&!b.offD&&!(k.z>0.012)&&!($n(hz)>20)){b.offD=f;b.offT=PT-1}}  /* kicked out of a hole on the playfield: it can't climb onto the lane's deck either */  /* another hole won't catch it for 0.6 s */if(k.sub&&b.air>0){let R0=null,e0=0,d0=0.03;for(const Rp of TABLE.ramps||[])for(const e of [0,1]){const q=Rp.pts[e?Rp.pts.length-1:0],d=Math.hypot(q[0]-k.x,q[1]-k.y);if(d<d0&&Math.abs(q[2]-b.air)<0.012){R0=Rp;e0=e;d0=d}}
             if(R0){b.ramp={R:R0,s:e0?R0.total-0.002:0.002,v:(e0?-1:1)*Math.max(0.3,v)};b.lvl=b.floor=b.air=b.air0=b.vza=0}}  /* straight onto the ramp that starts there */
           SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit')}},
         kickxyz(a,s){this.kick(a,s)},kickz(a,s,i,h){this.kick(a,s,i,h)},
@@ -3210,7 +3257,7 @@ function tableMusic(file,vol){const M=TABLE.J&&TABLE.J.music;const n=String(file
 function tableMusicStop(){TSND.musTok=(TSND.musTok||0)+1;const m=TSND.mus;TSND.mus=null;if(m)try{m.src.onended=null;m.src.stop()}catch(e){}}
 function tableStop(name){TSND.want.delete(String(name).toLowerCase());const set=TSND.inst.get(String(name).toLowerCase());if(set)for(const i of set)try{i.src.stop()}catch(e){}}
 function tableSoundsStop(){TSND.want.clear();tableMusicStop();for(const set of TSND.inst.values())for(const i of set)try{i.src.stop()}catch(e){}TSND.inst.clear()}
-function vpSound(name,loops){if(loops===-1||/rolling|ballroll|fx_ballrolling|ramploop|motor/i.test(name))return;for(const [re,k] of SNDMAP)if(re.test(name)){SND.play(k,[TABLE.J?TABLE.J.W/2:0.26,0.2,0.02],0.8);return}}
+function vpSound(name,loops){if(/^syn_/i.test(name)){const b=SCR.active;SND.play(String(name).slice(4).toLowerCase(),b?[b.x,b.y,0]:[W/2,L/2,0],0.9);return}if(loops===-1||/rolling|ballroll|fx_ballrolling|ramploop|motor/i.test(name))return;for(const [re,k] of SNDMAP)if(re.test(name)){SND.play(k,[TABLE.J?TABLE.J.W/2:0.26,0.2,0.02],0.8);return}}
 function scriptCall(name,args,self){
   const f=SCR.P&&SCR.P[name];if(!f)return false;
   try{f.apply(self,args||[])}catch(e){const k=name+': '+e.message;const n=(SCR.errs.get(k)||0)+1;SCR.errs.set(k,n);if(n===1)console.log('script error in '+name+': '+e.message)}
@@ -3339,18 +3386,18 @@ async function openVpx(blob,name,extra){CURBLOB=blob;CURMD5=null;PROB.clear();la
   let pack=null;try{pack=await cacheDB('readonly',st=>st.get(key))}catch(_){}
   if(pack){toast('Opening '+name+' (converted before) …');cacheUsed(key,pack);cacheTidy(10).catch(()=>{})}
   else{
-    const t0=performance.now();toast('Converting '+name+' – the first time takes a moment …');
+    const t0=performance.now();const mk=/\.vpgen$/i.test(name);toast(mk?'Building a new table …':'Converting '+name+' – the first time takes a moment …');
     const buf=await blob.arrayBuffer();
-    const r=await workerConvert(buf,name,extra,(p,s)=>toast('Converting '+name+': '+(s||'')+' '+Math.round(p*100)+'%'));
+    const r=await workerConvert(buf,name,extra,(p,s)=>toast((mk?'Building a new table':'Converting '+name)+': '+(s||'')+' '+Math.round(p*100)+'%'));
     pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
     if(r.rom)throw new Error('This table recreates a real machine: its rules come from the original machine\'s ROM chip (run by VPinMAME in Visual Pinball), which VisualPinballJS does not emulate. Original tables (no roms folder) work.');
     console.log('converted '+name+' in '+((performance.now()-t0)/1000).toFixed(1)+' s',r.json.notes);
     // keep it for next time, in the background: the table opens now, and a slow or stuck save cannot hold it up
-    (async()=>{try{const total=r.files.reduce((a,f)=>a+f.data.length,0);const big=!/Quest|OculusBrowser|Mobile/i.test(navigator.userAgent)&&((await navigator.storage.estimate().catch(()=>({}))).quota||0)>2e10;if(total<(big?1200:300)*1048576){  /* very large tables (Cyber Race) are kept on a computer with room for them */
+    (async()=>{try{const total=r.files.reduce((a,f)=>a+f.data.length,0);const big=!/Quest|OculusBrowser|Mobile/i.test(navigator.userAgent)&&((await navigator.storage.estimate().catch(()=>({}))).quota||0)>2e10;if(!mk&&total<(big?1200:300)*1048576){  /* very large tables (Cyber Race) are kept on a computer with room for them */
       
       await cacheTidy(9);await cacheDB('readwrite',st=>st.put(pack,key));cacheUsed(key,pack)}}catch(e){console.log('could not keep the converted table: '+e.message)}})();
   }
-  await loadPack(memPack(pack.files),name.replace(/\.vp[xt]$/i,''));
+  await loadPack(memPack(pack.files),name.replace(/\.(vp[xt]|vpgen)$/i,''));
   // say which helper scripts the table used, and which it asked for but were not found
   const u=pack.used||[],m=pack.missing||[];
   if(m.length)toast('Helper scripts missing: '+m.join(', ')+' – click Scripts… and choose your Visual Pinball Scripts folder',8000);
@@ -3362,9 +3409,10 @@ const lastDB=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pinjs-la
   r.onsuccess=()=>{const db=r.result,tx=db.transaction('t',mode),q=fn(tx.objectStore('t'));tx.oncomplete=()=>{db.close();res(q&&q.result)};tx.onerror=()=>{db.close();rej(tx.error)}}});
 async function openTableFile(f){
   const prevLast=lastDB('readonly',st=>st.get('last')).catch(()=>null);lastDB('readwrite',st=>st.put(f,'last')).catch(()=>{});
-  if(/[?&]comet\b/i.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(_){}  /* so a reload opens this table again, not JS Comet */
+  if(/[?&]comet\b/i.test(location.search)||(/[?&]make=/i.test(location.search)&&!/\.vpgen$/i.test(f.name)))try{history.replaceState(null,'',location.pathname)}catch(_){}  /* so a reload opens this table again, not JS Comet */
   try{localStorage.setItem('vpjs-opening',f.name)}catch(_){}  /* cleared once the table is open: a table that crashes the page is not reopened on the next start */
   try{
+    if(/\.vpgen$/i.test(f.name)){await openVpx(f,f.name,{});madeNote();return}
     if(/\.vp[xt]$/i.test(f.name))return await openVpx(f,f.name,{srcSize:f.size,srcTime:f.lastModified||0});
     const z=await ZIP.open(f);
     if(z.has('table.json'))return await loadPack(z,f.name.replace(/(\.pinball)?\.zip$/i,''));
@@ -3455,7 +3503,7 @@ window.PB={loadPack,SCR,followBall,TSND,get DYNCOL(){return DYNCOL},get SOLIDS()
 </script>
 <script type="text/plain" id="vpxw">// VisualPinballJS background converter: reads a Visual Pinball table and turns it into the game's table data.
 // (Made by GigaJunky with Claude (Anthropic); the same code as Pinball-Tool.)
-const TOOL_VERSION='1.9.101',R=0.0135,clamp=(v,a,b)=>v<a?a:v>b?b:v;let HELPERS=new Map();
+const TOOL_VERSION='1.9.103',R=0.0135,clamp=(v,a,b)=>v<a?a:v>b?b:v;let HELPERS=new Map();
 const V3={
   sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
   mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -4469,7 +4517,7 @@ async function convert(T,file,opts,progress,extra){
     case 'Trigger':{
       let x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||25)*k;
       if(it.pts.length>2){const xs=it.pts.map(p=>X(p.x)),ys=it.pts.map(p=>Y(p.y));x=(Math.min(...xs)+Math.max(...xs))/2;y=(Math.min(...ys)+Math.max(...ys))/2;r=Math.max(0.01,Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))/2)}
-      P.sensors.push({obj:curObj,x:r5(x),y:r5(y),r:r5(r),name:it.NAME,poly:it.pts.length>2&&it.SHAP!==2&&it.SHAP!==4?vpSpline(it.pts,true).map(p=>[r5(X(p[0])),r5(Y(p[1]))]).flat():undefined});  /* a wire trigger works over its whole outline (Cyber Race's lane is a long box), a star or button in its circle */
+      P.sensors.push({obj:curObj,x:r5(x),y:r5(y),r:r5(r),name:it.NAME,z:T.gen&&surfTop(it.SURF)>30?r5(Z(surfTop(it.SURF))):undefined,poly:it.pts.length>2&&it.SHAP!==2&&it.SHAP!==4?vpSpline(it.pts,true).map(p=>[r5(X(p[0])),r5(Y(p[1]))]).flat():undefined});  /* a wire trigger works over its whole outline (Cyber Race's lane is a long box), a star or button in its circle */
       if(it.VSBL!==false){const g=geo(null);g.wall(x,y-r*0.5,x,y+r*0.5,0.0016,0,0.003,[0.85,0.86,0.9],MAT.chrome)}
       break}
     case 'HitTarget':{
@@ -4611,7 +4659,7 @@ async function convert(T,file,opts,progress,extra){
   // the table's own sounds and music
   const dmd={};if(extra.dmd&&/flexdmd/i.test(T.script||'')){const src=T.script.toLowerCase(),fnt=extra.dmd.filter(d=>/\.fnt$/.test(d.p)&&src.includes(d.p.split('/').pop())).map(d=>d.p.replace(/\.fnt$/,''));let di=0;
     for(const d of extra.dmd){const base=d.p.replace(/\.\w+$/,''),isF=/\.fnt$/.test(d.p),fd=/(^|\/)fonts?\//.test(d.p);if((isF||fd)&&!fnt.some(f=>base===f||base.startsWith(f+'_')||base===f.replace(/_\d+$/,'')))continue;const nm='dmd/'+(di++)+'_'+safe(d.p.split('/').pop());files.push({name:nm,data:d.data,z:false});dmd[d.p]=nm}}
-  const music={};for(const m of (extra.music||[])){const nm='music/'+safe(m.name);files.push({name:nm,data:m.data,z:false});music[m.name.toLowerCase()]=nm}
+  const music={};for(const m of (extra.music||T.music||[])){const nm='music/'+safe(m.name);files.push({name:nm,data:m.data,z:false});music[m.name.toLowerCase()]=nm}
   const sounds={};{let si=0;for(const sd of (T.sounds||[])){const nm='sounds/'+safe(sd.name)+'_'+(si++)+'.'+sd.ext;files.push({name:nm,data:sd.data,z:sd.ext==='wav'});sounds[sd.name.toLowerCase()]=nm}}
   const script=extra.vbs||T.script;let conv=null,hpInfo={order:[],missing:[]};
   const locked=script&&(()=>{const t=script.slice(0,4000);let bad=0;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);if(c<9||(c>13&&c<32)||c===0xFFFD)bad++}return bad>t.length*0.02})();
@@ -4632,9 +4680,9 @@ async function convert(T,file,opts,progress,extra){
       else{preview='preview.'+extra.preview.ext;files.push({name:preview,data:new Uint8Array(await extra.preview.blob.arrayBuffer()),z:false})}}catch(e){notes.push('preview picture: '+e.message)}}
   else if(bdrop)preview=bdrop;
   const info={name:(T.info.TableName||file.replace(/\.vp[xt]$/i,'')).trim(),author:T.info.AuthorName||'',version:T.info.TableVersion||'',released:T.info.ReleaseDate||'',description:T.info.TableDescription||''};
-  const json={format:'pinballjs-table',version:1,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],slope:g0.SLOP||6,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST)},playfield:pf,preview,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
+  const json={format:'pinballjs-table',version:1,gen:T.gen,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],slope:g0.SLOP||6,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST)},playfield:pf,preview,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
     from:{file,vpxVersion:T.version,info:T.info,addons:(()=>{const src=(script||'')+'\n'+[...(hpInfo.order||[])].map(n=>HELPERS.get(n)||'').join('\n'),A=new Set();let m;const re=/CreateObject\s*\(\s*"([^"]+)"/gi;while((m=re.exec(script||'')))A.add(m[1]);if(/\bDOF\s*[\(\s]\s*\d/i.test(script||''))A.add('DOF');if(extra.preview)A.add('backglass picture (.directb2s)');if((extra.music||[]).length)A.add('music folder ('+extra.music.length+' files)');return [...A]})(),helpers:{loaded:hpInfo.order,missing:hpInfo.missing},rom:/\bLoadVPM\b|VPinMAME\.Controller/i.test(script||'')?((/cGameName\s*=\s*"([^"]+)"/i.exec(script||'')||[])[1]||'yes'):null,tool:'VisualPinballJS table tool '+TOOL_VERSION,toolVersion:TOOL_VERSION,srcSize:extra.srcSize||null,srcTime:extra.srcTime||null,opts:opts.key||null,made:new Date().toISOString().slice(0,10),pictures:opts.img?('up to '+opts.img+' px WebP'):'originals',script:opts.script&&script?(extra.vbs?'own .vbs from the download ('+extra.vbsName+')':'the table\'s own')+(conv?', converted to JavaScript':''):'none',download:extra.from||null},
-    notes:[...new Set(notes)],personal:'A personal copy of a table made by someone else. Keep it to your own devices; share it only if the table\'s author allows it.'};
+    notes:[...new Set(notes)],personal:T.gen?'Made by the VisualPinballJS table maker. Free to share: the seed is all anyone needs.':'A personal copy of a table made by someone else. Keep it to your own devices; share it only if the table\'s author allows it.'};
   files.unshift({name:'table.json',data:new TextEncoder().encode(JSON.stringify(json)),z:true});
   files.push({name:'info.json',data:new TextEncoder().encode(JSON.stringify({...info,from:json.from,personal:json.personal},null,1)),z:true});
   files.push({name:'README.txt',data:new TextEncoder().encode(`VisualPinballJS table pack: ${info.name}${info.author?' by '+info.author:''}\r\nMade from ${file} with the VisualPinballJS table tool ${TOOL_VERSION} on ${json.from.made}.\r\n\r\n${json.personal}\r\n\r\ntable.json   the table: size, flippers, plunger, kickers, triggers, collision edges (metres)\r\nmodels/      3D parts (glTF .glb - opens in Blender and other 3D tools)\r\nimages/      the table's pictures\r\nscript.js    the table's script, converted from VBScript to JavaScript (edit it freely)\r\nscript-notes.txt  lines the converter could not convert, if any\r\npreview.*    the picture that came with the download (shown on the backglass)\r\n`),z:true});
@@ -4647,6 +4695,341 @@ async function shrink(im,max){
 }
 
 
+// GEN-START
+// ---------------------------------------------------------------- table maker
+// Makes a whole new table from a seed (a number or a word): layout, artwork, name and rules. The same seed always gives the same table, so a link with
+// the seed in it is enough to share one. It builds the same kind of data as a .vpx file would give, and the converter does the rest.
+const GEN=(()=>{
+  const VERSION=1;
+  function rng(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=VERSION*7919;let a=h>>>0;
+    const f=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296};for(let i=0;i<5;i++)f();
+    const R={f,r:(x,y)=>x+(y-x)*f(),i:(x,y)=>Math.floor(x+(y-x+1)*f()),pick:l=>l[Math.floor(f()*l.length)],chance:p=>f()<p,shuffle:l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l}};return R}
+  // theme: words for the name, letters to spell, playfield colours (top, middle, bottom), three accents, wood/metal colour of the walls
+  const THEMES=[
+    {k:'space',a:['Cosmic','Lunar','Stellar','Orbital','Galactic','Nova'],n:['Voyage','Rocket','Station','Raiders','Odyssey','Drift'],w:['ORBIT','COMET','SATURN','ROCKET'],bg:['#0a0a2e','#2a1560','#0d2b5c'],ac:['#ffcc33','#ff4f9a','#3fd9ff'],wall:'#3a3f6e',font:'Impact'},
+    {k:'ocean',a:['Deep','Coral','Sunken','Tidal','Pirate','Pearl'],n:['Treasure','Reef','Kraken','Harbor','Current','Lagoon'],w:['OCEAN','PEARL','KRAKEN','ANCHOR'],bg:['#063a5e','#0a7a94','#03243f'],ac:['#ffd45e','#ff7a59','#7df0d0'],wall:'#6b4a2b',font:'Georgia'},
+    {k:'jungle',a:['Emerald','Jungle','Tiger','Lost','Hidden','Wild'],n:['Temple','Safari','Idol','River','Quest','Canopy'],w:['TIGER','JUNGLE','TEMPLE','VINES'],bg:['#0d3b1e','#2f7a34','#13401f'],ac:['#ffc12e','#ff6a2b','#c8f04a'],wall:'#5a3d1f',font:'Georgia'},
+    {k:'city',a:['Neon','Midnight','Turbo','Electric','Chrome','Downtown'],n:['Nights','Racer','Skyline','Arcade','Heist','Express'],w:['NEON','TURBO','NIGHT','CITY'],bg:['#120a2a','#3b0f55','#0b0b22'],ac:['#ff2fa8','#20e3ff','#ffe03a'],wall:'#2a2745',font:'Impact'},
+    {k:'desert',a:['Golden','Desert','Dusty','Outlaw','Canyon','Mirage'],n:['Rush','Gulch','Pyramid','Express','Showdown','Oasis'],w:['CACTUS','DESERT','OUTLAW','GOLD'],bg:['#f2a04a','#d9622f','#7a2e1c'],ac:['#fff0b0','#2ec4b6','#ffd23a'],wall:'#7a4a24',font:'Georgia'},
+    {k:'haunted',a:['Haunted','Phantom','Creepy','Midnight','Cursed','Spooky'],n:['Manor','Carnival','Crypt','Moon','Graveyard','Masquerade'],w:['GHOST','SPOOKY','CRYPT','WITCH'],bg:['#1a1030','#3f2466','#0f1a22'],ac:['#ff8a1f','#8dff5a','#c79bff'],wall:'#3b2a3f',font:'Georgia'},
+    {k:'candy',a:['Sugar','Candy','Bubble','Jelly','Cherry','Lollipop'],n:['Factory','Land','Pop','Rush','Kingdom','Parade'],w:['CANDY','SUGAR','JELLY','SWEET'],bg:['#ff9ecb','#ffd1e8','#b06be0'],ac:['#ff3f7f','#31c6f0','#fff04a'],wall:'#c2477f',font:'Impact'},
+    {k:'volcano',a:['Lava','Molten','Inferno','Dragon','Magma','Ember'],n:['Island','Peak','Forge','Fury','Cavern','Lair'],w:['LAVA','MAGMA','DRAGON','FLAME'],bg:['#2a0a0a','#8a1f10','#1c0a12'],ac:['#ffb01f','#ff4a1c','#ffe88a'],wall:'#4a2a22',font:'Impact'},
+    {k:'ice',a:['Frozen','Arctic','Crystal','Polar','Glacier','Winter'],n:['Expedition','Palace','Peak','Aurora','Kingdom','Quest'],w:['FROST','POLAR','ICICLE','AURORA'],bg:['#0b2b52','#3f8fc4','#bfe6f7'],ac:['#ffffff','#ff5c7a','#7affea'],wall:'#4d6f8f',font:'Georgia'},
+    {k:'circus',a:['Grand','Flying','Amazing','Royal','Dazzling','Rowdy'],n:['Circus','Acrobats','Sideshow','Big Top','Jugglers','Parade'],w:['CIRCUS','CLOWN','TICKET','LIONS'],bg:['#8f1420','#d13a2c','#5a0f2a'],ac:['#ffe28a','#36b3ff','#ffffff'],wall:'#7a1a2a',font:'Georgia'}];
+  const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
+  const PW=952,PH=2162,CX=442.5,mxs=x=>885-x;
+
+  // ---------------------------------------------------------------- JS Storm Lab: the built-in show table. Laid out by hand on the same frame, with models, pictures and music made here too
+  const LAB='$lab',LABTH={k:'lab',a:[],n:[],w:[],bg:['#06131f','#12384a','#0a1626'],ac:['#7dff5a','#c07bff','#ffd23a'],wall:'#3d5566',font:'Impact'};
+  // small model builder: colours are swatches of one palette picture. Points in Visual Pinball's units, z up
+  const PAL=['#c9d3da','#8a97a3','#3a454f','#d9893a','#b5542a','#7dff5a','#c07bff','#ffd23a','#e8edf2','#1b2229','#2f7fd0','#d13a3a','#8fe9ff','#f4f0dc','#6b4a2b','#4fb070'];
+  function mb(){const v=[],ix=[],uv=c=>[((c%8)+0.5)/8,(Math.floor(c/8)+0.5)/2],nrm=n=>{const l=Math.hypot(n[0],n[1],n[2])||1;return n.map(q=>q/l)};let F=p=>p;
+    const M={v,ix,tf(f){F=f||(p=>p);return M},
+      poly(c,P,N){const Q=P.map(F),e=(a,b)=>[b[0]-a[0],b[1]-a[1],b[2]-a[2]],a=e(Q[0],Q[1]),b=e(Q[0],Q[2]),g=nrm([a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]),o=F([0,0,0]),w=N?N.map(n=>{const q=F(n);return nrm([q[0]-o[0],q[1]-o[1],q[2]-o[2]])}):null,
+          m=w?w.reduce((s,n)=>[s[0]+n[0],s[1]+n[1],s[2]+n[2]],[0,0,0]):g,out=g[0]*m[0]+g[1]*m[1]+g[2]*m[2]>=0,s0=v.length/8,t=uv(c);
+        Q.forEach((q,i)=>{const n=w?w[i]||w[0]:g;v.push(q[0],q[1],q[2],n[0],n[1],n[2],t[0],t[1])});for(let i=1;i<Q.length-1;i++)out?ix.push(s0,s0+i,s0+i+1):ix.push(s0,s0+i+1,s0+i);return M},
+      box(c,x0,y0,z0,x1,y1,z1){const f=(P,n)=>M.poly(c,P,[n]);f([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],[0,0,1]);f([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],[0,1,0]);f([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[0,-1,0]);f([[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],[-1,0,0]);f([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],[1,0,0]);return M},
+      // turned round an upright axis: prof is a list of [radius, height, colour]
+      lathe(cx,cy,prof,n){n=n||20;for(let k=0;k<prof.length-1;k++){const [r0,z0,c]=prof[k],[r1,z1]=prof[k+1];if(Math.abs(r1-r0)+Math.abs(z1-z0)<0.01)continue;const nz=r0-r1,nr=z1-z0;for(let i=0;i<n;i++){const a=i/n*6.28319,b=(i+1)/n*6.28319,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(b),Math.sin(b)],P=[[cx+r0*A[0],cy+r0*A[1],z0],[cx+r0*B[0],cy+r0*B[1],z0],[cx+r1*B[0],cy+r1*B[1],z1],[cx+r1*A[0],cy+r1*A[1],z1]],N=[[nr*A[0],nr*A[1],nz],[nr*B[0],nr*B[1],nz],[nr*B[0],nr*B[1],nz],[nr*A[0],nr*A[1],nz]];
+          if(r0<0.01){P.splice(0,1);N.splice(0,1)}else if(r1<0.01){P.splice(3,1);N.splice(3,1)}M.poly(c,P,N)}}return M},
+      ball(c,cx,cy,cz,r,n){const p=[];for(let i=0;i<=10;i++){const a=-Math.PI/2+i/10*Math.PI;p.push([Math.max(0,r*Math.cos(a)),cz+r*Math.sin(a),c])}return M.lathe(cx,cy,p,n||18)},
+      ring(c,cx,cy,cz,R,r,n,m){n=n||28;m=m||8;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=(i,j)=>{const a=i/n*6.28319,b=j/m*6.28319;return [[cx+(R+r*Math.cos(b))*Math.cos(a),cy+(R+r*Math.cos(b))*Math.sin(a),cz+r*Math.sin(b)],[Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]]},A=q(i,j),B=q(i+1,j),C=q(i+1,j+1),D=q(i,j+1);M.poly(c,[A[0],B[0],C[0],D[0]],[A[1],B[1],C[1],D[1]])}return M},
+      gear(c,c2,R,h,teeth,hole){const n=teeth*4,rad=i=>((i%4)<2?R:R*0.84),pt=(i,r)=>{const a=i/n*6.28319;return [r*Math.cos(a),r*Math.sin(a)]};for(let i=0;i<n;i++){const a=pt(i,rad(i)),b=pt(i+1,rad(i)),b2=pt(i+1,rad(i+1)),d=pt(i,hole),e=pt(i+1,hole),up=[[0,0,1]];M.poly(c,[[...d,h],[...a,h],[...b,h],[...e,h]],up);M.poly(c,[[...d,0],[...a,0],[...b,0],[...e,0]],[[0,0,-1]]);M.poly(c2,[[...a,0],[...b,0],[...b,h],[...a,h]],[[a[0]+b[0],a[1]+b[1],0]]);if(Math.abs(rad(i)-rad(i+1))>0.1){const s=rad(i+1)>rad(i)?-1:1,t=[-b[1]*s,b[0]*s,0];M.poly(c2,[[...b,0],[...b2,0],[...b2,h],[...b,h]],[t])}M.poly(c2,[[...d,0],[...e,0],[...e,h],[...d,h]],[[-d[0],-d[1],0]])}return M},
+      done(){return {v:new Float32Array(v),i:new Uint32Array(ix)}}};return M}
+  const face=p=>[p[0],p[2],-p[1]];  // turns an upright axis towards the player: wheels on the back wall
+
+  function labPlan(S,H){const {it,wall,light,lab,trig,kick,timer,mats}=H,A=S.th.ac;
+    Object.assign(S,{name:'JS Storm Lab',title:['STORM','LAB'],word:'STORM',lanes:3,bump:3,banks:[],spin:['R'],sauc:[],ramps:[],shots:[],top:{},mods:['roof','orbit'],mid:'reactor',er:160,ey:1212,lab:true,flipUp:'RightFlipperUp'});
+    const prim=(n,pos,m,o)=>it('Primitive',Object.assign({NAME:n,VPOS:pos,VSIZ:[1,1,1],mesh:m.done(),IMAG:'pal',MATR:'model',VSBL:true,CLDR:false,ISTO:true},o)),glow=(n,pos,m,o)=>prim(n,pos,m,Object.assign({DILT:1,IMAG:'palglow'},o));
+    // deflectors, as on every table
+    wall([[20,440],[80,534],[80,550],[20,632]],false,{HTTP:54,ELAS:0.55});for(const m of [false,true])wall([[20,1380],[54,1438],[54,1446],[20,1492]],m,{HTTP:50,ELAS:0.6});
+    // three lanes at the top
+    for(let i=0;i<4;i++){const x=432+i*82;wall([[x-6,262],[x+2,244],[x+6,258],[x+6,330],[x,338],[x-6,330]],false,{HTTP:45,TOMA:'plastic'})}
+    for(let i=0;i<3;i++){trig('Top'+(i+1),473+i*82,292,20);light('L_Top'+(i+1),'c',473+i*82,368,17,A[i])}lab('3 LANES = BONUS X',555,410,16,'#fff');
+    // Tesla coil bumpers
+    [[468,486],[646,486],[557,628]].forEach((q,i)=>{it('Bumper',{NAME:'Bumper'+(i+1),VCEN:q,RADI:46,FORC:13,BASM:'bbase',SKMA:'bskirt',CAPM:'bcap'+i,BSVS:true,CAVI:false,SKVS:true,RIVS:true});light('L_Bump'+(i+1),'c',q[0],q[1],60,A[i]);
+      const m=mb();m.lathe(0,0,[[30,40,2],[30,46,2],[22,48,1],[13,50,1]]);for(let k=0;k<6;k++)m.ring(3,0,0,54+k*7,16-k*0.9,3.6,18,6);m.lathe(0,0,[[9,50,1],[8,100,1]],12);m.ring(8,0,0,103,18,8,22,8);m.ball(0,0,0,112,12);prim('Coil'+(i+1),[q[0],q[1],0],m);
+      glow('Zing'+(i+1),[q[0],q[1],0],mb().ring(12,0,0,103,18,9.5,22,8).ball(8,0,0,112,14),{VSBL:false})});
+    // ---- the roof: a raised playfield you reach by the left ramp, with its own flipper, a lightning rod to hit, and a wire that crosses the whole table
+    const z=92;wall([[24,470],[345,470],[345,935],[24,935]],false,{NAME:'Deck',HTBT:z-8,HTTP:z,IMAG:'roof',TOMA:'deck',SIMA:'deckside'});
+    const rail=(l,o)=>wall(l,false,Object.assign({HTBT:z,HTTP:z+26,TOMA:'yellow',SIMA:'yellow',ELAS:0.45},o)),arc=[];for(let i=0;i<=14;i++){const a=Math.PI-i/14*Math.PI;arc.push([184.5+152*Math.cos(a),640-160*Math.sin(a)])}
+    rail([[24,470],[345,470],[345,640]].concat(arc.slice().reverse()).concat([[24,640]]));rail([[24,638],[32,638],[32,935],[24,935]]);rail([[337,638],[345,638],[345,935],[337,935]]);
+    rail([[122,886],[250,926],[250,935],[122,935]]);
+    rail([[320,922],[337,900],[337,935],[320,935]]);it('Gate',{NAME:'RoofGate',VCEN:[77,874],LGTH:98,ROTA:16,HGHT:24,SURF:'Deck',TWOW:false,VSBL:true});  // the ball comes up through it and cannot go back down
+    const e=[[256,1296,1],[212,1130,1],[118,1020,1],[78,926,1]];it('Ramp',{NAME:'LRamp',pts:H.P(e),HTBT:0,HTTP:z,WDBT:86,WDTP:66,TYPE:0,WLHL:30,WLHR:30,WVHL:26,WVHR:26,MATR:'ramp',CLDR:true,VSBL:true,RVIS:true,ALGN:1});H.guards(e,false);
+    it('Ramp',{NAME:'RoofWire',pts:H.P([[287,927,1],[296,1000,1],[392,1078,1],[560,1108,1],[690,1190,1],[748,1330,1],[751,1530,1]]),HTBT:z,HTTP:46,WDBT:62,WDTP:60,TYPE:1,RADI:7,RADX:42,RADY:50,CLDR:true,MATR:'wire',VSBL:true,RVIS:true});
+    it('Flipper',{NAME:'RightFlipperUp',VCEN:[322,800],BASR:15,ENDR:10,FLPR:98,ANGS:-122,ANGE:-66,HGHT:30,SURF:'Deck',MATR:'flip',RUMA:'fliprub',VSBL:true});
+    kick('RoofHole',160,585,25,{SURF:'Deck'});
+    {const m=mb();m.lathe(0,0,[[13,0,2],[13,5,1],[5,8,1],[4,86,0],[2,118,0]],12);m.ball(7,0,0,122,8);prim('Rod',[160,520,z],m);glow('RodGlow',[160,520,z],mb().ball(12,0,0,122,13),{VSBL:false})}
+    light('L_LRamp','a',268,1372,20,A[2],-14);lab('ROOF',290,1424,20,'#fff');S.shots.push({s:'L',k:'Ramp'});
+    // ---- the spinner orbit on the right
+    H.orbit(true,'R',742,1128);
+    // ---- the reactor in the middle: three drop targets guard it, the big ring over it turns
+    const rx=478,ry=862,o1=[],o2=[];for(let i=0;i<=16;i++){const a=(-20+i/16*220)*Math.PI/180;o1.push([rx+80*Math.cos(a),ry-80*Math.sin(a)]);o2.push([rx+62*Math.cos(a),ry-62*Math.sin(a)])}wall(o1.concat(o2.reverse()),false,{NAME:'ReactorWall',HTTP:56,TOMA:'yellow',SIMA:'deckside'});
+    kick('ReSaucer',rx,ry,30);trig('ReTrap',rx,ry+58,62,false);for(let i=0;i<3;i++){it('HitTarget',{NAME:'DT'+(i+1),VPOS:[rx-52+i*52,ry+92,0],VSIZ:[46,30,34],ROTZ:180,TRTY:1,MATR:'targ'+i,VSBL:true,CLDR:true});light('L_DT'+(i+1),'c',rx-52+i*52,ry+134,14,A[i])}
+    S.banks.push({s:'D',n:3,drop:true,gate:true});S.sauc.push({s:'Re',ang:180,nm:'REACTOR'});S.shots.push({s:'Re',k:'Saucer'});light('L_ReSaucer','a',rx,ry+182,17,A[1],0);
+    {const m=mb();for(let i=0;i<3;i++){const a=(90+i*120)*Math.PI/180;m.lathe(86*Math.cos(a),-86*Math.sin(a),[[9,0,2],[9,6,2],[6,8,0],[6,112,0],[9,114,7],[0,120,7]],10)}m.ring(1,0,0,108,86,5,36,8);prim('ReactorFrame',[rx,ry,0],m);
+      const r=mb();r.ring(3,0,0,0,64,5,36,8);for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);r.tf(p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]);r.box(i%2?7:0,58,-7,-9,76,7,9)}r.tf();prim('ReactorRing',[rx,ry,108],r);
+      const oct=(c,k)=>mb().lathe(0,0,[[0,-26*k,c],[14*k,0,c],[0,26*k,c]],6);prim('ReactorCore',[rx,ry,128],oct(6,1),{MATR:'gem'});glow('ReactorGlow',[rx,ry,128],oct(5,1.12),{VSBL:false})}
+    // ---- the back of the lab: a neon sign, turning gears, a Tesla tower and Bolt the robot
+    {const g=(n,x,zz,R,t,c)=>prim(n,[x,24,zz],mb().tf(face).gear(c,2,R,12,t,R*0.3).lathe(0,0,[[R*0.34,-3,1],[R*0.34,16,1],[0,18,1]],14));g('Gear1',232,152,58,16,3);g('Gear2',142,190,42,12,1);g('Gear3',722,150,50,14,0);
+      const t=mb();t.lathe(0,0,[[54,0,2],[54,12,2],[40,16,1],[34,30,1],[24,34,1]],24);for(let k=0;k<13;k++)t.ring(3,0,0,42+k*9.5,24-k*0.8,4.6,22,6);t.lathe(0,0,[[17,34,4],[11,170,4],[16,172,0]],16);t.ring(8,0,0,186,40,14,30,10);t.ball(0,0,0,196,20);prim('Tower',[70,84,62],t);glow('TowerGlow',[70,84,62],mb().ring(12,0,0,186,40,16,30,10),{VSBL:false});
+      const b=mb();b.lathe(-22,0,[[13,0,2],[13,16,2],[8,18,1],[8,42,1]],12);b.lathe(22,0,[[13,0,2],[13,16,2],[8,18,1],[8,42,1]],12);b.box(0,-40,-26,40,40,26,116);b.box(2,-30,26,60,30,30,104);b.box(7,-22,30,84,-8,33,96);b.box(5,-4,30,84,10,33,96);b.box(11,14,30,84,26,33,96);b.ring(1,0,0,0,1,0.5,4,3);b.lathe(0,0,[[12,116,2],[12,126,2]],12);b.box(1,-52,-9,84,-40,9,102);b.box(1,40,-9,84,52,9,102);prim('Robot',[856,92,62],b);
+      const h=mb();h.box(8,-34,-24,0,34,24,46);h.box(2,-28,24,14,28,27,38);h.box(1,-18,24,4,18,27,9);h.lathe(0,0,[[4,46,1],[3,66,1]],10);h.ball(11,0,0,71,7);h.box(1,-41,-8,14,-34,8,32);h.box(1,34,-8,14,41,8,32);prim('RobotHead',[856,92,188],h);
+      const ey=mb().tf(face);ey.lathe(-13,-26,[[9,27.5,5],[9,30,5],[0,31,5]],16);ey.lathe(13,-26,[[9,27.5,5],[9,30,5],[0,31,5]],16);glow('RobotEyes',[856,92,188],ey);
+      const arm=mb().lathe(0,0,[[8,-6,0],[8,-10,2],[7,-54,0],[11,-56,7],[11,-70,7],[0,-74,7]],12);prim('RobotArmL',[856-62,96,160],arm);prim('RobotArmR',[856+58,96,160],arm)}
+    // pictures standing or hanging in the air: the sign and the lightning
+    const fl=(n,img,x,y,zz,w,h,rx2,o)=>it('Flasher',Object.assign({NAME:n,pts:[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]].map(p=>({x:p[0],y:p[1],z:0,smooth:false})),FLAX:x,FLAY:y,FHEI:zz,FROX:rx2,FROY:0,FROZ:0,IMAG:img,COLR:[1,1,1],FALP:100,ALGN:1,FVIS:true,ADDB:false},o));
+    fl('Sign','sign',476,20,160,360,140,-90);const add={ADDB:true,FVIS:false};fl('Bolt1','bolt1',455,96,262,800,190,-90,add);fl('Bolt2','bolt2',455,100,256,800,190,-90,add);fl('Bolt3','bolt3',455,92,268,800,190,-90,add);
+    fl('Arc1','bolt2',557,486,116,178,56,0,add);fl('Arc2','bolt3',557,486,120,178,56,0,add);fl('RodBolt','bolt1',115,302,250,46,440,0,Object.assign({FROZ:0,ALGN:1},add,{IMAG:'boltv'}));
+    timer('ToyTimer',40);timer('RoofTimer',1500);
+    const Z='Zap',arcN='Arc1.Visible = 0 : Arc2.Visible = 0';
+    S.dim='TrapN, Zap, TA, ArcN, RoofN, Jaw, Coil, Hum';S.init=['  ToyTimer.Enabled = True'];S.onShot=['  Zap = 16'];S.onStart=['  PlayMusic "lab.wav", 0.4 : Hum = 1'];S.onMulti=['  Zap = 60','  PlayMusic "storm.wav", 0.45'];S.onCalm=['  PlayMusic "lab.wav", 0.4'];S.onOver=['  EndMusic'];S.onReady=['    DT1.IsDropped = 1 : DT2.IsDropped = 1 : DT3.IsDropped = 1 : Zap = 20'];S.onBump=['  Coil = 5 : ArcN = 4'];
+    S.gateOpen=['    Say "REACTOR OPEN", "SHOOT THE CORE", 1600','    Zap = 10'];
+    S.x=['Sub LRamp_UnHit()','  Dim q','  If ActiveBall.Y < 1100 Then q = BigShot("THE ROOF", 7500, False)','End Sub','Sub RoofWire_UnHit()','  Add 2500, 500','  PlaySound "syn_chime2"','End Sub','Sub Table1_MusicDone()','  If Not bGameInPlay Then Exit Sub','  If bMulti Then PlayMusic "storm.wav", 0.45 Else PlayMusic "lab.wav", 0.4','End Sub',
+      'Sub RoofHole_Hit()','  Dim q','  PlaySound "syn_saucer"','  RoofN = RoofN + 1','  Zap = 34','  If bGameInPlay And Not Tilted Then','    q = BigShot("LIGHTNING STRIKE", 15000, True)','    AddLetter','  End If','  RoofTimer.Enabled = True','End Sub',
+      'Sub RoofTimer_Timer()','  RoofTimer.Enabled = False','  PlaySound "syn_kick"','  RoofHole.Kick 118 + Rnd * 10, 9','End Sub',
+      "' everything that moves: gears, the reactor, Bolt the robot and the lightning",
+      'Sub ToyTimer_Timer()','  Dim f, h','  TA = TA + 1','  f = 1 : If bMulti Then f = 3','  Gear1.RotY = Gear1.RotY + 1.6 * f','  Gear2.RotY = Gear2.RotY - 2.13 * f','  Gear3.RotY = Gear3.RotY - 1.9 * f',
+      '  If DBankOpen() Or MBReady Or bMulti Then f = f + 2','  ReactorRing.RotZ = ReactorRing.RotZ + 1.5 * f','  ReactorCore.RotZ = ReactorCore.RotZ - 3 * f : ReactorGlow.RotZ = ReactorCore.RotZ','  ReactorCore.TransZ = 6 * Sin(TA / 9) : ReactorGlow.TransZ = ReactorCore.TransZ',
+      '  ReactorGlow.Visible = (DBankOpen() Or MBReady Or bMulti)',
+      '  If ReTrap.BallCntOver > 0 Then TrapN = TrapN + 1 Else TrapN = 0','  If TrapN = 24 Then DT1.IsDropped = 1 : DT2.IsDropped = 1 : DT3.IsDropped = 1 : DBankTimer.Enabled = True : PlaySound "syn_knock"',
+      '  h = 14 * Sin(TA / 23)','  If bMulti Then h = 26 * Sin(TA / 3.2) : RobotHead.TransZ = 6 * Abs(Sin(TA / 3.2)) Else RobotHead.TransZ = 0','  If Zap > 0 And Not bMulti Then h = 9 * Sin(TA * 1.9)','  RobotHead.RotZ = h : RobotEyes.RotZ = h : RobotEyes.TransZ = RobotHead.TransZ',
+      '  RobotEyes.Visible = Not ((TA Mod 90) > 86 Or (Zap > 0 And (TA Mod 4) < 2))','  RobotArmL.RotX = -8 + 6 * Sin(TA / 15) : RobotArmR.RotX = -8 - 6 * Sin(TA / 15)','  If bMulti Then RobotArmL.RotX = -90 + 40 * Sin(TA / 3.2) : RobotArmR.RotX = -90 - 40 * Sin(TA / 3.2)',
+      '  If Zap > 0 Then','    Zap = Zap - 1','    f = Int(Rnd * 4)','    Bolt1.Visible = (f = 1) : Bolt2.Visible = (f = 2) : Bolt3.Visible = (f = 3) : RodBolt.Visible = (RoofTimer.Enabled And f > 1)','    TowerGlow.Visible = (f > 0) : RodGlow.Visible = (RoofTimer.Enabled And f > 0)','    If Zap = 0 Then Bolt1.Visible = 0 : Bolt2.Visible = 0 : Bolt3.Visible = 0 : RodBolt.Visible = 0 : TowerGlow.Visible = 0 : RodGlow.Visible = 0','  ElseIf Rnd < 0.004 Then','    Zap = 6','  End If',
+      '  If ArcN > 0 Then','    ArcN = ArcN - 1','    If ArcN = 0 Then '+arcN+' Else Arc1.Visible = (ArcN Mod 2) : Arc2.Visible = 1 - (ArcN Mod 2)','  End If',
+      '  If Coil > 0 Then','    Coil = Coil - 1','    If Coil = 0 Then Zing1.Visible = 0 : Zing2.Visible = 0 : Zing3.Visible = 0','  End If','End Sub',
+      'Function DBankOpen()','  DBankOpen = (DT1.IsDropped And DT2.IsDropped And DT3.IsDropped)','End Function'];
+    return S}
+
+  // ---- pictures of the lab
+  function labArt(g,S,R,h){const {alpha,poly,circle,ball,hills}=h,t=S.th;
+    alpha(0.16,()=>{g.strokeStyle='#8fe9ff';for(let x=0;x<=PW;x+=34){g.lineWidth=x%170?1:2.4;g.beginPath();g.moveTo(x,0);g.lineTo(x,PH);g.stroke()}for(let y=0;y<=PH;y+=34){g.lineWidth=y%170?1:2.4;g.beginPath();g.moveTo(0,y);g.lineTo(PW,y);g.stroke()}});
+    // printed circuit lines
+    for(let i=0;i<46;i++){let x=Math.round(R.r(1,27))*34,y=Math.round(R.r(4,58))*34;g.strokeStyle=R.pick(['#2f8f7a','#3fc4a0','#6a4fb0','#c08a2a']);g.lineWidth=5;g.lineJoin='round';g.globalAlpha=0.55;g.beginPath();g.moveTo(x,y);const x0=x,y0=y;for(let k=0;k<R.i(2,5);k++){const d=R.i(0,3),l=R.i(2,6)*34;x+=[l,-l,0,l*0.7][d];y+=[0,0,l,l*0.7][d];g.lineTo(x,y)}g.stroke();g.fillStyle=g.strokeStyle;circle(x,y,9);g.fill();circle(x0,y0,9);g.fill();g.globalAlpha=1}
+    // glowing pools of light
+    for(const [x,y,r,c] of [[478,862,330,'#c07bff'],[557,540,330,'#3fd9ff'],[442,1212,420,'#7dff5a'],[190,1500,300,'#ffd23a'],[700,1500,300,'#ffd23a']]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c+'66');q.addColorStop(1,c+'00');g.fillStyle=q;circle(x,y,r);g.fill()}
+    // the reactor's floor plate, with hazard stripes
+    g.save();circle(478,862,150);g.clip();g.fillStyle='#ffd23a';g.fillRect(300,700,360,340);g.fillStyle='#1b2229';for(let i=-8;i<18;i++){poly([[300+i*40,690],[320+i*40,690],[660+i*40-340+20,1040],[640+i*40-340+20,1040]]);g.fill()}g.restore();ball(478,862,128,'#5a3b8c','#160c28');g.lineWidth=5;g.strokeStyle='#c07bff';circle(478,862,112);g.stroke();
+    // flasks with bubbles
+    for(const [x,y,s,c] of [[120,1190,1,'#7dff5a'],[770,560,0.9,'#ffd23a'],[320,1560,0.8,'#c07bff'],[610,1310,0.7,'#3fd9ff']]){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=c;g.globalAlpha=0.8;poly([[-42,60],[-22,0],[22,0],[42,60]]);g.fill();g.globalAlpha=1;g.lineWidth=6;g.strokeStyle='#eafcff';g.lineJoin='round';g.beginPath();g.moveTo(-14,-62);g.lineTo(-14,-22);g.lineTo(-50,66);g.lineTo(50,66);g.lineTo(14,-22);g.lineTo(14,-62);g.moveTo(-22,-62);g.lineTo(22,-62);g.stroke();g.fillStyle='#fff';for(let i=0;i<7;i++){g.globalAlpha=0.8;circle(R.r(-16,16),R.r(-110,50),R.r(3,8));g.fill()}g.restore()}
+    // lightning out of the emblem
+    for(let i=0;i<9;i++){const a=i/9*6.2832+0.2;for(const [w,c] of [[13,'rgba(143,233,255,.35)'],[5,'#fff']]){const r2=rng('bolt'+i);g.strokeStyle=c;g.lineWidth=w;g.beginPath();let d=160;g.moveTo(CX+d*Math.cos(a),1212+d*Math.sin(a));while(d<330){d+=r2.r(22,40);const b=a+r2.r(-0.12,0.12);g.lineTo(CX+d*Math.cos(b),1212+d*Math.sin(b))}g.stroke()}}}
+  function bolt(w,h,seed,up){const cv=new OffscreenCanvas(w,h),g=cv.getContext('2d'),R=rng(seed);g.fillStyle='#000';g.fillRect(0,0,w,h);const L=up?h:w,D=up?w:h,path=[];const go=(a,b,amp,n)=>{if(!n){path.push(b);return}const m=[(a[0]+b[0])/2,(a[1]+b[1])/2+R.r(-amp,amp)];go(a,m,amp*0.55,n-1);go(m,b,amp*0.55,n-1)};
+    const draw=l=>{for(const [lw,c] of [[L/26,'rgba(60,120,255,.28)'],[L/52,'rgba(120,210,255,.6)'],[Math.max(2,L/150),'#fff']]){g.lineWidth=lw;g.strokeStyle=c;g.lineJoin=g.lineCap='round';g.beginPath();l.forEach((p,i)=>{const q=up?[p[1],p[0]]:p;i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()}};
+    path.push([L*0.03,D/2]);go([L*0.03,D/2],[L*0.97,D/2],D*0.36,6);draw(path);for(let i=0;i<5;i++){const p=path[R.i(8,path.length-9)],l=[p];let x=p[0],y=p[1];const s=R.f()<0.5?-1:1;for(let k=0;k<5;k++){x+=R.r(0.01,0.035)*L;y+=s*R.r(0.02,0.09)*D;l.push([x,y])}draw(l)}return cv}
+  async function labImages(S,img){const P=new OffscreenCanvas(256,64),g=P.getContext('2d'),I={};PAL.forEach((c,i)=>{g.fillStyle=c;g.fillRect((i%8)*32,Math.floor(i/8)*32,32,32)});I.pal=await img(P,'pal','image/png');const G=new OffscreenCanvas(256,64),gg=G.getContext('2d');gg.drawImage(P,0,0);I.palglow=await img(G,'palglow','image/png');
+    for(const [n,s] of [['bolt1','a1'],['bolt2','b2'],['bolt3','c3']])I[n]=await img(bolt(1024,256,s),n);I.boltv=await img(bolt(96,512,'v',true),'boltv');
+    // the roof's floor: steel plates, a danger border, and the way to the lightning rod (a picture laid over the whole table, only the roof's part shows)
+    const k=0.9,r=new OffscreenCanvas(PW*k,PH*k),q=r.getContext('2d');q.scale(k,k);q.fillStyle='#4b5f6e';q.fillRect(0,440,380,520);q.strokeStyle='#33434f';q.lineWidth=4;for(let y=470;y<940;y+=78)for(let x=24;x<345;x+=80){q.strokeRect(x,y,80,78);q.fillStyle='#7d93a3';for(const [a,b] of [[9,9],[71,9],[9,69],[71,69]]){q.beginPath();q.arc(x+a,y+b,3.4,0,7);q.fill()}}
+    q.save();q.beginPath();q.rect(24,470,321,465);q.rect(46,492,277,421);q.clip('evenodd');q.fillStyle='#ffd23a';q.fillRect(20,460,330,480);q.fillStyle='#1b2229';for(let i=-14;i<16;i++){q.beginPath();q.moveTo(20+i*44,460);q.lineTo(42+i*44,460);q.lineTo(502+i*44,940);q.lineTo(480+i*44,940);q.fill()}q.restore();
+    q.fillStyle='rgba(143,233,255,.25)';q.beginPath();q.arc(160,585,62,0,7);q.fill();q.lineWidth=5;q.strokeStyle='#8fe9ff';q.stroke();q.textAlign='center';q.textBaseline='middle';q.font='bold 40px Impact, "Arial Black", Arial, sans-serif';q.lineJoin='round';q.lineWidth=9;q.strokeStyle='#10202c';q.fillStyle='#fff';q.strokeText('THE ROOF',190,742);q.fillText('THE ROOF',190,742);q.font='bold 22px Arial, sans-serif';q.lineWidth=6;q.strokeText('HIT THE ROD',165,672);q.fillStyle='#ffd23a';q.fillText('HIT THE ROD',165,672);I.roof=await img(r,'roof');
+    const s=new OffscreenCanvas(1080,420),n=s.getContext('2d');n.fillStyle='#0c1720';n.beginPath();n.roundRect?n.roundRect(6,6,1068,408,50):n.rect(6,6,1068,408);n.fill();n.lineWidth=14;n.strokeStyle='#7dff5a';n.stroke();n.textAlign='center';n.textBaseline='middle';n.lineJoin='round';for(const [tx,y,z,c] of [['STORM',140,190,'#8fe9ff'],['LAB',300,190,'#7dff5a']]){n.font='bold '+z+'px Impact, "Arial Black", Arial, sans-serif';for(const [w,a] of [[46,0.18],[28,0.35],[14,0.8]]){n.globalAlpha=a;n.lineWidth=w;n.strokeStyle=c;n.strokeText(tx,540,y,960)}n.globalAlpha=1;n.fillStyle='#fff';n.fillText(tx,540,y,960)}I.sign=await img(s,'sign');return I}
+  // ---- the music: two loops, made note by note
+  function tune(bpm,bars,storm){const sr=22050,beat=60/bpm,N=Math.round(bars*4*beat*sr),o=new Float32Array(N),R=rng('tune'+storm),hz=m=>440*Math.pow(2,(m-69)/12);
+    const tone=(t,d,m,v,w)=>{const a=Math.floor(t*sr),n=Math.floor(d*sr),f=hz(m);let p=0;for(let i=0;i<n;i++){const e=Math.min(1,i/90)*Math.pow(1-i/n,1.6);p+=f/sr;const q=p%1,x=w==='b'?(q<0.5?4*q-1:3-4*q)*0.75+(q<0.5?0.25:-0.25):w==='s'?(q<0.25?0.55:-0.45):Math.sin(q*6.28319)+0.3*Math.sin(q*12.566);o[(a+i)%N]+=x*e*v}};
+    const hit=(t,k)=>{const a=Math.floor(t*sr),n=Math.floor((k==='k'?0.16:k==='s'?0.13:0.04)*sr);let p=0,l=0;for(let i=0;i<n;i++){const e=Math.pow(1-i/n,2.4);let x;if(k==='k'){p+=(48+130*Math.exp(-i/500))/sr;x=Math.sin(p*6.28319)*1.1}else{const r=R.f()*2-1;x=k==='h'?r-l:r*0.8+Math.sin(i/sr*6.28*190)*0.4;l=r}o[(a+i)%N]+=x*e*(k==='k'?0.55:k==='s'?0.3:0.13)}};
+    const ch=storm?[[45,48,52],[45,48,52],[41,45,48],[43,47,50]]:[[45,48,52],[41,45,48],[48,52,55],[43,47,50]],mel=[76,null,79,76,81,null,79,74,72,null,76,74,71,null,74,71];
+    for(let b=0;b<bars;b++){const c=ch[b%4],T=b*4*beat;for(let i=0;i<8;i++)tone(T+i*beat/2,beat*0.44,c[0]-12+(i%4===3?12:0),0.26,'b');for(let i=0;i<16;i++)tone(T+i*beat/4,beat*0.22,c[i%3]+12+(Math.floor(i/3)%2)*12,0.085,'s');
+      for(let i=0;i<4;i++){hit(T+i*beat,'k');if(i%2)hit(T+i*beat,'s');hit(T+(i+0.5)*beat,'h');if(storm){hit(T+(i+0.25)*beat,'h');hit(T+(i+0.75)*beat,'k')}}
+      if(b>=bars/2||storm)for(let i=0;i<4;i++){const m=mel[(b%4)*4+i];if(m)tone(T+i*beat,beat*0.9,m+(storm?0:0),0.17,'p')}if(!storm&&b%4===3)for(let i=0;i<4;i++)tone(T+3*beat+i*beat/4,beat*0.3,84+i*3,0.08,'p')}
+    const u=new Uint8Array(44+N*2),d=new DataView(u.buffer),tg=(p,t)=>{for(let i=0;i<4;i++)u[p+i]=t.charCodeAt(i)};tg(0,'RIFF');d.setUint32(4,36+N*2,true);tg(8,'WAVE');tg(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);tg(36,'data');d.setUint32(40,N*2,true);
+    for(let i=0;i<N;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,Math.tanh(o[i]*1.15)))*32000,true);return u}
+
+  function plan(seed){const isLab=seed===LAB;
+    const R=rng(seed),th=isLab?LABTH:R.pick(THEMES),S={seed:String(seed),th,R,name:isLab?'':R.pick(th.a)+' '+R.pick(th.n),word:isLab?'':R.pick(th.w),items:[],lights:[],labels:[],art:[],lamps:{}};
+    const it=(type,o)=>{const q=Object.assign({type,pts:[],raw:{}},type==='HitTarget'?{HTEV:true}:{},o);S.items.push(q);return q},P=(l,m)=>l.map(q=>({x:m?mxs(q[0]):q[0],y:q[1],z:0,smooth:!!q[2],sling:!!q[3]}));
+    let wn=0;const wall=(l,m,o)=>it('Wall',Object.assign({NAME:'W'+(++wn),pts:P(l,m),HTBT:0,HTTP:50,TOMA:'walltop',SIMA:'wallside',VSBL:true,SVBL:true,CLDW:true,ELAS:0.35},o));
+    const col=i=>hex(th.ac[i%3]);
+    // an insert light with its outline: c circle, a arrow (points along ang, degrees, 0 up), b bar
+    const light=(name,shape,x,y,r,c,ang,label)=>{let pts=[];if(shape==='c')for(let i=0;i<18;i++)pts.push([Math.cos(i/18*Math.PI*2)*r,Math.sin(i/18*Math.PI*2)*r]);
+      else if(shape==='a')pts=[[0,-r*1.5],[r,r*0.1],[r*0.45,r*0.1],[r*0.45,r*1.2],[-r*0.45,r*1.2],[-r*0.45,r*0.1],[-r,r*0.1]];else pts=[[-r*1.5,-r*0.7],[r*1.5,-r*0.7],[r*1.5,r*0.7],[-r*1.5,r*0.7]];
+      const a=(ang||0)*Math.PI/180;pts=pts.map(p=>[x+p[0]*Math.cos(a)-p[1]*Math.sin(a),y+p[0]*Math.sin(a)+p[1]*Math.cos(a)]);
+      it('Light',{NAME:name,VCEN:[x,y],RADI:r*2.2,COLR:hex(c),COL2:hex(c),STAT:0,BWTH:10,pts:P(pts)});S.lights.push({name,pts,c,x,y,r,label,shape});return name};
+    const lab=(t,x,y,s,c,rot,o)=>S.labels.push(Object.assign({t,x,y,s,c,rot:rot||0},o));
+    const trig=(n,x,y,r,vis)=>it('Trigger',{NAME:n,VCEN:[x,y],RADI:r||22,SHAP:4,VSBL:vis!==false,EBLD:true});
+    const kick=(n,x,y,r,o)=>it('Kicker',Object.assign({NAME:n,VCEN:[x,y],RADI:r||26,TYPE:1,EBLD:true},o));
+    const timer=(n,ms)=>it('Timer',{NAME:n,TMIN:ms,TMON:false});
+    // ---- the frame: the same on every table, so every one of them plays
+    const arch=[[0,-10],[PW,-10],[PW,500],[932,500]];for(let i=0;i<=26;i++){const a=i/26*Math.PI;arch.push([476+456*Math.cos(a),500-430*Math.sin(a)])}arch.push([0,500]);wall(arch,false,{HTTP:62,NAME:'Arch'});
+    wall([[0,498],[20,498],[20,1962],[0,1962]],false,{HTTP:62});wall([[932,498],[PW,498],[PW,PH],[932,PH]],false,{HTTP:62});
+    wall([[866,560],[869,551],[873,549],[877,551],[880,560],[880,2075],[866,2075]],false,{NAME:'LaneWall',HTTP:55});
+    wall([[0,1960],[20,1960],[392,2096],[392,PH],[0,PH]],false,{HTTP:60,NAME:'ApronL',TOMA:'apron',ELAS:0.1});wall([[493,2096],[866,1960],[880,1960],[880,PH],[493,PH]],false,{HTTP:60,NAME:'ApronR',TOMA:'apron',ELAS:0.1});
+    it('Gate',{NAME:'LaneGate',VCEN:[904,515],LGTH:78,ROTA:-40,HGHT:52,TWOW:false,VSBL:true});
+    it('Plunger',{NAME:'Plunger',VCEN:[906,2060],WDTH:25,HPSL:80,SPDF:95,VSBL:true});trig('LaneTrigger',906,1930,20,false);
+    kick('BallRelease',906,1880,22,{TYPE:0});kick('Drain',442.5,2118,48,{TYPE:0});
+    for(const m of [false,true]){const s=m?'Right':'Left',X=x=>m?mxs(x):x;
+      it('Flipper',{NAME:s+'Flipper',VCEN:[X(276),1826],BASR:21.5,ENDR:13,FLPR:134,ANGS:m?-121:121,ANGE:m?-70:70,HGHT:50,MATR:'flip',RUMA:'fliprub',VSBL:true});
+      wall([[82,1566],[88,1560],[95,1566],[95,1694],[262,1801],[254,1813],[82,1706]],m,{NAME:'Guide'+s,HTTP:45});
+      wall([[172,1492,0,1],[274,1722],[260,1722],[172,1664]],m,{NAME:s+'SlingShot',SLGF:R.i(62,82),TOMA:'plastic',SIMA:'rubber',HTTP:48});
+      trig('Out'+s,X(51),1640,22);trig('In'+s,X(133),1640,22);light('L_Out'+s,'c',X(51),1500,17,th.ac[1]);light('L_In'+s,'a',X(133),1500,16,th.ac[2]);lab('SPECIAL',X(53),1530,9,'#fff');}
+    function COMMON(){
+    // ---- the letters to spell, in an arc over the flippers, and the bonus lights
+    const wl=S.word.length;for(let i=0;i<wl;i++){const t=(i-(wl-1)/2),x=CX+t*52,y=1452+t*t*4;light('L_W'+(i+1),'c',x,y,21,th.ac[0]);lab(S.word[i],x,y+1,26,'#fff',t*4,{ins:true,b:true})}
+    for(let i=0;i<4;i++){const x=CX+(i-1.5)*54;light('L_X'+(i+2),'c',x,1640,17,th.ac[2]);lab((i+2)+'X',x,1641,17,'#fff',0,{ins:true,b:true})}
+    light('L_MB','b',CX,1560,20,th.ac[1]);lab('MULTIBALL',CX,1561,11,'#fff',0,{ins:true,b:true});light('L_JP','b',CX,1716,20,th.ac[0]);lab('JACKPOT',CX,1717,12,'#fff',0,{ins:true,b:true});
+    // general light
+    [[230,1250],[655,1250],[442,800],[180,560],[720,560],[442,1500],[230,1780],[655,1780]].forEach((q,i)=>it('Light',{NAME:'GI'+(i+1),VCEN:q,RADI:260,COLR:[1,0.93,0.8],COL2:[1,1,1],STAT:1,BWTH:5,BULT:true,BHHI:28}));
+    for(const [n,ms] of [['SaverTimer',1000],['BonusTimer',140],['ServeTimer',900],['AttractTimer',160],['TiltTimer',900],['ShotTimer',1000],['WatchTimer',2000]].concat(S.sauc.map(q=>[q.s+'KickTimer',1400]),S.banks.filter(b=>b.drop).map(b=>[b.s+'BankTimer',900])))timer(n,ms);
+    }
+    function ORBIT(m,s,y0,y1){const ya=y0||R.i(700,760),yb=y1||R.i(1090,1180),X=x=>m?mxs(x):x;wall([[94,ya+26],[104,ya+4],[118,ya],[132,ya+4],[142,ya+26],[132,yb-40],[118,yb],[104,yb-10],[96,yb-40]],m,{HTTP:52,TOMA:'plastic'});
+        it('Spinner',{NAME:s+'Spinner',VCEN:[X(57),yb-150],LGTH:70,HIGH:58,ROTA:0,AFRC:0.986,SVIS:true,SSUP:true,MATR:'spin'});trig(s+'Orbit',X(57),ya+40,24,false);wall([[20,yb+36],[58,yb+96],[58,yb+104],[20,yb+150]],m,{HTTP:50,ELAS:0.55});light('L_'+s+'Orbit','a',X(104),yb+74,19,th.ac[0],m?24:-24);lab('SPINNER',X(128),yb+130,17,'#fff');S.spin.push(s);S.shots.push({s,k:'Orbit'});S.top[s]=ya}
+    const GUARDS=(e,m)=>{
+        // guide rails beside the low part of the ramp, and a stop under it, so a ball on the playfield never rolls through it
+        const at=t=>{const q=[e[0],e[1],e[2]];const i=t<0.5?0:1,u=t<0.5?t*2:t*2-1;return [q[i][0]+(q[i+1][0]-q[i][0])*u,q[i][1]+(q[i+1][1]-q[i][1])*u]};
+        for(const sd of [-1,1])wall([0,0.2,0.4,0.6].map(t=>{const p=at(t);return [p[0]+sd*(46-t*6)-3,p[1]]}).concat([0.6,0.4,0.2,0].map(t=>{const p=at(t);return [p[0]+sd*(46-t*6)+3,p[1]]})),m,{HTTP:32,TOMA:'wire',SIMA:'wire',VSBL:true});
+        {const p=at(0.6);wall([[p[0]-52,p[1]+14],[p[0]+4,p[1]-46],[p[0]+52,p[1]+14],[p[0]+40,p[1]+18],[p[0],p[1]-28],[p[0]-40,p[1]+18]],m,{HTTP:34,TOMA:'wire',SIMA:'wire'})}
+    };
+    light('L_Again','a',CX,1930,20,th.ac[0],0);lab('SHOOT AGAIN',CX,1975,20,'#fff');
+    if(isLab){const H={it,wall,light,lab,trig,kick,timer,P,guards:GUARDS};Object.assign(S,{banks:[],spin:[],sauc:[],ramps:[],shots:[],top:{}});H.orbit=(m,s,a,b)=>{const ya=a,yb=b;ORBIT(m,s,ya,yb)};labPlan(S,H);S.spin=['R'];COMMON();return S}
+    // deflectors on the side walls: without them a ball that follows the arch slides down the wall straight into the outlane
+    {const y=R.i(425,455),w=R.i(52,66);wall([[20,y],[20+w,y+92],[20+w,y+108],[20,y+190]],false,{HTTP:54,ELAS:0.55});}
+    for(const m of [false,true]){const w=R.i(28,46),y=R.i(1372,1392);wall([[20,y],[20+w,y+58],[20+w,y+66],[20,y+112]],m,{HTTP:50,ELAS:0.6})}
+    // ---- top: rollover lanes, or an open top with an extra bumper
+    const nl=R.pick([3,3,4,0]);S.lanes=nl;const topc=R.i(415,465);
+    if(nl){const gap=82,x0=topc-gap*nl/2;for(let i=0;i<=nl;i++){const x=x0+i*gap;wall([[x-6,266],[x+2,248],[x+6,262],[x+6,334],[x,342],[x-6,334]],false,{HTTP:45,TOMA:'plastic'})}
+      for(let i=0;i<nl;i++){trig('Top'+(i+1),x0+gap*(i+0.5),296,20);light('L_Top'+(i+1),'c',x0+gap*(i+0.5),372,17,th.ac[i%3])}lab(nl+' LANES = BONUS X',topc,416,17,'#fff')}
+    // ---- bumpers
+    const pat=R.pick(nl?['tri','inv','line','diamond']:['tri','diamond','five']),bx=R.i(425,460),by=nl?R.i(560,590):R.i(410,450),d=R.i(92,104);
+    const bp={tri:[[-d,0],[d,0],[0,d*1.5]],inv:[[0,0],[-d,d*1.5],[d,d*1.5]],line:[[-d*1.55,d*0.5],[0,0],[d*1.55,d*0.5]],diamond:[[0,-10],[-d*1.15,d],[d*1.15,d],[0,d*2.05]],five:[[-d,-20],[d,-20],[0,d*0.95],[-d*1.2,d*1.9],[d*1.2,d*1.9]]}[pat];S.bump=bp.length;let bmax=0;
+    bp.forEach((q,i)=>{const x=bx+q[0],y=by+q[1];bmax=Math.max(bmax,y);it('Bumper',{NAME:'Bumper'+(i+1),VCEN:[x,y],RADI:46,FORC:R.i(11,15),BASM:'bbase',SKMA:'bskirt',CAPM:'bcap'+(i%3),BSVS:true,CAVI:true,SKVS:true,RIVS:true});light('L_Bump'+(i+1),'c',x,y,58,th.ac[i%3])});
+    // ---- the two sides: a different feature on each
+    const MOD={
+      targets(m,s){const n=R.i(3,5),ya=R.i(740,860),h=n*50+30,a=[R.i(92,112),ya+76],b=[R.i(40,56),ya+76+h],drop=R.chance(0.5);wall([[20,ya],a,b,[20,b[1]+62]],m,{HTTP:52});
+        const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=dy/l,ny=-dx/l,X=x=>m?mxs(x):x;for(let i=0;i<n;i++){const t=(i+0.5)/n,x=a[0]+dx*t+nx*9,y=a[1]+dy*t+ny*9,ang=Math.atan2(m?dy:dy,m?-dx:dx)*180/Math.PI,nm=s+'T'+(i+1);
+          it('HitTarget',{NAME:nm,VPOS:[X(x),y,0],VSIZ:[42,30,32],ROTZ:ang,TRTY:drop?1:4,MATR:'targ'+(i%3),VSBL:true,CLDR:true});light('L_'+nm,'c',X(x+nx*40),y+ny*40,15,th.ac[i%3])}
+        S.banks.push({s,n,drop});lab(drop?'DROP BANK':'TARGETS',X(a[0]+86),ya+76+h/2,18,'#fff',m?90:-90);S.top[s]=ya},
+      orbit(m,s){ORBIT(m,s)},
+      saucer(m,s){const ya=R.i(800,900),X=x=>m?mxs(x):x;wall([[20,ya],[112,ya+74],[112,ya+88],[104,ya+94],[20,ya+94]],m,{HTTP:52});wall([[20,ya+184],[96,ya+204],[104,ya+216],[60,ya+330],[20,ya+390]],m,{HTTP:52});
+        kick(s+'Saucer',X(56),ya+146,27);light('L_'+s+'Saucer','a',X(158),ya+150,19,th.ac[1],m?90:-90);lab('SECRET',X(206),ya+158,18,'#fff');S.sauc.push({s,ang:m?262:98});S.shots.push({s,k:'Saucer'});S.top[s]=ya},
+      ramp(m,s){const X=x=>m?mxs(x):x,j=R.i(-8,10);const e=[[212+j,1262,1],[162+j,1060,1],[98,850,1],[76,700,1]],top=132;
+        it('Ramp',{NAME:s+'Ramp',pts:P(e,m),HTBT:0,HTTP:top,WDBT:84,WDTP:64,TYPE:0,WLHL:30,WLHR:30,WVHL:26,WVHR:26,MATR:'ramp',CLDR:true,VSBL:true,RVIS:true,ALGN:1});
+        it('Ramp',{NAME:s+'Wire',pts:P([[76,700,1],[84,628,1],[142,586,1],[204,626,1],[222,740,1],[226,1090,1],[196,1350,1],[134,1530,1]],m),HTBT:top,HTTP:46,WDBT:60,WDTP:60,TYPE:1,RADI:7,RADX:42,RADY:50,CLDR:true,MATR:'wire',VSBL:true,RVIS:true});
+        GUARDS(e,m);
+        light('L_'+s+'Ramp','a',X(226+j),1340,20,th.ac[2],m?14:-14);lab('RAMP',X(236+j),1394,20,'#fff');S.ramps.push(s);S.shots.push({s,k:'Ramp'});S.top[s]=600}};
+    Object.assign(S,{banks:[],spin:[],sauc:[],ramps:[],shots:[],top:{}});
+    const two=R.shuffle(['targets','orbit','saucer','ramp']).slice(0,2);if(!two.some(q=>q==='ramp'||q==='saucer'))two[R.i(0,1)]=R.pick(['ramp','saucer']);S.mods=two;MOD[two[0]](false,'L');MOD[two[1]](true,'R');
+    // ---- the middle
+    const cy=Math.max(bmax+165,R.i(860,900)),needT=!two.includes('targets'),mid=needT?'bank':R.pick(['bank','post','star','open']);S.mid=mid;S.er=mid==='open'?200:168;S.ey=mid==='open'?R.i(1080,1120):Math.min(1235,cy+(mid==='bank'?95:85)+S.er+14);const cx=R.i(425,460);
+    if(mid==='bank'){const w=R.pick([3,3,4])*0.5*52+8,n=Math.round((w-8)*2/52);wall([[cx-w,cy],[cx,cy-46],[cx+w,cy],[cx+w,cy+18],[cx-w,cy+18]],false,{HTTP:52});
+      for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*52;it('HitTarget',{NAME:'CT'+(i+1),VPOS:[x,cy+27,0],VSIZ:[44,30,32],ROTZ:180,TRTY:4,MATR:'targ'+(i%3),VSBL:true,CLDR:true});light('L_CT'+(i+1),'c',x,cy+72,15,th.ac[i%3])}S.banks.push({s:'C',n,drop:false})}
+    else if(mid==='post'){for(const q of [[-70,0],[70,0],[0,-60]])wall(Array.from({length:12},(_,i)=>[cx+q[0]+11*Math.cos(i/12*6.2832),cy+q[1]+11*Math.sin(i/12*6.2832)]),false,{HTTP:45,TOMA:'fliprub',SIMA:'fliprub',ELAS:0.8})}
+    if(mid==='star'||mid==='post'){trig('Star',cx,cy,24);light('L_Star','c',cx,cy+62,16,th.ac[1]);S.star=true}
+    COMMON();
+    return S}
+
+  // ---- the rules, as a Visual Pinball script
+  function script(S){const L=[],o=(...l)=>L.push(...l),wl=S.word.length,all=S.lights.map(l=>l.name).filter(n=>!/^L_Bump/.test(n));
+    const lit=S.shots.map(q=>'L_'+q.s+q.k);
+    o("' "+S.name+' - made by the VisualPinballJS table maker from seed '+S.seed,'Option Explicit','Const cGameName = "gen'+S.seed.replace(/[^\w]/g,'_')+'"',
+      'Dim Score, HighScore, BallNumber, bGameInPlay, BallsOut, BonusX, Bonus, Letters, MBReady, bMulti, SaverLeft, bAgain, Tilted, TiltN, JP, SpinValue, BumpHits, RampN, Served, Combo, ShotLeft, Step, DMD, DMDok, AutoServe, ExtraGiven, WatchN',
+      ...(S.dim?['Dim '+S.dim]:[]),'Dim AllLights','AllLights = Array('+all.join(',')+')',
+      'Sub Say(a, b, ms)','  If DMDok Then DMD.DisplayScene00 "", a, 15, b, 15, 14, ms, 14','End Sub',
+      'Sub Table1_Init()','  On Error Resume Next','  Set DMD = CreateObject("UltraDMD.DMDObject")','  DMDok = (Err.Number = 0)','  On Error Goto 0',
+      '  HighScore = 0','  If LoadValue(cGameName, "High") <> "" Then HighScore = CLng(LoadValue(cGameName, "High"))','  bGameInPlay = False','  Score = 0','  AttractTimer.Enabled = True',...(S.init||[]),...(S.init||[]),'End Sub',
+      'Sub Table1_KeyDown(ByVal k)','  If k = PlungerKey Then Plunger.PullBack','  If k = LeftTiltKey Then Nudge 90, 4 : Bumped','  If k = RightTiltKey Then Nudge 270, 4 : Bumped','  If k = CenterTiltKey Then Nudge 0, 4 : Bumped',
+      '  If bGameInPlay And Not Tilted Then','    If k = LeftFlipperKey Then LeftFlipper.RotateToEnd : PlaySound "syn_flip" : TurnLanes 1','    If k = RightFlipperKey Then RightFlipper.RotateToEnd'+(S.flipUp?' : '+S.flipUp+'.RotateToEnd':'')+' : PlaySound "syn_flip" : TurnLanes 0','  End If',
+      '  If k = StartGameKey And Not bGameInPlay Then StartGame','End Sub',
+      'Sub Table1_KeyUp(ByVal k)','  If k = PlungerKey Then Plunger.Fire : PlaySound "syn_plunge"','  If k = LeftFlipperKey Then LeftFlipper.RotateToStart','  If k = RightFlipperKey Then RightFlipper.RotateToStart'+(S.flipUp?' : '+S.flipUp+'.RotateToStart':''),'End Sub',
+      'Sub Bumped()','  If Not bGameInPlay Or Tilted Then Exit Sub','  TiltN = TiltN + 1','  TiltTimer.Enabled = True','  If TiltN = 3 Then Say "DANGER", "", 900','  If TiltN > 4 Then','    Tilted = True','    LeftFlipper.RotateToStart','    RightFlipper.RotateToStart','    PlaySound "syn_tilt"','    Say "TILT", "", 2500','  End If','End Sub',
+      'Sub TiltTimer_Timer()','  If TiltN > 0 Then TiltN = TiltN - 1','  If TiltN = 0 Then TiltTimer.Enabled = False','End Sub',
+      'Sub AllOff()','  Dim q','  For Each q In AllLights','    q.State = 0','  Next','End Sub',
+      'Sub AttractTimer_Timer()','  Dim i','  Step = Step + 1','  For i = 0 To UBound(AllLights)','    If (i + Step) Mod 5 = 0 Then AllLights(i).State = 1 Else AllLights(i).State = 0','  Next','End Sub',
+      'Sub StartGame()','  AttractTimer.Enabled = False','  AllOff','  Score = 0 : BallNumber = 1 : Letters = 0 : MBReady = False : JP = 25000 : BumpHits = 0 : bAgain = False : BallsOut = 0','  bGameInPlay = True : WatchN = 0 : WatchTimer.Enabled = True',...(S.onStart||[]),'  PlaySound "syn_start"','  Say "'+S.name.toUpperCase()+'", "BALL 1", 1800','  NewBall','End Sub',
+      'Sub NewBall()','  Tilted = False : TiltN = 0 : bMulti = False : Bonus = 0 : BonusX = 1 : SpinValue = 100 : RampN = 0 : Combo = 0 : ExtraGiven = False : ShotLeft = 0','  Relight','  Served = 1','  AutoServe = 0','  ServeTimer.Enabled = True','End Sub',
+      'Sub ServeTimer_Timer()','  ServeTimer.Enabled = False','  If Served > 0 Then','    BallRelease.CreateBall','    BallsOut = BallsOut + 1','    Served = Served - 1','    PlaySound "syn_kick"','    If AutoServe > 0 Then','      BallRelease.Kick 0, 48','      AutoServe = AutoServe - 1','    Else','      BallRelease.Kick 180, 3','    End If','    If Served > 0 Then ServeTimer.Enabled = True','  End If','End Sub',
+      'Sub LaneTrigger_UnHit()','  If bGameInPlay And ActiveBall.VelY < -5 And Not bMulti And SaverLeft = 0 And Bonus = 0 Then SaverLeft = 12 : SaverTimer.Enabled = True : L_Again.State = 2','End Sub',
+      'Sub SaverTimer_Timer()','  If SaverLeft > 0 Then SaverLeft = SaverLeft - 1','  If SaverLeft = 0 Then','    SaverTimer.Enabled = False','    If bAgain Then L_Again.State = 1 Else L_Again.State = 0','  End If','End Sub',
+      'Sub Drain_Hit()','  PlaySound "syn_drain"','  Drain.DestroyBall','  If Not bGameInPlay Then Exit Sub','  BallsOut = BallsOut - 1','  If SaverLeft > 0 And Not Tilted Then','    Served = Served + 1 : AutoServe = AutoServe + 1','    If Not bMulti Then Say "BALL SAVED", "", 1400','    ServeTimer.Enabled = True','    Exit Sub','  End If','  If BallsOut = 1 And bMulti And Served = 0 Then EndMulti','  If BallsOut <= 0 And Served = 0 Then','    BallsOut = 0','    BonusTimer.Enabled = True','    If Not Tilted And Bonus > 0 Then Say "BONUS " & FormatNumber(Bonus, 0), "x " & BonusX, 1600','  End If','End Sub',
+      'Sub BonusTimer_Timer()','  If Bonus > 0 And Not Tilted Then','    Dim part','    part = 5000','    If Bonus < part Then part = Bonus','    Bonus = Bonus - part','    Score = Score + part * BonusX','    PlaySound "syn_chime2"','    Exit Sub','  End If','  BonusTimer.Enabled = False','  SaverLeft = 0',
+      '  If bAgain And Not Tilted Then','    bAgain = False : L_Again.State = 0','    Say "SHOOT AGAIN", "", 1600','    NewBall','    Exit Sub','  End If','  BallNumber = BallNumber + 1','  If BallNumber > 3 Then','    GameOver','  Else','    Say "BALL " & BallNumber, "", 1200','    NewBall','  End If','End Sub',
+      'Sub GameOver()','  bGameInPlay = False : BallNumber = 0',...(S.onOver||[]),'  LeftFlipper.RotateToStart','  RightFlipper.RotateToStart','  If Score > HighScore Then','    HighScore = Score','    SaveValue cGameName, "High", CStr(HighScore)','    PlaySound "syn_knock"','    Say "NEW HIGH SCORE", FormatNumber(Score, 0), 5000','  Else','    Say "GAME OVER", "HIGH " & FormatNumber(HighScore, 0), 5000','  End If','  AttractTimer.Enabled = True','End Sub',
+      'Sub Add(n, b)','  If Not bGameInPlay Or Tilted Then Exit Sub','  Score = Score + n','  Bonus = Bonus + b','End Sub',
+      // letters and multiball
+      'Sub Relight()','  Dim i','  AllOff');
+    for(let i=1;i<=wl;i++)o('  If Letters >= '+i+' Then L_W'+i+'.State = 1');
+    for(let i=2;i<=5;i++)o('  If BonusX >= '+i+' Then L_X'+i+'.State = 1');
+    o('  If MBReady Then L_MB.State = 2','  If bAgain Then L_Again.State = 1',...lit.map(n=>'  '+n+'.State = '+(1)),'  If MBReady Then '+(S.sauc.length?S.sauc.map(q=>'L_'+q.s+'Saucer.State = 2').join(' : '):lit[0]+'.State = 2'),'End Sub',
+      'Sub AddLetter()','  If Tilted Or bMulti Or MBReady Or Not bGameInPlay Then Exit Sub','  Letters = Letters + 1','  Eval("L_W" & Letters).State = 1','  If Letters >= '+wl+' Then','    MBReady = True',...(S.onReady||[]),'    Add 25000, 5000','    PlaySound "syn_jack"','    Say "'+S.word+'", "MULTIBALL IS LIT", 2000','    Relight','  Else','    Say Left("'+S.word+'", Letters), "", 700','  End If','End Sub',
+      'Sub StartMulti()','  bMulti = True : MBReady = False : Letters = 0 : JP = 25000','  Relight','  L_MB.State = 1 : L_JP.State = 2','  '+lit.map(n=>n+'.State = 2').join(' : '),'  Say "MULTIBALL", "", 2200',...(S.onMulti||[]),'  PlaySound "syn_start"','  SaverLeft = 14 : SaverTimer.Enabled = True : L_Again.State = 2','  Served = '+(S.R.chance(0.35)?2:1)+' : AutoServe = Served','  ServeTimer.Enabled = True','End Sub',
+      'Sub EndMulti()','  bMulti = False',...(S.onCalm||[]),'  Relight','End Sub',
+      "' a big shot: a jackpot in multiball, starts multiball when it is lit, else scores and builds a combo",
+      'Function BigShot(nm, pts, canStart)','  BigShot = False',...(S.onShot||[]).map(l=>'  If bGameInPlay Then'+l),'  If Not bGameInPlay Or Tilted Then Exit Function','  If bMulti Then','    Add JP, 2000','    Say "JACKPOT", FormatNumber(JP, 0), 1600','    PlaySound "syn_jack"','    If JP < 100000 Then JP = JP + 12500','  ElseIf MBReady And canStart Then','    StartMulti','    BigShot = True','  Else','    If ShotLeft > 0 Then Combo = Combo + 1 Else Combo = 1','    ShotLeft = 7 : ShotTimer.Enabled = True','    Add pts * Combo, 1000','    If Combo > 1 Then Say Combo & "-WAY COMBO", FormatNumber(pts * Combo, 0), 1300 Else Say nm, FormatNumber(pts, 0), 900','    PlaySound "syn_chime1"','    AddLetter','    If Combo = 3 And Not ExtraGiven Then ExtraGiven = True : bAgain = True : L_Again.State = 1 : Say "EXTRA BALL", "", 2000 : PlaySound "syn_knock"','  End If','End Function',
+      "' every ball gone without a drain (it should not happen): end the ball, so the game never hangs",'Sub WatchTimer_Timer()','  Dim n','  n = UBound(GetBalls) + 1','  If Not bGameInPlay Or n > 0 Or ServeTimer.Enabled Or BonusTimer.Enabled Then WatchN = 0 : Exit Sub','  WatchN = WatchN + 1','  If WatchN > 1 Then WatchN = 0 : BallsOut = 0 : Served = 0 : BonusTimer.Enabled = True','End Sub','Sub ShotTimer_Timer()','  If ShotLeft > 0 Then ShotLeft = ShotLeft - 1','  If ShotLeft = 0 Then ShotTimer.Enabled = False','End Sub');
+    for(let i=1;i<=S.bump;i++)o('Sub Bumper'+i+'_Hit()','  PlaySound "syn_bumper"','  BumpHits = BumpHits + 1','  If BumpHits > 40 Then Add 1500, 50 Else Add 300, 20','  If BumpHits = 40 Then Say "SUPER BUMPERS", "", 1400','  If L_Bump'+i+'.State = 0 Then L_Bump'+i+'.State = 1 Else L_Bump'+i+'.State = 0',...(S.onBump?S.onBump.concat('  Zing'+i+'.Visible = 1'):[]),'End Sub');
+    for(const s of ['Left','Right'])o('Sub '+s+'SlingShot_Slingshot()','  PlaySound "syn_sling"','  Add 110, 0','End Sub','Sub Out'+s+'_Hit()','  Add 3000, 0','  L_Out'+s+'.State = 1','End Sub','Sub In'+s+'_Hit()','  Add 1000, 200','  L_In'+s+'.State = 1','  PlaySound "syn_roll"','End Sub');
+    if(S.lanes){const n=S.lanes;for(let i=1;i<=n;i++)o('Sub Top'+i+'_Hit()','  PlaySound "syn_roll"','  Add 500, 200','  If Not bGameInPlay Then Exit Sub','  L_Top'+i+'.State = 1','  CheckLanes','End Sub');
+      o('Sub CheckLanes()','  If '+Array.from({length:n},(_,i)=>'L_Top'+(i+1)+'.State = 1').join(' And ')+' Then','    '+Array.from({length:n},(_,i)=>'L_Top'+(i+1)+'.State = 0').join(' : '),'    If BonusX < 5 Then','      BonusX = BonusX + 1','      Eval("L_X" & BonusX).State = 1','      Say "BONUS " & BonusX & "X", "", 1100','    End If','    Add 5000, 1000','    PlaySound "syn_chime3"','  End If','End Sub',
+        'Sub TurnLanes(l)','  Dim t','  If l = 1 Then','    t = L_Top1.State',...Array.from({length:n-1},(_,i)=>'    L_Top'+(i+1)+'.State = L_Top'+(i+2)+'.State'),'    L_Top'+n+'.State = t','  Else','    t = L_Top'+n+'.State',...Array.from({length:n-1},(_,i)=>'    L_Top'+(n-i)+'.State = L_Top'+(n-i-1)+'.State'),'    L_Top1.State = t','  End If','End Sub')}
+    else o('Sub TurnLanes(l)','End Sub');
+    for(const b of S.banks){const nm=i=>(b.s==='C'?'CT':b.s+'T')+i,N=Array.from({length:b.n},(_,i)=>i+1);
+      for(const i of N)o('Sub '+nm(i)+'_Hit()','  PlaySound "syn_target"',...(b.drop?['  '+nm(i)+'.IsDropped = 1']:[]),'  If Not bGameInPlay Or Tilted Then Exit Sub','  If L_'+nm(i)+'.State = 0 Then','    L_'+nm(i)+'.State = 1','    Add 1500, 300','    AddLetter','  Else','    Add 300, 0','  End If','  '+b.s+'Bank','End Sub');
+      o('Sub '+b.s+'Bank()','  If '+N.map(i=>'L_'+nm(i)+'.State = 1').join(' And ')+' Then','    '+N.map(i=>'L_'+nm(i)+'.State = 0').join(' : '),'    Add 10000, 2000','    PlaySound "syn_chime3"','    SpinValue = SpinValue + 200','    Say "BANK COMPLETE", "10,000", 1200',...(b.gate?S.gateOpen:b.drop?['    '+b.s+'BankTimer.Enabled = True']:[]),'  End If','End Sub');
+      if(b.drop)o('Sub '+b.s+'BankTimer_Timer()','  '+b.s+'BankTimer.Enabled = False','  PlaySound "syn_knock"',...N.map(i=>'  '+nm(i)+'.IsDropped = 0'),'End Sub')}
+    const first=!S.sauc.length;
+    for(const s of S.spin)o('Sub '+s+'Spinner_Spin()','  PlaySound "syn_clack"','  Add SpinValue, 10','End Sub','Sub '+s+'Orbit_Hit()','  Dim q','  If ActiveBall.VelY < 0 Then q = BigShot("ORBIT", 4000, '+(first&&!S.ramps.length?'True':'False')+')','End Sub');
+    for(const s of S.ramps)o('Sub '+s+'Wire_UnHit()','  Dim q','  RampN = RampN + 1','  q = BigShot("RAMP", 7500, '+(first?'True':'False')+')','End Sub');
+    for(const q of S.sauc)o('Sub '+q.s+'Saucer_Hit()','  Dim q','  PlaySound "syn_saucer"','  If bGameInPlay And Not Tilted Then',"    q = BigShot(\""+(q.nm||'SECRET')+"\", "+(q.nm?10000:5000)+", True)",'  End If','  '+q.s+'KickTimer.Enabled = True','End Sub','Sub '+q.s+'KickTimer_Timer()','  '+q.s+'KickTimer.Enabled = False','  PlaySound "syn_kick"',...(q.nm?['  DBankTimer.Enabled = True']:[]),'  '+q.s+'Saucer.Kick '+q.ang+' + Rnd * 8 - 4, 14','End Sub');
+    if(S.x)o(...S.x);
+    if(S.star)o('Sub Star_Hit()','  PlaySound "syn_chime2"','  Add 1000, 300','  L_Star.State = 1','End Sub');
+    return L.join('\r\n')+'\r\n'}
+
+  // ---- the artwork
+  function paint(S,scale){const s=scale,cv=new OffscreenCanvas(Math.round(PW*s),Math.round(PH*s)),g=cv.getContext('2d'),R=rng(S.seed+'art'),t=S.th,[A,B,C]=t.ac;g.scale(s,s);
+    const lg=g.createLinearGradient(0,0,0,PH);t.bg.forEach((c,i)=>lg.addColorStop(i/2,c));g.fillStyle=lg;g.fillRect(0,0,PW,PH);
+    const ex=CX,ey=S.ey,er=S.er,circle=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7)},alpha=(a,f)=>{g.save();g.globalAlpha=a;f();g.restore()},poly=l=>{g.beginPath();l.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
+    // rays from the middle
+    const rays=R.pick([18,24,30]);alpha(0.13,()=>{g.fillStyle=A;for(let i=0;i<rays;i++){const a=i/rays*6.2832,b=(i+0.5)/rays*6.2832;poly([[ex,ey],[ex+1800*Math.cos(a),ey+1800*Math.sin(a)],[ex+1800*Math.cos(b),ey+1800*Math.sin(b)]]);g.fill()}});
+    const hills=(y,amp,c,a,n)=>alpha(a,()=>{g.fillStyle=c;g.beginPath();g.moveTo(0,PH);const p=R.f()*9,q=R.r(0.6,1.4);for(let x=0;x<=PW;x+=14)g.lineTo(x,y-amp*(0.55*Math.sin(x/PW*6.28*q*n+p)+0.45*Math.sin(x/PW*14*q+p*2)));g.lineTo(PW,PH);g.fill()});
+    const dots=(n,c,r0,r1,y1)=>{g.fillStyle=c;for(let i=0;i<n;i++){g.globalAlpha=R.r(0.25,0.95);circle(R.r(0,PW),R.r(0,y1||PH),R.r(r0,r1));g.fill()}g.globalAlpha=1};
+    const star=(x,y,r,n,k,c)=>{const l=[];for(let i=0;i<n*2;i++){const q=i%2?r*k:r,a=i/n*Math.PI-Math.PI/2;l.push([x+q*Math.cos(a),y+q*Math.sin(a)])}poly(l);g.fillStyle=c;g.fill()};
+    const ball=(x,y,r,c1,c2)=>{const q=g.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r);q.addColorStop(0,c1);q.addColorStop(1,c2);g.fillStyle=q;circle(x,y,r);g.fill()};
+    const DO={
+      space(){dots(520,'#fff',0.6,2.6);for(let i=0;i<5;i++)alpha(0.16,()=>{const x=R.r(0,PW),y=R.r(0,PH),r=R.r(160,360),q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,R.pick(t.ac));q.addColorStop(1,'transparent');g.fillStyle=q;circle(x,y,r);g.fill()});ball(R.r(120,300),R.r(560,760),R.r(50,80),B,'#200a30');ball(R.r(600,760),R.r(1380,1500),R.r(40,70),C,'#04142e')},
+      ocean(){for(let i=0;i<9;i++)hills(500+i*190,26,i%2?C:'#ffffff',0.09,2);for(let i=0;i<70;i++)alpha(R.r(0.2,0.6),()=>{g.strokeStyle='#dffcff';g.lineWidth=2;circle(R.r(0,PW),R.r(200,PH),R.r(4,17));g.stroke()});for(let i=0;i<9;i++){const x=R.r(60,820),y=R.r(500,1500),w=R.r(22,46);alpha(0.75,()=>{g.fillStyle=R.pick(t.ac);g.beginPath();g.ellipse(x,y,w,w*0.5,0,0,7);g.fill();poly([[x+w*0.8,y],[x+w*1.6,y-w*0.5],[x+w*1.6,y+w*0.5]]);g.fill()})}},
+      jungle(){for(let i=0;i<70;i++){const x=R.r(-20,PW+20),y=R.r(80,PH),l=R.r(70,190),a=R.r(0,6.28);alpha(R.r(0.25,0.6),()=>{g.translate(x,y);g.rotate(a);g.fillStyle=R.pick(['#1f6b2c','#48a03c','#0f4420','#7fc242']);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*0.5,-l*0.3,l,0);g.quadraticCurveTo(l*0.5,l*0.3,0,0);g.fill();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(l*0.95,0);g.stroke()})}},
+      city(){alpha(0.5,()=>{g.strokeStyle=B;g.lineWidth=2;for(let i=0;i<26;i++){g.beginPath();g.moveTo(CX+(i-13)*28,1350);g.lineTo(CX+(i-13)*170,PH);g.stroke();const y=1350+Math.pow(i/26,2)*820;g.beginPath();g.moveTo(0,y);g.lineTo(PW,y);g.stroke()}});for(let L=0;L<2;L++)for(let x=-10;x<PW;){const w=R.r(46,104),h=R.r(180,620)*(L?0.6:1);g.fillStyle=L?'#0c0920':'#1b1240';g.fillRect(x,1352-h,w,h);g.fillStyle=R.pick(t.ac);for(let yy=1352-h+16;yy<1330;yy+=26)for(let xx=x+9;xx<x+w-12;xx+=19)if(R.f()<0.35)g.fillRect(xx,yy,8,12);x+=w+3}},
+      desert(){ball(ex,560,170,'#fff6c8','#ffb53a');hills(900,50,'#c9542b',0.8,1);hills(1080,60,'#a63f22',0.85,1);hills(1300,46,'#7f2c1b',0.9,1.5);for(let i=0;i<7;i++){const x=R.r(50,820),y=R.r(1000,1500),h=R.r(60,120);g.strokeStyle='#1f5c40';g.lineCap='round';g.lineWidth=h*0.2;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-h);g.moveTo(x,y-h*0.45);g.lineTo(x+h*0.32,y-h*0.45);g.lineTo(x+h*0.32,y-h*0.75);g.moveTo(x,y-h*0.35);g.lineTo(x-h*0.32,y-h*0.35);g.lineTo(x-h*0.32,y-h*0.62);g.stroke()}},
+      haunted(){dots(150,'#fff',0.6,2,900);ball(660,560,120,'#fffbe0','#e8c86a');hills(1050,60,'#150c26',0.8,1);hills(1330,50,'#0a0716',0.85,1.6);for(let i=0;i<16;i++){const x=R.r(60,820),y=R.r(380,1300),w=R.r(16,38);g.fillStyle='#0a0614';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-w*0.5,y-w*0.7,x-w,y-w*0.1);g.quadraticCurveTo(x-w*0.5,y-w*0.1,x,y+w*0.35);g.quadraticCurveTo(x+w*0.5,y-w*0.1,x+w,y-w*0.1);g.quadraticCurveTo(x+w*0.5,y-w*0.7,x,y);g.fill()}},
+      candy(){for(let i=0;i<44;i++){const x=R.r(0,PW),y=R.r(0,PH),r=R.r(16,52);alpha(0.75,()=>{ball(x,y,r,'#fff',R.pick(t.ac));g.strokeStyle='#fff';g.lineWidth=r*0.14;g.beginPath();for(let a=0;a<15;a+=0.3){const q=r*a/16;g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}g.stroke()})}},
+      volcano(){hills(820,70,'#3a100c',0.85,1);poly([[120,1560],[370,760],[515,760],[765,1560]]);g.fillStyle='#4a1a14';g.fill();for(let i=0;i<9;i++){g.strokeStyle=R.pick([A,B,C]);g.lineWidth=R.r(6,18);g.lineCap='round';g.beginPath();let x=R.r(380,505),y=766;g.moveTo(x,y);while(y<1560){x+=R.r(-40,40);y+=R.r(50,100);g.lineTo(x,y)}g.stroke()}dots(170,A,1,5,900);hills(1540,30,B,0.55,2)},
+      ice(){for(let i=0;i<4;i++)alpha(0.22,()=>{g.strokeStyle=R.pick([B,C,A]);g.lineWidth=R.r(60,120);g.beginPath();const p=R.f()*6;for(let x=-40;x<=PW+40;x+=30)g.lineTo(x,360+i*90+70*Math.sin(x/170+p));g.stroke()});hills(1000,90,'#e8f8ff',0.55,1);hills(1250,60,'#ffffff',0.6,1.5);for(let i=0;i<34;i++){const x=R.r(0,PW),y=R.r(0,PH),r=R.r(10,30);alpha(0.75,()=>{g.strokeStyle='#fff';g.lineWidth=2.4;for(let k=0;k<6;k++){const a=k*Math.PI/3;g.beginPath();g.moveTo(x,y);g.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));g.stroke()}})}},
+      circus(){const n=26;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+0.5)/n*6.2832;alpha(0.3,()=>{poly([[ex,560],[ex+2000*Math.cos(a),560+2000*Math.sin(a)],[ex+2000*Math.cos(b),560+2000*Math.sin(b)]]);g.fillStyle='#fff3d0';g.fill()})}for(let i=0;i<26;i++)alpha(0.85,()=>star(R.r(0,PW),R.r(80,PH),R.r(10,30),5,0.45,R.pick(t.ac)))}};
+    if(S.lab)labArt(g,S,R,{alpha,poly,circle,ball,hills});else DO[t.k]();
+    // the emblem in the middle: rings, a big star or ball, and the table's name
+    alpha(0.92,()=>{ball(ex,ey,er,t.bg[1],t.bg[2])});g.lineWidth=10;g.strokeStyle=A;circle(ex,ey,er);g.stroke();g.lineWidth=4;g.strokeStyle=B;circle(ex,ey,er-15);g.stroke();
+    for(let i=0;i<36;i++){const a=i/36*6.2832;g.fillStyle=i%2?'#fff':A;circle(ex+(er-29)*Math.cos(a),ey+(er-29)*Math.sin(a),4.5);g.fill()}
+    star(ex,ey-10,er*0.62,R.pick([5,6,8,12]),R.r(0.45,0.7),C+'');alpha(0.35,()=>star(ex,ey-10,er*0.42,R.pick([5,6,8]),0.55,'#fff'));
+    const F=(sz,b)=>(b===false?'':'bold ')+sz+'px '+t.font+', "Arial Black", Arial, sans-serif',out=(tx,x,y,w,c,lw,mw)=>{g.lineJoin='round';g.lineWidth=lw;g.strokeStyle=w;g.strokeText(tx,x,y,mw);g.fillStyle=c;g.fillText(tx,x,y,mw)};
+    g.textAlign='center';g.textBaseline='middle';const words=S.title||S.name.toUpperCase().split(' '),w0=words[0],w1=words.slice(1).join(' ');g.font=F(er*0.42);out(w0,ex,ey-er*0.22,'#120b18','#fff',15,er*2.1);g.font=F(er*0.48);out(w1,ex,ey+er*0.2,'#120b18',A,17,er*2.3);
+    // under the ramps, orbits and saucers: a coloured path that leads there
+    for(const q of S.shots){const l=S.lights.find(l=>l.name==='L_'+q.s+q.k);if(!l)continue;alpha(0.4,()=>{g.strokeStyle=l.c;g.lineWidth=54;g.lineCap='round';g.beginPath();g.moveTo(l.x,l.y);g.quadraticCurveTo((l.x+ex)/2,l.y+150,ex+(q.s==='L'?70:-70),1520);g.stroke()})}
+    // the lane, the edges and the slingshots
+    g.fillStyle='rgba(0,0,0,.45)';g.fillRect(880,500,52,PH);for(let y=700;y<1900;y+=110){poly([[906,y],[924,y+30],[888,y+30]]);g.fillStyle=A;g.globalAlpha=0.7;g.fill();g.globalAlpha=1}
+    // bonus panel
+    g.fillStyle='rgba(8,4,20,.62)';g.beginPath();g.roundRect?g.roundRect(CX-126,1526,252,222,26):g.rect(CX-126,1526,252,222);g.fill();g.lineWidth=3;g.strokeStyle=A;g.stroke();
+    // inserts
+    for(const l of S.lights){poly(l.pts);if(/^L_Bump/.test(l.name)){alpha(0.45,()=>{g.fillStyle=l.c;g.fill()});g.lineWidth=5;g.strokeStyle='#fff';g.stroke();continue}g.fillStyle='#17121f';g.fill();alpha(0.42,()=>{g.fillStyle=l.c;g.fill()});g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.8)';g.stroke();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke()}
+    for(const l of S.labels){g.save();g.translate(l.x,l.y);g.rotate(l.rot*Math.PI/180);g.font=l.ins?'bold '+l.s+'px Arial, sans-serif':F(l.s+3);out(l.t,0,0,'#120b18',l.c,l.ins?3:6,l.ins&&!l.b?undefined:260);g.restore()}
+    // printed like a real one: a fine dark line down the edges
+    g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=12;g.strokeRect(20,60,846,PH-60);
+    return cv}
+  function card(S,w,h,lines,title){const cv=new OffscreenCanvas(w,h),g=cv.getContext('2d'),t=S.th;g.fillStyle='#fbf4e2';g.fillRect(0,0,w,h);g.strokeStyle=t.bg[1];g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);g.textAlign='center';g.textBaseline='middle';g.fillStyle=t.bg[2];g.font='bold 50px '+t.font+', Arial, sans-serif';g.fillText(title,w/2,54,w-50);g.fillStyle='#1b1422';g.font='bold 32px Arial, sans-serif';lines.forEach((l,i)=>g.fillText(l,w/2,112+i*46,w-46));return cv}
+  function glass(S){const cv=new OffscreenCanvas(1000,800),g=cv.getContext('2d'),t=S.th;const pf=S.pfc;g.drawImage(pf,0,pf.height*0.3,pf.width,pf.width*0.8,0,0,1000,800);g.fillStyle='rgba(8,4,20,.5)';g.fillRect(0,0,1000,800);
+    const w=S.title||S.name.toUpperCase().split(' ');g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';[[w[0],290,190,'#fff'],[w.slice(1).join(' '),490,210,t.ac[0]]].forEach(([x,y,z,c])=>{g.font='bold '+z+'px '+t.font+', "Arial Black", Arial, sans-serif';g.lineWidth=34;g.strokeStyle=t.bg[2];g.strokeText(x,500,y,900);g.lineWidth=16;g.strokeStyle=t.ac[1];g.strokeText(x,500,y,900);g.fillStyle=c;g.fillText(x,500,y,900)});
+    g.font='bold 34px Arial, sans-serif';g.fillStyle='#fff';g.fillText(S.lab?'Danger! High voltage! · GigaJunky with Claude':'One of a kind · seed '+S.seed,500,690,900);g.strokeStyle=t.ac[0];g.lineWidth=18;g.strokeRect(9,9,982,782);return cv}
+  async function make(seed){const S=plan(seed),t=S.th,img=async(cv,name,type)=>({name,w:cv.width,h:cv.height,mime:type||'image/webp',data:new Uint8Array(await (await cv.convertToBlob({type:type||'image/webp',quality:0.92})).arrayBuffer())});
+    const M=(base,rough,metal,op)=>({base:typeof base==='string'?hex(base):base,glossy:[1,1,1],clearcoat:[0,0,0],wrap:0,metal:!!metal,rough,edge:1,opacity:op||1,opActive:op!==undefined&&op<1}),wc=hex(t.wall);
+    const mats={walltop:M(wc.map(v=>Math.min(1,v*1.25)),0.5),wallside:M(t.wall,0.5),apron:M(hex(t.bg[2]).map(v=>v*0.8+0.05),0.6),plastic:M(t.ac[2],0.8),rubber:M([0.93,0.93,0.95],0.2),flip:M([0.96,0.96,0.96],0.8),fliprub:M(t.ac[1],0.3),bbase:M([0.9,0.9,0.9],0.6),bskirt:M(t.ac[1],0.6),
+      bcap0:M(t.ac[0],0.85),bcap1:M(t.ac[1],0.85),bcap2:M(t.ac[2],0.85),targ0:M(t.ac[0],0.7),targ1:M(t.ac[1],0.7),targ2:M(t.ac[2],0.7),spin:M([0.9,0.9,0.95],0.8,true),ramp:M(t.ac[2],0.9,false,0.45),wire:M([0.88,0.89,0.93],0.9,true)};
+    if(S.lab)Object.assign(mats,{deck:M([1,1,1],0.7),deckside:M('#33434f',0.6,true),yellow:M('#ffd23a',0.7),model:M([1,1,1],0.75),gem:M([1,1,1],0.95)});
+    for(const k in mats)mats[k].name=k;
+    S.pfc=paint(S,1.6);const images={playfield:await img(S.pfc,'playfield')},how=[S.mods.includes('targets')||S.mid==='bank'?'Hit targets to spell '+S.word:'Spell '+S.word];how.push(S.lab?'then shoot the REACTOR for multiball':S.sauc.length?'then shoot SECRET for multiball':S.ramps.length?'then shoot the RAMP for multiball':'then shoot the ORBIT for multiball','In multiball every arrow is a JACKPOT','3 big shots in a row: EXTRA BALL');
+    images.card1=await img(card(S,620,300,how,'HOW TO PLAY'),'card1');images.card2=await img(card(S,620,300,S.lab?['Ramp to THE ROOF: hit the rod!','3 targets open the REACTOR','Spell STORM = multiball','3 balls · free play']:['Made by the VisualPinballJS','table maker · seed '+S.seed,(S.lanes?'Top lanes raise the bonus':'Bumpers: 40 hits = SUPER'),'3 balls · free play'],S.name.toUpperCase()),'card2');images.backglass=await img(glass(S),'backglass');if(S.lab){Object.assign(images,await labImages(S,img));how.length=0}
+    const deco=(n,x,rot)=>({type:'Decal',pts:[],raw:{},IMAG:n,VCEN:[x,2092],WDTH:206,HIGH:100,ROTA:rot,SURF:x<440?'ApronL':'ApronR'});S.items.push(deco('card1',160,0),deco('card2',725,0));
+    return {version:1080,name:'Table1',game:{LEFT:0,TOPX:0,RGHT:PW,BOTM:PH,SLOP:6.3,IMAG:'playfield',GLES:1},items:S.items,images,mats,sounds:[],music:S.lab?[{name:'lab.wav',data:tune(128,16,false)},{name:'storm.wav',data:tune(156,8,true)}]:undefined,collections:[],script:script(S),info:{TableName:S.name,AuthorName:S.lab?'GigaJunky with Claude (Anthropic)':'VisualPinballJS table maker',TableVersion:S.lab?'1.0':'seed '+S.seed,TableDescription:S.lab?'The show table built into VisualPinballJS':'Made by the VisualPinballJS table maker from seed '+S.seed},gen:{seed:S.seed,v:VERSION,lab:S.lab,word:S.word,col:t.ac,theme:t.k,mods:S.mods,mid:S.mid,lanes:S.lanes,bumpers:S.bump}}}
+  return {make,plan,script,VERSION}})();
+// GEN-END
 function helpersFor(src){const order=[],missing=[],seen=new Set();
   const visit=(code)=>{const re=/GetTextFile\s*\(\s*"([^"]+\.vbs)"/gi;let m;while((m=re.exec(code))){const n=m[1].split(/[\\/]/).pop().toLowerCase();if(seen.has(n))continue;seen.add(n);
       const h=HELPERS.get(n);if(!h){missing.push(m[1]);continue}visit(h);order.push(n)}};
@@ -4657,7 +5040,8 @@ onmessage=async e=>{
   const {buf,name,extra,helpers}=e.data;HELPERS=new Map(Object.entries(helpers||{}));
   try{
     postMessage({progress:0.02,stage:'reading'});
-    const T=await VPX.read(buf,()=>{});
+    const made=/^JSGEN\n([^\n]{1,40})/.exec(new TextDecoder().decode(new Uint8Array(buf,0,Math.min(60,buf.byteLength))));
+    const T=made?await GEN.make(made[1]):await VPX.read(buf,()=>{});
     postMessage({progress:0.1,stage:'building'});
     const r=await convert(T,name,{img:0,script:true,vbs:false,key:'game'},p=>postMessage({progress:0.1+p*0.85,stage:p<0.5?'building':'pictures'}),extra||{});
     const files=r.files.map(f=>({name:f.name,data:f.data instanceof Uint8Array?f.data:new Uint8Array(f.data)}));
