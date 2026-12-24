@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.35' stop-color='%23dfe5ec'/%3E%3Cstop offset='.7' stop-color='%239aa3ae'/%3E%3Cstop offset='.76' stop-color='%231d2229'/%3E%3Cstop offset='.82' stop-color='%236b7380'/%3E%3Cstop offset='.95' stop-color='%23e4e9ef'/%3E%3Cstop offset='1' stop-color='%238a939f'/%3E%3C/linearGradient%3E%3CradialGradient id='s' cx='35%25' cy='30%25' r='65%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.9'/%3E%3Cstop offset='.4' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.45'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23c)'/%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23s)'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%231b1f26' stroke-width='2'/%3E%3Cellipse cx='22' cy='15' rx='10' ry='4.5' fill='%23fff'/%3E%3Ccircle cx='44' cy='47' r='2.5' fill='%23fff' opacity='.8'/%3E%3ClinearGradient id='au' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffbe6'/%3E%3Cstop offset='.3' stop-color='%23ffe066'/%3E%3Cstop offset='.5' stop-color='%23f0b000'/%3E%3Cstop offset='.56' stop-color='%239a6400'/%3E%3Cstop offset='.8' stop-color='%23ffd23f'/%3E%3Cstop offset='1' stop-color='%23fff1a8'/%3E%3C/linearGradient%3E%3ClinearGradient id='rf' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='rm'%3E%3Crect x='0' y='38' width='64' height='22' fill='url(%23rf)'/%3E%3C/mask%3E%3Cg mask='url(%23rm)'%3E%3Cg transform='translate(32 39) scale(1.15 -0.55) translate(-32 -39)'%3E%3Ctext x='32' y='37' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='%23d49a10'%3EJS%3C/text%3E%3C/g%3E%3C/g%3E%3Ctext x='34.75' y='38.5' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='%233d2800'%3EJS%3C/text%3E%3Ctext x='34.2' y='37.8' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='%235a3c00'%3EJS%3C/text%3E%3Ctext x='33.65' y='37.1' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='%236e4a00'%3EJS%3C/text%3E%3Ctext x='33.1' y='36.4' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='%23835800'%3EJS%3C/text%3E%3Ctext x='32.55' y='35.7' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='%23986600'%3EJS%3C/text%3E%3Ctext x='32' y='35' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='url(%23au)' stroke='%235a3c00' stroke-width='0.8'%3EJS%3C/text%3E%3CclipPath id='tc'%3E%3Crect x='0' y='0' width='64' height='27'/%3E%3C/clipPath%3E%3Ctext x='32' y='35' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='%23fff' opacity='.4' clip-path='url(%23tc)'%3EJS%3C/text%3E%3Cpath d='M46 15 l1.2 3.3 3.3 1.2 -3.3 1.2 -1.2 3.3 -1.2 -3.3 -3.3 -1.2 3.3 -1.2z' fill='%23fff'/%3E%3C/svg%3E">
 <title>VisualPinballJS – JS Comet</title>
@@ -37,8 +38,18 @@ body.nocur,body.nocur *{cursor:none!important}
 #touch{position:fixed;inset:0;display:none;z-index:3}
 #touch .tz{position:absolute;top:25%;bottom:0;width:50%}
 #tzl{left:0}#tzr{right:0}
+#tlook{position:absolute;top:0;height:44%;left:min(27%,230px);right:min(27%,230px);z-index:1}#touch,#gl{touch-action:none}
+#touch .nz{position:absolute;top:14%;height:30%;width:27%;max-width:230px;display:flex;align-items:center;box-sizing:border-box;z-index:1;-webkit-user-select:none;user-select:none}
+#nzl{left:0;border-radius:0 18px 18px 0}#nzr{right:0;justify-content:flex-end;border-radius:18px 0 0 18px}
+#touch .nz span{font:600 16px system-ui,sans-serif;color:#fff;background:rgba(10,7,24,.75);border-radius:10px;padding:8px 10px;opacity:0;transition:opacity .4s;pointer-events:none}.nzhint #touch .nz{background:rgba(150,130,255,.14)}.nzhint #touch .nz span{opacity:1}#touch .nz.hit{background:rgba(255,255,255,.16)}
+body.ph3 #hud{display:none}
 #touch button{position:absolute;font-size:17px;padding:12px 16px;z-index:4}
 #tlaunch{right:14px;bottom:20px}
+#touch #tview{right:6px;top:52px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+/* by touch, with the menu folded: just two faint icons, so the table shows through */
+body.bytouch #bar.closed{right:6px;top:6px}body.bytouch #bar.closed #bMenu{width:44px;height:44px;padding:0;font-size:22px}
+body.bytouch #bar.closed #bMenu,#touch #tview{background:transparent;border-color:transparent;opacity:.45;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000);transition:opacity .2s}body.bytouch #bar.closed #bMenu:active,#touch #tview:active{opacity:1}
+#bar:not(.closed)~#touch #tview{display:none}
 #err{cursor:pointer;position:fixed;left:10px;bottom:10px;right:10px;background:#5a0000;color:#fff;padding:8px 10px;font:14px/1.4 monospace;display:none;white-space:pre-wrap;z-index:20;border-radius:6px}
 #tip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:12px;background:rgba(10,7,24,.92);border:1px solid #6a5a9a;font:600 clamp(16px,1.6vw,21px)/1.4 system-ui,sans-serif;color:#fff;pointer-events:none;text-align:center;transition:opacity .2s;z-index:6}
 </style>
@@ -55,10 +66,12 @@ body.nocur,body.nocur *{cursor:none!important}
  <button id="bScripts" title="Choose your Visual Pinball Scripts folder (core.vbs, controller.vbs …) – many tables need it">Scripts…</button>
  <input type="file" id="fScripts" webkitdirectory multiple hidden>
  <button id="bView">View</button>
+ <button id="bFull" title="Full screen on or off">Full screen</button>
  <button id="bSeat">Seat: auto</button>
  <button id="bQ">Quality</button>
  <button id="bClear" title="Metal ramps, gutters and raised levels. auto: see-through only the one hiding a ball; clear: all see-through; solid">Ramps: auto</button>
  <button id="bDmd" title="The score screen (DMD) as a panel beside the table, whenever the machine's own screen is out of view or too small to read: left, right or off">DMD: left</button>
+ <button id="bTilt" title="How much the picture follows when you tilt the phone, tablet or laptop, in every view (needs a motion sensor)">3D tilt: slight</button>
  <button id="bXray" title="A ball hidden under a ramp or behind something shows as a blue glow. auto: only when the ball is blocked from view; on: any hidden part; off">X-ray ball: auto</button>
  <button id="bSnd">Sound on</button>
  <button id="bBall" title="A ball is stuck or lost? Put it back on the plunger (key B)">Rescue ball</button>
@@ -68,7 +81,8 @@ body.nocur,body.nocur *{cursor:none!important}
  <span id="barVer" title="VisualPinballJS version"></span>
  <button id="bMenu" title="Show or hide the menu">☰</button>
 </div>
-<div id="touch"><div class="tz" id="tzl"></div><div class="tz" id="tzr"></div>
+<div id="touch"><div class="tz" id="tzl"></div><div class="tz" id="tzr"></div><div id="tlook"></div><div class="nz" id="nzl"><span>Nudge ▸</span></div><div class="nz" id="nzr"><span>◂ Nudge</span></div>
+ <button id="tview" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
  <button id="tlaunch">Hold to launch</button></div>
 <div id="help" hidden>
  <button class="x" id="hx">Close</button>
@@ -117,7 +131,7 @@ body.nocur,body.nocur *{cursor:none!important}
  <h3>AR (passthrough)</h3>
  <div>Point a controller at the floor where you want to stand in front of the machine and pull its trigger to place it. Afterwards, the right stick turns it (left/right) and moves it nearer or farther (up/down). Squeeze both grips to place it again.</div>
  <h3>Phone / tablet</h3>
- <div>Touch the left or right half of the screen for the flippers. Hold the Launch button to pull the plunger.</div>
+ <div>Touch low on the left or right of the screen for the flippers. Tap higher up on the left or right side to <b>nudge</b> the table from that side (too much tilts). Hold the Launch button to pull the plunger. Drag one finger from the top middle to change the angle (anywhere when no ball is in play), <b>pinch</b> to zoom, drag two fingers to move the picture; double tap the top middle to put the view back. Tap with <b>three fingers</b>, or the View button, for the next view. The first tap goes full screen; <b>Exit full screen</b> in the menu leaves it, and the game remembers that. Every view follows a little as you tilt the device (anything with a motion sensor); <b>3D tilt</b> in the menu sets how much. The motion sensor only works on an https:// page.</div>
  <div style="margin-top:10px;color:#999;font-size:12px">Made by GigaJunky with Claude (Anthropic). Version <span id="ver"></span>.</div>
 </div>
 <div id="store" role="dialog" aria-label="Storage" hidden><div class="top"><b>Storage in this browser</b><button id="stClose">Close</button></div><div class="sum"></div><div class="rows"></div><div class="foot">Deleting here only removes the game's own copies in this browser. The table files on your computer stay where they are.</div></div>
@@ -126,7 +140,7 @@ body.nocur,body.nocur *{cursor:none!important}
 <script>
 'use strict';
 const SITE='https://gigajunky.github.io/ai';  /* the page where the latest version is posted; the help shows it when it is filled in */
-const VERSION='0.9.163';
+const VERSION='0.9.167';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 
@@ -728,7 +742,7 @@ const game={
     if(G.score>G.hi){G.hi=G.score;try{localStorage.setItem('pinjs-hi',G.hi)}catch(_){}msg('HIGH SCORE',G.score.toLocaleString('en-US'),4);SND.play('knock',[0.26,0,-0.2],1)}
     else msg('GAME OVER',G.score.toLocaleString('en-US'),3);
   },
-  nudge(dx,dy){
+  nudge(dx,dy){nudgeN++;
     SND.play('nudge',[0.26,0.0,-0.1],1);shake=[dx*0.004,dy*0.004,0.12];
     if(balls.some(b=>b.live&&!b.cap&&!b.ramp))nudgeQ.push([dx*0.22+(Math.random()-0.5)*0.04,dy*0.22]);
     if(G.mode!=='play'||G.tilted)return;
@@ -1440,7 +1454,7 @@ function draw(m,mode,model,opt){
   gl.bindVertexArray(m.vao);if(m.ib)gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);else gl.drawArrays(gl.TRIANGLES,0,m.count);
 }
 const IDM=M4.I();
-const OPT=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('vpjs-opt')||'{}')}catch(_){}o=Object.assign({clear:'auto',xray:'auto',dmd:'left'},o);if(o.clear===true)o.clear='clear';if(o.clear===false)o.clear='solid';if(o.xray===true)o.xray='auto';if(o.xray===false)o.xray='off';return o})();
+const OPT=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('vpjs-opt')||'{}')}catch(_){}o=Object.assign({clear:'auto',xray:'auto',dmd:'left',tilt:'slight'},o);if(o.clear===true)o.clear='clear';if(o.clear===false)o.clear='solid';if(o.xray===true)o.xray='auto';if(o.xray===false)o.xray='off';return o})();
 function optSave(){try{localStorage.setItem('vpjs-opt',JSON.stringify(OPT))}catch(_){}}
 function drawDmd(){const F=SCR.FLX&&SCR.FLX.on&&SCR.on?SCR.FLX:null,gray=F&&!(Number(SCR.flex.rendermode)>=2),c=F?Number(SCR.flex.color)|0:0;gl.uniform3f(U.uDG,F?F.cv.width:128,F?F.cv.height:32,F?(gray?2:1):0);draw(MESH.dmd,5,TLi,{tex:F?F.tex:TX.dmd,tint:gray?[(c&255)/255,((c>>8)&255)/255,((c>>16)&255)/255]:[1,1,1]})}
 function renderView(proj,view,ctrls,joints){
@@ -1537,8 +1551,43 @@ function renderView(proj,view,ctrls,joints){
 }
 
 // ---------------------------------------------------------------- desktop camera
-const VIEWS=['Player','Overhead','Low','Close','Follow ball','Follow table','Free (mouse)','Whole machine','Fly'];
+const VIEWS=['Player','Overhead','Low','Close','Follow ball','Follow table','Free (mouse)','Whole machine','Fly'];if(PREF.view>8)PREF.view=1;
 // Fly view: move anywhere, through the machine: W A S D move, E / Q up and down, drag the mouse to look, the wheel sets the speed
+// 3D tilt, on anything with a motion sensor: every view follows a little as the device is tilted. The Overhead view on an upright screen is a window in the top of the cabinet. The sensor tells how the device is turned
+// from the way it is usually held (that rest position follows slowly), and the eye moves the same way, so tall parts shift against the playfield.
+const GYRO={ref:null,x:0,y:0,sx:0,sy:0,t:0,live:-1e9,ft:0,asked:false,told:false};
+const phoneOn=()=>PREF.view%VIEWS.length===1&&cv.clientHeight*0.9>cv.clientWidth;
+function gyroRead(e){if(e.alpha==null&&e.beta==null)return;const D=Math.PI/180,a=(e.alpha||0)*D,b=(e.beta||0)*D,g=(e.gamma||0)*D,cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+  const X=[cA*cG-sA*sB*sG,cG*sA+cA*sB*sG,-cB*sG],Y=[-cB*sA,cA*cB,sB],Z=[cA*sG+cG*sA*sB,sA*sG-cA*cG*sB,cB*cG];  // the device's right, top and face directions in the room
+  const now=performance.now(),dt=Math.min(0.2,(now-GYRO.t)/1000);GYRO.t=GYRO.live=now;
+  if(!GYRO.ref)GYRO.ref=Z.slice();else{const far=V3.dot(GYRO.ref,Z)<0.7,k=1-Math.exp(-dt/(far?0.4:9));GYRO.ref=V3.norm(GYRO.ref.map((v,i)=>v+(Z[i]-v)*k))}
+  const vx=V3.dot(X,GYRO.ref),vy=V3.dot(Y,GYRO.ref),vz=Math.max(0.35,V3.dot(Z,GYRO.ref)),q=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*D,c=Math.cos(q),n=Math.sin(q);
+  GYRO.x=(vx*c-vy*n)/vz;GYRO.y=(vx*n+vy*c)/vz}
+addEventListener('deviceorientation',gyroRead);
+addEventListener('orientationchange',()=>{GYRO.ref=null});
+// iPhones and iPads ask for permission, and only after a touch
+function gyroAsk(say){if(OPT.tilt==='off'||XR.session)return;const E=window.DeviceOrientationEvent;
+  if(!window.isSecureContext){if(say===true||(!GYRO.told&&!PREF.tiltTold)){GYRO.told=true;PREF.tiltTold=1;savePref();toast('The table can\'t follow the tilt here: browsers only share the motion sensor with https:// pages',7000)}return}
+  if(!GYRO.asked&&E&&E.requestPermission){GYRO.asked=true;E.requestPermission().then(r=>{if(r!=='granted'&&performance.now()-GYRO.live>3000)toast('No motion sensor permission: the view stays still',4000)}).catch(()=>{GYRO.asked=false})}}
+addEventListener('touchend',()=>gyroAsk(),{passive:true,capture:true});
+// how far the eye moves aside, in metres, smoothed
+function gyroEye(d){const now=performance.now(),dt=Math.min(0.1,(now-GYRO.ft)/1000),on=now-GYRO.live<1500,g=OPT.tilt==='off'?0:OPT.tilt==='strong'?1.9:1,k=1-Math.exp(-dt/0.09);GYRO.ft=now;
+  GYRO.sx+=((on?GYRO.x:0)-GYRO.sx)*k;GYRO.sy+=((on?GYRO.y:0)-GYRO.sy)*k;
+  const m=0.27*d*(g>1?1.4:1);return [Math.tanh(GYRO.sx*g*d/m)*m,Math.tanh(GYRO.sy*g*d/m)*m]}
+// any other view: the eye slides sideways and the picture is pulled back by the same amount (a window standing where the view looks), so the table stays put and only its depth shifts
+function tiltView(proj){const d=Math.hypot(...V3.sub(camCur.tgt,camCur.eye)),o=gyroEye(Math.min(d,1.6));return eyeView(proj,camCur.eye,camCur.tgt,camCur.up,o[0]*0.9,o[1]*0.7)}
+// what the player changed in this view with the fingers: turn (y, p), distance (z), shift (a, b); kept for each view
+const LOOK0={y:0,p:0,z:1,a:0,b:0};
+const lookAdj=()=>(PREF.look&&PREF.look[PREF.view%VIEWS.length])||LOOK0;
+function eyeView(proj,e,g,up,x,y,A){A=A||lookAdj();let f=V3.sub(e,g),d=Math.hypot(...f);if(d<0.01)return {proj,view:M4.look(e,g,up)};up=V3.norm(up);
+  let n=V3.norm(f),r=V3.norm(V3.cross(up,n)),u=V3.cross(n,r);const cp=Math.cos(A.p);n=V3.norm(n.map((v,i)=>v*Math.cos(A.y)*cp+r[i]*Math.sin(A.y)*cp+u[i]*Math.sin(A.p)));
+  const side=Math.abs(V3.dot(n,up)),tn=V3.dot(n,M4.dir(TL,[0,0,1]));r=V3.norm(V3.cross(up,n));u=V3.cross(n,r);d*=A.z;const c=g.map((v,i)=>v+r[i]*A.a+u[i]*A.b),mv=q=>q.map((v,i)=>v+r[i]*x+u[i]*y);
+  proj=proj.slice();proj[8]-=x*proj[0]/d;proj[9]-=y*proj[5]/d;return {proj,view:M4.look(mv(c.map((v,i)=>v+n[i]*d)),mv(c),up),ok:side<0.985&&tn>0.1}}
+function phoneCamera(asp){
+  const ov=TABLE&&TABLE.J&&TABLE.J.overhang||[0,0],x0=-ov[0]-0.012,x1=W+ov[1]+0.012,y0=-0.06,y1=L+0.01,ch=cv.clientHeight||innerHeight,pad=Math.min(0.2,(OPT.dmd==='off'?14:84)/ch),H=(y1-y0)/(1-pad);
+  const hh=Math.max(H/2,(x1-x0)/2/asp),hw=hh*asp,cx=(x0+x1)/2,cy=y0-(2*hh-H)*0.35+hh,d=hh*2.7,o=gyroEye(d),ox=o[0],oy=o[1]-0.32*hh;  /* at rest the eye is a little on the player's side */
+  const eye=M4.pt(TL,[cx,cy,d]),flat=M4.pt(TL,[cx,cy,0]),up=M4.dir(TL,[0,1,0]);camCur={eye:eye.slice(),tgt:flat.slice(),up:up.slice()};
+  return eyeView(M4.persp(2*Math.atan(hh/d),asp,0.05,40),eye,flat,up,ox,oy)}
 const FLY={pos:[0,1.5,0.5],yaw:0,pitch:-0.6,speed:0.35,init:false,t:0};
 const flyOn=()=>PREF.view%VIEWS.length===8;
 function flyFromCam(){const c=camCur||{eye:[0,1.52,0.44],tgt:[0,0.9,-0.5]};FLY.pos=c.eye.slice();const d=V3.norm(V3.sub(c.tgt,c.eye));FLY.yaw=Math.atan2(d[0],-d[2]);FLY.pitch=Math.asin(Math.max(-1,Math.min(1,d[1])));FLY.init=true}
@@ -1558,7 +1607,7 @@ function followBall(){
   if(followB&&followB.live)return followB;  // nothing moving: stay on the last one (held in a kicker for a moment)
   return followB=balls.find(b=>b.live&&!b.cap)||null}
 function deskCamera(asp){
-  const v=PREF.view%VIEWS.length;let eye,tgt,up=[0,1,0],fov=50*Math.PI/180;
+  const v=PREF.view%VIEWS.length;let eye,tgt,up=[0,1,0],fov=50*Math.PI/180;if(v===1&&asp<0.9)return phoneCamera(asp);
   const T=p=>M4.pt(TL,[p[0]*W/0.52,p[1]*L/1.08,p[2]]);
   if(v===0){eye=[0,1.52,0.44];tgt=T([0.26,0.48,0])}
   else if(v===1){const f=Math.tan(fov/2),d=Math.max(0.68/f,0.31/(f*asp));eye=T([0.26,0.47,d]);tgt=T([0.26,0.47,0]);up=M4.dir(TL,[0,1,0])}
@@ -1581,7 +1630,7 @@ function deskCamera(asp){
   if(asp<0.9&&v===0&&true){eye=[0,1.75,0.35];tgt=T([0.26,0.5,0]);fov=72*Math.PI/180}
   if(!camCur)camCur={eye:eye.slice(),tgt:tgt.slice(),up:up.slice()};
   const k=v===8?1:v===6?0.5:v===4||v===5?0.06:0.12;for(const n of ['eye','tgt','up'])for(let i=0;i<3;i++)camCur[n][i]+=( {eye,tgt,up}[n][i]-camCur[n][i])*k;
-  return {proj:M4.persp(fov,asp,v===8?0.004:0.02,40),view:M4.look(camCur.eye,camCur.tgt,V3.norm(camCur.up))};
+  return tiltView(M4.persp(fov,asp,v===8?0.004:0.02,40));
 }
 
 // ---------------------------------------------------------------- sound (all synthesised)
@@ -1695,8 +1744,8 @@ addEventListener('keydown',e=>{
   IN.keys[e.code]=true;
   if(START_KEYS.has(e.code)&&!SCR.on)game.start();
   if(e.code==='Space'){e.preventDefault();if(!scriptKey(true,57))game.nudge(0,1)}
-  if(e.code==='KeyA'&&!flyOn())game.nudge(1,0.3);
-  if(e.code==='KeyD'&&!flyOn())game.nudge(-1,0.3);
+  if(e.code==='KeyA'&&!flyOn())nudgeSide('l');
+  if(e.code==='KeyD'&&!flyOn())nudgeSide('r');
   if(e.code==='KeyC'){PREF.view=(PREF.view+1)%VIEWS.length;savePref();if(flyOn()){FLY.init=false;toast('Fly view: W A S D move, E / Q up and down, drag to look, wheel sets the speed',5000)}else toast(VIEWS[PREF.view]+' view')}
   if(e.code==='Escape')hideErr();
   if(e.code==='F8'){e.preventDefault();SHOT.want=true}
@@ -1721,24 +1770,68 @@ function toast(t,ms){const e=$('tip');e.textContent=t;e.style.opacity=t?1:0;clea
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 // the on-screen touch controls show only once the screen is really touched (many PCs report touch support but are played
 // with a mouse and keyboard; the controls would cover the table and take the mouse's drags); the mouse or a key hides them again
-function showTouch(on){$('touch').style.display=on?'block':'none';if(on)$('tip').textContent='Touch left / right for the flippers · hold Launch to plunge'}
+function showTouch(on){document.body.classList.toggle('bytouch',on);$('touch').style.display=on?'block':'none';if(on){$('tip').textContent='Flippers: touch low on the left / right · Nudge the table: tap higher up on that side · hold Launch to plunge · three-finger tap: next view';document.body.classList.add('nzhint');clearTimeout(showTouch.h);showTouch.h=setTimeout(()=>document.body.classList.remove('nzhint'),9000)}}
 if(isTouch&&!matchMedia('(pointer:fine)').matches)showTouch(true);
 // a phone or tablet: the first touch goes full screen, and in portrait the overhead view fits the whole table
 let touchSet=false;
-addEventListener('touchstart',()=>{showTouch(true);
-  const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!XR.session)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-  if(!touchSet){touchSet=true;if(innerHeight>innerWidth&&PREF.view===0){PREF.view=1;try{savePref()}catch(_){}}}},{passive:true,capture:true});
+addEventListener('touchstart',()=>{if($('touch').style.display!=='block'||!touchSet)showTouch(true);
+  if(!touchSet){touchSet=true;if(!/OculusBrowser|Quest|Pico/i.test(navigator.userAgent)&&(!matchMedia('(pointer:fine)').matches||performance.now()-GYRO.live<3000)&&!PREF.ph3&&PREF.view===0){if(innerHeight>innerWidth)PREF.view=1;PREF.ph3=1;try{savePref()}catch(_){}}}},{passive:true,capture:true});
+// full screen: the first tap on the table turns it on (browsers allow it at the end of a touch, not at its start); the Full screen button turns it off and on, and the game remembers "off"
+const FULLS={el:()=>document.fullscreenElement||document.webkitFullscreenElement,auto:false,
+  on(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return false;try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(_){}return true},
+  off(){const f=document.exitFullscreen||document.webkitExitFullscreen;try{const r=f&&f.call(document);if(r&&r.catch)r.catch(()=>{})}catch(_){}},
+  label(){$('bFull').textContent=FULLS.el()?'Exit full screen':'Full screen'}};
+$('bFull').onclick=()=>{if(FULLS.el()){PREF.full=false;FULLS.off()}else{PREF.full=true;if(!FULLS.on())toast(navigator.standalone?'Already full screen':'This browser has no full screen. On an iPhone: Share, then Add to Home Screen, and open the game from there',7000)}savePref()};
+for(const n of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,FULLS.label);
+addEventListener('touchend',e=>{if(FULLS.auto||PREF.full===false||XR.session||!$('touch').contains(e.target))return;FULLS.auto=true;if(!FULLS.el())FULLS.on()},{passive:true,capture:true});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&$('touch').style.display==='block')showTouch(false)});
 addEventListener('keydown',()=>{if($('touch').style.display==='block'&&matchMedia('(pointer:fine)').matches)showTouch(false)});
+// the next view by touch: the View button under the menu, or a quick tap with three fingers. The mouse-only views are left out
+const TVIEWS=[1,0,2,3,4,5,7];
+function touchView(){const v=PREF.view%VIEWS.length;PREF.view=TVIEWS[(TVIEWS.indexOf(v)+1)%TVIEWS.length];PREF.ph3=1;savePref();toast(VIEWS[PREF.view]+' view');gyroAsk()}
+const TRI={t0:0,on:false,p:null};
+addEventListener('touchstart',e=>{const n=e.touches.length,now=performance.now();if(n===1){TRI.t0=now;TRI.on=false}
+  if(n===3&&now-TRI.t0<350&&!LK.mode){TRI.on=true;TRI.p=[...e.touches].map(t=>[t.identifier,t.clientX,t.clientY]);e.stopPropagation();if(e.cancelable)e.preventDefault();IN.touch.l.clear();IN.touch.r.clear();IN.touchPl=false;clearTimeout(TRI.nudge);flipState()}
+  else if(n>3)TRI.on=false},{passive:false,capture:true});
+addEventListener('touchmove',e=>{if(TRI.on)for(const t of e.touches){const q=TRI.p.find(a=>a[0]===t.identifier);if(q&&Math.hypot(t.clientX-q[1],t.clientY-q[2])>30)TRI.on=false}},{passive:true,capture:true});  // a three-finger swipe is the phone's own (screenshots)
+addEventListener('touchcancel',()=>{TRI.on=false},{passive:true,capture:true});
+addEventListener('touchend',()=>{if(TRI.on){TRI.on=false;if(performance.now()-TRI.t0<800)touchView()}},{passive:true,capture:true});
+// fingers on the picture: drag to change the angle, pinch to zoom, two fingers to move it, double tap to put the view back. While a ball is in play one finger
+// only turns the view from the top middle (the rest of the screen is flippers and nudges), and a pinch has to be a clear one
+const LK={t:new Map(),mode:'',last:null,tap:0};
+const lkIdle=()=>(!SCR.on&&G.mode==='attract')||(SCR.on&&tableIdle());
+function lkChange(f){const v=PREF.view%VIEWS.length,A=Object.assign({},lookAdj()),o=Object.assign({},A);f(A);A.z=clamp(A.z,0.35,2);A.a=clamp(A.a,-0.6,0.6);A.b=clamp(A.b,-0.8,0.8);A.y=clamp(A.y,-1.3,1.3);
+  const ok=q=>{const r=eyeView(M4.persp(1,1,0.05,40),camCur.eye,camCur.tgt,camCur.up,0,0,q);return r.ok!==false};if(!ok(A)){A.p=o.p;if(!ok(A)){A.y=o.y;if(!ok(A))return}}
+  (PREF.look||(PREF.look={}))[v]=A}
+function lkBegin(m){LK.mode=m;IN.touch.l.clear();IN.touch.r.clear();clearTimeout(TRI.nudge);flipState();foldMenu()}
+addEventListener('touchstart',e=>{for(const t of e.changedTouches)if($('touch').contains(t.target)&&!t.target.closest('button'))LK.t.set(t.identifier,{x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,top:t.target.id==='tlook'||t.target.id==='touch',t0:performance.now()});
+  if(LK.t.size===2&&!LK.mode){for(const q of LK.t.values()){q.x0=q.x;q.y0=q.y}}},{passive:true,capture:true});
+addEventListener('touchmove',e=>{if(!LK.t.size||XR.session)return;for(const t of e.changedTouches){const q=LK.t.get(t.identifier);if(q){q.x=t.clientX;q.y=t.clientY}}
+  if(TRI.on||LK.t.size>2||!camCur)return;const Q=[...LK.t.values()],idle=lkIdle();
+  if(Q.length===2){const [a,b]=Q,D=Math.hypot(a.x-b.x,a.y-b.y),D0=Math.hypot(a.x0-b.x0,a.y0-b.y0),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,m0=(a.x0+b.x0)/2,n0=(a.y0+b.y0)/2;
+    if(LK.mode!=='pinch'){if(Math.abs(D-D0)>(idle?14:50)||(idle&&Math.hypot(mx-m0,my-n0)>18)){lkBegin('pinch');LK.last=[D,mx,my]}else return}
+    const [d1,x1,y1]=LK.last,k=1.1/Math.max(300,cv.clientHeight);LK.last=[D,mx,my];lkChange(A=>{A.z*=d1/Math.max(20,D);A.a-=(mx-x1)*k*A.z;A.b+=(my-y1)*k*A.z})}
+  else if(Q.length===1&&LK.mode!=='pinch'){const q=Q[0];if(LK.mode!=='drag'){if(!(q.top||idle)||Math.hypot(q.x-q.x0,q.y-q.y0)<(q.top?9:16))return;lkBegin('drag');LK.last=[q.x,q.y]}
+    const [x1,y1]=LK.last;LK.last=[q.x,q.y];lkChange(A=>{A.y-=(q.x-x1)*0.005;A.p+=(q.y-y1)*0.005})}},{passive:true,capture:true});
+for(const n of ['touchend','touchcancel'])addEventListener(n,e=>{for(const t of e.changedTouches){const q=LK.t.get(t.identifier);LK.t.delete(t.identifier);
+    if(q&&n==='touchend'&&q.top&&!LK.mode&&!LK.t.size&&performance.now()-q.t0<300){const now=performance.now();if(now-LK.tap<380){LK.tap=0;if(PREF.look&&PREF.look[PREF.view%VIEWS.length]){delete PREF.look[PREF.view%VIEWS.length];savePref();toast('View put back')}}else LK.tap=now}}
+  if(!LK.t.size&&LK.mode){LK.mode='';savePref()}},{passive:true,capture:true});
+const foldMenu=()=>{if(!$('bar').classList.contains('closed'))setMenu(false)};  // playing by touch: the menu folds up to its ☰ button
 function tz(el,set){
-  el.addEventListener('touchstart',e=>{e.preventDefault();SND.init();for(const t of e.changedTouches)set.add(t.identifier);flipState()},{passive:false});
+  el.addEventListener('touchstart',e=>{e.preventDefault();SND.init();foldMenu();for(const t of e.changedTouches)set.add(t.identifier);flipState()},{passive:false});
   const end=e=>{e.preventDefault();for(const t of e.changedTouches)set.delete(t.identifier);flipState()};
   el.addEventListener('touchend',end,{passive:false});el.addEventListener('touchcancel',end,{passive:false});
 }
 tz($('tzl'),IN.touch.l);tz($('tzr'),IN.touch.r);
+// a push on the side of the cabinet. A table's own script gets Visual Pinball's nudge key, so its sounds and tilt warnings work; if that does not move the table, the game does
+let nudgeN=0;
+function nudgeSide(k){const n=nudgeN,code=k==='l'?VPKEYS.nl:VPKEYS.nr;if(scriptKey(true,code))setTimeout(()=>scriptKey(false,code),60);if(nudgeN===n)game.nudge(k==='l'?1:-1,0.3)}
+$('tlook').addEventListener('touchstart',e=>{e.preventDefault();SND.init();foldMenu()},{passive:false});$('tlook').addEventListener('touchend',e=>e.preventDefault(),{passive:false});
+for(const k of ['l','r']){const el=$('nz'+k);let last=0;el.addEventListener('touchstart',e=>{e.preventDefault();SND.init();const now=performance.now();if(now-last<180)return;last=now;foldMenu();clearTimeout(TRI.nudge);TRI.nudge=setTimeout(()=>{nudgeSide(k);try{navigator.vibrate&&navigator.vibrate(35)}catch(_){}el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),140)},50)},{passive:false});el.addEventListener('touchend',e=>e.preventDefault(),{passive:false})}
 const tb=(id,down,up)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();SND.init();down()},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();up&&up()},{passive:false});
   b.addEventListener('mousedown',()=>{SND.init();down()});b.addEventListener('mouseup',()=>up&&up())};
-tb('tlaunch',()=>{if(!SCR.on&&G.mode==='attract')game.start();IN.touchPl=true;flipState()},()=>{IN.touchPl=false;flipState()});
+tb('tview',()=>touchView());
+tb('tlaunch',()=>{if(isTouch)foldMenu();if(!SCR.on&&G.mode==='attract')game.start();IN.touchPl=true;flipState()},()=>{IN.touchPl=false;flipState()});
 // phones: Launch also starts a game (a Visual Pinball table gets a coin and Start when no ball is in play); there are no Start or Nudge buttons to cover the table
 // gamepad
 function pollPads(){
@@ -1840,7 +1933,7 @@ $('bQ').onclick=()=>{const k=Object.keys(QUAL);PREF.quality=k[(k.indexOf(PREF.qu
 function qualLabel(){$('bQ').textContent='Quality: '+PREF.quality}
 qualLabel();seatLabel();
 $('bSnd').onclick=()=>{SND.init();setSound(!PREF.sound)};setSound(PREF.sound);
-{const sc=()=>{$('bClear').textContent='Ramps: '+OPT.clear;$('bXray').textContent='X-ray ball: '+OPT.xray;$('bDmd').textContent='DMD: '+OPT.dmd};sc();$('bDmd').onclick=()=>{OPT.dmd={left:'right',right:'off',off:'left'}[OPT.dmd]||'left';optSave();sc()};
+{const sc=()=>{$('bClear').textContent='Ramps: '+OPT.clear;$('bXray').textContent='X-ray ball: '+OPT.xray;$('bDmd').textContent='DMD: '+OPT.dmd;$('bTilt').textContent='3D tilt: '+OPT.tilt};sc();$('bTilt').onclick=()=>{OPT.tilt={slight:'strong',strong:'off',off:'slight'}[OPT.tilt]||'slight';optSave();sc();gyroAsk(true)};$('bDmd').onclick=()=>{OPT.dmd={left:'right',right:'off',off:'left'}[OPT.dmd]||'left';optSave();sc()};
  $('bClear').onclick=()=>{OPT.clear={auto:'clear',clear:'solid',solid:'auto'}[OPT.clear]||'auto';optSave();sc()};$('bXray').onclick=()=>{OPT.xray={auto:'on',on:'off',off:'auto'}[OPT.xray]||'auto';optSave();sc()}}
 if(SITE){const h=$('hSite'),a=h.querySelector('a');h.hidden=false;a.href=SITE;a.textContent=SITE.replace(/^https?:\/\//,'')}
 $('bHelp').onclick=()=>{$('help').hidden=!$('help').hidden};
@@ -3334,9 +3427,10 @@ function dmdPanel(proj,view){
   {const VP=M4.mul(proj,M4.mul(view,TW)),bar=$('bar'),low=bar&&bar.style.display!=='none'&&!bar.classList.contains('closed')&&!document.body.classList.contains('playing')?bar.getBoundingClientRect().bottom:0;let ok=true,x0=1e9,x1=-1e9;
     for(const [x,y] of [[-0.2,0.07],[0.2,0.07],[0.2,0.17],[-0.2,0.17]]){const p=M4.pt(TLi,[x,yb+y,zf+0.003]),w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];if(w<=0.01){ok=false;break}const X=(VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12])/w,Y=(VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13])/w;if(Math.abs(X)>1||Math.abs(Y)>1||(1-Y)/2*cv.clientHeight<low){ok=false;break}x0=Math.min(x0,X);x1=Math.max(x1,X)}
     const want=!(ok&&(x1-x0)/2*cv.clientWidth>=(DP.show?190:170));if(want===DP.show)DP.t=now;else if(now-DP.t>350){DP.show=want;DP.t=now}}
+  const ph=phoneOn();  /* The upright Overhead view keeps a strip free for it above the table */
   if(!DP.show)return;
   const B=TABLE.board,k=B?Math.min(0.41/B.w,0.17/B.h):0,hw=B?B.w*k/2+0.002:0.2,hh=B?B.h*k/2+0.002:0.05,yc=yb+(B?0.125:0.12),cw=cv.clientWidth,ch=cv.clientHeight;
-  const w=Math.round(clamp(cw>ch?cw*0.27:cw*0.5,170,520)*dpr),h=Math.round(w*hh/hw),m=Math.round(12*dpr),b=Math.max(2,Math.round(2*dpr)),x=OPT.dmd==='right'?cv.width-w-m:m,y=cv.height-h-Math.round((cw>ch?0.16*ch:76)*dpr)-m;
+  const w=Math.round((ph?Math.min(cw*0.62,66*hw/hh,560):clamp(cw>ch?cw*0.27:cw*0.5,170,520))*dpr),h=Math.round(w*hh/hw),m=Math.round(12*dpr),b=Math.max(2,Math.round(2*dpr)),x=ph?Math.round((cv.width-w)/2):OPT.dmd==='right'?cv.width-w-m:m,y=cv.height-h-(ph?Math.round(9*dpr):Math.round((cw>ch?0.16*ch:76)*dpr)+m);
   gl.enable(gl.SCISSOR_TEST);gl.scissor(x-b,y-b,w+2*b,h+2*b);gl.clearColor(0.42,0.35,0.6,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.scissor(x,y,w,h);gl.clearColor(0.01,0.008,0.012,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.viewport(x,y,w,h);
   gl.useProgram(P.p);const O=new Float32Array([1/hw,0,0,0,0,1/hh,0,0,0,0,-2,0,0,-yc/hh,2*zf,1]);gl.uniformMatrix4fv(U.uVP,false,M4.mul(O,M4.inv(TLi)));{const e=M4.pt(TLi,[0,yc,zf+3]);gl.uniform3f(U.uEye,e[0],e[1],e[2])}
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(U.uAlpha,1);gl.uniform1i(U.uTex,0);
@@ -3346,6 +3440,7 @@ function dmdPanel(proj,view){
     gl.disable(gl.BLEND);gl.uniform1f(U.uAlpha,1)}
   gl.uniform3f(U.uTint,1,1,1);gl.enable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,cv.width,cv.height)}
 function renderDesk(){
+  {const h=phoneOn()&&isTouch&&OPT.dmd!=='off';if(h!==renderDesk.h){renderDesk.h=h;document.body.classList.toggle('ph3',h)}}
   renderLamps();
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0.004,0.004,0.008,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const c=deskCamera(cv.width/cv.height);SND.listener(M4.mul(ANCHOR,M4.inv(c.view)));
