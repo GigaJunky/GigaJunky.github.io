@@ -10,37 +10,37 @@
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#ddd}
 #gl{position:fixed;inset:0;width:100vw;height:100vh;display:block}
-#hud{position:fixed;left:12px;top:10px;font:700 15px/1.35 system-ui,sans-serif;color:#ffcf8a;text-shadow:0 1px 3px #000;pointer-events:none;white-space:pre}
+#hud{position:fixed;left:12px;top:10px;font:700 17px/1.35 system-ui,sans-serif;color:#ffcf8a;text-shadow:0 1px 3px #000;pointer-events:none;white-space:pre}
 #bar{position:fixed;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:5}
-#bar button,#touch button{background:rgba(20,16,40,.78);color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:7px 11px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#bar button,#touch button{background:rgba(20,16,40,.78);color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:7px 11px;font:600 15px system-ui,sans-serif;cursor:pointer}
 #bar button:hover{background:rgba(60,40,110,.85)}
 #bar button[hidden]{display:none}
 #bar.closed:not(.peek)>*:not(#bMenu){display:none}
 #bar{transition:opacity .3s}body.playing #bar:not(.peek){opacity:0;pointer-events:none}
 body.nocur,body.nocur *{cursor:none!important}
-#bMenu{order:99;font-size:15px!important;padding:6px 10px!important}
-#barVer{align-self:center;font:600 12px system-ui,sans-serif;color:#b9a8f0;background:rgba(20,16,40,.6);border-radius:8px;padding:7px 9px}
-#err .msg{cursor:pointer}#err .eb{margin-top:6px;display:flex;gap:8px}#err .eb button{background:#7a1a1a;color:#fff;border:1px solid #c66;border-radius:6px;padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}
-#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:600px;width:calc(100% - 40px);max-height:82vh;overflow:auto;background:rgba(14,10,30,.96);border:1px solid #6a5a9a;border-radius:12px;padding:16px 20px;font:14px/1.5 system-ui,sans-serif;z-index:9}
-#help h2{margin:0 0 6px;color:#ffb347;font-size:19px}#help h3{margin:12px 0 4px;color:#9fd0ff;font-size:15px}
-#help td{padding:1px 12px 1px 0;vertical-align:top}#help kbd{background:#2a2350;border-radius:4px;padding:1px 5px;font:12px monospace}
+#bMenu{order:99;font-size:17px!important;padding:6px 10px!important}
+#barVer{align-self:center;font:600 14px system-ui,sans-serif;color:#b9a8f0;background:rgba(20,16,40,.6);border-radius:8px;padding:7px 9px}
+#err .msg{cursor:pointer}#err .eb{margin-top:6px;display:flex;gap:8px}#err .eb button{background:#7a1a1a;color:#fff;border:1px solid #c66;border-radius:6px;padding:4px 10px;font:600 14px system-ui,sans-serif;cursor:pointer}
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:600px;width:calc(100% - 40px);max-height:82vh;overflow:auto;background:rgba(14,10,30,.96);border:1px solid #6a5a9a;border-radius:12px;padding:16px 20px;font:16px/1.5 system-ui,sans-serif;z-index:9}
+#help h2{margin:0 0 6px;color:#ffb347;font-size:19px}#help h3{margin:12px 0 4px;color:#9fd0ff;font-size:17px}
+#help td{padding:1px 12px 1px 0;vertical-align:top}#help kbd{background:#2a2350;border-radius:4px;padding:1px 5px;font:14px monospace}
 #help .x{float:right}#help a{color:#ffb347}
-#tlist{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:720px;max-height:82vh;display:flex;flex-direction:column;gap:10px;background:rgba(14,10,30,.97);border:1px solid #6a5a9a;border-radius:12px;padding:14px 16px;font:14px/1.4 system-ui,sans-serif;color:#eee;z-index:9;box-sizing:border-box}
-#store{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:640px;box-sizing:border-box;max-height:82vh;display:flex;flex-direction:column;gap:10px;background:rgba(14,10,30,.97);border:1px solid #6a5a9a;border-radius:12px;padding:14px 16px;z-index:10;font:14px/1.4 system-ui,sans-serif;color:#eee}
+#tlist{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:720px;max-height:82vh;display:flex;flex-direction:column;gap:10px;background:rgba(14,10,30,.97);border:1px solid #6a5a9a;border-radius:12px;padding:14px 16px;font:16px/1.4 system-ui,sans-serif;color:#eee;z-index:9;box-sizing:border-box}
+#store{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:640px;box-sizing:border-box;max-height:82vh;display:flex;flex-direction:column;gap:10px;background:rgba(14,10,30,.97);border:1px solid #6a5a9a;border-radius:12px;padding:14px 16px;z-index:10;font:16px/1.4 system-ui,sans-serif;color:#eee}
 #store[hidden]{display:none}#store .top{display:flex;justify-content:space-between;align-items:center;font-size:16px}#store .rows{overflow:auto;display:flex;flex-direction:column}
-#store .r{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #3a3166}#store .r.sub{padding-left:16px}#store .n{flex:1;min-width:0;overflow-wrap:anywhere}#store .n small{display:block;color:#b9b0d8}#store .z{white-space:nowrap;font-variant-numeric:tabular-nums;color:#b9b0d8}#store .foot{color:#b9b0d8;font-size:12px}
-#store button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:7px 11px;font:600 13px system-ui,sans-serif;cursor:pointer;min-width:74px}#store button:hover,#store button:focus-visible{background:#3a3170}#store button.arm{background:#8a1f2a;border-color:#ff8f8f}
-#tlist[hidden]{display:none}#tlist .top{display:flex;gap:8px;flex-wrap:wrap}#tlist input{flex:1 1 180px;min-width:0;background:#1c1638;color:#fff;border:1px solid #6a5a9a;border-radius:8px;padding:8px 10px;font:14px system-ui,sans-serif}
-#tlist button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:8px 11px;font:600 13px system-ui,sans-serif;cursor:pointer}#tlist button:hover,#tlist button:focus-visible{background:#46388a}
+#store .r{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #3a3166}#store .r.sub{padding-left:16px}#store .n{flex:1;min-width:0;overflow-wrap:anywhere}#store .n small{display:block;color:#b9b0d8}#store .z{white-space:nowrap;font-variant-numeric:tabular-nums;color:#b9b0d8}#store .foot{color:#b9b0d8;font-size:14px}
+#store button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:7px 11px;font:600 15px system-ui,sans-serif;cursor:pointer;min-width:74px}#store button:hover,#store button:focus-visible{background:#3a3170}#store button.arm{background:#8a1f2a;border-color:#ff8f8f}
+#tlist[hidden]{display:none}#tlist .top{display:flex;gap:8px;flex-wrap:wrap}#tlist input{flex:1 1 180px;min-width:0;background:#1c1638;color:#fff;border:1px solid #6a5a9a;border-radius:8px;padding:8px 10px;font:16px system-ui,sans-serif}
+#tlist button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:8px 11px;font:600 15px system-ui,sans-serif;cursor:pointer}#tlist button:hover,#tlist button:focus-visible{background:#46388a}
 #tlist .rows{overflow:auto;display:flex;flex-direction:column;gap:4px}#tlist .rows button{display:flex;gap:10px;align-items:baseline;text-align:left;font-weight:500;width:100%;border-color:#3a3166}
-#tlist .n{flex:1;min-width:0;overflow-wrap:anywhere}#tlist .m{color:#b9b0d8;font-size:12px;white-space:nowrap}#tlist .ok{color:#7be08a}#tlist .part{color:#ffc861}#tlist .bad{color:#ff8f8f}#tlist .foot{color:#b9b0d8;font-size:12px}
+#tlist .n{flex:1;min-width:0;overflow-wrap:anywhere}#tlist .m{color:#b9b0d8;font-size:14px;white-space:nowrap}#tlist .ok{color:#7be08a}#tlist .part{color:#ffc861}#tlist .bad{color:#ff8f8f}#tlist .foot{color:#b9b0d8;font-size:14px}
 #touch{position:fixed;inset:0;display:none;z-index:3}
 #touch .tz{position:absolute;top:25%;bottom:0;width:50%}
 #tzl{left:0}#tzr{right:0}
-#touch button{position:absolute;font-size:15px;padding:12px 16px;z-index:4}
+#touch button{position:absolute;font-size:17px;padding:12px 16px;z-index:4}
 #tlaunch{right:14px;bottom:20px}
-#err{cursor:pointer;position:fixed;left:10px;bottom:10px;right:10px;background:#5a0000;color:#fff;padding:8px 10px;font:12px/1.4 monospace;display:none;white-space:pre-wrap;z-index:20;border-radius:6px}
-#tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font:13px system-ui,sans-serif;color:#bbb;text-shadow:0 1px 2px #000;pointer-events:none;text-align:center}
+#err{cursor:pointer;position:fixed;left:10px;bottom:10px;right:10px;background:#5a0000;color:#fff;padding:8px 10px;font:14px/1.4 monospace;display:none;white-space:pre-wrap;z-index:20;border-radius:6px}
+#tip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:12px;background:rgba(10,7,24,.92);border:1px solid #6a5a9a;font:600 clamp(16px,1.6vw,21px)/1.4 system-ui,sans-serif;color:#fff;pointer-events:none;text-align:center;transition:opacity .2s;z-index:6}
 </style>
 </head>
 <body>
@@ -58,6 +58,7 @@ body.nocur,body.nocur *{cursor:none!important}
  <button id="bSeat">Seat: auto</button>
  <button id="bQ">Quality</button>
  <button id="bClear" title="Metal ramps, gutters and raised levels. auto: see-through only the one hiding a ball; clear: all see-through; solid">Ramps: auto</button>
+ <button id="bDmd" title="The score screen (DMD) as a panel beside the table, whenever the machine's own screen is out of view or too small to read: left, right or off">DMD: left</button>
  <button id="bXray" title="A ball hidden under a ramp or behind something shows as a blue glow. auto: only when the ball is blocked from view; on: any hidden part; off">X-ray ball: auto</button>
  <button id="bSnd">Sound on</button>
  <button id="bBall" title="A ball is stuck or lost? Put it back on the plunger (key B)">Rescue ball</button>
@@ -125,7 +126,7 @@ body.nocur,body.nocur *{cursor:none!important}
 <script>
 'use strict';
 const SITE='https://gigajunky.github.io/ai';  /* the page where the latest version is posted; the help shows it when it is filled in */
-const VERSION='0.9.149';
+const VERSION='0.9.163';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 
@@ -402,7 +403,7 @@ function physStep(dt){
   else if(PL.held&&!PL.grab)PL.pull=Math.min(1,PL.pull+dt*1.5);
   const face=PL.rest-PL.travel*PL.pull;PL.col.ay=PL.col.by=face;
   const nz=nudgeQ.length?nudgeQ.shift():null;
-  for(let i=0;i<balls.length;i++)stepBall(balls[i],dt,nz);
+  for(let i=0;i<balls.length;i++){const b=balls[i];stepBall(b,dt,nz);if(b.live&&!b.aux&&(!b.cap||PT-(b.movedT||-99)<5))SCR.ballT=PT}
   // ball against ball
   for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j];
     if(!a.live||!b.live||a.ramp||b.ramp||(a.cap&&b.cap))continue;
@@ -419,19 +420,25 @@ function physStep(dt){
     else game.drain()}}
 }
 const inPoly=(p,x,y)=>{let r=false;for(let i=0,n=p.length/2,j=n-1;i<n;j=i++){const xi=p[i*2],yi=p[i*2+1],xj=p[j*2],yj=p[j*2+1];if(((yi>y)!==(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r}return r};
+function tunnelTo(b,K,v){b.cap=true;b.capK=K;b.capT=0;b.kOverK=null;b.tun=0.1+Math.min(1.5,Math.hypot(K.x-b.x,K.y-b.y)/Math.max(0.5,v))}
 function targetThrough(b){for(const c of COL.concat(DYNCOL)){if(!c||c.kind!=='target'||c.ax===undefined||(c.api&&c.api._drop))continue;  /* caught behind a raised drop target: let it through to the front */const tx=c.bx-c.ax,ty=c.by-c.ay,l2=tx*tx+ty*ty||1e-9;let t=((b.x-c.ax)*tx+(b.y-c.ay)*ty)/l2;t=t<0?0:t>1?1:t;const px=c.ax+tx*t,py=c.ay+ty*t,d=Math.hypot(px-b.x,py-b.y);if(d>R+0.006||d<1e-5||py>=b.y)continue;b.x=px+(px-b.x)/d*(R+0.002);b.y=py+(py-b.y)/d*(R+0.002);b.vx=(px-b.x)*-6;b.vy=-0.2;b.shk=b.srch=0;return true}
   return false}
 function stepBall(b,dt,nz){
-  if(!b.live)return;if(b.aux&&laneBall(b))b.aux=false;
+  if(!b.live)return;if(b.aux&&laneBall(b))b.aux=false;if(b.slim>0)b.slim-=dt;
   if(!b.cap&&(b.ramp?Math.abs(b.ramp.v||0)>0.02:Math.hypot(b.vx,b.vy)>0.05))b.movedT=PT;
+  if(b.hx!==undefined&&Math.hypot(b.x-b.hx,b.y-b.hy)<0.03){b.movedT=PT;b.still=0;b.anc=null}  /* a captive ball at home in its pen is not stuck (Cyber Race: the shakes threw them out) */
   // a ball that has sat still for 4 s somewhere it can't be played (wedged in a notch under a ramp or plastic) gets the small shake a real cabinet would give it; not on a flipper, in the plunger lane or by a hole
-  if(TABLE.vpx&&!b.cap&&!b.aux&&!b.ramp&&b.movedT!==undefined&&PT-b.movedT>4&&!(typeof laneBall==='function'&&laneBall(b))&&!flips.some(f=>Math.hypot(b.x-f.px,b.y-f.py)<f.len+0.04)&&!(TABLE.kickers||[]).some(k=>Math.hypot(b.x-k.x,b.y-k.y)<0.035)){
+  if(TABLE.vpx&&!b.cap&&!b.aux&&!b.ramp&&b.movedT!==undefined&&PT-b.movedT>4&&!(typeof laneBall==='function'&&laneBall(b))&&!flips.some(f=>!((f.z||0)>0.02&&!b.lvl)&&Math.hypot(b.x-f.px,b.y-f.py)<f.len+0.04)&&!(TABLE.kickers||[]).some(k=>Math.hypot(b.x-k.x,b.y-k.y)<0.035)){
     const a=Math.random()*Math.PI*2;b.shk=PT-(b.shkT===undefined?-99:b.shkT)<7?(b.shk||0)+1:0;b.shkT=PT;const sv=0.25*Math.min(4,1+0.6*b.shk);b.vx+=Math.cos(a)*sv;b.vy+=Math.sin(a)*sv+0.1;  /* stronger each time it stays stuck */
-    if(b.shk>=2)targetThrough(b);
+    if(b.shk>=2)targetThrough(b);if(b.shk>=3){b.slim=1.2;b.slimK=0.72}  /* shaking does not help: it sits on a gap a little too narrow for it, so it gets squeezed through */
     b.movedT=PT;console.log('stuck ball shaken loose at x '+b.x.toFixed(3)+' y '+b.y.toFixed(3))}
   if(b.cap){const K=b.capK||SAU;b.capT+=dt;
+    // tunnels under the playfield: the ball drops through the hole and rolls, out of sight, to the hidden hole at the other end
+    if(b.tun>0){b.tun-=dt;b.z=-0.04;b.movedT=PT;const f=Math.min(1,dt/Math.max(dt,b.tun+dt));b.x+=(K.x-b.x)*f;b.y+=(K.y-b.y)*f;b.vx=b.vy=0;if(b.tun<=0){b.tun=0;b.x=K.x;b.y=K.y;b.capT=0;scriptFire(K.name,'hit',[],b)}return}
+    if(K.to&&b.capT>0.15){const q=TABLE.kickers.find(q=>q.name===K.to);if(q){tunnelTo(b,q,0.8);return}}
     // a fall-through hole in the shooter lane: the ball goes down under the playfield and comes back to the plunger
     if(K.ft&&b.capT>1.5&&Math.abs(K.x-PL.x)<PL.hw+0.01){b.cap=false;b.capK=null;b.x=PL.x;b.y=PL.rest+R+0.002;b.z=0;b.vx=b.vy=0;b.kickT=PT;return}b.x+=(K.x-b.x)*Math.min(1,dt*20);b.y+=(K.y-b.y)*Math.min(1,dt*20);b.z=Math.max((K.z||0)-0.0075,b.z-dt*0.06);b.vx=b.vy=0;return}
+  if(b.offD&&laneBall(b))b.offD=null;
   if(b.ramp){if(b.ramp.R)vpRampStep(b,dt);else rampStep(b,dt);return}
   if(b.fall>0)b.fall=Math.max(0,b.fall-dt*0.6);
   b.z=0;
@@ -441,14 +448,15 @@ function stepBall(b,dt,nz){
   if(TABLE.comet){const dx=SAU.x-b.x,dy=SAU.y-b.y,d=Math.hypot(dx,dy);
    if(d<0.024&&d>1e-5){const a=3.0*(1-d/0.024);b.vx+=dx/d*a*dt;b.vy+=dy/d*a*dt;
      const sp=Math.hypot(b.vx,b.vy);if(d<0.007&&sp<0.75&&G.mode!=='attract'&&!balls.some(o=>o.cap)){b.cap=true;b.capK=SAU;b.capT=0;game.saucer(b)}}}
-  if(TABLE.kickers)for(const k of TABLE.kickers){if(k.script&&k.script._en===false)continue;  /* a hole that is switched off: the ball rolls over it */if(k.z&&Math.max(b.z||0,b.floor||0)<k.z-0.015)continue;  // a kicker up on a raised level only catches balls up there
+  if(TABLE.kickers)for(const k of TABLE.kickers){if(k.sub||k.script&&k.script._en===false)continue;  /* a hole that is switched off: the ball rolls over it */if(k.z&&Math.max(b.z||0,b.floor||0)<k.z-0.015)continue;  // a kicker up on a raised level only catches balls up there
     if(Math.max(b.z||0,b.floor||0)>(k.z||0)+0.025)continue;  // nor does a hole catch a ball rolling over it on a raised level above (Visual Pinball's hit height, 40 units)
     const dx=k.x-b.x,dy=k.y-b.y,d=Math.hypot(dx,dy);
+    if(b.outK===k){if(d>k.r*0.75||PT-b.kickT>3)b.outK=null;else continue}  /* just kicked out of this hole: it has to be clear of it before it can fall in again (Cyber Race's garage) */
     if(d<Math.max(k.r*1.1,0.02)&&d>1e-5&&!(b.kickT&&PT-b.kickT<0.6)){const a=2.5*(1-d/Math.max(k.r*1.1,0.02));b.vx+=dx/d*a*dt;b.vy+=dy/d*a*dt}  // (not a ball just kicked out of a hole nearby)
     // a ball that crosses a hole fast and comes back over it within 1.5 s (bounced off the wall behind) drops in
     const inC=d<Math.max(k.r*0.45,0.009)  /* a small saucer still takes a ball resting in it */;if(inC&&!b.cap&&(b.kOverK!==k||PT-b.kOverT>1.5)){b.kOverK=k;b.kOverT=PT;b.kOverOut=false}else if(!inC&&b.kOverK===k)b.kOverOut=true;
     const back=b.kOverK===k&&b.kOverOut&&PT-b.kOverT<1.5;
-    if(inC&&(TABLE.old||Math.hypot(b.vx,b.vy)<1.2||(back&&Math.hypot(b.vx,b.vy)<3))&&!b.cap&&!balls.some(o=>o!==b&&o.live&&o.cap&&o.capK===k)&&!(b.kickT&&PT-b.kickT<(b.kickK&&b.kickK!==k?(TABLE.old?0.03:0.6):0.25)  /* old tables: the next hole catches at once (Blues Brothers kicks the drained ball from one hole straight into another) */)&&!(k.script&&k.script._en===false)){if(SCR.on){b.cap=true;b.capK=k;b.capT=0;b.vx=b.vy=0;scriptFire(k.name,'hit',[],b);return}if(k.drain){b.live=false;b.drained=true;return}b.cap=true;b.capK=k;b.capT=0;game.kicker(b,k);return}}
+    if(inC&&(TABLE.old||Math.hypot(b.vx,b.vy)<(k.to?(Math.abs(k.x-PL.x)<PL.hw+0.01?9:2):1.2)||(back&&Math.hypot(b.vx,b.vy)<3))&&!b.cap&&!balls.some(o=>o!==b&&o.live&&o.cap&&o.capK===k)&&!(b.kickT&&PT-b.kickT<(b.kickK&&b.kickK!==k?(TABLE.old||(/trough/i.test(k.name||'')&&/trough|drain/i.test(b.kickK.name||''))?0.012:0.6):0.25)  /* old tables: the next hole catches at once (Blues Brothers kicks the drained ball from one hole straight into another) */)&&!(k.script&&k.script._en===false)){if(SCR.on){b.cap=true;b.capK=k;b.capT=0;b.vx=b.vy=0;scriptFire(k.name,'hit',[],b);return}if(k.drain){b.live=false;b.drained=true;return}b.cap=true;b.capK=k;b.capT=0;game.kicker(b,k);return}}
   let sp=Math.hypot(b.vx,b.vy);
   if(sp>0){const dec=Math.min(sp,0.05*dt);b.vx-=b.vx/sp*dec;b.vy-=b.vy/sp*dec}
   if(sp>8){b.vx*=8/sp;b.vy*=8/sp}
@@ -465,10 +473,15 @@ function stepBall(b,dt,nz){
     let f=null,y=0;for(const q of FLOORS){if(!q.float||q.top>v.z||b.x<q.x0||b.x>q.x1)continue;for(let t=v.y1;t>v.y0-0.05;t-=0.002)if(inPoly(q.p,b.x,t)&&inPoly(q.p,b.x,t-0.006)){f=q;y=t-0.006;break}if(f)break}
     if(!f)continue;const v2=b.vy*b.vy-2*9.81*(f.top+R);if(v2<0.04)continue;b.y=y;b.lvl=b.floor=f.top;b.vy=-Math.sqrt(v2)*0.8;b.vx*=0.6;b.fall=b.air=b.air0=b.vza=0;SND.play('rampin',[b.x,b.y,0],0.7);return}
   // on a raised floor (a lifted shooter lane) the ball rides above low guides there
-  b.floor=0;let onF=false;for(const f of FLOORS){if(b.x<f.x0||b.x>f.x1||b.y<f.y0||b.y>f.y1)continue;const p=f.p,n=p.length/2;let ins=false;for(let i=0,j=n-1;i<n;j=i++){const xi=p[i*2],yi=p[i*2+1],xj=p[j*2],yj=p[j*2+1];if(((yi>b.y)!==(yj>b.y))&&b.x<(xj-xi)*(b.y-yi)/(yj-yi)+xi)ins=!ins}if(ins){if(f.float){if(!(b.lvl>=f.top-0.008))continue;onF=true}b.floor=Math.max(b.floor,f.top)}}if(b.lvl&&!onF)b.lvl=0;  /* off the edge of an upper playfield: it falls */
+  b.floor=0;let onF=false,deck=null;for(const f of FLOORS){if(b.x<f.x0||b.x>f.x1||b.y<f.y0||b.y>f.y1)continue;const p=f.p,n=p.length/2;let ins=false;for(let i=0,j=n-1;i<n;j=i++){const xi=p[i*2],yi=p[i*2+1],xj=p[j*2],yj=p[j*2+1];if(((yi>b.y)!==(yj>b.y))&&b.x<(xj-xi)*(b.y-yi)/(yj-yi)+xi)ins=!ins}if(ins){if(f.float){if(!(b.lvl>=f.top-0.008))continue;onF=true}else if(f.top>0.012)deck=f;b.floor=Math.max(b.floor,f.top)}}
+  // a solid deck is a step up: a ball that rolled off it a while ago can't roll back onto it from the playfield, it bounces off its side (Cyber Race: back into the plunger lane)
+  if(deck&&b.offD===deck&&PT-b.offT>0.4&&!(b.air>deck.top-0.006)){const p=deck.p,n=p.length/2;let bd=9,ex=0,ey=0,qx=0,qy=0;for(let i=0,j=n-1;i<n;j=i++){const ax=p[j*2],ay=p[j*2+1],dx=p[i*2]-ax,dy=p[i*2+1]-ay,l2=dx*dx+dy*dy||1e-9;let u=((b.x-ax)*dx+(b.y-ay)*dy)/l2;u=u<0?0:u>1?1:u;const cx=ax+dx*u,cy=ay+dy*u,d=Math.hypot(b.x-cx,b.y-cy);if(d<bd){bd=d;qx=cx;qy=cy;ex=cx-b.x;ey=cy-b.y;const l=Math.sqrt(l2);if(d<1e-6){ex=dy/l;ey=-dx/l}}}
+    const l=Math.hypot(ex,ey)||1;ex/=l;ey/=l;b.x=qx+ex*0.0005;b.y=qy+ey*0.0005;const vn=b.vx*ex+b.vy*ey;if(vn<0){b.vx-=1.4*vn*ex;b.vy-=1.4*vn*ey}b.floor=0;deck=null}
+  else if(deck){b.onD=deck;b.offD=null}else if(b.onD){b.offD=b.onD;b.offT=PT;b.onD=null}
+if(b.lvl&&!onF)b.lvl=0;  /* off the edge of an upper playfield: it falls */
   // a ball that runs off the side of a raised floor is still in the air for a moment: it falls (rather than dropping at once) and clears low guides below, as in Visual Pinball
   if(b.floor){b.air=b.air0=b.floor;b.vza=0}else if(b.air>0){b.vza=(b.vza||0)-9.81*Math.cos(SLOPE)*dt;b.air=Math.max(0,b.air+b.vza*dt);if(b.air>0)b.floor=b.air0}  // guides it was clearing stay cleared until it lands
-  const cell=GRID.get(gkey(b.x,b.y));if(cell)for(let i=0;i<cell.length;i++)colSeg(cell[i],b);
+  const cell=GRID.get(gkey(b.x,b.y));if(cell){if(b.vx*b.vx+b.vy*b.vy>1){const c=nearSeg(cell,b);if(c)colSeg(c,b)}for(let i=0;i<cell.length;i++)colSeg(cell[i],b)}
   colSeg(PL.col,b);for(const c of DYNCOL)colSeg(c,b);
   for(const f of flips)colFlip(f,b);
   // a ball that slipped inside a solid block (fast hit, a gap between parts) is put back outside it, on the nearest side
@@ -489,7 +502,7 @@ function stepBall(b,dt,nz){
       const vn=b.vx*sp.n[0]+b.vy*sp.n[1],nw=-vn/(sp.ph*0.55);  /* the ball passing through flips the plate round as fast as it goes */
       sp.w=Math.sign(nw)===Math.sign(sp.w)?Math.max(Math.abs(sp.w),Math.abs(nw))*Math.sign(nw):nw;if(Math.abs(sp.w)>260)sp.w=Math.sign(sp.w)*260;
       b.vx-=vn*0.06*sp.n[0];b.vy-=vn*0.06*sp.n[1]}}
-  for(let i=0;i<SENS.length;i++){const s=SENS[i],inn=(b.x-s.x)**2+(b.y-s.y)**2<s.r*s.r;if(inn&&!b.sin[i]){game.sensor(s,b);if(s.name)scriptFire(s.name,'hit',[],b)}else if(!inn&&b.sin[i]&&s.name)scriptFire(s.name,'unhit',[],b);b.sin[i]=inn}
+  for(let i=0;i<SENS.length;i++){const s=SENS[i],d2=(b.x-s.x)**2+(b.y-s.y)**2,inn=d2<s.r*s.r||(!!s.poly&&d2<0.04&&inPoly(s.poly,b.x,b.y));if(inn&&!b.sin[i]){game.sensor(s,b);if(s.name)scriptFire(s.name,'hit',[],b)}else if(!inn&&b.sin[i]&&s.name)scriptFire(s.name,'unhit',[],b);b.sin[i]=inn}
   // safety net: a ball that somehow got out past the cabinet's sides or top is put back on the playfield
   if(TABLE.vpx&&(b.x<-0.03||b.x>W+0.03||b.y>L+0.03)){b.ramp=null;b.fall=0;b.z=0;b.x=clamp(b.x,R+0.01,W-R-0.01);b.y=Math.min(b.y,L-R-0.01);b.vx=-b.vx*0.3;b.vy=-Math.abs(b.vy)*0.3}
   // a ball that ended up under the plunger goes back on top of it (else it would drop out of the bottom unseen, and the script would wait for it for ever)
@@ -503,9 +516,10 @@ function stepBall(b,dt,nz){
     b.live=false;b.lostWhy='fell off the table at x '+b.x.toFixed(3)+' y '+b.y.toFixed(3)+' (no drain found)';console.log('ball '+b.lostWhy);if(!SCR.on)b.drained=true;return}
   if(TABLE.vpx&&TABLE.ready&&!b.aux)pocketOut(b,dt);
   sp=Math.hypot(b.vx,b.vy);
-  const onPlunger=laneBall(b),cradled=flips.some(f=>Math.hypot(b.x-f.px,b.y-f.py)<(f.len||0.07)+0.03);  // a ball held on a flipper is not stuck
+  const onPlunger=laneBall(b),cradled=flips.some(f=>!((f.z||0)>0.02&&!b.lvl)&&Math.hypot(b.x-f.px,b.y-f.py)<(f.len||0.07)+0.03);  // a ball held on a flipper is not stuck
   if(sp<0.03&&!onPlunger&&!cradled)b.still+=dt;else b.still=0;
-  const again=()=>{b.srch=PT-(b.srchT===undefined?-99:b.srchT)<10?(b.srch||0)+1:0;b.srchT=PT;return b.srch>=2&&TABLE.vpx&&targetThrough(b)};  /* nudged several times and still in the same trouble */
+  const again=()=>{b.srch=PT-(b.srchT===undefined?-99:b.srchT)<10?(b.srch||0)+1:0;b.srchT=PT;if(b.srch>=3&&TABLE.vpx){b.slim=1.2;b.slimK=0.72;b.vx=0;b.vy=-0.2;b.anc=null;return true}return b.srch>=2&&TABLE.vpx&&targetThrough(b)};  /* nudged several times and still in the same trouble */
+  if(TABLE.old&&!onPlunger&&!b.cap&&!b.ramp&&!(b.slim>0)&&b.movedT!==undefined&&PT-b.movedT>1.5&&!(b.slimT&&PT-b.slimT<6)){b.slim=0.8;b.slimK=0.93;b.slimT=PT}  /* old tables: a gap a hair too narrow for the ball (Sirens of Titan's drain, 49.3 units wide) lets it through */
   if(b.still>3&&again()){b.still=0;return}
   if(b.still>3){b.still=0;b.vx+=(onPlunger?-0.5:(Math.random()-0.5)*0.6);b.vy+=0.4}  // ball search: free a stuck ball
   // a ball that rattles in one small spot (pinned, wedged under something) also counts as stuck: after 2.5 s give it a firmer push
@@ -551,6 +565,10 @@ function vpRampStep(b,dt){
     let vx=e.d[0]*dir,vy=e.d[1]*dir;const l=Math.hypot(vx,vy)||1;vx=vx/l*v;vy=vy/l*v;
     b.ramp=null;
     let lx=e.p[0]+vx*0.004,ly=e.p[1]+vy*0.004;
+    if(e.p[2]>0.012&&v>0.1&&((vy>v*0.7&&e.p[1]+R>L)||(vx>v*0.7&&e.p[0]+R>W)||(vx<-v*0.7&&e.p[0]<R))){b.ramp=r;r.v=-dir*v*0.35;r.s=atEnd?Rp.total-0.002:0.002;SND.play('metal',[b.x,b.y,b.z],Math.min(1,v/2));return}  /* the ramp ends at the edge of the table: the ball bounces off the cabinet and rolls back down the ramp */
+    // the ramp ends flush on a solid deck of the same height: the ball simply rolls on (Cyber Race's plunger lane; the flight below took the deck's curved side rail for a wall and threw a hard shot back)
+    if(e.p[2]>0.012)for(const f of FLOORS){if(f.float||Math.abs(f.top-e.p[2])>0.004)continue;const qx=e.p[0]+vx/v*0.008,qy=e.p[1]+vy/v*0.008;if(qx<f.x0||qx>f.x1||qy<f.y0||qy>f.y1||!inPoly(f.p,qx,qy))continue;
+      b.x=qx;b.y=qy;b.z=0;b.vx=vx;b.vy=vy;b.floor=b.air=b.air0=f.top;b.vza=0;b.lvl=0;b.fall=0.02;SND.play('rampout',[qx,qy,0],0.6);if(SCR.on&&Rp.name)scriptFire(Rp.name,'unhit',[],b);return}
     if(e.p[2]>0.012){// a raised end: the ball flies on and lands on a ramp below it, or on the playfield where it comes down
       for(let t=0.004;t<0.4;t+=0.004){const fx=e.p[0]+vx*t,fy=e.p[1]+vy*t-0.5*GY*t*t,fz=e.p[2]-0.5*9.81*cS*t*t;if(railHole(b,Rp,fx,fy,fz,vx,vy,0.014))return;
         for(const R2 of TABLE.ramps){if(R2===Rp&&t<0.05)continue;for(let i=0;i<R2.pts.length-1;i++){const A=R2.pts[i],B=R2.pts[i+1],dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy;let u=l2?((fx-A[0])*dx+(fy-A[1])*dy)/l2:0;u=clamp(u,0,1);
@@ -563,18 +581,22 @@ function vpRampStep(b,dt){
         if(fz<=0){lx=fx;ly=fy;vy-=GY*t;break}
         // a wall in the way stops the flight: the ball drops down there and bounces back off it
         let wall=null;for(const c of COL){if(c.top!==null&&c.top!==undefined&&fz-R*0.5>c.top)continue;if(c.bot!=null&&fz+R<c.bot)continue;const dx=c.bx-c.ax,dy=c.by-c.ay,l2=dx*dx+dy*dy;let u=l2?((fx-c.ax)*dx+(fy-c.ay)*dy)/l2:0;u=u<0?0:u>1?1:u;const ex=fx-c.ax-dx*u,ey=fy-c.ay-dy*u;if(ex*ex+ey*ey<(R+c.r)*(R+c.r)){const el=Math.hypot(ex,ey)||1,wx=vx,wy=vy-GY*t;if((wx*ex+wy*ey)/el<-0.4*Math.hypot(wx,wy)){wall={nx:ex,ny:ey};break}}}
+        if(wall&&t<0.021&&(wall.nx*vx+(vy-GY*t)*wall.ny)/((Math.hypot(wall.nx,wall.ny)||1)*(Math.hypot(vx,vy-GY*t)||1))<-0.7){b.ramp=r;r.v=-dir*v*0.35;r.s=atEnd?Rp.total-0.002:0.002;SND.play('metal',[b.x,b.y,b.z],Math.min(1,v/2));return}  /* the ramp ends right at a wall (the cabinet's back): the ball bounces off it and rolls back down the ramp */
         if(wall){const px=e.p[0]+vx*(t-0.004),py=e.p[1]+vy*(t-0.004)-0.5*GY*(t-0.004)**2,nl=Math.hypot(wall.nx,wall.ny)||1,nx=wall.nx/nl,ny=wall.ny/nl;vy-=GY*t;const vn=vx*nx+vy*ny;if(vn<0){vx-=1.3*vn*nx;vy-=1.3*vn*ny}lx=px;ly=py;
           for(const f of FLOORS){if(!f.float||f.top>fz+0.003||px<f.x0||px>f.x1||py<f.y0||py>f.y1)continue;const p=f.p,n=p.length/2;let ins=false;for(let i=0,j=n-1;i<n;j=i++){const xi=p[i*2],yi=p[i*2+1],xj=p[j*2],yj=p[j*2+1];if(((yi>py)!==(yj>py))&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)ins=!ins}if(ins){b.lvl=f.top;b.air=b.air0=Math.max(f.top,fz);b.vza=0;break}}  /* stopped over a raised deck: it comes down on the deck */
           break}}
       b.fall=b.lvl?0:0.02}  /* landed on a platform: it can roll into the next ramp at once */
     b.z=0;b.x=lx;b.y=ly;b.vx=vx;b.vy=vy;SND.play('rampout',[b.x,b.y,0],0.6);if(SCR.on&&Rp.name)scriptFire(Rp.name,'unhit',[],b)}
 }
+// a fast ball goes some way into a curved rail in one step, and may then touch the end point of the next piece of it, which would throw it off at a steep angle (or straight back): the piece it is closest to goes first
+function nearSeg(cell,b){let bc=null,bd=(R+0.004)**2;for(let i=0;i<cell.length;i++){const c=cell[i];if(c.ax===undefined||c.r>0)continue;if(c.bot!=null&&Math.max(b.floor||0,b.air||0)<c.bot-0.004)continue;if(b.floor&&c.top!=null&&c.top<=b.floor+0.0065)continue;if(c.api&&(c.api._drop||c.api._col===false))continue;
+    const dx=c.bx-c.ax,dy=c.by-c.ay,l2=dx*dx+dy*dy;let t=l2>0?((b.x-c.ax)*dx+(b.y-c.ay)*dy)/l2:0;t=t<0?0:t>1?1:t;const nx=b.x-c.ax-dx*t,ny=b.y-c.ay-dy*t,d=nx*nx+ny*ny;if(c.ow&&nx*c.ow[0]+ny*c.ow[1]<0)continue;if(d<bd){bd=d;bc=c}}return bc}
 function colSeg(c,b){
   if(c.bot!=null&&Math.max(b.floor||0,b.air||0)<c.bot-0.004)return;  /* up on an upper playfield; this ball is below it */
   if(b.floor&&c.top!=null&&c.top<=b.floor+0.0065)return;
   const dx=c.bx-c.ax,dy=c.by-c.ay,l2=dx*dx+dy*dy;
   let t=l2>0?((b.x-c.ax)*dx+(b.y-c.ay)*dy)/l2:0;t=t<0?0:t>1?1:t;
-  const cx=c.ax+dx*t,cy=c.ay+dy*t;let nx=b.x-cx,ny=b.y-cy;const d2=nx*nx+ny*ny,min=R+c.r-(c.tol||0);
+  const cx=c.ax+dx*t,cy=c.ay+dy*t;let nx=b.x-cx,ny=b.y-cy;const d2=nx*nx+ny*ny,min=(b.slim>0?R*(b.slimK||0.93):R)+c.r-(c.tol||0);
   if(d2>=min*min)return;
   if(c.ow&&(nx*c.ow[0]+ny*c.ow[1])<0)return;
   if(c.api&&(c.api._drop||c.api._col===false))return;
@@ -815,7 +837,7 @@ in vec3 vP;in vec3 vN;in vec3 vC;in vec2 vUV;in vec3 vM;in float vLI;
 uniform int uMode;uniform sampler2D uTex;uniform sampler2D uLampTex;uniform bool uTexOn;
 uniform vec3 uEye;uniform vec4 uBall;uniform bool uBallOn;uniform vec4 uBalls[3];uniform int uNB;
 uniform vec3 uLP[12];uniform vec3 uLC[12];
-uniform vec2 uPF;uniform vec3 uTint;uniform float uAlpha;uniform float uAR;uniform vec2 uUVS;uniform int uQ;uniform float uGI;uniform float uLO;uniform float uLS;uniform vec3 uEm;uniform vec4 uEmP;uniform float uPA;
+uniform vec2 uPF;uniform vec3 uTint;uniform float uAlpha;uniform float uAR;uniform vec2 uUVS;uniform int uQ;uniform float uGI;uniform float uLO;uniform float uLS;uniform vec3 uEm;uniform vec4 uEmP;uniform float uPA;uniform float uUnl;uniform vec3 uDG;
 out vec4 o;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 vec3 env(vec3 R){
@@ -865,6 +887,7 @@ void main(){
     col=lightAll(vP,N,V,base,vM.x,vM.y,true)+vC*vLI*2.2+(uEmP.w>0.?uEm*base*pow(clamp(1.-length(vP.xy-uEmP.xy)/uEmP.w,0.,1.),1.2)*1.4*step(uEmP.z,vP.z):uEm*(base*0.6+0.4));  // a lit dome or bulb model glows
     // lamps light the parts just above them (posts, plastics, rubbers), fading with height
     if(uLO>0.){vec2 lu=vP.xy/uPF;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)col+=base*texture(uLampTex,lu).rgb*uLO*exp(-max(vP.z,0.)*30.)*(0.4+0.6*max(N.z,0.));}
+    if(uUnl>0.){col=base*uUnl;if(vP.z<0.004&&N.z>0.5){vec2 lu=vP.xy/uPF;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)col+=texture(uLampTex,lu).rgb*(base*9.+0.35)*uLS;}}  // a part whose picture has its light painted in
     if(uPA<0.)a=clamp(ta*1.15,0.,1.);  // a see-through dome or bulb cover: its picture's own alpha
     else if(uPA<0.999){float F=pow(1.-max(dot(N,V),0.),3.);a=uPA+(1.-uPA)*F*0.6;}  // see-through plastic (a ramp with a clear material)
   }else if(uMode==1){
@@ -898,10 +921,12 @@ void main(){
   }else if(uMode==4){
     float d=length(vUV);a=exp(-d*d*4.5)*(1.-smoothstep(0.75,1.,d));o=vec4(tone(vC*a),0.);return;
   }else if(uMode==5){
-    vec2 g=vUV*vec2(128.,32.),cell=floor(g),f=fract(g)-0.5;
-    float l=texture(uTex,(cell+0.5)/vec2(128.,32.)).r;
-    float dotm=1.-smoothstep(0.28,0.46,length(f));
+    vec2 g=vUV*uDG.xy,cell=floor(g),f=fract(g)-0.5;
+    vec3 dc=texture(uTex,(cell+0.5)/uDG.xy).rgb;float l=dc.r;
+    float dotm=1.-smoothstep(0.28,0.46,length(f)),fw=max(fwidth(g.x),fwidth(g.y)),far=smoothstep(0.3,0.9,fw);
+    if(far>0.){vec2 o=dFdx(g)*0.3,p=dFdy(g)*0.3;vec3 av=vec3(0.);for(int i=0;i<4;i++){vec2 q=g+(i<2?o:-o)+((i&1)==0?p:-p)-0.5,b=floor(q),h=q-b;av+=mix(mix(texelFetch(uTex,ivec2(clamp(b,vec2(0.),uDG.xy-1.)),0).rgb,texelFetch(uTex,ivec2(clamp(b+vec2(1.,0.),vec2(0.),uDG.xy-1.)),0).rgb,h.x),mix(texelFetch(uTex,ivec2(clamp(b+vec2(0.,1.),vec2(0.),uDG.xy-1.)),0).rgb,texelFetch(uTex,ivec2(clamp(b+1.,vec2(0.),uDG.xy-1.)),0).rgb,h.x),h.y);}dc=mix(dc,av*0.25,far);l=dc.r;dotm=mix(dotm,0.62,far);}  // seen from far away the dots run together, without shimmering
     col=mix(vec3(0.05,0.012,0.),vec3(1.,0.42,0.07)*2.2,l)*dotm;
+    if(uDG.z>0.5)col=(vec3(0.012)+(uDG.z>1.5?dot(dc,vec3(0.3,0.6,0.1))*uTint:pow(dc,vec3(1.8)))*2.4)*dotm;  // the table's own screen, in its colours
     float F=0.03+0.97*pow(1.-max(dot(N,V),0.),5.);col+=env(reflect(-V,N))*F*0.5;
   }else if(uMode==6){
     float nv=max(dot(N,V),0.),F=0.025+0.975*pow(1.-nv,5.);
@@ -983,8 +1008,9 @@ function buildCabinet(){
   let g=new Geo();const zb=-0.32,zt=0.10;
   g.quad([0,-0.12,0],[W,-0.12,0],[W,L,0],[0,L,0],[1,1,1],MAT.gloss,[[0,-0.12/L],[1,-0.12/L],[1,1],[0,1]]);MESH.pf=g.upload();g=new Geo();
   // a table whose parts reach past its sides (wire ramps over the side walls) gets a cabinet that much wider
-  const ov=TABLE&&TABLE.J&&TABLE.J.overhang||[0,0],a=-ov[0],e=W+ov[1],Lb=L+(ov[2]>0.004?ov[2]+0.01:0);  /* Lb: the back wall stands behind the table's parts that reach past the playfield's end */
-  if(ov[0]>0.001)g.box(a,-0.12,-0.004,0,(Lb+0.04),0,C.dark,MAT.paint);if(ov[1]>0.001)g.box(W,-0.12,-0.004,e,(Lb+0.04),0,C.dark,MAT.paint);
+  const ov=TABLE&&TABLE.J&&TABLE.J.overhang||[0,0],hair=TABLE&&TABLE.vpx?0.0025:0,a=-ov[0]-hair,e=W+ov[1]+hair,Lb=L+(ov[2]>0.004?ov[2]+0.01:hair);  /* hair: many tables have side panels standing exactly on the playfield's edge; a cabinet wall on the same spot flickers through them */
+   /* Lb: the back wall stands behind the table's parts that reach past the playfield's end */
+  if(a<-0.001)g.box(a,-0.12,-0.004,0,(Lb+0.04),0,C.dark,MAT.paint);if(e>W+0.001)g.box(W,-0.12,-0.004,e,(Lb+0.04),0,C.dark,MAT.paint);
   const gB=TABLE&&TABLE.vpx&&TABLE.glassB>0.0985?TABLE.glassB:0.098,ztB=zt+(gB-0.098)*(Lb+0.16)/(Lb+0.13),H=y=>zt+(ztB-zt)*(y+0.12)/(Lb+0.16);  /* the cabinet's top edge and the glass slope up to the back as far as the table's tallest parts need */
   const sbox=(x0,y0,x1,y1,b0,b1,t0,t1,c,m)=>{const A=[x0,y0,b0],B=[x1,y0,b0],Cc=[x1,y1,b1],D=[x0,y1,b1],E=[x0,y0,t0],F=[x1,y0,t0],G2=[x1,y1,t1],H2=[x0,y1,t1];g.quad(E,F,G2,H2,c,m);g.quad(D,Cc,B,A,c,m);g.quad(A,B,F,E,c,m);g.quad(Cc,D,H2,G2,c,m);g.quad(B,Cc,G2,F,c,m);g.quad(D,A,E,H2,c,m)};
   sbox(a-0.032,-0.12,a,(Lb+0.04),zb,zb,zt,ztB,C.cab,MAT.paint);sbox(e,-0.12,e+0.032,(Lb+0.04),zb,zb,zt,ztB,C.cab,MAT.paint);
@@ -1005,8 +1031,8 @@ function buildCabinet(){
   MESH.cab=g.upload();
   // side art (textured)
   g=new Geo();
-  g.quad([-0.0322,(Lb+0.04),zb],[-0.0322,-0.12,zb],[-0.0322,-0.12,zt],[-0.0322,(Lb+0.04),ztB],[1,1,1],MAT.gloss,[[0,0],[1,0],[1,1],[0,1]]);
-  g.quad([W+0.0322,-0.12,zb],[W+0.0322,(Lb+0.04),zb],[W+0.0322,(Lb+0.04),ztB],[W+0.0322,-0.12,zt],[1,1,1],MAT.gloss,[[0,0],[1,0],[1,1],[0,1]]);
+  g.quad([a-0.0322,(Lb+0.04),zb],[a-0.0322,-0.12,zb],[a-0.0322,-0.12,zt],[a-0.0322,(Lb+0.04),ztB],[1,1,1],MAT.gloss,[[0,0],[1,0],[1,1],[0,1]]);
+  g.quad([e+0.0322,-0.12,zb],[e+0.0322,(Lb+0.04),zb],[e+0.0322,(Lb+0.04),ztB],[e+0.0322,-0.12,zt],[1,1,1],MAT.gloss,[[0,0],[1,0],[1,1],[0,1]]);
   MESH.side=g.upload();
   // glass
   g=new Geo();{const gz=0.098+(gB-0.098)*(Lb+0.13)/(Lb+0.13);g.quad([0,-0.11,0.098],[W,-0.11,0.098],[W,Lb+0.02,gz],[0,Lb+0.02,gz],[1,1,1],[1,0])}MESH.glass=g.upload();
@@ -1328,11 +1354,16 @@ buildMeshes();
 // ---------------------------------------------------------------- DMD
 let dmdKey='';
 const fmt=n=>n.toLocaleString('en-US');
+function dmdName(){const n=TABLE.name.toUpperCase();if(n.length<=19)return n;const c=n.slice(0,20),i=c.lastIndexOf(' ');return i>5?c.slice(0,i):c.slice(0,18)}  // the table's name on the score display, never cut inside a word
+// the table's own score screen (TABLE.board), laid flat on the cabinet's screen
+function boardMesh(){const B=TABLE.board;B.bb=MESH.bb;const {yb,zf}=MESH.bb,k=Math.min(0.41/B.w,0.17/B.h);
+  for(const f of B.items){const g=new Geo();for(let i=0;i<f.v.length;i+=5)g.V([(f.v[i]-B.cx)*k,yb+0.125+(f.v[i+1]*B.dy+f.v[i+2]*B.dz-B.cs)*k,zf+0.004],[0,0,1],[1,1,1],[f.v[i+3],f.v[i+4]],MAT.plastic);for(let i=0;i<f.t.length;i+=3)g.T(f.t[i],f.t[i+1],f.t[i+2]);f.bmesh=g.upload()}}
 function dmdUpdate(t){
+  if(SCR.flexDraw)SCR.flexDraw();
   let a,b='';
   let sb=false;if(SCR.on&&!G.msg){const d=SCR.display?SCR.display():{a:TABLE.name,b:''};a=String(d.a).slice(0,22);b=String(d.b||'').slice(0,30);sb=!!d.big}
   else if(G.msg){a=G.msg.text;b=G.msg.sub}
-  else if(G.mode==='attract'){const k=Math.floor(t/3)%4;[a,b]=[[TABLE.vpx?TABLE.name.toUpperCase().slice(0,16):'JS COMET',TABLE.vpx?'FREE PLAY':'PINBALL'],['PRESS START',''],['HIGH SCORE',fmt(G.hi)],['LAST GAME',fmt(G.last)]][k]}
+  else if(G.mode==='attract'){const k=Math.floor(t/3)%4;[a,b]=[[TABLE.vpx?dmdName():'JS COMET',TABLE.vpx?'FREE PLAY':'PINBALL'],['PRESS START',''],['HIGH SCORE',fmt(G.hi)],['LAST GAME',fmt(G.last)]][k]}
   else{a=fmt(G.score);b='BALL '+G.ball+(G.bx>1?'   '+G.bx+'X':'')+(G.extra?'   EB':'')+(G.mb?'   MULTIBALL':G.save>0?'   SAVE':'')}
   const big=SCR.on?sb:!G.msg&&G.mode!=='attract';
   const key=a+'|'+b+'|'+big;if(key===dmdKey)return;dmdKey=key;
@@ -1409,8 +1440,9 @@ function draw(m,mode,model,opt){
   gl.bindVertexArray(m.vao);if(m.ib)gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);else gl.drawArrays(gl.TRIANGLES,0,m.count);
 }
 const IDM=M4.I();
-const OPT=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('vpjs-opt')||'{}')}catch(_){}o=Object.assign({clear:'auto',xray:'auto'},o);if(o.clear===true)o.clear='clear';if(o.clear===false)o.clear='solid';if(o.xray===true)o.xray='auto';if(o.xray===false)o.xray='off';return o})();
+const OPT=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('vpjs-opt')||'{}')}catch(_){}o=Object.assign({clear:'auto',xray:'auto',dmd:'left'},o);if(o.clear===true)o.clear='clear';if(o.clear===false)o.clear='solid';if(o.xray===true)o.xray='auto';if(o.xray===false)o.xray='off';return o})();
 function optSave(){try{localStorage.setItem('vpjs-opt',JSON.stringify(OPT))}catch(_){}}
+function drawDmd(){const F=SCR.FLX&&SCR.FLX.on&&SCR.on?SCR.FLX:null,gray=F&&!(Number(SCR.flex.rendermode)>=2),c=F?Number(SCR.flex.color)|0:0;gl.uniform3f(U.uDG,F?F.cv.width:128,F?F.cv.height:32,F?(gray?2:1):0);draw(MESH.dmd,5,TLi,{tex:F?F.tex:TX.dmd,tint:gray?[(c&255)/255,((c>>8)&255)/255,((c>>16)&255)/255]:[1,1,1]})}
 function renderView(proj,view,ctrls,joints){
   // view: world -> eye. Everything is drawn in the table frame.
   const sh=shake[2]>0?M4.tr(shake[0]*Math.sin(G.t*80),shake[1]*Math.sin(G.t*90),0):IDM;
@@ -1430,7 +1462,7 @@ function renderView(proj,view,ctrls,joints){
   draw(MESH.cabw,0,C2T);draw(MESH.cab,0);draw(MESH.side,0,null,{tex:TX.side});
   draw(MESH.pf,1,null,{tex:TX.pf});
   const DOME=new Map(),DOMEP=new Map();if(TABLE.vpx&&SCR.lights)for(const Lt of SCR.lights){if(Lt.$cap===undefined)Lt.$cap=capPrim(Lt);if(Lt.dome&&(Lt.cur||0)>0.02){DOME.set(Lt.dome,Lt.color.map(v=>(Lt.$cap?0.65+v*0.35:v)*Lt.cur*(Lt.$cap?1.1:1.6)))  /* a bulb under a white cap looks white through it */;if(Lt.$cap)DOMEP.set(Lt.dome,[Lt.x,Lt.y,0,0.032])}}  /* a bumper cap glows from the bulb under its centre */
-  gl.uniform1f(U.uPA,1);if(TABLE.vpx&&OPT.clear==='auto')seeUpdate([iv[12],iv[13],iv[14]],bz);if(TABLE.vpx){for(const d of TABLE.draws){if(d.alpha||d.trans||(d.see&&(OPT.clear==='clear'||(OPT.clear==='auto'&&d.seeK>0.02))))continue;let tx=d.tex;gl.uniform3fv(U.uEm,d.obj&&DOME.get(d.obj)||[0,0,0]);if(U.uEmP)gl.uniform4fv(U.uEmP,d.obj&&DOMEP.get(d.obj)||[0,0,0,0]);
+  gl.uniform1f(U.uPA,1);if(TABLE.vpx&&OPT.clear==='auto')seeUpdate([iv[12],iv[13],iv[14]],bz);if(TABLE.vpx){let unl=false;for(const d of TABLE.draws){if(d.alpha||d.trans||d.glow||(d.see&&(OPT.clear==='clear'||(OPT.clear==='auto'&&d.seeK>0.02))))continue;let tx=d.tex;gl.uniform3fv(U.uEm,d.obj&&DOME.get(d.obj)||[0,0,0]);if(U.uEmP)gl.uniform4fv(U.uEmP,d.obj&&DOMEP.get(d.obj)||[0,0,0,0]);
     let sink=0;
     if(d.obj){const o=SCR.on&&SCR.objs?SCR.objs.get(d.obj):null;if(o){if(o.visible===false||o.visible===0)continue;
         // a drop target slides down into the playfield and back up when it is reset (about 1/8 s), instead of vanishing
@@ -1438,8 +1470,8 @@ function renderView(proj,view,ctrls,joints){
         if(o._dd===undefined)o._dd=want;else if(o._dd!==want)o._dd=want>o._dd?Math.min(1,o._dd+dt*8):Math.max(0,o._dd-dt*8);
         if(o._dd>=1)continue;sink=o._dd;
         const im=String(o.image||'').toLowerCase();if(im&&TABLE.swapTex&&im in TABLE.swapTex)tx=TABLE.swapTex[im]||tx}else if(d.hidden)continue}
-    const mm=d.move?moveMatrix(d):null;
-    draw(d.mesh,0,sink?(mm?M4.mul(M4.tr(0,0,-sink*0.04),mm):M4.tr(0,0,-sink*0.04)):mm,tx?{tex:tx}:null)}}
+    const mm=d.move?moveMatrix(d):null;if(d.unlit!==unl){unl=d.unlit;gl.uniform1f(U.uUnl,unl?1.1:0)}
+    draw(d.mesh,0,sink?(mm?M4.mul(M4.tr(0,0,-sink*0.04),mm):M4.tr(0,0,-sink*0.04)):mm,tx?{tex:tx}:null)}if(unl)gl.uniform1f(U.uUnl,0)}
   gl.uniform3f(U.uEm,0,0,0);if(U.uEmP)gl.uniform4f(U.uEmP,0,0,0,0);
   if(!TABLE.vpx){draw(MESH.table,0);draw(MESH.ramp,0);draw(MESH.apron,0,null,{tex:TX.apron})}
   for(const f of flips)draw(f.mesh||MESH.flip,0,M4.mul(M4.tr(f.px,f.py,f.z||0),M4.rz(f.a)),f.tex?{tex:f.tex}:undefined);
@@ -1462,19 +1494,31 @@ function renderView(proj,view,ctrls,joints){
   }
   for(const b of live){const z=bz(b);gl.uniform4f(U.uBall,b.x,b.y,R+z,R);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,TX.pf);draw(MESH.ball,2,M4.mul(M4.tr(b.x,b.y,R+z),M4.sc(R)))}
   draw(MESH.bg,3,C2T,{tex:TX.bg,tint:[1.25,1.25,1.25]});
-  draw(MESH.dmd,5,C2T,{tex:TX.dmd});
+  if(!TABLE.board)drawDmd();
   // transparent
   gl.enable(gl.BLEND);gl.depthMask(false);
-  if(TABLE.vpx){gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);for(const d of TABLE.draws){const ca=d.see&&OPT.clear==='clear'?Math.min(d.alpha||1,0.3):d.see&&OPT.clear==='auto'&&d.seeK>0.02?Math.min(d.alpha||1,1-0.7*d.seeK):d.alpha;if(!ca)continue;if(d.obj){const o=SCR.on&&SCR.objs?SCR.objs.get(d.obj):null;if(o&&(o.visible===false||o.visible===0))continue;if(!o&&d.hidden)continue}gl.uniform1f(U.uPA,ca);draw(d.mesh,0,null,d.tex?{tex:d.tex}:null)}gl.uniform1f(U.uPA,1)
-    for(const f of (TABLE.flashers||[])){const o=SCR.on&&SCR.objs?SCR.objs.get(f.key):null;  /* flashers: shown, faded and coloured as the script says */
+  if(TABLE.vpx&&TABLE.draws.some(d=>d.glow)){  /* baked lighting: the glow of each lamp on the parts round it, softly added (a part already bright takes less) */
+    gl.blendFunc(gl.ONE_MINUS_DST_COLOR,gl.ONE);gl.depthFunc(gl.LEQUAL);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-2);gl.uniform1f(U.uAlpha,1);
+    for(const d of TABLE.draws){const q=d.glow;if(!q||!d.tex)continue;const o=SCR.on&&SCR.objs?SCR.objs.get((d.obj||q.name||'').toLowerCase()):null;if(d.obj&&(o?(o.visible===false||o.visible===0):d.hidden))continue;
+      if(d.$la!==SCR.lights){d.$la=SCR.lights;d.$lt=q.lmap?(SCR.lights||[]).find(l=>String(l.name).toLowerCase()===q.lmap)||null:null}
+      let k=(o&&o.opacity!==undefined?Number(o.opacity)||0:q.op)/100*(q.lmap?(d.$lt?clamp(d.$lt.cur,0,1):0):1);if(!(k>0.01))continue;k=Math.min(1,k);
+      let c=q.col;if(o&&o.color!==undefined){const v=Number(o.color)|0;c=[(v&255)/255,((v>>8)&255)/255,((v>>16)&255)/255]}
+      draw(d.mesh,8,d.move?moveMatrix(d):null,{tex:d.tex,tint:c.map(v=>Math.pow(v*k,1.6))})}
+    gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthFunc(gl.LESS);gl.uniform3f(U.uTint,1,1,1)}
+  if(TABLE.vpx){gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);for(const d of TABLE.draws){if(d.glow)continue;const ca=d.see&&OPT.clear==='clear'?Math.min(d.alpha||1,0.3):d.see&&OPT.clear==='auto'&&d.seeK>0.02?Math.min(d.alpha||1,1-0.7*d.seeK):d.alpha;if(!ca)continue;if(d.obj){const o=SCR.on&&SCR.objs?SCR.objs.get(d.obj):null;if(o&&(o.visible===false||o.visible===0))continue;if(!o&&d.hidden)continue}gl.uniform1f(U.uPA,ca);draw(d.mesh,0,null,d.tex?{tex:d.tex}:null)}gl.uniform1f(U.uPA,1)
+    for(const f of (TABLE.board?TABLE.flashers.filter(f=>!f.board).concat(TABLE.board.items):TABLE.flashers||[])){const o=SCR.on&&SCR.objs?SCR.objs.get(f.key):null;  /* flashers: shown, faded and coloured as the script says */
       const tm=TEST.on?(f.test!==undefined?f.test:TEST.all):null,tOn=tm===1||(tm===2&&Math.floor(performance.now()/300)%2===1);  /* test mode can switch flashers too */
       if(tm===0||(tm===2&&!tOn))continue;
-      if(!tOn&&(o?(o.visible===false||o.visible===0):!f.vis))continue;let op=(o?Number(o.opacity):f.op)/100*(o?Number(o.intensityscale):1);if(tOn)op=Math.max(op,Math.max(1,f.op/100));if(!(op>0.004))continue;
+      if(!tOn&&(o?(o.visible===false||o.visible===0):!f.vis))continue;let op=(o?Number(o.opacity):f.op)/100*(o?Number(o.intensityscale):1);if(f.lmap&&!tOn){if(f.$la!==SCR.lights){f.$la=SCR.lights;f.$lt=(SCR.lights||[]).find(l=>String(l.name).toLowerCase()===f.lmap.toLowerCase())||null}if(f.$lt)op*=clamp(f.$lt.cur,0,1);else if(!SCR.on)op=0}  /* tied to a lamp: only as bright as that lamp is now */
+      if(tOn)op=Math.max(op,Math.max(1,f.op/100));if(!(op>0.004))continue;let ftx=f.tex;if(o&&o.imagea&&TABLE.swapTex){const im=String(o.imagea).toLowerCase(),q=TABLE.swapTex[im];if(q)f.$last=q;ftx=q||(im in TABLE.swapTex&&f.$last)||ftx;if(!ftx&&im)continue}
+      if(!ftx&&f.wait&&!tOn)continue;  /* a small screen the script gives its pictures to: nothing to show before the first one */
+      if(f.board&&TABLE.board.bb!==MESH.bb)boardMesh();
       let col=f.col;if(o&&o.color!==undefined&&o.color!==f.$c0){const c=Number(o.color)|0;col=[(c&255)/255,((c>>8)&255)/255,((c>>16)&255)/255]}
-      let mm=null;if(o&&f.k){const dx=(Number(o.x)-f.cx)*f.k,dy=-(Number(o.y)-f.cy)*f.k,dz=(Number(o.height)-f.h0)*f.k;if(dx||dy||dz)mm=M4.tr(dx||0,dy||0,dz||0)}  /* a flasher the script moves (ball shadows follow the balls) */
-      if(f.add){if(!f.c){let x=0,y=0,z=0,n=f.v.length/5;for(let i=0;i<f.v.length;i+=5){x+=f.v[i];y+=f.v[i+1];z+=f.v[i+2]}f.c=[x/n,y/n,z/n]}  /* a glow is drawn 6 cm nearer the eye, so a model it lights (a toy, a bulb) doesn't hide it */
+      let mm=f.board?C2T:null;if(o&&f.k&&!f.board){const dx=(Number(o.x)-f.cx)*f.k,dy=-(Number(o.y)-f.cy)*f.k,dz=(Number(o.height)-f.h0)*f.k;if(dx||dy||dz)mm=M4.tr(dx||0,dy||0,dz||0)}  /* a flasher the script moves (ball shadows follow the balls) */
+      if(f.big===undefined){let a=1e9,b=-1e9;for(let i=1;i<f.v.length;i+=5){a=Math.min(a,f.v[i]);b=Math.max(b,f.v[i])}f.big=b-a>L*0.5}
+      if(f.add&&!f.board&&!f.big){if(!f.c){let x=0,y=0,z=0,n=f.v.length/5;for(let i=0;i<f.v.length;i+=5){x+=f.v[i];y+=f.v[i+1];z+=f.v[i+2]}f.c=[x/n,y/n,z/n]}  /* a glow is drawn 6 cm nearer the eye, so a model it lights (a toy, a bulb) doesn't hide it */
         const e=[iv[12]-f.c[0],iv[13]-f.c[1],iv[14]-f.c[2]],el=Math.hypot(...e)||1,sh=M4.tr(e[0]/el*0.06,e[1]/el*0.06,e[2]/el*0.06);mm=mm?M4.mul(sh,mm):sh}
-      gl.blendFunc(gl.SRC_ALPHA,f.add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U.uAlpha,Math.min(1,op));draw(f.mesh,8,mm,{tex:f.tex,tint:col})}
+      gl.blendFunc(gl.SRC_ALPHA,f.add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U.uAlpha,Math.min(1,op));draw(f.board?f.bmesh:f.mesh,8,mm,{tex:ftx,tint:col})}
     gl.uniform3f(U.uTint,1,1,1);gl.uniform1f(U.uAlpha,0.85);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
     if(TABLE.billboards&&TABLE.billboards.length){gl.depthMask(true);gl.uniform1f(U.uAlpha,1);for(const bb of TABLE.billboards){const dx=iv[12]-bb.x,dy=iv[13]-bb.y,dl=Math.hypot(dx,dy)||1,f=bb.f||0,a=Math.atan2(dy,dx)-Math.PI/2;draw(bb.mesh,8,M4.mul(M4.tr(bb.x+dx/dl*f,bb.y+dy/dl*f,bb.z||0),M4.rz(a)),{tex:bb.tex,tint:[1,1,1]})}gl.depthMask(false);gl.uniform1f(U.uAlpha,0.85)}  /* standing pictures turn round to face the eye */
     gl.uniform1f(U.uPA,-1);for(const d of TABLE.draws){if(!d.trans)continue;const o=SCR.on&&SCR.objs?SCR.objs.get(d.obj):null;if(o?(o.visible===false||o.visible===0):d.hidden)continue;  /* see-through dome and bulb covers, over the glows behind them */
@@ -1627,8 +1671,11 @@ const DIK=(()=>{const m={};'1234567890'.split('').forEach((c,i)=>m['Digit'+c]=2+
     F1:59,F2:60,F3:61,F4:62,F5:63,F6:64,F7:65,F10:68,F11:87,F12:88,ArrowUp:200,PageUp:201,PageDown:209,Home:199,End:207,Insert:210,Delete:211,AltLeft:56,AltRight:184,
     Numpad0:82,Numpad1:79,Numpad2:80,Numpad3:81,Numpad4:75,Numpad5:76,Numpad6:77,Numpad7:71,Numpad8:72,Numpad9:73,NumpadAdd:78,NumpadSubtract:74,NumpadMultiply:55,NumpadDivide:181});
   // already sent through the flipper/plunger/start/coin/magna-save keys above, or the game's own
-  for(const c of ['ShiftLeft','ShiftRight','KeyZ','Slash','ArrowLeft','ArrowRight','ArrowDown','Enter','NumpadEnter','Digit1','Digit5','ControlLeft','ControlRight','Space'])delete m[c];
+  for(const c of ['ShiftLeft','ShiftRight','KeyZ','Slash','ArrowLeft','ArrowRight','ArrowDown','Enter','NumpadEnter','Digit1','Digit5','ControlLeft','ControlRight','Space',
+    'KeyC','KeyB','KeyP'])delete m[c];  /* view, rescue ball and pause are the game's own: many tables carry their author's "ball control" test on C (with B), which leaves the ball hanging in the lane (Pink Floyd) */
   return m})();
+// flying round the table uses W A S D E Q: those don't reach the table then
+const toTable=c=>DIK[c]&&!(flyOn()&&/^Key[WASDEQ]$/.test(c));
 const tableHasKeys=()=>SCR.on&&SCR.P&&!!SCR.P[SCR.tname+'_keydown'];
 function scriptKeys(){
   const k=IN.keys,st={l:!!(k.ShiftLeft||k.KeyZ||k.ArrowLeft||IN.touch.l.size>0||IN.pad.l||IN.xr.l),r:!!(k.ShiftRight||k.Slash||k.ArrowRight||IN.touch.r.size>0||IN.pad.r||IN.xr.r),
@@ -1657,7 +1704,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyB')rescueBall();
   if(e.code==='KeyP'){G.paused=!G.paused;toast(G.paused?'Paused':'')}
   if(e.key==='?'||(e.code==='KeyH'&&!tableHasKeys())){$('help').hidden=!$('help').hidden}
-  if(DIK[e.code]&&tableHasKeys())scriptKey(true,DIK[e.code]);
+  if(toTable(e.code)&&tableHasKeys())scriptKey(true,DIK[e.code]);
   if(['ArrowDown','ArrowLeft','ArrowRight','Slash'].includes(e.code))e.preventDefault();
   flipState();
 });
@@ -1793,7 +1840,7 @@ $('bQ').onclick=()=>{const k=Object.keys(QUAL);PREF.quality=k[(k.indexOf(PREF.qu
 function qualLabel(){$('bQ').textContent='Quality: '+PREF.quality}
 qualLabel();seatLabel();
 $('bSnd').onclick=()=>{SND.init();setSound(!PREF.sound)};setSound(PREF.sound);
-{const sc=()=>{$('bClear').textContent='Ramps: '+OPT.clear;$('bXray').textContent='X-ray ball: '+OPT.xray};sc();
+{const sc=()=>{$('bClear').textContent='Ramps: '+OPT.clear;$('bXray').textContent='X-ray ball: '+OPT.xray;$('bDmd').textContent='DMD: '+OPT.dmd};sc();$('bDmd').onclick=()=>{OPT.dmd={left:'right',right:'off',off:'left'}[OPT.dmd]||'left';optSave();sc()};
  $('bClear').onclick=()=>{OPT.clear={auto:'clear',clear:'solid',solid:'auto'}[OPT.clear]||'auto';optSave();sc()};$('bXray').onclick=()=>{OPT.xray={auto:'on',on:'off',off:'auto'}[OPT.xray]||'auto';optSave();sc()}}
 if(SITE){const h=$('hSite'),a=h.querySelector('a');h.hidden=false;a.href=SITE;a.textContent=SITE.replace(/^https?:\/\//,'')}
 $('bHelp').onclick=()=>{$('help').hidden=!$('help').hidden};
@@ -1952,10 +1999,11 @@ function placeInFront(pose){
 // or Start hasn't been pressed since the table loaded (some tables leave a ball waiting in the plunger lane)
 const nameEntry=()=>SCR.on&&SCR.G&&(SCR.G.hsbmodeactive===true||SCR.G.hsbmodeactive===-1);  /* the high score name entry most original tables share: Start and the plunger pick letters there */
 setInterval(()=>{if(nameEntry()&&!G.paused)toast('High score! Pick a letter with the flippers, then press Start (1) or the plunger to accept it. After 3 letters, Start begins a new game.',1600)},1000);
-const tableIdle=()=>SCR.on&&!nameEntry()&&PT-(XR.csT||-99)>10&&(!SCR.started||!balls.some(b=>b.live&&!b.aux&&(!b.cap||(b.movedT!==undefined&&PT-b.movedT<5))));
+// …but not in the wait between two balls (the bonus count: up to 8 s or so): Start would add a player, or end the game (Wallace and Gromit takes it for a slam tilt)
+const tableIdle=()=>SCR.on&&!nameEntry()&&PT-(XR.csT||-99)>10&&!(SCR.started&&PT-(SCR.ballT===undefined?-99:SCR.ballT)<14)&&(!SCR.started||!balls.some(b=>b.live&&!b.aux&&(!b.cap||(b.movedT!==undefined&&PT-b.movedT<5))));
 function coinStart(){if(!SCR.on){game.start();return}XR.csT=PT;
   IN.coinBtn=true;flipState();setTimeout(()=>{IN.coinBtn=false;flipState()},150);
-  setTimeout(()=>{IN.startBtn=true;flipState();setTimeout(()=>{IN.startBtn=false;flipState()},150)},500)}
+  setTimeout(()=>{if(balls.some(b=>b.live&&!b.aux&&!b.cap&&b.movedT!==undefined&&PT-b.movedT<1))return;  /* a ball has come out meanwhile: leave Start alone */IN.startBtn=true;flipState();setTimeout(()=>{IN.startBtn=false;flipState()},150)},500)}
 // VR/AR: touch the cabinet's own Start button (front, left) or a coin slot on the coin door
 function pressKey(k){IN[k]=true;flipState();setTimeout(()=>{IN[k]=false;flipState()},150)}
 function cabButtons(side,hp,h,key){if(!SCR.on)return;const fy=-0.1355,d=(x,y,z)=>Math.hypot(hp[0]-x,hp[1]-y,hp[2]-z);
@@ -2260,15 +2308,22 @@ async function loadPack(blob,label){
     for(const [s,i,j] of [[0,0,1],[1,Rp.pts.length-1,Rp.pts.length-2]]){const A=Rp.pts[i],B=Rp.pts[j];const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;
       if(A[2]>0.012){/* a ramp that starts on a raised platform (the Jetsons' lane changer): a ball rolling on that platform can enter it */const bk=R*0.9,px=A[0]-dx/l*bk,py=A[1]-dy/l*bk;if(FLOORS.some(f=>f.float&&Math.abs(f.top-A[2])<0.008&&px>f.x0&&px<f.x1&&py>f.y0&&py<f.y1&&inPoly(f.p,px,py)))o.ends.push({s:s?o.total:0,x:px,y:py,dx:dx/l,dy:dy/l,hw:Math.max(A[3],R*0.9),z:A[2]});continue}o.ends.push({s:s?o.total:0,x:A[0],y:A[1],dx:dx/l,dy:dy/l,hw:Math.max(A[3],R*0.9)})}
     return o});
-  (P.sensors||[]).forEach((s,i)=>SENS.push({x:s.x,y:s.y,r:s.r,kind:'trigger',id:i,name:s.name}));
+  (P.sensors||[]).forEach((s,i)=>SENS.push({x:s.x,y:s.y,r:s.r,kind:'trigger',id:i,name:s.name,poly:s.poly||null}));
   TABLE.spinners=[];for(const sp of (P.spinners||[])){const ra=sp.rot*Math.PI/180,ph=Math.max(0.006,Math.min(sp.len*0.55,sp.h-0.004)),hl=sp.len/2;
     let g=new Geo();const pc=sp.img?[1,1,1]:sp.col;g.quad([-hl,-0.0012,-ph],[hl,-0.0012,-ph],[hl,-0.0012,0.002],[-hl,-0.0012,0.002],pc,MAT.plastic,[[0.82,0.5],[0.16,0.5],[0.16,1],[0.82,1]]);g.quad([hl,0.0012,-ph],[-hl,0.0012,-ph],[-hl,0.0012,0.002],[hl,0.0012,0.002],pc,MAT.plastic,[[0.16,0.5],[0.82,0.5],[0.82,0],[0.16,0]]);  /* the faces fill the middle of the picture (u 0.16-0.82); its left strip is the plate's metal edge */  /* a spinner's picture holds both faces, one above the other: the bottom half (stored upside down) on the front, facing the player; the top half on the back */
     g.box(-hl,-0.0012,-ph,hl,0.0012,-ph+0.0015,sp.col,MAT.chrome);g.cyl(0,0,-0.0018,0.0018,0.0019,8,[0.8,0.8,0.85],MAT.chrome);const plate=g.upload();
     g=new Geo();if(sp.sup)for(const sx of [-hl-0.002,hl+0.002])g.box(sx-0.0012,-0.0012,-sp.h,sx+0.0012,0.0012,0.004,[0.75,0.76,0.8],MAT.chrome);const sup=g.upload();
     TABLE.spinners.push({...sp,ra,ph,ax:[Math.cos(ra),-Math.sin(ra)],n:[Math.sin(ra),Math.cos(ra)],a:0,w:0,plate,sup,tex:await getTex(sp.img),key:(sp.name||'').toLowerCase()})}
   TABLE.billboards=[];for(const bb of (P.billboards||[])){const g=new Geo();g.quad([-bb.w/2,0,0],[bb.w/2,0,0],[bb.w/2,0,bb.h],[-bb.w/2,0,bb.h],[1,1,1],MAT.plastic,[[0,0],[1,0],[1,1],[0,1]]);TABLE.billboards.push({...bb,mesh:g.upload(),tex:await getTex(bb.img)})}
-  TABLE.flashers=[];for(const f of (P.flashers||[])){const g=new Geo();for(let i=0;i<f.v.length;i+=5)g.V([f.v[i],f.v[i+1],f.v[i+2]],[0,0,1],[1,1,1],[f.v[i+3],f.v[i+4]],MAT.plastic);for(let i=0;i<f.t.length;i+=3)g.T(f.t[i],f.t[i+1],f.t[i+2]);
+  TABLE.flashers=[];for(const f of (P.flashers||[])){const g=new Geo();{let lo=1e9,hi=-1e9;for(let i=2;i<f.v.length;i+=5){lo=Math.min(lo,f.v[i]);hi=Math.max(hi,f.v[i])}if(lo>-0.0003&&hi<0.0012)for(let i=2;i<f.v.length;i+=5)f.v[i]=0.0012}  /* a picture lying on the playfield (insert labels) would be hidden by it */
+    for(let i=0;i<f.v.length;i+=5)g.V([f.v[i],f.v[i+1],f.v[i+2]],[0,0,1],[1,1,1],[f.v[i+3],f.v[i+4]],MAT.plastic);for(let i=0;i<f.t.length;i+=3)g.T(f.t[i],f.t[i+1],f.t[i+2]);
     TABLE.flashers.push({...f,mesh:g.upload(),tex:await getTex(f.img),key:(f.name||'').toLowerCase()})}
+  {// a score screen made of flashers, hung in the air beside the table for Visual Pinball's desktop view (JP Salas): it goes on the cabinet's own screen instead
+    TABLE.board=null;const ext=f=>{let e=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<f.v.length;i+=5)for(let k=0;k<3;k++){e[k*2]=Math.min(e[k*2],f.v[i+k]);e[k*2+1]=Math.max(e[k*2+1],f.v[i+k])}return e},A=TABLE.flashers.map(f=>[f,ext(f)]);
+    for(const S of [A.filter(q=>q[1][1]<-0.03),A.filter(q=>q[1][0]>J.W+0.03)]){if(S.length<20)continue;
+      const ar=e=>(e[1]-e[0])*Math.hypot(e[3]-e[2],e[5]-e[4]),B=S.reduce((a,b)=>ar(b[1])>ar(a[1])?b:a),e=B[1],v=B[0].v;let lo=0,hi=0;for(let i=0;i<v.length;i+=5){if(v[i+1]>v[hi+1])hi=i;if(v[i+1]<v[lo+1])lo=i}
+      let dy=v[hi+1]-v[lo+1],dz=v[hi+2]-v[lo+2];const h=Math.hypot(dy,dz);if(!(h>0.005))continue;dy/=h;dz/=h;const cx=(e[0]+e[1])/2,cs=((e[2]+e[3])*dy+(e[4]+e[5])*dz)/2;
+      TABLE.board={cx,cs,dy,dz,w:e[1]-e[0],h,items:S.map(q=>q[0]).sort((a,b)=>(b.db||0)-(a.db||0)||ar(ext(b))-ar(ext(a)))};for(const f of TABLE.board.items)f.board=true;break}}
   SCR.lights=(J.lights||[]).map(L=>({...L,int:L.int===undefined?1:L.int,cur:0,blink:L.blink||'10',blinkInterval:L.blinkInterval||125,t0:performance.now()}));buildLightMesh();
   /* an old (VP5-7) table draws its lights as coloured shapes over holes in the playfield picture: dim when off, bright when on */
   TABLE.oldIns=null;TABLE.old=((J.from&&J.from.vpxVersion)||1000)<800;if(TABLE.old){TABLE.oldIns=SCR.lights.map(Lt=>{const g=new Geo(),z=0.0006;
@@ -2277,6 +2332,7 @@ async function loadPack(blob,label){
       return g.ix.length?g.upload():null})}
   flips.length=0;
   for(const f of P.flippers||[]){const g=new Geo();
+    if(f.rub&&!(f.rub[0]>=0&&f.rub[0]<f.r2&&f.rub[1]>=0&&f.rub[1]<=f.h&&f.rub[2]>0&&f.rub[2]<=f.h*1.5))f.rub=[f.rub[0]>=0&&f.rub[0]<f.r2?f.rub[0]:0.00162,0.01026,0.01296];  /* some old tables hold leftover memory instead of the rubber's size (Wallace and Gromit: 441 units tall on a 50 unit flipper): use the usual size */
     const rt=f.rub?f.rub[0]:0.0018,s0=g.mark;g.prism(flipOutline(f.r1-rt,f.r2-rt,f.len,18),0.001,f.h,f.color,MAT.plastic,f.color,MAT.plastic,true);const s1=g.mark;
     const rz0=f.rub?Math.max(0.001,f.rub[1]-f.rub[2]/2):f.h*0.3,rz1=f.rub?Math.min(f.h,f.rub[1]+f.rub[2]/2):f.h*0.75;
     if(rt>0)g.prism(flipOutline(f.r1,f.r2,f.len,18),rz0,rz1,f.rubber,MAT.rubber,null,null,true);  /* the rubber band, as thick, high and wide as the table says */
@@ -2289,9 +2345,10 @@ async function loadPack(blob,label){
   buildGrid();
   TABLE.glassB=0.098;const gLb=J.L+((J.overhang||[])[2]>0.004?J.overhang[2]+0.01:0);
   for(const m of J.meshes||[]){try{const a=readGLB(await z.bytes(m.file));
-    if(!m.hidden)for(let i=0;i<a.v.length;i+=14){const y=a.v[i+1],zz=a.v[i+2];if(y>J.L*0.25&&y<gLb+0.05&&zz>0.09){const need=0.098+(zz+0.008-0.098)*(gLb+0.13)/(y+0.11);if(need>TABLE.glassB)TABLE.glassB=Math.min(0.32,need)}}  /* the glass rises toward the back so nothing pokes through it */const d={mesh:uploadArrays(a.v,a.ix),tex:await getTex(m.image),obj:m.obj?m.obj.toLowerCase():null,hidden:!!m.hidden,move:m.move||null,alpha:m.alpha||0,see:!!m.see,seeName:typeof m.see==='string'?m.see:'',seeK:0};if(d.see)seeTris(d,a.v,a.ix);if(d.obj&&d.tex&&/dome|bulb|cover/i.test(d.obj)&&(d.tex.$semi||0)>0.12)d.trans=true;TABLE.draws.push(d)}catch(e){console.log('pack part '+m.file+': '+e.message)}}
+    if(!m.hidden)for(let i=0;i<a.v.length;i+=14){const y=a.v[i+1],zz=a.v[i+2];if(y>J.L*0.25&&y<gLb+0.05&&zz>0.09){const need=0.098+(zz+0.008-0.098)*(gLb+0.13)/(y+0.11);if(need>TABLE.glassB)TABLE.glassB=Math.min(0.32,need)}}  /* the glass rises toward the back so nothing pokes through it */const d={mesh:uploadArrays(a.v,a.ix),tex:await getTex(m.image),obj:m.obj?m.obj.toLowerCase():null,hidden:!!m.hidden,move:m.move||null,alpha:m.alpha||0,unlit:!!m.unlit,glow:m.glow||null,see:!!m.see,seeName:typeof m.see==='string'?m.see:'',seeK:0};if(d.see)seeTris(d,a.v,a.ix);if(d.obj&&d.tex&&/dome|bulb|cover/i.test(d.obj)&&(d.tex.$semi||0)>0.12)d.trans=true;TABLE.draws.push(d)}catch(e){console.log('pack part '+m.file+': '+e.message)}}
   // pictures the script may swap onto parts (keyed by the picture's name in the table)
-  TABLE.swapTex={};for(const [n,f] of Object.entries(J.swaps||{}))TABLE.swapTex[n]=await getTex(f);
+  TABLE.swapTex={};{const E=Object.entries(J.swaps||{}),lazy=E.length>80,Tb=TABLE;  /* long picture series (a spinning skull in 270 frames) are only unpacked when they are shown */
+    for(const [n,f] of E)if(!lazy)TABLE.swapTex[n]=await getTex(f);else{let t=null,busy=false;Object.defineProperty(TABLE.swapTex,n,{enumerable:true,configurable:true,get(){if(!t&&!busy){busy=true;getTex(f).then(x=>{if(TABLE===Tb)t=x})}return t}})}}
   for(const fl of flips)if(fl.img)fl.tex=await getTex(fl.img);
   TX.pf=(await getTex(J.playfield))||TX.pfPlain||(TX.pfPlain=(()=>{const [c,gg]=mk(64,128);gg.fillStyle='#9a7b52';gg.fillRect(0,0,64,128);return tex(c)})());
   gl.bindFramebuffer(gl.FRAMEBUFFER,lampFB);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
@@ -2308,7 +2365,7 @@ async function loadPack(blob,label){
   buildCabinet();
   Object.assign(G,{mode:'attract',timers:[],msg:null});balls.forEach(b=>b.live=false);
   camCur=null;if(XR.session&&!XR.ar)XR.placed=false;
-  msg(TABLE.name.toUpperCase().slice(0,16),'PRESS START',4);
+  msg(dmdName(),'PRESS START',4);
   $('bTable').textContent='Table: '+TABLE.name.slice(0,22);
   {const tv=(J.from&&J.from.toolVersion)||'1.0.0',older=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)<(y[i]||0)}return false};
    if(older(tv,PACK_TOOL))setTimeout(()=>toast('This pack was made with an older Pinball-Tool ('+tv+') – click "Update all packs" in Pinball-Tool to refresh it'),3000)}
@@ -2330,7 +2387,7 @@ const VBS2JS=(()=>{
   // ---------------------------------------------------------------- words the converter knows
   const BUILTIN_F=new Set(('abs array asc atn cbool cbyte ccur cdate cdbl chr cint clng cos csng cstr date dateadd datediff datepart dateserial day eval exp filter fix formatcurrency formatdatetime formatnumber formatpercent getref hex hour inputbox instr instrrev int isarray isdate isempty isnull isnumeric isobject join lbound lcase left len log ltrim mid minute month monthname msgbox now oct replace rgb right rnd round rtrim second sgn sin space split sqr strcomp string strreverse tan time timer timeserial trim typename ubound ucase vartype weekday weekdayname year createobject getobject scriptengine setlocale getlocale typeof '+
     // Visual Pinball globals
-    'playsound stopsound playmusic endmusic musicvolume gametime frameindex getballs activeball loadvalue savevalue nudge getplayerhwnd addobject beginmodal endmodal getcustomparam gettextfile updatematerial getmaterial getserialdevices loadtexture materialcolor printdebug setupvpm debugprint').split(' '));
+    'playsound stopsound playmusic endmusic musicvolume gametime frameindex getballs getelements activeball loadvalue savevalue nudge getplayerhwnd addobject beginmodal endmodal getcustomparam gettextfile updatematerial getmaterial getserialdevices loadtexture materialcolor printdebug setupvpm debugprint').split(' '));
   const BUILTIN_C=new Set(('lightstateoff lightstateon lightstateblinking vbcrlf vbcr vblf vbnewline vbtab vbnullstring vbnullchar vbtrue vbfalse vbusedefault vbblack vbred vbgreen vbyellow vbblue vbmagenta vbcyan vbwhite vbbinarycompare vbtextcompare vbempty vbnull vbinteger vblong vbsingle vbdouble vbcurrency vbdate vbstring vbobject vberror vbboolean vbvariant vbbyte vbarray vbokonly vbokcancel vbyesno vbcritical vbquestion vbexclamation vbinformation vbsunday vbmonday err '+
     'leftflipperkey rightflipperkey leftstagedflipperkey rightstagedflipperkey plungerkey startgamekey addcreditkey addcreditkey2 lefttiltkey righttiltkey centertiltkey mechanicaltilt leftmagnasave rightmagnasave lockbarkey exitgame keyupperleft keyupperright keyfront keyrules rendermode renderingmode nightday version vpbuildversion showdt displaydmd tablesavedir userdirectory scriptsdirectory windowwidth windowheight ballsize ballmass shownudge'
     ).split(' '));
@@ -2380,7 +2437,7 @@ const VBS2JS=(()=>{
     opts=opts||{};
     const T=lex(src),notes=[];let p=0;
     const note=(line,msg)=>{if(notes.length<300)notes.push({line,msg})};
-    const peek=(k)=>T[p+(k||0)],next=()=>T[p++],isId=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='id'&&t.v===v},isOp=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='op'&&t.v===v};
+    const EOFT=T[T.length-1],peek=(k)=>T[p+(k||0)]||EOFT,next=()=>T[p++],isId=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='id'&&t.v===v},isOp=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='op'&&t.v===v};
     const expectOp=v=>{if(isOp(v)){p++;return true}note(peek().line,`expected "${v}"`);return false};
     const skipLine=()=>{while(peek().t!=='nl'&&peek().t!=='eof')p++};
     const N=s=>s+'_';                                     // a script name in JavaScript
@@ -2445,12 +2502,12 @@ const VBS2JS=(()=>{
       const t=peek();
       if(t.t==='num'){p++;return {k:'lit',js:String(t.v)}}
       if(t.t==='str'){p++;return {k:'lit',js:JSON.stringify(t.v)}}
-      if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');return {k:'paren',e}}
+      if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');const pe={k:'paren',e};return isOp('(')||(isOp('.')&&peek(1).t==='id')?post(pe):pe}  /* (New Thing)(a, b): its default method */
       if(t.t==='op'&&t.v==='.'){p++;const m=next();return post({k:'mem',o:{k:'with'},n:m.v})}
       if(t.t==='id'){p++;
         switch(t.v){case 'true':return {k:'lit',js:'true'};case 'false':return {k:'lit',js:'false'};case 'nothing':case 'null':return {k:'lit',js:'null'};case 'empty':return {k:'lit',js:'undefined'};
           case 'me':return post({k:'me'});
-          case 'new':{const c=next();return {k:'lit',js:classes.has(c.v)?`new ${N(c.v)}()`:`$b.createobject(${JSON.stringify(c.raw||c.v)})`}}}
+          case 'new':{const c=next();return {k:'lit',js:classes.has(c.v)?`new $cl.${N(c.v)}()`:`$b.createobject(${JSON.stringify(c.raw||c.v)})`}}}
         return post({k:'name',n:t.v,line:t.line})}
       note(t.line,'could not read an expression near "'+(t.raw||t.v||t.t)+'"');p++;return {k:'lit',js:'undefined'};
     }
@@ -2528,6 +2585,7 @@ const VBS2JS=(()=>{
         else if(fn&&!isRedim)out+=`${IND(d)}${target}=undefined;\n`;
         if(isOp(',')){p++;continue}break}
       return out}
+    const HO=[];  // a Sub written inside an If at the top level belongs to the whole script (Voodoo's Carnival)
     function procedure(d,kindWord,isPublic){
       // Sub / Function / Property Get|Let|Set
       let propKind=null;if(kindWord==='property'){propKind=next().v}
@@ -2547,7 +2605,7 @@ const VBS2JS=(()=>{
         if((propKind==='let'||propKind==='set')&&params.length===1)return `${IND(d)}set ${name}(${ps}){\n${head}${body}${IND(d)}}\n`;
         if(propKind)return `${IND(d)}${propKind==='get'?'':'$'+propKind+'_'}${name}(${ps}){\n${head}${body}${tail}${IND(d)}}\n`;
         return `${IND(d)}${name}(${ps}){\n${head}${body}${tail}${IND(d)}}\n`}
-      return `${IND(d)}function ${N(name)}(${ps}){\n${head}${body}${tail}${IND(d)}}\n`;
+      const txt=`${IND(d)}function ${N(name)}(${ps}){\n${head}${body}${tail}${IND(d)}}\n`;if(d>1){HO.push(txt);return ''}return txt;
     }
     function classDef(d){
       const nameT=next(),c=classes.get(nameT.v);skipLine();const saveCls=cls;cls=c;
@@ -2563,7 +2621,7 @@ const VBS2JS=(()=>{
         note(peek().line,'skipped a line inside a class');skipLine()}
       p+=2;skipLine();cls=saveCls;
       const fieldInit=[...c.vars].map(v=>`${IND(d+2)}if(this.${v}===void 0)this.${v}=undefined;\n`).join('');
-      return `${IND(d)}var ${N(c.name)}=class ${N(c.name)}{\n${IND(d+1)}constructor(){\n${fields}${fieldInit}${IND(d+2)}if(this.class_initialize)this.class_initialize();\n${IND(d+1)}}\n${methods}${c.defaultName?`${IND(d+1)}get $default(){return '${c.defaultName}'}\n`:''}${IND(d)}};\n`;
+      return `${IND(d)}var ${N(c.name)}=$cl.${N(c.name)}=class ${N(c.name)}{\n${IND(d+1)}constructor(){\n${fields}${fieldInit}${IND(d+2)}if(this.class_initialize)this.class_initialize();\n${IND(d+1)}}\n${methods}${c.defaultName?`${IND(d+1)}get $default(){return '${c.defaultName}'}\n`:''}${IND(d)}};\n`;
     }
     function assignOrCall(d,isSet){
       const startLine=peek().line;
@@ -2580,7 +2638,7 @@ const VBS2JS=(()=>{
       if(lhs.k==='call'&&lhs.args.length===1&&lhs.args[0]&&isOp(',')){a.push({k:'paren',e:lhs.args[0]});p++;
         for(;;){if(isOp(',')){a.push(null);p++;continue}a.push(parseExpr());if(isOp(',')){p++;continue}break}
         return wrap(IND(d)+callStmt(lhs.f,a)+';\n',d)}
-      if(peek().t!=='nl'&&peek().t!=='eof'&&!(peek().t==='id'&&peek().v==='else')){
+      if(peek().t!=='nl'&&peek().t!=='eof'&&!(peek().t==='id'&&(peek().v==='else'||(peek().v==='end'&&isId('if',1))))){
         for(;;){if(isOp(',')){a.push(null);p++;continue}a.push(parseExpr());if(isOp(',')){p++;continue}break}}
       return wrap(IND(d)+callStmt(lhs,a)+';\n',d);
     }
@@ -2701,8 +2759,8 @@ const VBS2JS=(()=>{
 ($rt)=>{
   const {$b,$o,$mg,$mc,$ms,$mia,$ci,$ia,$dim,$erase,$each,$cat,$add,$eq,$lt,$and,$or,$not,$xor,$idiv,$mod,$t,$n,$err}=$rt;
   let ${gl.length?gl.map(N).join(','):'$none'};
-  let $R=null;const $wb=(v,f)=>{f();return v};  // ByRef parameters: new values come back in $R
-${defs}
+  let $R=null;const $cl={};const $wb=(v,f)=>{f();return v};  // ByRef parameters: new values come back in $R
+${defs}${HO.join('')}
   // what the table runs when it starts
   function $init(){
 ${code}  }
@@ -2719,7 +2777,7 @@ ${code}  }
 
 // ---------------------------------------------------------------- table scripts: the runtime script.js runs on
 const PACK_TOOL='1.5.0';
-const CONVERTER='1.9.81';                  // the built-in converter; a new one converts tables again                  // packs older than this miss things the game now uses (ramps)
+const CONVERTER='1.9.101';                  // the built-in converter; a new one converts tables again                  // packs older than this miss things the game now uses (ramps)
 const VPXK=0.00054;                       // metres per Visual Pinball unit (ball radius 25 units)
 const SCR={on:false,P:null,init:null,objs:new Map(),list:[],colls:new Map(),errs:new Map(),active:null,keyDown:false,dmd:'',t0:performance.now(),lights:[],warned:new Set()};
 function vbStr(v){if(v===undefined||v===null)return '';if(v===true)return 'True';if(v===false)return 'False';if(typeof v==='number')return Number.isInteger(v)?String(v):String(+v.toPrecision(15));return String(v)}
@@ -2730,7 +2788,7 @@ function makeRuntime(J){
   const $n=vbNum,$t=v=>typeof v==='boolean'?v:typeof v==='number'?v!==0:v===undefined||v===null?false:typeof v==='string'?($n(v)!==0):(typeof v==='object'&&v.$default)?$t(v[v.$default]):true;
   const isNumLike=v=>typeof v==='number'||typeof v==='boolean'||v===undefined||v===null||(typeof v==='string'&&v.trim()!==''&&!isNaN(Number(vbComma(v.trim()))));
   const $eq=(a,b)=>{if(typeof a==='string'&&typeof b==='string')return a===b;if((typeof a==='string'&&!isNumLike(a))||(typeof b==='string'&&!isNumLike(b)))return vbStr(a)===vbStr(b);return $n(a)===$n(b)};
-  const $lt=(a,b)=>{if(typeof a==='string'&&typeof b==='string')return a<b;if((typeof a==='string'&&!isNumLike(a))||(typeof b==='string'&&!isNumLike(b)))return vbStr(a)<vbStr(b);return $n(a)<$n(b)};
+  const $lt=(a,b)=>{if(typeof a==='string'&&typeof b==='string')return a<b;if(typeof a==='number'&&typeof b==='string'&&b!==''&&!isNumLike(b))return true;if(typeof b==='number'&&typeof a==='string'&&a!==''&&!isNumLike(a))return false;  /* VBScript: a number is always less than a text (JP Salas' ExpandLine compares a length with Space(20)) */if((typeof a==='string'&&!isNumLike(a))||(typeof b==='string'&&!isNumLike(b)))return vbStr(a)<vbStr(b);return $n(a)<$n(b)};
   const bits=(a,b,f,g2)=>typeof a==='boolean'&&typeof b==='boolean'?g2(a,b):f(Math.round($n(a))|0,Math.round($n(b))|0);
   const $and=(a,b)=>bits(a,b,(x,y)=>x&y,(x,y)=>x&&y),$or=(a,b)=>bits(a,b,(x,y)=>x|y,(x,y)=>x||y),$xor=(a,b)=>bits(a,b,(x,y)=>x^y,(x,y)=>x!==y);
   const $not=a=>typeof a==='boolean'?!a:a===undefined?true:~(Math.round($n(a))|0);
@@ -2790,7 +2848,7 @@ function makeRuntime(J){
     playsound:(name,loops,vol,pan,rnd,pitch,ue,rs)=>{const n=vbStr(name);if(!n)return;const L=loops===undefined?0:$n(loops);
       if(!tablePlay(n,L,vol===undefined?1:$n(vol),pan===undefined?0:$n(pan),rnd===undefined?0:$n(rnd),pitch===undefined?0:$n(pitch),ue!==undefined&&$t(ue),rs===undefined?true:$t(rs)))vpSound(n,L)},
     stopsound:n=>tableStop(vbStr(n)),playmusic:(f,v)=>tableMusic(vbStr(f),v===undefined?1:$n(v)),endmusic:()=>tableMusicStop(),musicvolume:v=>{if(TSND.mus)TSND.mus.g.gain.value=Math.max(0,Math.min(1,$n(v)))},
-    gametime:()=>Math.round(performance.now()-SCR.t0),frameindex:()=>SCR.frame||0,getballs:()=>balls.filter(b=>b.live).map(ballAPI),activeball:()=>SCR.active?ballAPI(SCR.active):null,
+    gametime:()=>Math.round(performance.now()-SCR.t0),frameindex:()=>SCR.frame||0,getballs:()=>balls.filter(b=>b.live).map(ballAPI),getelements:()=>[...SCR.objs.values()].filter(o=>o.$m),activeball:()=>SCR.active?ballAPI(SCR.active):null,
     loadvalue:(t,k)=>{try{const v=localStorage.getItem('pinjs-val-'+vbStr(t)+'-'+vbStr(k));return v===null?'':v}catch(_){return ''}},savevalue:(t,k,v)=>{try{localStorage.setItem('pinjs-val-'+vbStr(t)+'-'+vbStr(k),vbStr(v))}catch(_){}},
     nudge:(a,f)=>game.nudge(Math.sin($n(a)*Math.PI/180)*Math.min(1,$n(f)/3),Math.cos($n(a)*Math.PI/180)*Math.min(1,$n(f)/3)),getplayerhwnd:()=>0,addobject:()=>{},beginmodal:()=>{},endmodal:()=>{},
     getcustomparam:()=>'',updatematerial:()=>{},getmaterial:()=>{},getserialdevices:()=>[],loadtexture:()=>{},materialcolor:()=>{},printdebug:m=>log('debug: '+vbStr(m)),debugprint:m=>log('debug: '+vbStr(m)),setupvpm:()=>{}
@@ -2799,6 +2857,85 @@ function makeRuntime(J){
   // ------------------------------------------------ the table's objects
   // Score screens. Tables show their score on UltraDMD / FlexDMD (a dot-matrix screen program) or on a B2S backglass.
 // These stand-ins keep what the script sends and the game shows it on the cabinet's screen (dmdUpdate → scrDisplay).
+// ---------------------------------------------------------------- FlexDMD: a table's own dot-matrix screen (own code, from FlexDMD's public script interface)
+// The script builds a stage of pictures, animated pictures, labels and frames; flexDraw() draws it on the cabinet's screen. Pictures and fonts come from the table's DMD folder in its zip.
+// Two dot fonts of our own stand in for the ones built into the FlexDMD program: 5 x 7 (a row per character, base 32) and 3 x 5 (a row per digit)
+const DOT7={A:'ehhvhhh',B:'uhhuhhu',C:'ehggghe',D:'uhhhhhu',E:'vgguggv',F:'vgguggg',G:'ehgnhhe',H:'hhhvhhh',I:'e44444e',J:'72222ic',K:'hikokih',L:'ggggggv',M:'hrllhhh',N:'hhpljhh',O:'ehhhhhe',P:'uhhuggg',Q:'ehhhlid',R:'uhhukih',S:'fgge11u',T:'v444444',U:'hhhhhhe',V:'hhhhha4',W:'hhhllla',X:'hha4ahh',Y:'hhha444',Z:'v1248gv',0:'ehjlphe',1:'4c4444e',2:'eh1248v',3:'v2421he',4:'26aiv22',5:'vgu11he',6:'68guhhe',7:'v124888',8:'ehhehhe',9:'ehhf12c','.':'00000cc',',':'0000c48',':':'0cc0cc0',';':'0cc0c48','!':'4444004','?':'eh12404','-':'000v000','+':'044v440','/':'01248g0','\\':'0g84210','%':'op248j3','<':'248g842','>':'8421248','=':'00v0v00','(':'2488842',')':'8422248',"'":'c480000','"':'aaa0000','#':'aavavaa','$':'4fke5u4','&':'cik8lid','*':'04lel40','_':'000000v','[':'e88888e',']':'e22222e','@':'eh1dlle','^':'4ah0000','|':'4444444'},
+ DOT5={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',0:'75557',1:'26227',2:'61247',3:'61216',4:'55711',5:'74616',6:'34757',7:'71222',8:'75757',9:'75716','.':'00002',',':'00024',':':'02020','!':'22202','?':'61202','-':'00700','+':'02720','/':'11244','%':'51245','<':'12421','>':'42124','=':'07070','(':'12221',')':'42224',"'":'22000','#':'57575','$':'36236','_':'00007'};
+function flexNew(log){
+  const D=TABLE.J.dmd||{},look=p=>{const q=String(p||'').replace(/\\/g,'/').replace(/^\.?\//,'').split('&')[0].toLowerCase();return D[q]||D[q.split('/').pop()]||(k=>k&&D[k])(Object.keys(D).find(k=>k.endsWith('/'+q)))||null};
+  const css=c=>{const v=vbNum(c)|0;return [v&255,(v>>8)&255,(v>>16)&255]},num=v=>{try{return Number(vbNum(v))||0}catch(e){return 0}},$q=v=>v===undefined||v===null?'':vbStr(v);
+  const wrap=(o,name)=>new Proxy(o,{get:(t,k)=>k in t?t[k]:k==='$api'?false:typeof k==='symbol'?undefined:ghost(name+'.'+String(k)),set:(t,k,v)=>{t[k]=v;return true}});
+  // fonts: a bitmap font file (.fnt) with its picture, or one of ours
+  const fonts=new Map();
+  const newFont=(path,tint,btint,bsize)=>{const key=[path,num(tint),num(btint),num(bsize)].join('|');if(fonts.has(key))return fonts.get(key);
+    const F={$font:true,path:$q(path),t:css(tint),b:css(btint),bs:num(bsize),g:new Map(),ready:true,lh:8,kind:null},f=look(path);
+    if(f){F.kind='bm';F.ready=false;(async()=>{try{const tx=new TextDecoder().decode(await TABLE.z.bytes(f)),at=(s,n)=>{const m=new RegExp('\\b'+n+'="?([^"\\s]+|[^"]*)"?','i').exec(s);return m?m[1]:''};F.lh=+at((/<?common[^\n]*/i.exec(tx)||[''])[0],'lineHeight')||12;
+        const pages={};for(const m of tx.matchAll(/<?page\s[^\n]*/gi)){const fn=(/file="?([^"\r\n]+?)"?\s*(\/>)?\s*$/i.exec(m[0].trim())||[])[1]||at(m[0],'file'),dir=String(path).replace(/\\/g,'/').split('/').slice(0,-1).join('/'),pf=look((dir?dir+'/':'')+fn)||look(fn);if(pf)pages[at(m[0],'id')||0]=await createImageBitmap(await TABLE.z.blobOf(pf))}
+        F.ch=new Map();for(const m of tx.matchAll(/<?char\s+id[^\n]*/gi)){const s=m[0],n=k=>+at(s,k)||0;F.ch.set(n('id'),{x:n('x'),y:n('y'),w:n('width'),h:n('height'),ox:n('xoffset'),oy:n('yoffset'),a:n('xadvance'),pg:pages[at(s,'page')||0]})}
+        F.ready=true;F.rev=1}catch(e){console.log('DMD font '+path+': '+e.message);own(F)}})()}else own(F);
+    fonts.set(key,F);return F};
+  // [glyph set, columns per dot, height in dots, advance, bold]
+  function own(F){const n=F.path.toLowerCase(),m=/(\d+)by(\d+)/.exec(n),h=m?+m[2]:+(/(\d+)(?:\.fnt)?$/.exec(n)||[0,8])[1];F.kind='own';F.ready=true;F.rev=1;
+    F.o=m&&+m[1]===7&&h===5?{s:DOT5,cx:2,h:5,a:7}:h<=6?{s:DOT5,cx:1,h:5,a:4}:h<=9?{s:DOT7,cx:1,h:7,a:6}:h<=14?{s:DOT7,cx:1,h:11,a:/army|bold/.test(n)?8:6,bold:/army|bold/.test(n)}:{s:DOT7,cx:Math.max(2,Math.round(h/12)),h:Math.round(h*0.875),a:Math.max(2,Math.round(h/12))*6};F.lh=Math.max(F.o.h+(h>9?1:0),Math.min(h,F.o.h+2))}
+  const glyph=(F,c)=>{const id=c.codePointAt(0);let g=F.g.get(id);if(g)return g;
+    if(F.kind==='bm'){const q=F.ch.get(id)||F.ch.get(c.toUpperCase().codePointAt(0));if(!q)g={a:F.ch.get(32)?F.ch.get(32).a:3};else{g={a:q.a,ox:q.ox,oy:q.oy};if(q.pg&&q.w&&q.h){const [cv,x]=mk(q.w,q.h);x.drawImage(q.pg,q.x,q.y,q.w,q.h,0,0,q.w,q.h);x.globalCompositeOperation='multiply';x.fillStyle='rgb('+F.t+')';x.fillRect(0,0,q.w,q.h);x.globalCompositeOperation='destination-in';x.drawImage(q.pg,q.x,q.y,q.w,q.h,0,0,q.w,q.h);g.cv=cv}}}
+    else{const o=F.o,s=o.s[c]||o.s[c.toUpperCase()],wide=o.s===DOT5?3:5;if(!s)g={a:o.a};else{const n=s.length,w=wide*o.cx+(o.bold?1:0),[cv,x]=mk(w,o.h);x.fillStyle='rgb('+F.t+')';for(let y=0;y<o.h;y++){const r=parseInt(s[Math.min(n-1,Math.floor((y+0.5)*n/o.h))],32);for(let k=0;k<wide;k++)if(r>>(wide-1-k)&1)x.fillRect(k*o.cx,y,o.cx+(o.bold?1:0),1)}g={a:o.a,ox:0,oy:0,cv}}}
+    F.g.set(id,g);return g};
+  const measure=(F,t)=>{if(!F||!F.ready)return [0,0];let w=0,mw=0,n=1;for(const c of t){if(c==='\n'){mw=Math.max(mw,w);w=0;n++;continue}if(c!=='\r')w+=glyph(F,c).a}return [Math.max(mw,w)-(F.kind==='own'?1:0),n*F.lh]};
+  const text=(x,F,t,px,py)=>{const put=(dx,dy,col)=>{let cx=px,cy=py;for(const c of t){if(c==='\n'){cx=px;cy+=F.lh;continue}if(c==='\r')continue;const g=glyph(F,c);if(g.cv){let q=g.cv;if(col){q=g.bc;if(!q){const [cv,y]=mk(g.cv.width,g.cv.height);y.drawImage(g.cv,0,0);y.globalCompositeOperation='source-in';y.fillStyle='rgb('+F.b+')';y.fillRect(0,0,cv.width,cv.height);q=g.bc=cv}}x.drawImage(q,Math.floor(cx+0.01)+g.ox+dx,Math.floor(cy+0.01)+g.oy+dy)}cx+=g.a}};
+    if(F.bs>0)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(a||b)put(a,b,true);put(0,0,false)};
+  const AL=(w,h,a)=>[a%3===0?0:a%3===1?w/2:w,a<3?0:a<6?h/2:h];
+  // actions (fades, moves, blinking): each is a function of (time step) that says true when it is done
+  const actF=A=>{const once=f=>({mk:()=>()=>{f();return true}}),seqOf=list=>{const o={list:list||[],mk:()=>{let i=0,c=null;return dt=>{while(i<o.list.length){c=c||o.list[i].mk();if(!c(dt))return false;c=null;i++;dt=0}return true}}};o.add=a=>{if(a&&a.mk)o.list.push(a);return o};return wrap(o,'Sequence')};
+    return wrap({wait:s=>({mk:()=>{let t=0;return dt=>(t+=dt)>=num(s)}}),delayed:(s,a)=>seqOf([{mk:()=>{let t=0;return dt=>(t+=dt)>=num(s)}},a]),sequence:()=>seqOf(),
+      parallel:()=>{const o={list:[],mk:()=>{const l=o.list.map(a=>a.mk()),d=l.map(()=>false);return dt=>{l.forEach((f,i)=>{if(!d[i])d[i]=f(dt)});return d.every(Boolean)}}};o.add=a=>{if(a&&a.mk)o.list.push(a);return o};return wrap(o,'Parallel')},
+      repeat:(a,n)=>({mk:()=>{let c=null,k=0;const N=num(n);return dt=>{if(!a||!a.mk||(a.list&&!a.list.length))return true;c=c||a.mk();if(c(dt)){c=null;k++;if(N>=0&&k>=N)return true}return false}}}),
+      blink:(on,off,n)=>({mk:()=>{let t=0;const a=num(on),b=num(off),N=num(n);return dt=>{t+=dt;const k=Math.floor(t/Math.max(0.02,a+b));if(N>=0&&k>=N){A.visible=true;return true}A.visible=t-k*(a+b)<a;return false}}}),
+      show:v=>once(()=>{A.visible=$t(v)}),addto:g=>once(()=>g&&g.addactor&&g.addactor(A.$p)),removefromparent:()=>once(()=>A.remove()),addchild:c=>once(()=>A.addactor&&A.addactor(c)),removechild:c=>once(()=>A.removeactor&&A.removeactor(c)),seek:s=>once(()=>A.seek&&A.seek(s)),
+      moveto:(x,y,d)=>{const o={ease:null,mk:()=>{let t=0,x0=null,y0=0;return dt=>{if(x0===null){x0=num(A.x);y0=num(A.y)}t+=dt;const k=num(d)>0?Math.min(1,t/num(d)):1;A.x=x0+(num(x)-x0)*k;A.y=y0+(num(y)-y0)*k;return k>=1}}};return wrap(o,'MoveTo')}},'ActionFactory')};
+  const actor=(type,name,ext)=>{const A={$type:type,$kids:null,$acts:[],name:$q(name),x:0,y:0,width:0,height:0,visible:true,fillparent:false,clearbackground:false,parent:null,
+      setbounds(x,y,w,h){A.x=num(x);A.y=num(y);A.width=num(w);A.height=num(h)},setposition(x,y){A.x=num(x);A.y=num(y)},setsize(w,h){A.width=num(w);A.height=num(h)},
+      setalignedposition(x,y,a){const s=A.$size?A.$size():[num(A.width),num(A.height)],o=AL(s[0],s[1],num(a));A.$al=[num(x),num(y),num(a)];A.x=num(x)-o[0];A.y=num(y)-o[1]},
+      remove(){if(A.parent&&A.parent.$kids){const i=A.parent.$kids.indexOf(A);if(i>=0)A.parent.$kids.splice(i,1);A.parent=null}},addaction(a){if(a&&a.mk)A.$acts.push(a.mk())},clearactions(){A.$acts=[]},pack(){}};
+    if(ext)Object.defineProperties(A,Object.getOwnPropertyDescriptors(ext(A)));A.actionfactory=actF(A);A.$p=wrap(A,type);A.$self=A;return A.$p};
+  const group=name=>actor('Group',name,A=>{const find=(g,n,t)=>{for(const k of g.$kids){if((!t||k.$type===t||(t==='AnimatedActor'&&k.$type==='Video'))&&k.name.toLowerCase()===n)return k;if(k.$kids){const q=find(k,n,t);if(q)return q}}return null},get=t=>n=>{const p=$q(n).toLowerCase().split('/').pop(),q=find(A,p,t);return q?q.$p:null};
+    return {$kids:[],clip:false,addactor(a){const k=a&&a.$self;if(!k)return;k.remove();k.parent=A;A.$kids.push(k)},removeactor(a){if(a&&a.$self&&a.$self.parent===A)a.$self.remove()},removeall(){for(const k of A.$kids)k.parent=null;A.$kids=[]},hasactor:n=>!!find(A,$q(n).toLowerCase(),null),get childcount(){return A.$kids.length},
+      get:get(null),getgroup:get('Group'),getlabel:get('Label'),getimage:get('Image'),getvideo:get('Video'),getframe:get('Frame')}});
+  const picture=A=>{const f=A.$file;if(!f||A.$im||A.$busy)return;A.$busy=true;(async()=>{try{A.$im=await createImageBitmap(await TABLE.z.blobOf(f))}catch(e){A.$file=null}A.$busy=false})()};
+  // an animated picture: its frames are unpacked once, when it is first shown, at the size of the screen
+  let kept=[];const anim=A=>{const f=A.$file;if(!f||A.$fr||A.$busy)return;A.$busy=true;const z=TABLE.z;(async()=>{try{if(typeof ImageDecoder==='undefined'||!/\.(gif|webp|apng|png)$/i.test(f)){A.$fr=[{im:await createImageBitmap(await z.blobOf(f)),t:0}];A.$len=0;return}
+        const d=new ImageDecoder({data:await z.bytes(f),type:/\.gif$/i.test(f)?'image/gif':/\.webp$/i.test(f)?'image/webp':'image/png'});await d.tracks.ready;await d.completed;const n=Math.min(1500,d.tracks.selectedTrack.frameCount),fr=A.$fr=[];let t=0;const w=Math.max(1,Math.round(num(A.width)||X.$w)),h=Math.max(1,Math.round(num(A.height)||X.$h));A.$len=null;
+        kept=kept.filter(a=>a!==A);kept.push(A);let sum=kept.reduce((s,a)=>s+(a.$fr||[]).length,0);while(sum>4000&&kept.length>1){const a=kept.shift();sum-=(a.$fr||[]).length;a.$fr=null}
+        for(let i=0;i<n;i++){const q=(await d.decode({frameIndex:i})).image,du=Math.max(0.02,(q.duration||100000)/1e6);if(TABLE.z!==z){q.close();return}fr.push({im:await createImageBitmap(q,{resizeWidth:w,resizeHeight:h,resizeQuality:'medium'}),t});q.close();t+=du}A.$len=t;d.close()}catch(e){console.log('DMD animation '+f+': '+e.message);A.$fr=A.$fr&&A.$fr.length?A.$fr:null;A.$len=A.$len||0;if(!A.$fr)A.$file=null}finally{A.$busy=false}})()};
+  const X={$type:'FlexDMD',$w:128,$h:32,gamename:'',run:false,show:true,color:0x2042ff,rendermode:2,clear:false,projectfolder:'',tablefile:'',version:1009,runtimeversion:1009,
+    get width(){return X.$w},set width(v){X.$w=clamp(num(v)|0,16,512)},get height(){return X.$h},set height(v){X.$h=clamp(num(v)|0,8,256)},
+    lockrenderthread(){},unlockrenderthread(){},get dmdpixels(){return undefined},get dmdcoloredpixels(){return undefined},segments:undefined,
+    newgroup:n=>group(n),newfont:(p,t,b,s)=>newFont(p,t===undefined?0xffffff:t,b===undefined?0:b,s),
+    newlabel:(n,f,t)=>actor('Label',n,A=>({font:f,text:$q(t),autopack:true,alignment:4,$size:()=>measure(A.font,$q(A.text))})),
+    newframe:n=>actor('Frame',n,()=>({thickness:2,bordercolor:0xffffff,fill:false,fillcolor:0})),
+    newimage:(n,p)=>actor('Image',n,A=>{A.$file=look(p);if(A.$file)picture(A);return {scaling:4,alignment:4,$path:$q(p)}}),
+    newvideo:(n,p)=>actor('Video',n,A=>{A.$file=look(p);return {scaling:4,alignment:4,loop:true,paused:false,playspeed:1,$t:0,get length(){return A.$len||0},seek(s){A.$t=num(s)}}})};
+  X.stage=group('Stage');const u=()=>X.$ultra;X.newultradmd=()=>u();
+  // draws the stage; says how many things were shown
+  X.$draw=(x,dt)=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,X.$w,X.$h);let n=0;const st=X.stage.$self;
+    const go=(A,ox,oy)=>{for(let i=0;i<A.$acts.length;i++){let done=true;try{done=A.$acts[i](dt)}catch(e){}if(done)A.$acts.splice(i--,1)}if(!$t(A.visible))return;const px=ox+num(A.x),py=oy+num(A.y),w=num(A.width),h=num(A.height);
+      if(A.$kids){if(A.$kids.length)for(const k of A.$kids.slice())go(k,px,py);return}
+      if(A.$type==='Label'){const F=A.font,t=$q(A.text);if(F&&F.$font&&F.ready&&t.trim()){if(A.$al&&F.rev!==A.$rev){A.$rev=F.rev;const s=measure(F,t),o=AL(s[0],s[1],A.$al[2]);A.x=A.$al[0]-o[0];A.y=A.$al[1]-o[1]}text(x,F,t,ox+num(A.x),oy+num(A.y));n++}}
+      else if(A.$type==='Frame'){const k=Math.max(0,num(A.thickness));if($t(A.fill)){x.fillStyle='rgb('+css(A.fillcolor)+')';x.fillRect(px,py,w,h)}x.fillStyle='rgb('+css(A.bordercolor)+')';if(k>0){x.fillRect(px,py,w,Math.min(k,h));x.fillRect(px,py+h-Math.min(k,h),w,Math.min(k,h));x.fillRect(px,py,Math.min(k,w),h);x.fillRect(px+w-Math.min(k,w),py,Math.min(k,w),h)}n++}
+      else if(A.$type==='Image'){picture(A);if(A.$im){x.drawImage(A.$im,Math.round(px),Math.round(py),w||A.$im.width,h||A.$im.height);n++}}
+      else if(A.$type==='Video'){anim(A);const fr=A.$fr;if(fr&&fr.length){if(!$t(A.paused))A.$t+=dt*(num(A.playspeed)||1);let t=A.$t;if(A.$len>0){if($t(A.loop))t%=A.$len;else t=Math.min(t,A.$len-0.001)}let i=A.$i||0;if(i>=fr.length||fr[i].t>t)i=0;while(i+1<fr.length&&fr[i+1].t<=t)i++;A.$i=i;x.drawImage(fr[i].im,Math.round(px),Math.round(py),w||X.$w,h||X.$h);n++}}};
+    x.imageSmoothingEnabled=true;go(st,0,0);return n};
+  return wrap(X,'FlexDMD')}
+// draws the table's FlexDMD stage, about 30 times a second; true while it has something to show
+const FLX={cv:null,g:null,tex:null,t:0,on:false,seen:-9};
+function flexDraw(){const F=SCR.on&&SCR.flex;if(!F||!$t(F.run)||!$t(F.show)||!F.stage.childcount){FLX.on=false;return}
+  const now=PT,dt=now-FLX.t;if(dt>=0&&dt<0.03)return;FLX.t=now;const w=F.$w,h=F.$h;
+  if(!FLX.cv||FLX.cv.width!==w||FLX.cv.height!==h){[FLX.cv,FLX.g]=mk(w,h);if(FLX.tex)gl.deleteTexture(FLX.tex);FLX.tex=tex(FLX.cv,{nearest:true})}
+  let n=0;try{n=F.$draw(FLX.g,clamp(dt,0,0.25))}catch(e){if(!FLX.err){FLX.err=1;console.log('DMD: '+(e.stack||e.message))}}
+  if(n)FLX.seen=now;FLX.on=now-FLX.seen<3&&now>=FLX.seen;if(!FLX.on)return;
+  gl.bindTexture(gl.TEXTURE_2D,FLX.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,FLX.cv);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
+SCR.flexDraw=flexDraw;SCR.FLX=FLX;
 function scoreStandIn(nm){
   const wrap=(api,name)=>new Proxy(api,{get:(t,k)=>k in t?t[k]:k==='$api'?false:ghost(name+'.'+String(k)),set:(t,k,v)=>{t[k]=v;return true}});
   const udmd=()=>{let id=0;const S=SCR,str=v=>v===undefined||v===null?'':vbStr(v);
@@ -2815,14 +2952,16 @@ function scoreStandIn(nm){
       displaytext(t){scene(t,'',2000)},scrollingcredits(bg,t,b,ai,p){scene(t,'',p)},
       isrendering:()=>!!dqHead(),cancelrendering(){S.dq=[]},cancelrenderingwithid(i){S.dq=(S.dq||[]).filter(x=>x.id!==str(i))},clear(){S.dq=[]}},'UltraDMD')};
   if(/^ultradmd\.dmdobject$/i.test(nm)){log('CreateObject("'+nm+'"): a simple stand-in shows its scores and text on the cabinet screen');return udmd()}
-  if(/^flexdmd\.flexdmd$/i.test(nm)){log('CreateObject("'+nm+'"): a simple stand-in shows its UltraDMD scores and text on the cabinet screen');const u=udmd();return wrap({$type:'FlexDMD',newultradmd:()=>u,run:false,show:false},'FlexDMD')}
+  if(/^flexdmd\.flexdmd$/i.test(nm)){log('CreateObject("'+nm+'"): a simple stand-in shows its UltraDMD scores and text on the cabinet screen');const F=flexNew(log);F.$ultra=udmd();SCR.flex=F;return F}
   if(/^b2s\.server$/i.test(nm)){const S=SCR,set=(p,v)=>{const B=S.board||(S.board={n:1,hi:1,s:[0,0,0,0],ll:'',lr:''});p=Math.max(1,Math.min(4,vbNum(p)||1));B.s[p-1]=vbNum(v)||0;B.n=Math.max(B.n,p)};
     const api={$type:'B2S',b2ssetscoreplayer:set,b2ssetballinplay(n){if(S.board)S.board.lr='BALL '+vbNum(n)},b2ssetplayerup(n){if(S.board)S.board.hi=vbNum(n)||1}};
     for(let i=1;i<=6;i++)api['b2ssetscoreplayer'+i]=v=>set(i,v);return wrap(api,'B2S.Server')}
   return null}
 // what the cabinet screen shows for a scripted table: a scene the script sent, a text box it just wrote, its scoreboard, or its score
 function scriptScore(){const g=SCR.G;if(!g)return null;const gv=n=>{try{return n in g?g[n]:undefined}catch(e){return undefined}};
-  const cp=vbNum(gv('currentplayer')??gv('player')??1)||1;let s;
+  if(typeof gv('currentplayer')==='string'&&gv('playerstate')&&SCR.P.getplayerstate&&typeof gv('score')==='string'){  /* a table that keeps everything per player by name ("PLAYER 1": Cyber Race) */
+    if(!gv('gamestarted'))return null;try{const v=SCR.P.getplayerstate(g.score);if(v!==undefined&&v!==null)return {score:vbNum(v)||0,label:String(g.currentplayer)}}catch(e){}return null}
+  let cp=1;try{cp=vbNum(gv('currentplayer')??gv('player')??1)||1}catch(e){}let s;
   for(const n of ['score','playerscore','scores','totalscore','gamescore']){let v=gv(n);if(Array.isArray(v))v=v[cp]!==undefined?v[cp]:v[cp-1];if(typeof v==='number'||(typeof v==='string'&&/^\d+$/.test(v))){s=vbNum(v);break}}
   if(s===undefined)return null;
   const inPlay=gv('bgameinplay')??gv('gameinplay')??gv('bgameinprogress')??gv('ingame');if(inPlay===false&&!s)return null;
@@ -2837,7 +2976,7 @@ function scrDisplay(){const S=SCR,now=performance.now();
   if(S.board){const B=S.board,i=Math.max(1,Math.min(4,B.hi))-1;return {a:fmt(B.s[i]||0),b:[B.n>1?'PLAYER '+(i+1):'',B.ll,B.lr].filter(Boolean).join('   '),big:true}}
   const sc=scriptScore();if(sc)return {a:fmt(sc.score),b:sc.label,big:true};
   if(S.dmd){const l=S.dmd.split(/\r?\n/);return {a:l[0],b:l[1]||''}}
-  return {a:TABLE.name.toUpperCase(),b:'PRESS 5, THEN 1'}}
+  return {a:dmdName(),b:'PRESS 5, THEN 1'}}
 SCR.display=scrDisplay;
 function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?false:k==='$ghost'?true:k==='name'?name:k==='$type'?'Object':k===Symbol.toPrimitive?(()=>0):k==='then'?undefined:ghost(name+'.'+String(k)),set:()=>true,apply:()=>gh});return gh}
   const objs=new Map();
@@ -2865,12 +3004,16 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
   const LSEQ=[];SCR.lseq=LSEQ;
   for(const m of J.objects||[]){const key=m.name.toLowerCase();let o;
     switch(m.type){
-      case 'Flipper':{const f=flipOf.get(key);o=new Obj(m);defProps(o,{rotatetoend(){if(f&&!G.tilted)f.on=true},rotatetostart(){if(f)f.on=false},get currentangle(){return f?vpAngle(f.a):0},get startangle(){return f?vpAngle(f.rest):0},
-        get endangle(){return f?vpAngle(f.up):0},strength:2000,elasticity:0.8,returnstrength:0.06,rampup:0,eostorque:0.3,eostorqueangle:6,flipperradiusmin:0,mass:1});break}
+      case 'Flipper':{const f=flipOf.get(key);o=new Obj(m);defProps(o,{rotatetoend(){if(f&&!G.tilted)f.on=true},rotatetostart(){if(f)f.on=false},get currentangle(){return f?vpAngle(f.a):0},get startangle(){return f?vpAngle(f.rest):0},set startangle(v){},
+        get endangle(){return f?vpAngle(f.up):0},set endangle(v){},strength:2000,elasticity:0.8,returnstrength:0.06,rampup:0,eostorque:0.3,eostorqueangle:6,flipperradiusmin:0,mass:1});break}
       case 'Kicker':{const k=kickOf.get(key);o=new Obj(m);defProps(o,{
-        createball(){if(!k)return null;const nb=mkBall(k.x,k.y);nb.cap=true;nb.capK=k;nb.z=(k.z||0)-0.004;  /* a hole up on a raised level makes the ball up there */if(k.ft){nb.cap=false;nb.capK=null;nb.z=0;nb.kickT=PT;nb.vy=-0.05}  /* a fall-through hole drops the new ball to the playfield below */nb.aux=!SCR.started;  /* made before anyone pressed Start: a trough ball, or a helper ball the script only watches (Munsters' shake sensor under the apron), until it reaches the plunger lane */balls.push(nb);if(!ball.live)ball=nb;return ballAPI(nb)},createsizedball(){return this.createball()},createsizedballwithmass(){return this.createball()},
-        kick(angle,speed,incl){if(!k)return;const a=$n(angle)*Math.PI/180,v=Math.max(0.2,$n(speed)*0.055*(TABLE.old?2.5:1));  /* old (VP5-7) tables kick harder for the same number (the Jetsons' Ramp9Kicker.Kick 300,5 sends the ball out past its dome) */for(const b of balls)if(b.cap&&b.capK===k){b.cap=false;b.capK=null;b.z=k.z||0;if(k.z){b.air=b.air0=k.z;b.vza=0}  /* from a hole up high the ball falls (clearing low walls), as in Visual Pinball */b.x=k.x+Math.sin(a)*0.006;b.y=k.y+Math.cos(a)*0.006;b.vx=Math.sin(a)*v;b.vy=Math.cos(a)*v;b.kickT=PT;b.kickK=k;  /* another hole won't catch it for 0.6 s */SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit')}},
-        kickxyz(a,s){this.kick(a,s)},kickz(a,s){this.kick(a,s)},
+        createball(){if(!k)return null;const nb=mkBall(k.x,k.y);nb.cap=true;nb.capK=k;nb.z=(k.z||0)-0.004;if(!/rel|trough|drain|plung|eject|launch|serve/i.test(k.name||'')){nb.hx=k.x;nb.hy=k.y}  /* a hole up on a raised level makes the ball up there */if(k.ft){nb.cap=false;nb.capK=null;nb.z=0;nb.kickT=PT;nb.vy=-0.05}  /* a fall-through hole drops the new ball to the playfield below */nb.aux=!SCR.started;  /* made before anyone pressed Start: a trough ball, or a helper ball the script only watches (Munsters' shake sensor under the apron), until it reaches the plunger lane */balls.push(nb);if(!ball.live)ball=nb;return ballAPI(nb)},createsizedball(){return this.createball()},createsizedballwithmass(){return this.createball()},
+        kick(angle,speed,incl,hz){if(!k)return;const a=$n(angle)*Math.PI/180,v=Math.max(0.2,$n(speed)*0.055*(TABLE.old?2.5:1));  /* old (VP5-7) tables kick harder for the same number (the Jetsons' Ramp9Kicker.Kick 300,5 sends the ball out past its dome) */for(const b of balls)if(b.cap&&b.capK===k&&!(b.tun>0)){
+          if(k.sub&&hz===undefined){let q=null,qd=9;for(const c of TABLE.kickers){if(c===k||c.sub!==k.sub)continue;const dx=c.x-k.x,dy=c.y-k.y,d=Math.hypot(dx,dy);if((dx*Math.sin(a)+dy*Math.cos(a))/(d||1)>0.75&&d<qd){q=c;qd=d}}if(q){tunnelTo(b,q,v);SND.play('kick',[k.x,k.y,0],0.5);scriptFire(m.name,'unhit');continue}}  /* along the tunnel to its next hole */
+          b.cap=false;b.capK=null;b.z=k.z||0;if(TABLE.old&&k.z>0.015&&!k.sub){const f=FLOORS.find(f=>f.float&&Math.abs(f.top-k.z)<0.006&&inPoly(f.p,k.x,k.y));if(f){b.lvl=b.floor=b.air=b.air0=f.top;b.vza=0}}  /* kicked out up on a raised platform: it rolls on there */if(k.sub){const up=k.z0+$n(hz)*0.00054;b.z=0;if(up>0.012){b.air=b.air0=b.floor=up;b.vza=0}}  /* popped up out of the tunnel, up to a ramp or raised level if KickZ says so */if(k.z){b.air=b.air0=k.z;b.vza=0}  /* from a hole up high the ball falls (clearing low walls), as in Visual Pinball */b.x=k.x+Math.sin(a)*0.006;b.y=k.y+Math.cos(a)*0.006;b.vx=Math.sin(a)*v;b.vy=Math.cos(a)*v;b.kickT=PT;b.kickK=k;b.outK=k;if(/trough|drain|rel|plung/i.test(k.name||'')||Math.abs(k.x-PL.x)<0.05)b.offD=b.onD=null;else{const f=FLOORS.find(f=>!f.float&&f.top>0.012&&f.x0<PL.x&&f.x1>PL.x);if(f&&!b.offD&&!(k.z>0.012)&&!($n(hz)>20)){b.offD=f;b.offT=PT-1}}  /* kicked out of a hole on the playfield: it can't climb onto the lane's deck either */  /* another hole won't catch it for 0.6 s */if(k.sub&&b.air>0){let R0=null,e0=0,d0=0.03;for(const Rp of TABLE.ramps||[])for(const e of [0,1]){const q=Rp.pts[e?Rp.pts.length-1:0],d=Math.hypot(q[0]-k.x,q[1]-k.y);if(d<d0&&Math.abs(q[2]-b.air)<0.012){R0=Rp;e0=e;d0=d}}
+            if(R0){b.ramp={R:R0,s:e0?R0.total-0.002:0.002,v:(e0?-1:1)*Math.max(0.3,v)};b.lvl=b.floor=b.air=b.air0=b.vza=0}}  /* straight onto the ramp that starts there */
+          SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit')}},
+        kickxyz(a,s){this.kick(a,s)},kickz(a,s,i,h){this.kick(a,s,i,h)},
         destroyball(){if(!k)return 0;let n=0;const held=balls.some(b=>b.live&&b.cap&&b.capK===k);  /* only the ball it caught, as in Visual Pinball: another one rolling in right behind it must still get its own Hit (Mars Attacks' multiball) */for(let i=balls.length-1;i>=0;i--){const b=balls[i];if(held?(b.live&&b.cap&&b.capK===k):(b.live&&!b.cap&&n===0&&SCR.active===b&&Math.hypot(b.x-k.x,b.y-k.y)<k.r)){b.live=false;b.lostWhy='removed by the script ('+(k.name||'kicker')+'.DestroyBall)';b.cap=false;n++;if(balls.length>1){balls.splice(i,1);if(b===ball)ball=balls[0]}}}return n},
         get lastcapturedball(){const b=balls.find(q=>q.cap&&q.capK===k);return b?ballAPI(b):null},ballcntover(){return balls.filter(b=>b.cap&&b.capK===k).length}});
         if(k)k.script=o;break}
@@ -2880,7 +3023,7 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
         duration(a,ms,b){if(!L)return;L.state=$n(a);setTimeout(()=>{L.state=$n(b)},$n(ms))},getinplayintensity(){return L?L.cur*10:0},getinplaystate(){return L?L.state:0},getinplaystatebool(){return L?L.cur>0.5:false}});break}
       case 'Plunger':if(((J.physics&&J.physics.plungers2)||[]).some(q=>(q.name||'').toLowerCase()===key)){const q=J.physics.plungers2.find(q=>(q.name||'').toLowerCase()===key);o=new Obj(m);  /* a second plunger (a kickback): Fire knocks a ball resting on it up the table */
         defProps(o,{pullback(){},pullbackandretract(){},fire(){for(const b of balls)if(b.live&&!b.cap&&Math.abs(b.x-q.x)<q.hw+0.01&&b.y>q.rest-0.03&&b.y<q.rest+0.06){b.vy=Math.max(b.vy,3.2);b.vx*=0.3}},position:0,mechplunger:false,autoplunger:false});break}
-        o=new Obj(m);defProps(o,{pullback(){if(PL.fireT<=0)PL.held=true},pullbackandretract(){this.pullback()},fire(){release(PL.auto)},get position(){return Math.round(PL.pull*25)},set position(v){PL.pull=clamp($n(v)/25,0,1)},
+        o=new Obj(m);defProps(o,{pullback(){if(PL.fireT<=0)PL.held=true},pullbackandretract(){this.pullback()},fire(){if(PL.autoPl&&PL.pull<0.9)PL.pull=0.9;release(PL.auto)},get position(){return Math.round(PL.pull*25)},set position(v){PL.pull=clamp($n(v)/25,0,1)},
         mechplunger:false,get autoplunger(){return !!PL.autoPl},set autoplunger(v){PL.autoPl=$t(v)},createball(){const nb=mkBall(PL.x,PL.rest+R+0.002);balls.push(nb);if(!ball.live)ball=nb;return ballAPI(nb)},motionDevice:0});break;
       case 'Textbox':o=new Obj(m);o._text=m.text||'';Object.defineProperty(o,'text',{get(){return this._text},set(v){this._text=vbStr(v);SCR.dmd=this._text;SCR.dmdT=performance.now()}});break;
       case 'Gate':o=new Obj(m);defProps(o,{get currentangle(){return 0},open:false,twoway:false});break;
@@ -2902,7 +3045,7 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
   // the table itself
   const tname=(J.tableName||'Table1').toLowerCase(),tobj=new Obj({name:J.tableName||'Table1',type:'Table'});
   Object.assign(tobj,{width:J.W/K,height:J.L/K,nudge(a,f){$b.nudge(a,f)},nudgegetcalibration(){},nudgesetcalibration(){},showdt:false,showfss:false,filename:TABLE.name,version:10800,gi:true,playfieldreflectionstrength:0.2,
-    nightday:50,ballfrontdecal:'',ballimage:'',defaultbulbintensityscale:1,tableheight:0,yieldtime:0,maxseparation:0,zpd:0,option(){return 0},get options(){return 0}});
+    nightday:50,ballfrontdecal:'',ballimage:'',defaultbulbintensityscale:1,tableheight:0,yieldtime:0,maxseparation:0,zpd:0,option(n,lo,hi,step,def){return def===undefined?vbNum(lo)||0:def},get options(){return 0}});
   objs.set(tname,tobj);
   // VBScript's Debug object (Visual Pinball's script debugger): Debug.Print goes to the log
   if(!objs.has('debug'))objs.set('debug',{$api:true,$type:'Debug',name:'Debug',print(...a){if(SCR.errs.size<200&&(SCR.dbgN=(SCR.dbgN||0)+1)<=50)console.log('script Debug.Print: '+a.map(x=>vbStr(x)).join(' '))}});
@@ -2945,7 +3088,7 @@ const SNDMAP=[[/flip.*(down|release|dn)/i,'flipdown'],[/flip/i,'flip'],[/bumper|
   [/kick|saucer|ballrel|eject|popper/i,'kick'],[/knock/i,'knock'],[/chime|bell/i,'chime2'],[/target|drop/i,'target'],[/roll|lane|trigger|switch/i,'roll'],[/rubber|post|pin|sling/i,'rubber'],[/metal|gate|wire|rail|ramp/i,'metal'],[/wood|wall/i,'wood']];
 // The table's own sounds (from its .vpx), played as Visual Pinball's PlaySound does: loop count (-1 = for ever), volume,
 // pan (-1 left … 1 right), random pitch, pitch, and "use existing" (change the one already playing instead of starting another).
-const TSND={buf:new Map(),pend:new Map(),inst:new Map()};
+const TSND={want:new Map(),buf:new Map(),pend:new Map(),inst:new Map()};
 function tsndFile(n){const S=TABLE.J&&TABLE.J.sounds;return S?S[n]:null}
 function tsndLoad(n){if(TSND.pend.has(n))return TSND.pend.get(n);
   const pr=(async()=>{try{const f=tsndFile(n),b=f&&await TABLE.z.blobOf(f);if(!b||!SND.ac)return null;const ab=await SND.ac.decodeAudioData(await b.arrayBuffer());TSND.buf.set(n,ab);return ab}
@@ -2956,7 +3099,7 @@ function tsndPreload(){if(!TABLE.ownSnd||!SND.ac)return;const S=TABLE.J.sounds;l
 function tablePlay(name,loops,vol,pan,rnd,pitch,useEx,restart){
   const n=String(name).toLowerCase();if(!TABLE.ownSnd||!tsndFile(n))return false;
   SND.init();const ac=SND.ac;if(!ac||!PREF.sound)return true;
-  const b=TSND.buf.get(n);if(!b){const t0=performance.now();tsndLoad(n).then(bb=>{if(bb&&(loops<0||performance.now()-t0<250))tablePlay(n,loops,vol,pan,rnd,pitch,useEx,restart)});return true}
+  const b=TSND.buf.get(n);if(!b){const t0=performance.now();TSND.want.set(n,t0);tsndLoad(n).then(bb=>{if(bb&&TSND.want.get(n)===t0&&(loops<0||performance.now()-t0<250))tablePlay(n,loops,vol,pan,rnd,pitch,useEx,restart)});return true}
   let set=TSND.inst.get(n);if(!set)TSND.inst.set(n,set=new Set());
   vol=Math.max(0,Math.min(2,vol));pan=Math.max(-1,Math.min(1,pan||0));let rate=Math.max(0.1,(b.sampleRate+(pitch||0))/b.sampleRate);if(rnd>0)rate*=1+(Math.random()*2-1)*Math.min(1,rnd)*0.1;
   if(useEx&&set.size){const t=ac.currentTime;for(const i of set){i.g.gain.setTargetAtTime(vol,t,0.02);i.p.pan.setTargetAtTime(pan,t,0.02);i.src.playbackRate.setTargetAtTime(rate,t,0.02)}if(!restart)return true}
@@ -2972,8 +3115,8 @@ function tableMusic(file,vol){const M=TABLE.J&&TABLE.J.music;const n=String(file
     if(tok!==TSND.musTok||!PREF.sound)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;g.gain.value=Math.max(0,Math.min(1,vol));src.connect(g);g.connect(SND.out);src.start();
     TSND.mus={src,g};src.onended=()=>{if(TSND.mus&&TSND.mus.src===src){TSND.mus=null;scriptFire(SCR.tname,'musicdone')}}}catch(e){console.log('PlayMusic '+file+': '+e.message)}})()}
 function tableMusicStop(){TSND.musTok=(TSND.musTok||0)+1;const m=TSND.mus;TSND.mus=null;if(m)try{m.src.onended=null;m.src.stop()}catch(e){}}
-function tableStop(name){const set=TSND.inst.get(String(name).toLowerCase());if(set)for(const i of set)try{i.src.stop()}catch(e){}}
-function tableSoundsStop(){tableMusicStop();for(const set of TSND.inst.values())for(const i of set)try{i.src.stop()}catch(e){}TSND.inst.clear()}
+function tableStop(name){TSND.want.delete(String(name).toLowerCase());const set=TSND.inst.get(String(name).toLowerCase());if(set)for(const i of set)try{i.src.stop()}catch(e){}}
+function tableSoundsStop(){TSND.want.clear();tableMusicStop();for(const set of TSND.inst.values())for(const i of set)try{i.src.stop()}catch(e){}TSND.inst.clear()}
 function vpSound(name,loops){if(loops===-1||/rolling|ballroll|fx_ballrolling|ramploop|motor/i.test(name))return;for(const [re,k] of SNDMAP)if(re.test(name)){SND.play(k,[TABLE.J?TABLE.J.W/2:0.26,0.2,0.02],0.8);return}}
 function scriptCall(name,args,self){
   const f=SCR.P&&SCR.P[name];if(!f)return false;
@@ -2989,12 +3132,17 @@ function scriptFire(objName,ev,args,b){if((ev==='hit'||ev==='unhit')&&SCR.objs){
 function scriptTick(dt){
   if(!SCR.on)return;SCR.frame=(SCR.frame||0)+1;
   for(const o of SCR.timerTick){if(!o._te)continue;const iv=Math.max(1,o._ti);o.$acc+=dt*1000;if(o.$acc>=iv||o._ti<=0){o.$acc=o._ti<=0?0:Math.min(o.$acc-iv,iv);scriptFire(o.name,'timer')}}
+  animTick();
 }
+// Visual Pinball 10.8's Animate events: LeftFlipper_Animate, Spinner1_Animate ... whenever the part has moved (and once at the start)
+function animTick(){if(SCR.anP!==SCR.P){SCR.anP=SCR.P;SCR.an=[];for(const n in SCR.P)if(n.endsWith('_animate')){const o=SCR.objs.get(n.slice(0,-8));if(o)SCR.an.push({n,o,v:undefined})}}
+  for(const a of SCR.an){const o=a.o;let v=0;if(o.$type==='Light')v=Math.round(Number(o.getinplayintensity())*100);else if(o.$type==='Flipper'||o.$type==='Spinner'||o.$type==='Gate')v=Math.round(Number(o.currentangle)*100);else v=o.isdropped?1:0;
+    if(v!==a.v){a.v=v;scriptCall(a.n,[],o)}}}
 function scriptKey(down,code){if(!SCR.on)return false;if(!SCR.P[SCR.tname+(down?'_keydown':'_keyup')])return false;scriptFire(SCR.tname,down?'keydown':'keyup',[code]);return true}
 async function startScript(z,J){
   tableSoundsStop();if(SND.ac)tsndPreload();
   for(const c of COL)c.api=null;
-  SCR.on=false;SCR.started=false;XR.csT=-99;SCR.P=null;SCR.dyn={};dynCache.clear();SCR.errs.clear();SCR.warned.clear();SCR.dmd='';SCR.dq=[];SCR.board=null;SCR.t0=performance.now();SCR.frame=0;
+  SCR.on=false;SCR.started=false;XR.csT=-99;SCR.P=null;SCR.dyn={};dynCache.clear();SCR.errs.clear();SCR.warned.clear();SCR.dmd='';SCR.dq=[];SCR.board=null;SCR.flex=null;SCR.t0=performance.now();SCR.frame=0;
   if(!J.script||!z.has(J.script.file)){if(z.has('script.vbs'))setTimeout(()=>toast('This pack was made with an older Pinball-Tool and has no converted script – make the pack again with the current tool'),2500);return false}
   let code=new TextDecoder().decode(await z.bytes(J.script.file));
   let factory;try{factory=new Function('return ('+code+')')()}catch(e){showErr('The table script could not be read: '+e.message);return false}
@@ -3005,6 +3153,7 @@ async function startScript(z,J){
   try{S.$init()}catch(e){console.log('script error while starting: '+e.message)}
   for(const [k,o] of SCR.objs)if(k!==SCR.tname&&SCR.P[k+'_init'])scriptCall(k+'_init',[],o);
   scriptCall(SCR.tname+'_init',[],SCR.objs.get(SCR.tname));
+  if(SCR.P[SCR.tname+'_optionevent'])scriptCall(SCR.tname+'_optionevent',[0],SCR.objs.get(SCR.tname));  /* the F12 table options (balls per game, music ...): their usual values */
   return true;
 }
 
@@ -3104,7 +3253,8 @@ async function openVpx(blob,name,extra){CURBLOB=blob;CURMD5=null;PROB.clear();la
     if(r.rom)throw new Error('This table recreates a real machine: its rules come from the original machine\'s ROM chip (run by VPinMAME in Visual Pinball), which VisualPinballJS does not emulate. Original tables (no roms folder) work.');
     console.log('converted '+name+' in '+((performance.now()-t0)/1000).toFixed(1)+' s',r.json.notes);
     // keep it for next time, in the background: the table opens now, and a slow or stuck save cannot hold it up
-    (async()=>{try{const total=r.files.reduce((a,f)=>a+f.data.length,0);if(total<300*1048576){
+    (async()=>{try{const total=r.files.reduce((a,f)=>a+f.data.length,0);const big=!/Quest|OculusBrowser|Mobile/i.test(navigator.userAgent)&&((await navigator.storage.estimate().catch(()=>({}))).quota||0)>2e10;if(total<(big?1200:300)*1048576){  /* very large tables (Cyber Race) are kept on a computer with room for them */
+      
       await cacheTidy(9);await cacheDB('readwrite',st=>st.put(pack,key));cacheUsed(key,pack)}}catch(e){console.log('could not keep the converted table: '+e.message)}})();
   }
   await loadPack(memPack(pack.files),name.replace(/\.vp[xt]$/i,''));
@@ -3132,14 +3282,16 @@ async function openTableFile(f){
     if(names.some(x=>/(^|\/)roms\/[^/]+\.zip$/i.test(x)))throw new Error('This table recreates a real machine: its rules come from the original machine\'s ROM chip (run by VPinMAME in Visual Pinball), which VisualPinballJS does not emulate. Original tables (no roms folder) work.');
     // several tables in one zip: take the one whose folder matches the download's name (e.g. its version), else the last
     const zn=f.name.toLowerCase(),fit=x=>{const d=x.split('/').slice(0,-1).filter(Boolean);let m=0;for(const p of d)if(zn.includes(p.toLowerCase()))m=Math.max(m,p.length);return m};
-    const n=vpx.reduce((a,x)=>fit(x)>=fit(a)?x:a,vpx[0]),b=baseN(n),pics=names.filter(x=>/\.(png|jpe?g|webp|gif)$/i.test(x)),vbs=names.filter(x=>/\.vbs$/i.test(x));
+    const n=vpx.reduce((a,x)=>fit(x)>=fit(a)?x:a,vpx[0]),b=baseN(n),pics=names.filter(x=>/\.(png|jpe?g|webp|gif)$/i.test(x)&&!/dmd[^/]*\//i.test(x)),vbs=names.filter(x=>/\.vbs$/i.test(x));
     if(vpx.length>1)toast('This zip holds '+vpx.length+' tables – opening '+n.split('/').pop());
     const pic=pics.find(p=>baseN(p)===b)||pics.find(p=>baseN(p).includes(b)||b.includes(baseN(p)))||(vpx.length===1?pics[0]:null);
     const sc=vbs.find(v=>baseN(v)===b)||(vpx.length===1&&vbs.length===1?vbs[0]:null);
     const extra={from:f.name,srcSize:f.size,srcTime:f.lastModified||0};
     {const hv=vbs.filter(v=>v!==sc);if(hv.length){extra.helpers={};for(const v of hv)extra.helpers[v.split('/').pop().toLowerCase()]=new TextDecoder('windows-1252').decode(await z.bytes(v))}}  /* helper scripts that came with the table (its own "...Core.vbs") */
     // music the table plays with PlayMusic (Visual Pinball's Music folder): the download often brings it in a Music folder
-    const mus=names.filter(x=>/(^|\/)music\/[^/]+\.(mp3|ogg|wav)$/i.test(x)).slice(0,40);if(mus.length){extra.music=[];for(const m of mus)extra.music.push({name:m.split('/').pop(),data:await z.bytes(m)})}
+    const mus=names.filter(x=>/(^|\/)music\/([^/]+\/)*[^/]+\.(mp3|ogg|wav)$/i.test(x)).slice(0,60);if(mus.length){extra.music=[];for(const m of mus)extra.music.push({name:m.split('/').pop(),data:await z.bytes(m)})}
+    // the table's own dot-matrix screen (FlexDMD): the pictures, animations and fonts in its DMD folder
+    {const dm=names.map(x=>[x,/^(?:.*\/)?[^/]*dmd[^/]*\/(.+\.(?:gif|png|jpe?g|bmp|webp|fnt))$/i.exec(x)]).filter(q=>q[1]);if(dm.length&&dm.length<3000){extra.dmd=[];let sum=0;for(const [x,q] of dm){const data=await z.bytes(x);sum+=data.length;if(sum>2.5e8)break;extra.dmd.push({p:q[1].toLowerCase(),data})}}}
     // a B2S backglass (.directb2s) in the zip: its backglass picture goes in the backbox
     const b2s=names.filter(x=>/\.directb2s$/i.test(x)).sort((a,c)=>(baseN(c).includes(b)?1:0)-(baseN(a).includes(b)?1:0))[0];
     if(b2s)try{const pb=await b2sPicture(new TextDecoder().decode(await z.bytes(b2s)));if(pb)extra.preview={blob:pb,ext:pb.type==='image/png'?'png':'jpg'}}catch(e){console.log('backglass: '+e.message)}
@@ -3174,11 +3326,30 @@ function frame(now){
 }
 // a picture of the game (F8): taken right after a frame is drawn, saved as a .png in Downloads
 const SHOT={want:false};
+// the score screen as a panel beside the table, while the one on the cabinet can't be read from here
+const DP={show:true,t:0};
+function dmdPanel(proj,view){
+  if(OPT.dmd==='off'||!MESH.bb||!MESH.dmd)return;const {yb,zf}=MESH.bb,dpr=cv.width/Math.max(1,cv.clientWidth||cv.width),now=performance.now();
+  // is the cabinet's own screen fully in the picture, clear of the buttons, and big enough?
+  {const VP=M4.mul(proj,M4.mul(view,TW)),bar=$('bar'),low=bar&&bar.style.display!=='none'&&!bar.classList.contains('closed')&&!document.body.classList.contains('playing')?bar.getBoundingClientRect().bottom:0;let ok=true,x0=1e9,x1=-1e9;
+    for(const [x,y] of [[-0.2,0.07],[0.2,0.07],[0.2,0.17],[-0.2,0.17]]){const p=M4.pt(TLi,[x,yb+y,zf+0.003]),w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];if(w<=0.01){ok=false;break}const X=(VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12])/w,Y=(VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13])/w;if(Math.abs(X)>1||Math.abs(Y)>1||(1-Y)/2*cv.clientHeight<low){ok=false;break}x0=Math.min(x0,X);x1=Math.max(x1,X)}
+    const want=!(ok&&(x1-x0)/2*cv.clientWidth>=(DP.show?190:170));if(want===DP.show)DP.t=now;else if(now-DP.t>350){DP.show=want;DP.t=now}}
+  if(!DP.show)return;
+  const B=TABLE.board,k=B?Math.min(0.41/B.w,0.17/B.h):0,hw=B?B.w*k/2+0.002:0.2,hh=B?B.h*k/2+0.002:0.05,yc=yb+(B?0.125:0.12),cw=cv.clientWidth,ch=cv.clientHeight;
+  const w=Math.round(clamp(cw>ch?cw*0.27:cw*0.5,170,520)*dpr),h=Math.round(w*hh/hw),m=Math.round(12*dpr),b=Math.max(2,Math.round(2*dpr)),x=OPT.dmd==='right'?cv.width-w-m:m,y=cv.height-h-Math.round((cw>ch?0.16*ch:76)*dpr)-m;
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(x-b,y-b,w+2*b,h+2*b);gl.clearColor(0.42,0.35,0.6,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.scissor(x,y,w,h);gl.clearColor(0.01,0.008,0.012,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.viewport(x,y,w,h);
+  gl.useProgram(P.p);const O=new Float32Array([1/hw,0,0,0,0,1/hh,0,0,0,0,-2,0,0,-yc/hh,2*zf,1]);gl.uniformMatrix4fv(U.uVP,false,M4.mul(O,M4.inv(TLi)));{const e=M4.pt(TLi,[0,yc,zf+3]);gl.uniform3f(U.uEye,e[0],e[1],e[2])}
+  gl.disable(gl.DEPTH_TEST);gl.uniform1f(U.uAlpha,1);gl.uniform1i(U.uTex,0);
+  if(!B)drawDmd();
+  else{gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);if(B.bb!==MESH.bb)boardMesh();for(const f of B.items){const o=SCR.on&&SCR.objs?SCR.objs.get(f.key):null;if(o?(o.visible===false||o.visible===0):!f.vis)continue;const op=(o&&o.opacity!==undefined?Number(o.opacity)||0:f.op)/100;if(!(op>0.004))continue;
+      let t=f.tex;if(o&&o.imagea&&TABLE.swapTex)t=TABLE.swapTex[String(o.imagea).toLowerCase()]||t;if(!t)continue;let c=f.col||[1,1,1];if(o&&o.color!==undefined&&Number(o.color)!==f.$c0){const v=Number(o.color)|0;c=[(v&255)/255,((v>>8)&255)/255,((v>>16)&255)/255]}gl.uniform1f(U.uAlpha,Math.min(1,op));draw(f.bmesh,8,TLi,{tex:t,tint:c})}
+    gl.disable(gl.BLEND);gl.uniform1f(U.uAlpha,1)}
+  gl.uniform3f(U.uTint,1,1,1);gl.enable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,cv.width,cv.height)}
 function renderDesk(){
   renderLamps();
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0.004,0.004,0.008,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const c=deskCamera(cv.width/cv.height);SND.listener(M4.mul(ANCHOR,M4.inv(c.view)));
-  renderView(c.proj,c.view,null);
+  renderView(c.proj,c.view,null);dmdPanel(c.proj,c.view);
 }
 requestAnimationFrame(frame);
 
@@ -3189,7 +3360,7 @@ window.PB={loadPack,SCR,followBall,TSND,get DYNCOL(){return DYNCOL},get SOLIDS()
 </script>
 <script type="text/plain" id="vpxw">// VisualPinballJS background converter: reads a Visual Pinball table and turns it into the game's table data.
 // (Made by GigaJunky with Claude (Anthropic); the same code as Pinball-Tool.)
-const TOOL_VERSION='1.9.81',R=0.0135,clamp=(v,a,b)=>v<a?a:v>b?b:v;let HELPERS=new Map();
+const TOOL_VERSION='1.9.101',R=0.0135,clamp=(v,a,b)=>v<a?a:v>b?b:v;let HELPERS=new Map();
 const V3={
   sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
   mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -3336,13 +3507,13 @@ const VPX=(()=>{
   const F={HPSL:'f',SPDF:'f',WLHL:'f',WLHR:'f',VCEN:'v2',VPOS:'v3',VSIZ:'v3',HTTP:'f',HTBT:'f',HGHT:'f',HIGH:'f',RADI:'f',BASR:'f',ENDR:'f',FLPR:'f',ANGS:'f',ANGE:'f',ROTA:'f',ROTZ:'f',
     WDTH:'f',LGTH:'f',THCK:'f',WDBT:'f',WDTP:'f',HTBT_:'f',HTTP_:'f',ALGN:'i',HTHI:'f',ROTX:'f',ROTY:'f',SVBL:'b',IMAG:'s',SIMG:'s',MATR:'s',TOMA:'s',SIMA:'s',SLMA:'s',NAME:'w',COLC:'w',CTRX:'f',CTRY:'f',UPTM:'i',TYPE:'i',TRTY:'i',
     VSBL:'b',RVIS:'b',ISBS:'b',DTOP:'b',DSID:'b',COLR:'c',COL2:'c',FCOL:'c',CLDR:'b',CLDW:'b',HTEV:'b',CAVI:'b',BSVS:'b',RADX:'f',RADY:'f',RIVS:'b',SKVS:'b',SCLR:'c',TCLR:'c',INCL:'f',BGLS:'b',TVIS:'b',OVRH:'f',WVHL:'f',WVHR:'f',RTV0:'f',RTV1:'f',RTV2:'f',RTV3:'f',RTV4:'f',RTV5:'f',RTV6:'f',RTV7:'f',RTV8:'f',
-    SURF:'s',ELAS:'f',ELFO:'f',FRIC:'f',SCAT:'f',STRG:'f',FORC:'f',THRS:'f',STAT:'i',SHAP:'i',KSHP:'i',GATY:'i',TWOW:'b',MSPD:'f',MXST:'f',SPRK:'f',
+    LMAP:'s',FLDB:'f',SURF:'s',ELAS:'f',ELFO:'f',FRIC:'f',SCAT:'f',STRG:'f',FORC:'f',THRS:'f',STAT:'i',SHAP:'i',KSHP:'i',GATY:'i',TWOW:'b',MSPD:'f',MXST:'f',SPRK:'f',
     M3VN:'i',M3FN:'i',M3CY:'i',M3CJ:'i',M3CX:'raw',M3DX:'raw',M3DI:'raw',M3CI:'raw',U3DM:'b',ISTO:'b',BMSK:'b',EBFC:'b',
     OFFI:'s',BULT:'b',BHHI:'f',IMGF:'s',SPRG:'f',LEFT:'f',TOPX:'f',RGHT:'f',BOTM:'f',GLAS:'f',PLMA:'s',BIMG:'s',BLIM:'s',SLOP:'f',SLPX:'f',GLES:'f',BLST:'f',ENES:'f',SVOL:'f',
     STAN:'f',PIDN:'f',HSCT:'f',RBRH:'f',RBRW:'f',RUMA:'s',FSTR:'f',SWAG:'b',WRLD:'s',MATE:'raw',PHMA:'raw',CODE:'raw',DTEX:'s',ENVI:'s',BGIB:'s',
     TOPD:'b',SDRW:'b',ORIG:'i',GVTY:'f',FRCT:'f',RTRN:'f',DISP:'b',SHOW:'b',LCOL:'c',CAPM:'s',BASM:'s',SKMA:'s',RIMA:'s',RTHK:'f',RHGT:'f',RWDT:'f',ZOFF:'f',
     SIDE:'b',TLGT:'f',WLGT:'f',LTLT:'f',RTLT:'f',BWDH:'f',BHGT:'f',MTRL:'s',RMAT:'s',FHGT:'f',FALL:'f',LSTR:'f',EBNC:'f',RBNC:'f',ACEN:'f',IMGA:'s',IMGB:'s',
-    FLDB:'f',ALPH:'i',INNR:'f',FLDH:'f',OPAC:'i',ADDB:'b',DSPT:'b',FLIM:'s',RAMP:'i',WRLC:'i',PLAY:'i',LANS:'f',WIRE:'f',WRDI:'f',PPLM:'b',TMON:'b',SLGF:'f',FATH:'b',EBLD:'b',TMIN:'i',BPAT:'s',BINT:'i',TEXT:'s',FALP:'i',FHEI:'f',FLAX:'f',FLAY:'f',FROX:'f',FROY:'f',FROZ:'f',IMAB:'s',MOVA:'f',FVIS:'b',FILT:'i',FIAM:'i',AFRC:'f',SMAX:'f',SMIN:'f',SELA:'f',SVIS:'b',SSUP:'b',FALL:'f',BWTH:'f',INTN:'f',TRNS:'f',IDMD:'b',SHAD:'i'};
+    FLDB:'f',DILT:'f',ALPH:'i',INNR:'f',FLDH:'f',OPAC:'i',ADDB:'b',DSPT:'b',FLIM:'s',RAMP:'i',WRLC:'i',PLAY:'i',LANS:'f',WIRE:'f',WRDI:'f',PPLM:'b',TMON:'b',SLGF:'f',FATH:'b',EBLD:'b',TMIN:'i',BPAT:'s',BINT:'i',TEXT:'s',FALP:'i',FHEI:'f',FLAX:'f',FLAY:'f',FROX:'f',FROY:'f',FROZ:'f',IMAB:'s',MOVA:'f',FVIS:'b',FILT:'i',FIAM:'i',AFRC:'f',SMAX:'f',SMIN:'f',SELA:'f',SVIS:'b',SSUP:'b',FALL:'f',BWTH:'f',INTN:'f',TRNS:'f',IDMD:'b',SHAD:'i'};
   function item(u8){
     const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),type=dv.getInt32(0,true),recs=records(u8,4),o={type:TYPES[type]||('T'+type),t:type,pts:dragPoints(recs),raw:{}};
     for(const r of recs){if(!r.data)continue;const k=F[r.tag];o.raw[r.tag]=r.data;
@@ -3355,7 +3526,7 @@ const VPX=(()=>{
   function sound(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),l1=new TextDecoder('latin1');let p=0;
     const str=()=>{const n=dv.getInt32(p,true);if(n<0||n>8192||p+4+n>u8.length)throw new Error('bad text');const t=l1.decode(u8.subarray(p+4,p+4+n));p+=4+n;return t};
     const name=str(),path=str();
-    {const n=p+4<=u8.length?dv.getInt32(p,true):-1;if(n>0&&n<8192&&p+4+n<=u8.length&&l1.decode(u8.subarray(p+4,p+4+n)).toLowerCase()===name.toLowerCase())p+=4+n}
+    {const n=p+4<=u8.length?dv.getInt32(p,true):-1;if(n>0&&n<8192&&p+4+n<=u8.length&&l1.decode(u8.subarray(p+4,p+4+n)).toLowerCase()===name.toLowerCase())p+=4+n;else if(n===1&&u8[p+4]===0)p+=5}  /* the newest Visual Pinball (10.8.1) writes one blank byte there */
     const ext=((path.match(/\.(\w+)$/)||[])[1]||'wav').toLowerCase();
     if(ext==='wav'){const fmt=u8.subarray(p,p+16);p+=18;const n=dv.getInt32(p,true);p+=4;if(n<0||p+n>u8.length)throw new Error('bad sound data');
       const out=new Uint8Array(44+n),o=new DataView(out.buffer),tag=(at,t)=>{for(let i=0;i<4;i++)out[at+i]=t.charCodeAt(i)};
@@ -3439,7 +3610,7 @@ const VBS2JS=(()=>{
   // ---------------------------------------------------------------- words the converter knows
   const BUILTIN_F=new Set(('abs array asc atn cbool cbyte ccur cdate cdbl chr cint clng cos csng cstr date dateadd datediff datepart dateserial day eval exp filter fix formatcurrency formatdatetime formatnumber formatpercent getref hex hour inputbox instr instrrev int isarray isdate isempty isnull isnumeric isobject join lbound lcase left len log ltrim mid minute month monthname msgbox now oct replace rgb right rnd round rtrim second sgn sin space split sqr strcomp string strreverse tan time timer timeserial trim typename ubound ucase vartype weekday weekdayname year createobject getobject scriptengine setlocale getlocale typeof '+
     // Visual Pinball globals
-    'playsound stopsound playmusic endmusic musicvolume gametime frameindex getballs activeball loadvalue savevalue nudge getplayerhwnd addobject beginmodal endmodal getcustomparam gettextfile updatematerial getmaterial getserialdevices loadtexture materialcolor printdebug setupvpm debugprint').split(' '));
+    'playsound stopsound playmusic endmusic musicvolume gametime frameindex getballs getelements activeball loadvalue savevalue nudge getplayerhwnd addobject beginmodal endmodal getcustomparam gettextfile updatematerial getmaterial getserialdevices loadtexture materialcolor printdebug setupvpm debugprint').split(' '));
   const BUILTIN_C=new Set(('lightstateoff lightstateon lightstateblinking vbcrlf vbcr vblf vbnewline vbtab vbnullstring vbnullchar vbtrue vbfalse vbusedefault vbblack vbred vbgreen vbyellow vbblue vbmagenta vbcyan vbwhite vbbinarycompare vbtextcompare vbempty vbnull vbinteger vblong vbsingle vbdouble vbcurrency vbdate vbstring vbobject vberror vbboolean vbvariant vbbyte vbarray vbokonly vbokcancel vbyesno vbcritical vbquestion vbexclamation vbinformation vbsunday vbmonday err '+
     'leftflipperkey rightflipperkey leftstagedflipperkey rightstagedflipperkey plungerkey startgamekey addcreditkey addcreditkey2 lefttiltkey righttiltkey centertiltkey mechanicaltilt leftmagnasave rightmagnasave lockbarkey exitgame keyupperleft keyupperright keyfront keyrules rendermode renderingmode nightday version vpbuildversion showdt displaydmd tablesavedir userdirectory scriptsdirectory windowwidth windowheight ballsize ballmass shownudge'
     ).split(' '));
@@ -3489,7 +3660,7 @@ const VBS2JS=(()=>{
     opts=opts||{};
     const T=lex(src),notes=[];let p=0;
     const note=(line,msg)=>{if(notes.length<300)notes.push({line,msg})};
-    const peek=(k)=>T[p+(k||0)],next=()=>T[p++],isId=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='id'&&t.v===v},isOp=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='op'&&t.v===v};
+    const EOFT=T[T.length-1],peek=(k)=>T[p+(k||0)]||EOFT,next=()=>T[p++],isId=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='id'&&t.v===v},isOp=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='op'&&t.v===v};
     const expectOp=v=>{if(isOp(v)){p++;return true}note(peek().line,`expected "${v}"`);return false};
     const skipLine=()=>{while(peek().t!=='nl'&&peek().t!=='eof')p++};
     const N=s=>s+'_';                                     // a script name in JavaScript
@@ -3554,12 +3725,12 @@ const VBS2JS=(()=>{
       const t=peek();
       if(t.t==='num'){p++;return {k:'lit',js:String(t.v)}}
       if(t.t==='str'){p++;return {k:'lit',js:JSON.stringify(t.v)}}
-      if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');return {k:'paren',e}}
+      if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');const pe={k:'paren',e};return isOp('(')||(isOp('.')&&peek(1).t==='id')?post(pe):pe}  /* (New Thing)(a, b): its default method */
       if(t.t==='op'&&t.v==='.'){p++;const m=next();return post({k:'mem',o:{k:'with'},n:m.v})}
       if(t.t==='id'){p++;
         switch(t.v){case 'true':return {k:'lit',js:'true'};case 'false':return {k:'lit',js:'false'};case 'nothing':case 'null':return {k:'lit',js:'null'};case 'empty':return {k:'lit',js:'undefined'};
           case 'me':return post({k:'me'});
-          case 'new':{const c=next();return {k:'lit',js:classes.has(c.v)?`new ${N(c.v)}()`:`$b.createobject(${JSON.stringify(c.raw||c.v)})`}}}
+          case 'new':{const c=next();return {k:'lit',js:classes.has(c.v)?`new $cl.${N(c.v)}()`:`$b.createobject(${JSON.stringify(c.raw||c.v)})`}}}
         return post({k:'name',n:t.v,line:t.line})}
       note(t.line,'could not read an expression near "'+(t.raw||t.v||t.t)+'"');p++;return {k:'lit',js:'undefined'};
     }
@@ -3637,6 +3808,7 @@ const VBS2JS=(()=>{
         else if(fn&&!isRedim)out+=`${IND(d)}${target}=undefined;\n`;
         if(isOp(',')){p++;continue}break}
       return out}
+    const HO=[];  // a Sub written inside an If at the top level belongs to the whole script (Voodoo's Carnival)
     function procedure(d,kindWord,isPublic){
       // Sub / Function / Property Get|Let|Set
       let propKind=null;if(kindWord==='property'){propKind=next().v}
@@ -3656,7 +3828,7 @@ const VBS2JS=(()=>{
         if((propKind==='let'||propKind==='set')&&params.length===1)return `${IND(d)}set ${name}(${ps}){\n${head}${body}${IND(d)}}\n`;
         if(propKind)return `${IND(d)}${propKind==='get'?'':'$'+propKind+'_'}${name}(${ps}){\n${head}${body}${tail}${IND(d)}}\n`;
         return `${IND(d)}${name}(${ps}){\n${head}${body}${tail}${IND(d)}}\n`}
-      return `${IND(d)}function ${N(name)}(${ps}){\n${head}${body}${tail}${IND(d)}}\n`;
+      const txt=`${IND(d)}function ${N(name)}(${ps}){\n${head}${body}${tail}${IND(d)}}\n`;if(d>1){HO.push(txt);return ''}return txt;
     }
     function classDef(d){
       const nameT=next(),c=classes.get(nameT.v);skipLine();const saveCls=cls;cls=c;
@@ -3672,7 +3844,7 @@ const VBS2JS=(()=>{
         note(peek().line,'skipped a line inside a class');skipLine()}
       p+=2;skipLine();cls=saveCls;
       const fieldInit=[...c.vars].map(v=>`${IND(d+2)}if(this.${v}===void 0)this.${v}=undefined;\n`).join('');
-      return `${IND(d)}var ${N(c.name)}=class ${N(c.name)}{\n${IND(d+1)}constructor(){\n${fields}${fieldInit}${IND(d+2)}if(this.class_initialize)this.class_initialize();\n${IND(d+1)}}\n${methods}${c.defaultName?`${IND(d+1)}get $default(){return '${c.defaultName}'}\n`:''}${IND(d)}};\n`;
+      return `${IND(d)}var ${N(c.name)}=$cl.${N(c.name)}=class ${N(c.name)}{\n${IND(d+1)}constructor(){\n${fields}${fieldInit}${IND(d+2)}if(this.class_initialize)this.class_initialize();\n${IND(d+1)}}\n${methods}${c.defaultName?`${IND(d+1)}get $default(){return '${c.defaultName}'}\n`:''}${IND(d)}};\n`;
     }
     function assignOrCall(d,isSet){
       const startLine=peek().line;
@@ -3689,7 +3861,7 @@ const VBS2JS=(()=>{
       if(lhs.k==='call'&&lhs.args.length===1&&lhs.args[0]&&isOp(',')){a.push({k:'paren',e:lhs.args[0]});p++;
         for(;;){if(isOp(',')){a.push(null);p++;continue}a.push(parseExpr());if(isOp(',')){p++;continue}break}
         return wrap(IND(d)+callStmt(lhs.f,a)+';\n',d)}
-      if(peek().t!=='nl'&&peek().t!=='eof'&&!(peek().t==='id'&&peek().v==='else')){
+      if(peek().t!=='nl'&&peek().t!=='eof'&&!(peek().t==='id'&&(peek().v==='else'||(peek().v==='end'&&isId('if',1))))){
         for(;;){if(isOp(',')){a.push(null);p++;continue}a.push(parseExpr());if(isOp(',')){p++;continue}break}}
       return wrap(IND(d)+callStmt(lhs,a)+';\n',d);
     }
@@ -3810,8 +3982,8 @@ const VBS2JS=(()=>{
 ($rt)=>{
   const {$b,$o,$mg,$mc,$ms,$mia,$ci,$ia,$dim,$erase,$each,$cat,$add,$eq,$lt,$and,$or,$not,$xor,$idiv,$mod,$t,$n,$err}=$rt;
   let ${gl.length?gl.map(N).join(','):'$none'};
-  let $R=null;const $wb=(v,f)=>{f();return v};  // ByRef parameters: new values come back in $R
-${defs}
+  let $R=null;const $cl={};const $wb=(v,f)=>{f();return v};  // ByRef parameters: new values come back in $R
+${defs}${HO.join('')}
   // what the table runs when it starts
   function $init(){
 ${code}  }
@@ -3905,6 +4077,105 @@ function glb(geo,imageUri){
 
 // ---------------------------------------------------------------- .vpx -> pack
 const safe=s=>(s||'x').replace(/[^\w\- .()]+/g,'_').trim().slice(0,60)||'x';
+  // An old table can wear one picture laid over the whole screen (a backglass decal covering old Visual Pinball's fixed 1000 x 750 view): playfield, walls, apron and backglass all painted in, lined up with the table underneath (Snow White).
+  // Find that camera, then use the picture as a slide projector: oldView returns where any point of the table shows in the picture, and the playfield seen from straight above.
+  function oldView(items,g0,outline,px,pw,ph){
+    const L0=g0.LEFT||0,R0=g0.RGHT||1000,T0=g0.TOPX||0,B0=g0.BOTM||2000,cx=(L0+R0)/2,inc=(g0.INCL===undefined?43:g0.INCL)*Math.PI/180,tf=Math.tan(((g0.FOVX||45)*Math.PI/180)/2),f=375/tf,gl=g0.GLAS||210;
+    const walls=items.filter(w=>w.type==='Wall'&&(w.pts||[]).length>=3&&(w.VSBL!==false||w.SVBL!==false)).map(w=>({w,out:!!w.outerWall,Q:outline(w.pts),t:w.HTTP===undefined?50:w.HTTP,b:w.HTBT||0}));
+    // Visual Pinball stood its camera just far enough back for everything to fit top and bottom
+    const V=[];for(const x of [L0,R0])for(const y of [T0,B0])for(const z of [0,gl])V.push([x,y,z]);for(const o of walls)for(const q of o.Q){V.push([q[0],q[1],o.b]);V.push([q[0],q[1],o.t])}
+    const fit=th=>{const c=Math.cos(th),s=Math.sin(th);let A=-1e9,B=-1e9,X=-1e9;for(const [x,y,z] of V){const Y=y*c-z*s,q=y*s+z*c;A=Math.max(A,-Y+tf*q);B=Math.max(B,Y+tf*q);X=Math.max(X,Math.abs(x-cx)/(tf*4/3)+q)}return [th,Math.max(X,(A+B)/(2*tf)),(B-A)/2,0]};
+    const at=(q,x,y,z)=>{const c=Math.cos(q[0]),s=Math.sin(q[0]),w=q[1]-(y*s+z*c);return [500+f*(x-cx-q[3])/w,375+f*(y*c-z*s-q[2])/w]};
+    // fine-tune: slide the walls' outlines until they lie on the picture's edges
+    const sx=pw/1000,sy=ph/750,N=pw*ph,lum=new Float32Array(N);for(let i=0;i<N;i++)lum[i]=px[i*4]*0.3+px[i*4+1]*0.59+px[i*4+2]*0.11;
+    const blur=(a,r)=>{const o=new Float32Array(N),t=new Float32Array(N),n=2*r+1;for(let p=0;p<2;p++){for(let y=0;y<ph;y++){let s=0;const k=y*pw;for(let x=-r;x<=r;x++)s+=a[k+Math.max(0,Math.min(pw-1,x))];for(let x=0;x<pw;x++){t[k+x]=s/n;s+=a[k+Math.min(pw-1,x+r+1)]-a[k+Math.max(0,x-r)]}}
+      for(let x=0;x<pw;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.max(0,Math.min(ph-1,y))*pw+x];for(let y=0;y<ph;y++){o[y*pw+x]=s/n;s+=t[Math.min(ph-1,y+r+1)*pw+x]-t[Math.max(0,y-r)*pw+x]}}a=o.slice()}return o};
+    const lb=blur(lum,1),gr=new Float32Array(N);for(let y=1;y<ph-1;y++)for(let x=1;x<pw-1;x++){const i=y*pw+x;gr[i]=Math.min(28,Math.hypot(lb[i+1]-lb[i-1],lb[i+pw]-lb[i-pw]))}
+    const G1=blur(gr,5),G2=blur(gr,2),S=[];for(const o of walls){if((o.w.VSBL===false&&!o.out)||o.t>=gl+5)continue;const Q=o.Q;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],n=Math.max(1,Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])/22));for(let j=0;j<n;j++){const y=a[1]+(b[1]-a[1])*j/n;if(y>T0-50&&y<B0+50)S.push(a[0]+(b[0]-a[0])*j/n,y,o.t)}}}
+    let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff},nrm=()=>(rnd()+rnd()+rnd()+rnd()-2)*1.7;
+    const q0=fit(inc),lim=[0.12,q0[1]*0.1,B0*0.07,R0*0.025],score=(q,G)=>{const c=Math.cos(q[0]),s=Math.sin(q[0]);let t=0;for(let i=0;i<S.length;i+=3){const w=q[1]-(S[i+1]*s+S[i+2]*c),x=((500+f*(S[i]-cx-q[3])/w)*sx)|0,y=((375+f*(S[i+1]*c-S[i+2]*s-q[2])/w)*sy)|0;if(x>=0&&y>=0&&x<pw&&y<ph)t+=G[y*pw+x]}return t/(S.length/3)};
+    let best=q0,bs=S.length>300?-1:1e9;if(S.length>300)for(const add of [-0.05,-0.017,0,0.017,0.05]){let q=fit(inc+add);for(const [G,k] of [[G1,1],[G2,0.35]]){let b=score(q,G);for(let it=0;it<1100;it++){const m=k*(it<500?1:0.3),n=[q[0]+nrm()*0.03*m,q[1]+nrm()*120*m,q[2]+nrm()*60*m,q[3]+nrm()*10*m];if(n.some((v,i)=>Math.abs(v-q0[i])>lim[i]))continue;const v=score(n,G);if(v>b){b=v;q=n}}if(G===G2&&b>bs){bs=b;best=q}}}
+    const P=(x,y,z)=>at(best,x,y,z);
+    // the playfield from above; what stood in front of it (walls, ramps) is left out and filled in from around it
+    const mask=new Uint8Array(N),poly=pts=>{let y0=1e9,y1=-1e9;for(const p of pts){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}for(let y=Math.max(0,Math.floor(y0));y<=Math.min(ph-1,Math.ceil(y1));y++){const xs=[];for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y+0.5)!==(b[1]>y+0.5))xs.push(a[0]+(y+0.5-a[1])*(b[0]-a[0])/(b[1]-a[1]))}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)for(let x=Math.max(0,Math.floor(xs[i]-1));x<=Math.min(pw-1,Math.ceil(xs[i+1]+1));x++)mask[y*pw+x]=1}};
+    const s2=(x,y,z)=>{const v=P(x,y,z);return [v[0]*sx,v[1]*sy]};
+    for(const o of walls){if(o.t<4||o.out)continue;const Q=o.Q;if(o.w.VSBL!==false)poly(Q.map(q=>s2(q[0],q[1],o.t)));if(o.w.SVBL!==false)for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];poly([s2(a[0],a[1],o.b),s2(b[0],b[1],o.b),s2(b[0],b[1],o.t),s2(a[0],a[1],o.t)])}}
+    for(const r of items){if(r.type!=='Ramp'||(r.pts||[]).length<2)continue;const Q=outline(r.pts,true),n=Q.length,wb=(r.WDBT||75)/2,wt=(r.WDTP||60)/2;for(let i=1;i<n;i++){const a=Q[i-1],b=Q[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,za=(r.HTBT||0)+((r.HTTP||0)-(r.HTBT||0))*(i-1)/n,zb=(r.HTBT||0)+((r.HTTP||0)-(r.HTBT||0))*i/n,w=wb+(wt-wb)*i/n;
+      for(const h of [0,40])poly([s2(a[0]+nx*w,a[1]+ny*w,za+h),s2(b[0]+nx*w,b[1]+ny*w,zb+h),s2(b[0]-nx*w,b[1]-ny*w,zb+h),s2(a[0]-nx*w,a[1]-ny*w,za+h)])}}
+    // an outer wall (Inner off): all outside its line is a raised border, its top as high as the wall
+    const rim=walls.filter(o=>o.out).sort((a,b)=>b.Q.length-a.Q.length)[0],inside=(x,y)=>{const Q=rim.Q;let r=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++)if(((Q[i][1]>y)!==(Q[j][1]>y))&&x<(Q[j][0]-Q[i][0])*(y-Q[i][1])/(Q[j][1]-Q[i][1])+Q[i][0])r=!r;return r},
+      back=(u,v,z)=>{const c=Math.cos(best[0]),s=Math.sin(best[0]),b=(v-375)/f,y=(b*(best[1]-z*c)+z*s+best[2])/(c+b*s),w=best[1]-(y*s+z*c);return [(u-500)/f*w+cx+best[3],y]};
+    const OW=1024,OH=Math.min(2048,Math.round(OW*(B0-T0)/(R0-L0))),out=new Uint8ClampedArray(OW*OH*4),have=new Uint8Array(OW*OH);
+    for(let j=0;j<OH;j++)for(let i=0;i<OW;i++){const X0=L0+(i+0.5)/OW*(R0-L0),Y0=T0+(j+0.5)/OH*(B0-T0),inn=!rim||inside(X0,Y0);if(rim&&inn){const g=P(X0,Y0,0),q=back(g[0],g[1],rim.t);if(!inside(q[0],q[1]))continue}const v=s2(X0,Y0,inn?0:rim.t),x=v[0]-0.5,y=v[1]-0.5,x0=Math.floor(x),y0=Math.floor(y),k=(j*OW+i)*4;if(x0<0||y0<0||x0>=pw-1||y0>=ph-1)continue;const p=(y0*pw+x0)*4,fx=x-x0,fy=y-y0;
+      if(mask[y0*pw+x0]||mask[(y0+1)*pw+x0+1])continue;have[j*OW+i]=1;for(let c=0;c<3;c++)out[k+c]=(px[p+c]*(1-fx)+px[p+4+c]*fx)*(1-fy)+(px[p+pw*4+c]*(1-fx)+px[p+pw*4+4+c]*fx)*fy}
+    // fill the gaps: average down until every gap is covered, then back up
+    const lev=[{w:OW,h:OH,d:Float32Array.from(out),a:Float32Array.from(have)}];while(lev[lev.length-1].w>2&&lev[lev.length-1].h>2){const s=lev[lev.length-1],w=s.w>>1,h=s.h>>1,d=new Float32Array(w*h*4),a=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0;const k=y*w+x;for(const [ox,oy] of [[0,0],[1,0],[0,1],[1,1]]){const m=(y*2+oy)*s.w+x*2+ox;if(s.a[m]){n++;for(let c=0;c<3;c++)d[k*4+c]+=s.d[m*4+c]}}if(n){a[k]=1;for(let c=0;c<3;c++)d[k*4+c]/=n}}lev.push({w,h,d,a})}
+    for(let l=lev.length-2;l>=0;l--){const s=lev[l],u=lev[l+1];for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const k=y*s.w+x;if(s.a[k])continue;const ux=Math.min(u.w-1,x>>1),uy=Math.min(u.h-1,y>>1),x2=Math.max(0,Math.min(u.w-1,ux+(x&1?1:-1))),y2=Math.max(0,Math.min(u.h-1,uy+(y&1?1:-1)));for(let c=0;c<3;c++)s.d[k*4+c]=u.d[(uy*u.w+ux)*4+c]*0.5625+u.d[(uy*u.w+x2)*4+c]*0.1875+u.d[(y2*u.w+ux)*4+c]*0.1875+u.d[(y2*u.w+x2)*4+c]*0.0625;}
+      for(let k=0;k<s.a.length;k++)s.a[k]=1}
+    const D=lev[0].d;for(let k=0;k<OW*OH;k++){for(let c=0;c<3;c++)out[k*4+c]=D[k*4+c];out[k*4+3]=255}
+    return {at:P,eye:best,score:bs,pf:{w:OW,h:OH,px:out}}}
+// OpenEXR pictures with DWAA / DWAB, ZIP or no compression (own code, from the file format's description), at half size: the glow pictures of tables with baked lighting.
+// Returns {w,h,px} with px = RGBA bytes, gamma-encoded. Half size comes straight out of the 8 x 8 blocks (their low 4 x 4 frequencies).
+async function exrHalf(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);if(dv.getUint32(0,true)!==20000630)throw new Error('not an EXR picture');
+  let p=8;const cstr=()=>{let s='';while(u8[p])s+=String.fromCharCode(u8[p++]);p++;return s};const A={};
+  while(u8[p]){const n=cstr(),t=cstr(),z=dv.getInt32(p,true);p+=4;A[n]={t,p,z};p+=z}p++;
+  const ch=[];{let q=A.channels.p;while(u8[q]){let s='';while(u8[q])s+=String.fromCharCode(u8[q++]);q++;ch.push({n:s,type:dv.getInt32(q,true)});q+=16}}
+  const cmp=u8[A.compression.p],w0=A.dataWindow.p,W=dv.getInt32(w0+8,true)-dv.getInt32(w0,true)+1,H=dv.getInt32(w0+12,true)-dv.getInt32(w0+4,true)+1,y00=dv.getInt32(w0+4,true);
+  const LN={0:1,2:1,3:16,8:32,9:256}[cmp];if(!LN)throw new Error('EXR compression '+cmp+' is not supported');if(ch.some(c=>c.type!==1))throw new Error('EXR pixel type is not supported');
+  const nb=Math.ceil(H/LN),w=W>>1,h=H>>1,px=new Uint8ClampedArray(w*h*4);for(let i=3;i<px.length;i+=4)px[i]=255;
+  const H2F=exrHalf.t||(exrHalf.t=(()=>{const f=new Float32Array(65536);for(let i=0;i<65536;i++){const e=(i>>10)&31,m=i&1023,s=i&32768?-1:1;f[i]=e===0?s*m*Math.pow(2,-24):e===31?0:s*(1+m/1024)*Math.pow(2,e-15)}return f})());
+  const zl=async d=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const unpred=d=>{for(let i=1;i<d.length;i++)d[i]=(d[i-1]+d[i]-128)&255;const o=new Uint8Array(d.length),m=(d.length+1)>>1;for(let i=0,a=0,b=m;i<d.length;){o[i++]=d[a++];if(i<d.length)o[i++]=d[b++]}return o};
+  const enc=v=>v<=0?0:v>=1?255:Math.pow(v,1/2.2)*255;
+  const ci=n=>({R:0,G:1,B:2})[n.split('.').pop()];
+  const one=async b=>{let q=Number(dv.getBigUint64(p+b*8,true));const y0=dv.getInt32(q,true)-y00,size=dv.getInt32(q+4,true);q+=8;const D=u8.subarray(q,q+size),rows=Math.min(LN,H-y0);
+    if(cmp<4){let raw=D;const want=rows*W*ch.length*2;if(cmp>0&&size<want)raw=unpred(await zl(D));
+      const rv=new DataView(raw.buffer,raw.byteOffset);for(let r=0;r<rows;r++){const y=y0+r;if(y&1||(y>>1)>=h)continue;ch.forEach((c,k)=>{const o=ci(c.n);if(o===undefined)return;const at=(r*ch.length+k)*W*2;for(let x=0;x<w;x++)px[((y>>1)*w+x)*4+o]=enc(H2F[rv.getUint16(at+x*4,true)])})}return}
+    const d=new DataView(D.buffer,D.byteOffset,D.byteLength),I=i=>Number(d.getBigUint64(i*8,true)),[ver,uU,uC,aC,dC,rC,rU,rR,nA,nD,aM]=[0,1,2,3,4,5,6,7,8,9,10].map(I);let o=88;
+    const rules=[];if(ver>=2){const rs=d.getUint16(o,true),e=o+rs;o+=2;while(o<e){let s='';while(D[o])s+=String.fromCharCode(D[o++]);o++;rules.push({s,v:D[o],t:D[o+1]});o+=2}}
+    else for(const n of ['R','G','B'])rules.push({s:n,v:((({R:0,G:1,B:2})[n]+1)<<4)|(1<<2),t:1});
+    o+=uC;const ac=aC?(aM===0?huf(D.subarray(o,o+aC),nA):(x=>new Uint16Array(x.buffer,0,x.length>>1))(await zl(D.subarray(o,o+aC)))):new Uint16Array(0);o+=aC;
+    const dcb=dC?unpred(await zl(D.subarray(o,o+dC))):new Uint8Array(0),dc=new Uint16Array(dcb.buffer,0,dcb.length>>1);
+    // which channels are packed as frequencies, and which three go together as brightness and colour
+    const L=[];for(const c of ch){const sfx=c.n.split('.').pop(),r=rules.find(r=>r.s===sfx&&r.t===c.type);if(r&&((r.v>>2)&3)===1)L.push({c,csc:(r.v>>4)-1,o:ci(c.n)})}
+    const tri=[0,1,2].map(i=>L.find(l=>l.csc===i)),groups=[];if(tri.every(Boolean))groups.push(tri);for(const l of L)if(!(tri.every(Boolean)&&tri.includes(l)))groups.push([l]);
+    const bx=Math.ceil(W/8),by=Math.ceil(rows/8);let ap=0,dp=0;
+    for(const g of groups){const n=g.length,F=g.map(()=>new Float32Array(16)),S=g.map(()=>new Float32Array(16));
+      for(let j=0;j<by;j++)for(let i=0;i<bx;i++){const flat=[];
+        for(let k=0;k<n;k++){const f=F[k];f.fill(0);f[0]=H2F[dc[dp+k*bx*by+j*bx+i]];let z=1,any=false;while(z<64){const v=ac[ap++];if(v===0xff00||v===undefined)break;if((v>>8)===255){z+=v&255;continue}const t=ZZ[z++];if(t>=0){f[t]=H2F[v];any=true}}
+          flat[k]=!any;idct4(f,S[k],any)}
+        const X0=i*4,Y0=((y0+j*8)>>1);
+        for(let r=0;r<4;r++){const Y=Y0+r;if(Y>=h)break;for(let c=0;c<4;c++){const X=X0+c;if(X>=w)break;const at=(Y*w+X)*4,s=r*4+c;
+          if(n===3){const y=S[0][s],cb=S[1][s],cr=S[2][s];px[at]=lu(y+1.5747*cr);px[at+1]=lu(y-0.1873*cb-0.4682*cr);px[at+2]=lu(y+1.8556*cb)}
+          else if(g[0].o!==undefined)px[at+g[0].o]=lu(S[0][s])}}}
+      dp+=n*bx*by}};
+  // the stored values are "perceptual": up to 1 they are already the value ^ (1/2.2)
+  function lu(v){return v<=0?0:v>=1?255:v*255}
+  // zigzag order -> place in the low 4 x 4 (or -1)
+  const ZZ=exrHalf.z||(exrHalf.z=(()=>{const o=[];for(let s=0;s<15;s++)for(let i=0;i<=s;i++){const a=s&1?i:s-i,b=s-a;if(a<8&&b<8)o.push(a<4&&b<4?a*4+b:-1)}return o})());
+  const C4=[];for(let x=0;x<4;x++)for(let u=0;u<4;u++)C4.push((u?0.5:Math.SQRT1_2/2)*Math.cos((2*x+1)*u*Math.PI/8));
+  const tm=new Float32Array(16);
+  function idct4(f,s,any){if(!any){s.fill(f[0]*0.125);return}
+    for(let r=0;r<4;r++)for(let x=0;x<4;x++)tm[r*4+x]=f[r*4]*C4[x*4]+f[r*4+1]*C4[x*4+1]+f[r*4+2]*C4[x*4+2]+f[r*4+3]*C4[x*4+3];
+    for(let x=0;x<4;x++)for(let y=0;y<4;y++)s[y*4+x]=tm[x]*C4[y*4]+tm[4+x]*C4[y*4+1]+tm[8+x]*C4[y*4+2]+tm[12+x]*C4[y*4+3]}
+  // canonical Huffman code over 16-bit values
+  function huf(d,n){const v=new DataView(d.buffer,d.byteOffset,d.byteLength),im=v.getUint32(0,true),iM=v.getUint32(4,true),nBits=v.getUint32(12,true);let q=20,c=0,lc=0;
+    const bits=k=>{while(lc<k){c=((c<<8)|d[q++])>>>0;lc+=8;}lc-=k;const r=(c>>>lc)&((1<<k)-1);c&=(1<<lc)-1;return r};
+    const len=new Uint8Array(65537);for(let i=im;i<=iM;i++){const l=bits(6);if(l===63){i+=bits(8)+5;continue}if(l>=59){i+=l-59+1;continue}len[i]=l}
+    const cnt=new Float64Array(59);for(let i=im;i<=iM;i++)cnt[len[i]]++;let cd=0;const st=new Float64Array(59);for(let l=58;l>0;l--){const nc=Math.floor((cd+cnt[l])/2);st[l]=cd;cd=nc}
+    const TB=12,tab=new Int32Array(1<<TB).fill(-1),first=st.slice(),syms=[];for(let l=0;l<59;l++)syms.push([]);
+    for(let i=im;i<=iM;i++){const l=len[i];if(!l)continue;const code=st[l]++;syms[l].push(i);if(l<=TB){const a=code*2**(TB-l),e=a+2**(TB-l);for(let k=a;k<e;k++)tab[k]=i*64+l}}
+    const out=new Uint16Array(n);let m=0,acc=0,ab=0;const end=q+Math.ceil(nBits/8);let left=nBits;
+    const need=k=>{while(ab<k){acc=(acc*256+(q<end?d[q]:0));q++;ab+=8}};
+    const take=k=>{ab-=k;left-=k;acc%=2**ab};
+    while(m<n&&left>0){need(TB);let t=tab[Math.floor(acc/2**(ab-TB))],sym;
+      if(t>=0){sym=t>>6;take(t&63)}
+      else{let l=TB+1;for(;;l++){if(l>40)throw new Error('bad EXR data');need(l);const code=Math.floor(acc/2**(ab-l))-first[l];if(code>=0&&code<syms[l].length){sym=syms[l][code];break}}take(l)}
+      if(sym===iM){need(8);let r=Math.floor(acc/2**(ab-8));take(8);const pv=out[m-1];while(r-->0&&m<n)out[m++]=pv}else out[m++]=sym}
+    return out}
+  for(let b=0;b<nb;b+=8)await Promise.all(Array.from({length:Math.min(8,nb-b)},(_,i)=>one(b+i)));
+  return {w,h,px}}
 async function convert(T,file,opts,progress,extra){
   extra=extra||{};
   const g0=T.game,k=VPXK,L0=g0.LEFT||0,T0=g0.TOPX||0,R0=g0.RGHT||952,B0=g0.BOTM||2162;
@@ -3913,6 +4184,9 @@ async function convert(T,file,opts,progress,extra){
   const objects=[],objIdx=new Map();let curObj=-1;
   const seg=(ax,ay,bx,by,o)=>{o=o||{};P.segments.push([r5(ax),r5(ay),r5(bx),r5(by),r5(o.r||0),o.kind||'wood',Math.round((o.e===undefined?0.5:o.e)*100)/100,o.ow?r5(o.ow[0]):0,o.ow?r5(o.ow[1]):0,o.id===undefined?-1:o.id,curObj,o.top===undefined?null:r5(o.top),o.bot===undefined?null:r5(o.bot)])};
   const circ=(x,y,r,o)=>seg(x,y,x,y,Object.assign({},o,{r}));
+  // the glow pictures of a table with baked lighting are often .exr files, which browsers can't show: turned into ordinary pictures
+  if(typeof OffscreenCanvas!=='undefined'){const E=new Set();for(const it of T.items)if(it.type==='Primitive'&&it.ADDB===true&&it.IMAG){const im=T.images[it.IMAG.toLowerCase()];if(im&&im.mime==='image/exr')E.add(im)}let n=0;
+    for(const im of E){progress(0.3*n++/E.size);try{const r=await exrHalf(im.data),cv=new OffscreenCanvas(r.w,r.h);cv.getContext('2d').putImageData(new ImageData(r.px,r.w,r.h),0,0);im.data=new Uint8Array(await (await cv.convertToBlob({type:'image/webp',quality:0.9})).arrayBuffer());im.mime='image/webp';im.w=r.w;im.h=r.h}catch(e){notes.push('picture '+im.name+': '+e.message)}}}
   const used=new Map(),imgFile=name=>{if(!name)return null;const key=name.toLowerCase(),im=T.images[key];
     if(!im||!im.data||/exr|hdr|octet/.test(im.mime))return null;
     if(!used.has(key)){const ext=opts.img?'webp':({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/bmp':'bmp','image/gif':'gif'}[im.mime]||'bin');
@@ -3920,7 +4194,15 @@ async function convert(T,file,opts,progress,extra){
     return used.get(key)};
   const mat=n=>T.mats[(n||'').toLowerCase()]||null,mcol=(n,d)=>{const m=mat(n);return m?m.base:d};
   const mm=n=>{const m=mat(n);return m?[clamp(m.rough,0.1,0.95),m.metal?1:0]:MAT.plastic};
-  const groups=new Map(),gmeta=new Map(),geo=img=>{const key=(img||'')+(curDyn?'|'+curDyn.name:'')+(curAlpha?'|a'+curAlpha:'')+(curSee?'|s:'+curSee:'');let g=groups.get(key);if(!g){g=new Geo();groups.set(key,g);gmeta.set(key,{img,dyn:curDyn,alpha:curAlpha,see:curSee})}return g};
+  const groups=new Map(),gmeta=new Map(),geo=img=>{const key=(img||'')+(curDyn?'|'+curDyn.name:'')+(curAlpha?'|a'+curAlpha:'')+(curSee?'|s:'+curSee:'')+(curUnlit?'|u':'')+(curGlow?'|g:'+curGlow.lmap:'');let g=groups.get(key);if(!g){g=new Geo();groups.set(key,g);gmeta.set(key,{img,dyn:curDyn,alpha:curAlpha,see:curSee,unlit:curUnlit,glow:curGlow})}return g};
+  // tunnels: a hole on a floor or ramp well below the playfield belongs to a hidden tunnel (sub: that floor's name, z0: its height); a fall-through hole over such a floor leads into it (to: the hole at its low end)
+  const tunnel=it=>{const low=surfTop(it.SURF)<-10;if(low)return {sub:it.SURF.toLowerCase(),z0:r5(Z(surfTop(it.SURF)))};if(it.FATH!==true)return {};
+    const x=it.VCEN[0],y=it.VCEN[1],K=T.items.filter(q=>q.type==='Kicker'&&q!==it&&q.VCEN&&surfTop(q.SURF)<-10);if(!K.length)return {};
+    const D=q=>Math.hypot(q.VCEN[0]-x,q.VCEN[1]-y),near=K.filter(q=>D(q)<30).sort((a,b)=>D(a)-D(b))[0];if(near)return {to:near.NAME};
+    const over=n=>{const w=T.items.find(i=>(i.type==='Wall'||i.type==='Ramp')&&(i.NAME||'').toLowerCase()===n.toLowerCase());if(!w||!w.pts)return false;const Q=w.pts;let ins=false;
+      if(w.type==='Wall'){for(let i=0,j=Q.length-1;i<Q.length;j=i++)if(((Q[i].y>y)!==(Q[j].y>y))&&x<(Q[j].x-Q[i].x)*(y-Q[i].y)/(Q[j].y-Q[i].y)+Q[i].x)ins=!ins;return ins}
+      for(let i=1;i<Q.length;i++){const a=Q[i-1],b=Q[i],ux=b.x-a.x,uy=b.y-a.y,l=ux*ux+uy*uy||1,t=Math.max(0,Math.min(1,((x-a.x)*ux+(y-a.y)*uy)/l));if(Math.hypot(a.x+ux*t-x,a.y+uy*t-y)<60)return true}return false};
+    const on=K.filter(q=>over(q.SURF)).sort((a,b)=>b.VCEN[1]-a.VCEN[1])[0]||K.sort((a,b)=>D(a)-D(b))[0];return {to:on.NAME}};
   const surfTop=n=>{n=(n||'').toLowerCase();if(!n)return 0;const w=T.items.find(i=>(i.type==='Wall'||i.type==='Ramp')&&(i.NAME||'').toLowerCase()===n);if(!w)return 0;if(w.type==='Ramp')return Math.max(w.HTBT||0,w.HTTP||0);return w.HTTP===undefined?50:w.HTTP};
   const wallTops={},addPolyCol=(pts,closed,o)=>{for(let i=0;i<pts.length-(closed?0:1);i++){const a=pts[i],b=pts[(i+1)%pts.length];seg(X(a[0]),Y(a[1]),X(b[0]),Y(b[1]),o)}};
   // parts the script shows, hides or re-skins while playing get a model of their own, so the game can follow those changes
@@ -3929,17 +4211,26 @@ async function convert(T,file,opts,progress,extra){
    // parts kept in a list: Plungers = Array(pl1, pl2, ...) and then Plungers(i).WidthTop = 0 (JP's animated plunger)
    const ar=/\b(\w+)\s*\([^()\n]*\)\s*\.\s*(visible|image|isdropped|widthbottom|widthtop)\s*=/gi,ars=new Set();while((m=ar.exec(SRC)))ars.add(m[1].toLowerCase());
    for(const a of ars){const q=new RegExp('\\b'+a+'\\s*=\\s*array\\s*\\(([^)]*)\\)','gi');while((m=q.exec(SRC)))for(const n of m[1].split(','))if(/^\s*\w+\s*$/.test(n))DYN.add(n.trim().toLowerCase())}
+   // the same in a For Each: BP_FlipperL = Array(BM_FlipperL, LM_...), then For Each el in BP_FlipperL: el.RotZ = a (tables with baked lighting)
+   const LISTS=new Map();{const q=/\b(\w+)\s*=\s*array\s*\(([^)]*)\)/gi;while((m=q.exec(SRC))){const n=m[2].split(',').map(v=>v.trim().toLowerCase()).filter(v=>/^[a-z]\w*$/.test(v));if(n.length){const k=m[1].toLowerCase();LISTS.set(k,(LISTS.get(k)||[]).concat(n))}}
+    const f2=/for\s+each\s+(\w+)\s+in\s+(\w+)([\s\S]{0,400}?)\bnext\b/gi;while((m=f2.exec(SRC))){const l=LISTS.get(m[2].toLowerCase());if(!l)continue;
+      if(new RegExp('\\b'+m[1]+'\\s*\\.\\s*(visible|image)\\s*=','i').test(m[3]))for(const n of l)DYN.add(n);
+      if(new RegExp('\\b'+m[1]+'\\s*\\.\\s*(rotx|roty|rotz|objrotx|objroty|objrotz|transx|transy|transz|size_x|size_y|size_z|x|y|z)\\s*=','i').test(m[3]))for(const n of l)MOVE.add(n)}}
    // flasher domes and bulb models get their own model too, so they can light up with their lamp
    for(const it of T.items)if((it.type==='Primitive'&&it.NAME&&/flash|dome|bulb|cap/i.test(it.NAME))||(it.type==='Bumper'&&it.NAME))DYN.add(it.NAME.toLowerCase());
    const fe=/for\s+each\s+(\w+)\s+in\s+(\w+)([\s\S]{0,400}?)\bnext\b/gi;while((m=fe.exec(SRC)))if(new RegExp('\\b'+m[1]+'\\s*\\.\\s*(visible|image)\\s*=','i').test(m[3])){const c=(T.collections||[]).find(c=>(c.name||'').toLowerCase()===m[2].toLowerCase());if(c)for(const n of c.items||[])DYN.add(String(n).toLowerCase())}
    const mv=/\b(\w+)\s*\.\s*(rotx|roty|rotz|objrotx|objroty|objrotz|transx|transy|transz|size_x|size_y|size_z|x|y|z)\s*=/gi;while((m=mv.exec(SRC)))MOVE.add(m[1].toLowerCase());
+   if(/\.\s*image[ab]?\s*=\s*[a-z_]\w*\s*\(/i.test(SRC)){const q=/"([^"\r\n]{1,40})"/g;let e;while((e=q.exec(SRC)))if(T.images[e[1].toLowerCase()]&&!/^(color)?lut/i.test(e[1]))SWAP.add(e[1])}  /* pictures picked out of a list in the script (Flames(i), Chars(n)) */
    const im=/\.\s*image[ab]?\s*=\s*"([^"]+)"(\s*[+&])?/gi;while((m=im.exec(SRC))){SWAP.add(m[1]);
       // a picture name built while playing ("IC_" & number): every picture of the table whose name starts that way
       if(m[2])for(const k in T.images)if(k.startsWith(m[1].toLowerCase()))SWAP.add(T.images[k].name||k)}}
+  // the same with the name in a variable first: imagename = "sk" & n, then flasher.imageA = imagename
+  {const vq=/\.\s*image[ab]?\s*=\s*([a-z]\w*)\s*(?:'[^\r\n]*)?[\r\n:]/gi,seen=new Set();let m;while((m=vq.exec(SRC))){const v=m[1].toLowerCase();if(seen.has(v))continue;seen.add(v);const aq=new RegExp('\\b'+v+'\\s*=\\s*"([^"\\r\\n]{1,40})"(\\s*&)?','gi');let a;
+      while((a=aq.exec(SRC))){const n=a[1].toLowerCase();if(T.images[n])SWAP.add(T.images[n].name||n);if(a[2])for(const k in T.images)if(k.startsWith(n)&&/^\d/.test(k.slice(n.length)))SWAP.add(T.images[k].name||k)}}}
   for(const it of T.items)if(it.type==='Primitive'&&it.TVIS===false)it.VSBL=false;  /* a model that is not visible in the table (Munsters' unfinished 3D Herman behind the flat one); a script can still show it */
   // a flasher sits where its own outline is; the X and Y stored beside it are often left over from editing (Batman: y -2566; Diablo's flames stood outside the cabinet)
   for(const it of T.items)if(it.type==='Flasher'&&(it.pts||[]).length>=3){const q=vpSpline(it.pts,true);if(q.length<3)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of q){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}it.FLAX=(x0+x1)/2;it.FLAY=(y0+y1)/2}
-  let curDyn=null,curAlpha=null,curSee=false;const OVER=[0,0,0];
+  let curDyn=null,curAlpha=null,curSee=false,curUnlit=false,curGlow=null;const OVER=[0,0,0];
   // low walls that a ramp runs up onto are floors the ball rolls over, not walls it hits (a raised shooter lane, a step up)
   const FLOOR=new Set(),FLOAT=new Set();
   {const lowW=T.items.filter(i=>i.type==='Wall'&&(i.HTTP===undefined?50:i.HTTP)<=30&&(i.HTBT||0)<3&&(i.pts||[]).length>=3&&(p=>Math.min(Math.max(...p.map(q=>q.x))-Math.min(...p.map(q=>q.x)),Math.max(...p.map(q=>q.y))-Math.min(...p.map(q=>q.y)))>=25)(i.pts));  // …and wide enough for a ball to roll on (not a pin)  // a step standing on the playfield; a plastic raised on posts stays a guide
@@ -3950,7 +4241,12 @@ async function convert(T,file,opts,progress,extra){
      // a thin shelf (no thickness, 10-40 up) that a ramp runs up onto: the ball rolls on it (Munsters' plunger lane)
      for(const w of T.items.filter(i=>i.type==='Wall'&&i.CLDW!==false&&i.HTTP!==undefined&&Math.abs(i.HTTP-(i.HTBT||0))<0.5&&i.HTTP>=10&&i.HTTP<40&&(i.pts||[]).length>=3))for(const [p,h] of ends)if(h>=10&&Math.abs(h-w.HTTP)<=6&&near(p.x,p.y,w.pts)){FLOOR.add(w.NAME);FLOAT.add(w.NAME)}
      // an upper playfield: a wall floating above the playfield (bottom 40 or more) that a ramp ends on at its height; the ball rolls on it, and on the playfield underneath
-     for(const w of T.items.filter(i=>i.type==='Wall'&&(i.HTBT||0)>=40&&(i.pts||[]).length>=3)){const top=w.HTTP===undefined?50:w.HTTP;for(const [p,h] of ends)if(Math.abs(h-top)<=8&&near(p.x,p.y,w.pts)){FLOOR.add(w.NAME);FLOAT.add(w.NAME)}}}}
+     for(const w of T.items.filter(i=>i.type==='Wall'&&(i.HTBT||0)>=40&&(i.pts||[]).length>=3)){const top=w.HTTP===undefined?50:w.HTTP;for(const [p,h] of ends)if(Math.abs(h-top)<=8&&near(p.x,p.y,w.pts)){FLOOR.add(w.NAME);FLOAT.add(w.NAME)}}
+     }
+   // an old table's raised platform with a ball hole on it, and the hidden flat track (no thickness, nothing to see) the ball rolls onto from there: Wallace's bedroom and the wire track down to the right flipper
+   if((T.version||0)<800){const hi=T.items.filter(i=>i.type==='Wall'&&(i.HTBT||0)>=40&&i.HTTP!==undefined&&(i.pts||[]).length>=3),go=[];
+     for(const K of T.items)if(K.type==='Kicker'&&K.SURF&&K.VCEN){const w=hi.find(i=>(i.NAME||'').toLowerCase()===K.SURF.toLowerCase());if(w&&!go.includes(w)&&inPoly(K.VCEN[0],K.VCEN[1],w.pts))go.push(w)}
+     for(let n=0;n<go.length;n++){const a=go[n];FLOOR.add(a.NAME);FLOAT.add(a.NAME);for(const b of hi)if(!go.includes(b)&&b.VSBL===false&&b.SVBL===false&&Math.abs(b.HTTP-b.HTBT)<0.5&&b.HTTP<=a.HTTP+2&&b.HTTP>=a.HTTP-15&&(b.pts.some(p=>near(p.x,p.y,a.pts))||a.pts.some(p=>near(p.x,p.y,b.pts))))go.push(b)}}}
   const FLOATTOPS=T.items.filter(i=>FLOAT.has(i.NAME)).map(i=>i.HTTP===undefined?50:i.HTTP);
   let ti=0,targets=0;
   const lights=[];
@@ -3962,9 +4258,29 @@ async function convert(T,file,opts,progress,extra){
     if(it.type==='Spinner'&&it.SVIS===false)o.vis=false;
     if(it.type==='Textbox'&&it.TEXT)o.text=it.TEXT;if(it.type==='LightSeq'){o.coll=it.COLC||'';o.ctr=[it.CTRX||0,it.CTRY||0];o.upt=it.UPTM||25}if(it.type==='Light'){o.state=it.STAT||0;if(it.BPAT)o.blink=it.BPAT;if(it.BINT)o.blinkInterval=it.BINT}
     objIdx.set(it.NAME.toLowerCase(),objects.length);objects.push(o)}
+  // one picture over old Visual Pinball's whole view (see oldView): it becomes the playfield picture and is painted onto the walls that have no picture of their own
+  let OV=null;if((T.version||0)<800&&!(g0.IMAG&&T.images[g0.IMAG.toLowerCase()])&&typeof OffscreenCanvas!=='undefined'){const d=T.items.find(i=>i.type==='Decal'&&i.BGLS&&i.VCEN&&(i.WDTH||0)>=900&&(i.HIGH||0)>=650&&i.IMAG&&T.images[i.IMAG.toLowerCase()]),im=d&&T.images[d.IMAG.toLowerCase()];
+    if(im&&im.data)try{const bm=await createImageBitmap(new Blob([im.data],{type:im.mime})),cv=new OffscreenCanvas(bm.width,bm.height),c2=cv.getContext('2d');c2.fillStyle='#000';c2.fillRect(0,0,bm.width,bm.height);c2.drawImage(bm,0,0);const id=c2.getImageData(0,0,bm.width,bm.height);
+      const r=oldView(T.items.filter(i=>!i.outside).map(i=>i.type==='Wall'&&i.raw&&i.raw.INNR&&i.raw.INNR.length>=4&&i.raw.INNR[0]===0&&i.raw.INNR[1]===0?Object.assign({},i,{outerWall:true}):i),g0,(pts,open)=>vpSpline(pts,!open),id.data,bm.width,bm.height);
+      const jpg=async cv=>new Uint8Array(await (await cv.convertToBlob({type:'image/jpeg',quality:0.93})).arrayBuffer()),pc=new OffscreenCanvas(r.pf.w,r.pf.h);pc.getContext('2d').putImageData(new ImageData(r.pf.px,r.pf.w,r.pf.h),0,0);
+      T.images['$overlay']={name:'overlay view',data:await jpg(cv),mime:'image/jpeg',w:bm.width,h:bm.height};T.images['$overlaypf']={name:'overlay playfield',data:await jpg(pc),mime:'image/jpeg',w:r.pf.w,h:r.pf.h};
+      const q=r.eye,ce=Math.cos(q[0]),se=Math.sin(q[0]),x0=d.VCEN[0]-d.WDTH/2,y0=d.VCEN[1]-d.HIGH/2,VX=x=>x/k+L0,VY=y=>B0-y/k;d.$done=true;
+      const HW=r.pf.w,HH=r.pf.h,HP=r.pf.px,dark=(i,j)=>i>=0&&j>=0&&i<HW&&j<HH&&HP[(j*HW+i)*4]+HP[(j*HW+i)*4+1]+HP[(j*HW+i)*4+2]<60;
+      // black in the picture is see-through: a lamp shows only through its black window (an arrow, the magic mirror). The outline of the biggest black spot within the lamp's circle
+      const hole=(vx,vy,rad)=>{const i0=(vx-L0)/(R0-L0)*HW,j0=(vy-T0)/(B0-T0)*HH,R2=rad/(R0-L0)*HW*1.15,seen=new Set();let big=null;for(let j=Math.floor(j0-R2);j<=j0+R2;j+=2)for(let i=Math.floor(i0-R2);i<=i0+R2;i+=2){if(Math.hypot(i-i0,j-j0)>R2||!dark(i,j)||seen.has(j*HW+i))continue;const st=[[i,j]],b=[];seen.add(j*HW+i);while(st.length&&b.length<60000){const [a,c]=st.pop();b.push([a,c]);for(const [x,y] of [[a+1,c],[a-1,c],[a,c+1],[a,c-1]])if(dark(x,y)&&!seen.has(y*HW+x)&&Math.hypot(x-i0,y-j0)<R2*1.6){seen.add(y*HW+x);st.push([x,y])}}if(!big||b.length>big.length)big=b}
+        if(!big||big.length<40)return null;const M=new Set(big.map(q=>q[1]*HW+q[0])),on=(i,j)=>M.has(j*HW+i);let [i,j]=big.reduce((a,b)=>b[1]<a[1]||(b[1]===a[1]&&b[0]<a[0])?b:a);const si=i,sj=j,D=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],C=[[i,j]];let dir=0;for(let n=0;n<6000;n++){let ok=false;for(let q=0;q<8;q++){const e=(dir+6+q)%8,x=i+D[e][0],y=j+D[e][1];if(on(x,y)){i=x;j=y;dir=e;ok=true;break}}if(!ok||(i===si&&j===sj))break;C.push([i,j])}
+        const rdp=(a,b)=>{let m=0,k=-1;const A=C[a],B=C[b],l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(let n=a+1;n<b;n++){const d=l<1e-6?Math.hypot(C[n][0]-A[0],C[n][1]-A[1]):Math.abs((B[0]-A[0])*(A[1]-C[n][1])-(A[0]-C[n][0])*(B[1]-A[1]))/l;if(d>m){m=d;k=n}}return m>1.6?rdp(a,k).concat(rdp(k,b)):[A]};
+        const O=C.length>8?rdp(0,C.length-1):C;return O.length<3?null:O.map(q=>[(q[0]+0.5)/HW*(R0-L0)+L0,(q[1]+0.5)/HH*(B0-T0)+T0])};
+      // the frame round the whole table: the people painted leaning over it would end up on it, so it gets its own middle colour
+      const plain=(Q,top)=>{const cc=c2,v=[];for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];for(let t=0;t<1;t+=0.02){const g=r.at(VX(a[0]+(b[0]-a[0])*t),VY(a[1]+(b[1]-a[1])*t),top),x=Math.round(g[0]*bm.width/1000),y=Math.round(g[1]*bm.height/750);if(x>=0&&y>=0&&x<bm.width&&y<bm.height){const p=(y*bm.width+x)*4;v.push([id.data[p],id.data[p+1],id.data[p+2]])}}}
+        if(v.length<20)return [0.5,0.5,0.5];return [0,1,2].map(c=>{const s=v.map(q=>q[c]).sort((a,b)=>a-b);return s[s.length>>1]/255})};
+      OV={hole,plain,uv:(x,y,z)=>{const v=r.at(VX(x),VY(y),z);return [clamp((v[0]-x0)/d.WDTH,0.001,0.999),clamp(1-(v[1]-y0)/d.HIGH,0.001,0.999)]},eye:[X((L0+R0)/2+q[3]),Y(q[2]*ce+q[1]*se)],
+        tri:(g,A,B,C,z,m,n)=>{/* cut big faces up, so the picture keeps its perspective */const l=[Math.hypot(A[0]-B[0],A[1]-B[1]),Math.hypot(B[0]-C[0],B[1]-C[1]),Math.hypot(C[0]-A[0],C[1]-A[1])],i=l.indexOf(Math.max(...l));if(l[i]>0.06&&n<9){const V=[A,B,C],a=V[i],b=V[(i+1)%3],c=V[(i+2)%3],h=[(a[0]+b[0])/2,(a[1]+b[1])/2];OV.tri(g,a,h,c,z,m,n+1);OV.tri(g,h,b,c,z,m,n+1);return}
+          const s0=g.mark;for(const p of [A,B,C])g.V([p[0],p[1],Z(z)+0.0002],[0,0,1],[1,1,1],OV.uv(p[0],p[1],z),m);g.T(s0,s0+1,s0+2)}};
+      g0.IMAG='$overlaypf';notes.push('its artwork is one picture laid over the whole screen: projected back onto the table')}catch(e){OV=null;console.log('overlay picture: '+e.message)}}
   for(let it of T.items){curObj=it.NAME?objIdx.get(it.NAME.toLowerCase()):-1;
     {const ln=(it.NAME||'').toLowerCase(),mov=it.type==='Primitive'&&MOVE.has(ln);
-     curDyn=it.NAME&&(DYN.has(ln)||mov)?{name:it.NAME,hidden:it.VSBL===false||it.RVIS===false}:null;
+     curUnlit=false;curGlow=null;curDyn=it.NAME&&(DYN.has(ln)||mov)?{name:it.NAME,hidden:it.VSBL===false||it.RVIS===false}:null;
       curSee=((it.type==='Ramp'&&!(it.TYPE>0))||(it.type==='Wall'&&(FLOAT.has(it.NAME)||((it.HTBT||0)>=45&&FLOATTOPS.some(t=>Math.abs(t-it.HTBT)<=10))))||(it.type==='Primitive'&&/ramp|gutter|trough|platform|upper|habitrail/i.test(it.NAME||'')))?(it.NAME||'?'):false;  /* ramps and raised levels: can be drawn see-through (the Clear ramps option) */
       curAlpha=null;if(it.type==='Ramp'){const m=mat(it.MATR);if(m&&m.opActive&&m.opacity<0.98)curAlpha=Math.round(Math.max(0.12,m.opacity)*100)/100}  /* a ramp in a see-through material (12 Days: Opacity80) */
      // a model the script moves or turns: remember how it was placed, so the game can place it again from the script's values
@@ -4001,11 +4317,16 @@ async function convert(T,file,opts,progress,extra){
       else if(it.CLDW!==false&&bot>=45&&top>bot&&FLOATTOPS.some(t=>Math.abs(t-bot)<=10))addPolyCol(Pp,true,{top:Z(top),bot:Z(bot),kind:/metal/i.test(it.SIMA||'')?'metal':'wood',e:clamp(it.ELAS===undefined?0.3:it.ELAS,0.1,0.9)});  /* a wall standing on an upper playfield stops balls up there only */
       if(it.VSBL===false&&it.SVBL===false)break;  // the top and the sides are shown or hidden separately
       // the sides wear the wall's side picture (bricks on Zelda's castle), wrapped once round the wall, its top edge at the top
-      const pts=ccw(Pp.map(p=>[X(p[0]),Y(p[1])])),z0=Z(bot),z1=Z(top),sim=imgFile(it.SIMG),gs=geo(sim),sc=sim?[1,1,1]:((T.version||0)<800&&it.COLR?it.COLR:mcol(it.SIMA,[0.7,0.7,0.75]));  /* an old wall's sides: its colour */
+      const pts=ccw(Pp.map(p=>[X(p[0]),Y(p[1])])),z0=Z(bot),z1=Z(top),ovF=OV&&!it.outerWall&&Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0]))>W*0.7&&Math.max(...pts.map(p=>p[1]))-Math.min(...pts.map(p=>p[1]))>L*0.7?OV.plain(pts,top):null,sim=imgFile(it.SIMG)||(OV&&!ovF?imgFile('$overlay'):null),ovS=OV&&!ovF&&!imgFile(it.SIMG),gs=geo(sim),sc=sim?[1,1,1]:ovF?ovF:((T.version||0)<800&&it.COLR?it.COLR:mcol(it.SIMA,[0.7,0.7,0.75]));  /* an old wall's sides: its colour */
       {let per=0;const cum=[0];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];per+=Math.hypot(b[0]-a[0],b[1]-a[1]);cum.push(per)}per=per||1;
-       if(it.SVBL!==false)for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],u0=cum[i]/per,u1=cum[i+1]/per;
+       if(ovS&&it.SVBL!==false)for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;const sg=it.outerWall?-1:1,seen=((b[1]-a[1])*(OV.eye[0]-a[0])-(b[0]-a[0])*(OV.eye[1]-a[1]))*sg>0,n=Math.max(1,Math.ceil(l/0.05)),m=Math.max(1,Math.ceil((z1-z0)/0.06));
+         for(let j=0;j<n;j++)for(let q=0;q<m;q++){const p=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],A=p(j/n),B=p((j+1)/n),h0=bot+(top-bot)*q/m,h1=bot+(top-bot)*(q+1)/m,uv=(P0,h)=>OV.uv(P0[0],P0[1],seen?h:top);  /* a side that camera could not see takes the colour of its top edge */
+           gs.quad([A[0],A[1],Z(h0)],[B[0],B[1],Z(h0)],[B[0],B[1],Z(h1)],[A[0],A[1],Z(h1)],[1,1,1],mm(it.SIMA),[uv(A,h0),uv(B,h0),uv(B,h1),uv(A,h1)])}}
+       else if(it.SVBL!==false)for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],u0=cum[i]/per,u1=cum[i+1]/per;
          gs.quad([a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1],sc,mm(it.SIMA),sim?[[u0,0],[u1,0],[u1,1],[u0,1]]:null)}}
-      if(it.VSBL!==false){const oldT=(T.version||0)<800,tcl=oldT&&it.TCLR&&(it.TCLR[0]+it.TCLR[1]+it.TCLR[2])>0.02?it.TCLR:null,im=imgFile(it.IMAG)||(oldT&&!tcl?imgFile(g0.IMAG):null),gt=geo(im),  /* an old wall's top: its picture, else its top colour, else (black) the playfield picture */  /* an old (VP5-7) table's wall with no picture shows the playfield picture on its top (the Jetsons' apron) */
+      if(ovF)it=Object.assign({},it,{TCLR:ovF});
+      if(OV&&!ovF&&it.VSBL!==false&&!imgFile(it.IMAG)){const g=geo(imgFile('$overlay')),m=mm(it.TOMA);for(const t of earcut(pts)){const A=pts[t[0]],B=pts[t[1]],C=pts[t[2]],o=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);if(o>=0)OV.tri(g,A,B,C,top,m,0);else OV.tri(g,A,C,B,top,m,0)}}
+      else if(it.VSBL!==false){const oldT=(T.version||0)<800,tcl=oldT&&it.TCLR&&(it.TCLR[0]+it.TCLR[1]+it.TCLR[2])>0.02?it.TCLR:null,im=imgFile(it.IMAG)||(oldT&&!tcl?imgFile(g0.IMAG):null),gt=geo(im),  /* an old wall's top: its picture, else its top colour, else (black) the playfield picture */  /* an old (VP5-7) table's wall with no picture shows the playfield picture on its top (the Jetsons' apron) */
         tc=im?[1,1,1]:tcl||mcol(it.TOMA,[0.75,0.75,0.8]),s0=gt.mark;
       for(const p of pts)gt.V([p[0],p[1],z1+0.0002],[0,0,1],tc,[p[0]/W,p[1]/L],mm(it.TOMA));
       // the top must face up (seen from above its triangles go counter-clockwise), or the game lights its underside
@@ -4047,13 +4368,13 @@ async function convert(T,file,opts,progress,extra){
         for(let i=0;i<=24;i++){const a=i/24*Math.PI*2;gi.V([x+Math.cos(a)*cr,y+Math.sin(a)*cr,z],[0,0,1],[1,1,1],[0.5+Math.cos(a)/2,0.5+Math.sin(a)/2],MAT.gloss)}for(let i=0;i<24;i++)gi.T(s0,s0+1+i,s0+2+i)}}  /* an old bumper's picture on its cap (the Jetsons' "2500 points") */
       break}
     case 'Kicker':{
-      const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||25)*k;P.kickers.push({obj:curObj,x:r5(x),y:r5(y),r:r5(r),drain:/drain/i.test(it.NAME||''),ft:it.FATH===true||undefined,z:surfTop(it.SURF)>30?r5(Z(surfTop(it.SURF))):undefined,name:it.NAME});
+      const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||25)*k;P.kickers.push({obj:curObj,x:r5(x),y:r5(y),r:r5(r),drain:/drain/i.test(it.NAME||''),ft:it.FATH===true||undefined,z:surfTop(it.SURF)>30?r5(Z(surfTop(it.SURF))):undefined,name:it.NAME,...tunnel(it)});
       if(it.TYPE!==0){const g=geo(null);g.cyl(x,y,-0.01,0.0005,r*0.8,20,[0.02,0.02,0.02],MAT.dark,false);g.ring(x,y,0.0006,r*0.8,r*0.95,20,[0.85,0.86,0.9],MAT.chrome)}
       break}
     case 'Trigger':{
       let x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||25)*k;
       if(it.pts.length>2){const xs=it.pts.map(p=>X(p.x)),ys=it.pts.map(p=>Y(p.y));x=(Math.min(...xs)+Math.max(...xs))/2;y=(Math.min(...ys)+Math.max(...ys))/2;r=Math.max(0.01,Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))/2)}
-      P.sensors.push({obj:curObj,x:r5(x),y:r5(y),r:r5(r),name:it.NAME});
+      P.sensors.push({obj:curObj,x:r5(x),y:r5(y),r:r5(r),name:it.NAME,poly:it.pts.length>2&&it.SHAP!==2&&it.SHAP!==4?vpSpline(it.pts,true).map(p=>[r5(X(p[0])),r5(Y(p[1]))]).flat():undefined});  /* a wire trigger works over its whole outline (Cyber Race's lane is a long box), a star or button in its circle */
       if(it.VSBL!==false){const g=geo(null);g.wall(x,y-r*0.5,x,y+r*0.5,0.0016,0,0.003,[0.85,0.86,0.9],MAT.chrome)}
       break}
     case 'HitTarget':{
@@ -4095,7 +4416,11 @@ async function convert(T,file,opts,progress,extra){
         for(const [o0,hz] of WS)tubeGeo(gw,F.map(f=>{const hw=Math.hypot(f.s[0],f.s[1])||1e-9,o=Math.abs(o0)===2?Math.sign(o0):o0*Math.min(1,bx*k/hw);return [f.c[0]+f.s[0]*o,f.c[1]-f.s[1]*o,f.c[2]+hz*top]}),wr,wc,MAT.chrome,false,6)}
       break}
     case 'Primitive':{
-      if(!it.mesh)break;const M=vpMatrix(it),v=it.mesh.v,ix=it.mesh.i,nv=v.length/8,vis=it.VSBL!==false||(it.NAME&&DYN.has(it.NAME.toLowerCase())&&!!curDyn),coll=it.CLDR&&!it.ISTO;if(!vis&&!coll)break;
+      if(!it.mesh)break;
+      if(/^ball_?shadow/i.test(it.NAME||'')&&!it.CLDR)break;  // flat pictures a script slides under the balls: the game draws its own ball shadows, and spare ones lie beside the cabinet (Voodoo's Carnival)
+      // baked lighting: a model with AddBlend is the glow one lamp throws on a part (LightMap = that lamp). It is added on top of the part, as bright as the lamp; without a picture we can read (.exr) it is left out
+      const glo=it.ADDB===true;if(glo&&!imgFile(it.IMAG))break;
+      curUnlit=!glo&&it.DILT===1&&!!imgFile(it.IMAG);curGlow=glo?{lmap:(it.LMAP||'').toLowerCase(),name:it.NAME,op:it.raw&&it.raw.FALP&&it.raw.FALP.length>=4?new DataView(it.raw.FALP.buffer,it.raw.FALP.byteOffset,4).getFloat32(0,true):100,col:(it.COLR||[1,1,1]).map(r5)}:null;if(curGlow||curUnlit)curSee=false;const M=vpMatrix(it),v=it.mesh.v,ix=it.mesh.i,nv=v.length/8,vis=it.VSBL!==false||(it.NAME&&DYN.has(it.NAME.toLowerCase())&&!!curDyn),coll=it.CLDR&&!it.ISTO;if(!vis&&!coll)break;
       const Pt=new Float32Array(nv*3);for(let i=0;i<nv;i++){const q=M4.pt(M,[v[i*8],v[i*8+1],v[i*8+2]]);Pt[i*3]=X(q[0]);Pt[i*3+1]=Y(q[1]);Pt[i*3+2]=Z(q[2])}
       // a model named playfield_mesh replaces the playfield and wears the table's playfield picture
       if(vis){const im=imgFile(/^playfield_mesh$/i.test(it.NAME||'')?(g0.IMAG||it.IMAG):it.IMAG),g=geo(im),c=im?[1,1,1]:mcol(it.MATR,[0.8,0.8,0.82]),m2=mm(it.MATR),s0=g.mark;
@@ -4109,16 +4434,19 @@ async function convert(T,file,opts,progress,extra){
           if(pts.length===2&&Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])>1e-4)seg(pts[0][0],pts[0][1],pts[1][0],pts[1][1],{kind:'wood',e:clamp(it.ELAS||0.3,0.1,0.9)})}}
       break}
     case 'Decal':{
-      if(!it.VCEN||it.outside)break;const im=imgFile(it.IMAG);if(!im)break;const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),w=(it.WDTH||100)*k/2,h=(it.HIGH||100)*k/2,a=-(it.ROTA||0)*Math.PI/180;
-      if((T.version||0)<800&&it.BGLS){(T.$bg=T.$bg||[]).push({img:im,x:it.VCEN[0],y:it.VCEN[1],w:it.WDTH||100,h:it.HIGH||100});break}  /* an old table's backglass picture: drawn flat over old Visual Pinball's one fixed view (the Jetsons' tower domes); placed below on the part it covers */
-      const z=Z((surfTop(it.SURF)||0)+0.6),g=geo(im),  /* its wall's top, found by name (the wall may come later in the file: the Jetsons' apron cards) */
+      if(!it.VCEN||it.outside||it.$done)break;const im=imgFile(it.IMAG);if(!im)break;const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),w=(it.WDTH||100)*k/2,h=(it.HIGH||100)*k/2,a=-(it.ROTA||0)*Math.PI/180;
+      if((T.version||0)<800&&it.BGLS){(T.$bg=T.$bg||[]).push({img:im,x:it.VCEN[0],y:it.VCEN[1],w:it.WDTH||100,h:it.HIGH||100,r:it.ROTA||0});break}  /* an old table's backglass picture: drawn flat over old Visual Pinball's one fixed view (the Jetsons' tower domes); placed below on the part it covers */
+      // decals lying over each other on the same surface are stacked in the file's order (Wallace and Gromit's cards on its apron picture), so they never fight over the same height
+      const st0=surfTop(it.SURF)||0;let lay=0;{const L2=T.$dec=T.$dec||[],c0=Math.abs(Math.cos(a)),s0=Math.abs(Math.sin(a)),ex=w*c0+h*s0,ey=w*s0+h*c0;for(const q of L2)if(Math.abs(q.z-st0)<0.5&&Math.abs(q.x-x)<q.ex+ex&&Math.abs(q.y-y)<q.ey+ey)lay=Math.max(lay,q.lay+1);lay=Math.min(lay,8);L2.push({x,y,ex,ey,z:st0,lay})}
+      const z=Z(st0+0.6+lay*0.6),g=geo(im),  /* its wall's top, found by name (the wall may come later in the file: the Jetsons' apron cards) */
         cs=Math.cos(a),sn=Math.sin(a),Q=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([u,vv])=>[x+u*cs-vv*sn,y+u*sn+vv*cs,z]);
       g.quad(Q[0],Q[1],Q[2],Q[3],[1,1,1],MAT.gloss,[[0,0],[1,0],[1,1],[0,1]]);break}
     case 'Light':{
       if(!it.VCEN)break;const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),Lr={name:it.NAME,x:r5(x),y:r5(y),r:r5(Math.min(0.2,(it.RADI||50)*k)),color:(()=>{const c=it.COLR,c2=it.COL2,lum=v=>v?v[0]+v[1]+v[2]:0;return lum(c)>0.3?c:(lum(c2)>lum(c)?c2:(c||[1,1,0.6]))})(),state:it.STAT||0,obj:curObj};  /* a black or very dark colour: use the light's full colour */
       // brightness from the light's intensity; a big soft light spreads it thin
       {const I=it.BWTH===undefined?1:it.BWTH,rad=it.RADI||50;Lr.int=r5(clamp(I/10,0.12,1.2)*clamp(Math.sqrt(120/rad),0.25,1));if(it.BULT){Lr.bulb=true;if((it.BHHI||0)>130)Lr.z=r5(Z(it.BHHI))  /* only a bulb hung well above the table (a flasher, a tower top) counts as up high */}}
-      if(it.pts.length>2&&!it.BULT){const pts=vpSpline(it.pts,true).map(p=>[r5(X(p[0])),r5(Y(p[1]))]);Lr.pts=pts;Lr.tris=earcut(pts).flat()}
+      const hq=OV&&!it.BULT?OV.hole(it.VCEN[0],it.VCEN[1],it.RADI||50):null;if(hq){const pts=hq.map(p=>[r5(X(p[0])),r5(Y(p[1]))]);Lr.pts=pts;Lr.tris=earcut(pts).flat()}
+      else if(it.pts.length>2&&!it.BULT){const pts=vpSpline(it.pts,true).map(p=>[r5(X(p[0])),r5(Y(p[1]))]);Lr.pts=pts;Lr.tris=earcut(pts).flat()}
       if(it.BPAT)Lr.blink=it.BPAT;if(it.BINT)Lr.blinkInterval=it.BINT;lights.push(Lr);break}
     case 'Spinner':{  /* a spinner: a plate on an axle across the ball's path; the ball passing through turns it */
       const st=surfTop(it.SURF),m=mat(it.MATR);
@@ -4133,22 +4461,41 @@ async function convert(T,file,opts,progress,extra){
         t=x*Math.cos(ay)+z*Math.sin(ay);z=-x*Math.sin(ay)+z*Math.cos(ay);x=t;
         t=y*Math.cos(ax)-z*Math.sin(ax);z=y*Math.sin(ax)+z*Math.cos(ax);y=t;
         const u=it.ALGN===0?(q[0]-L0)/(R0-L0):(q[0]-x0)/((x1-x0)||1),w=it.ALGN===0?(q[1]-T0)/(B0-T0):(q[1]-y0)/((y1-y0)||1);
-        v.push(r5(X(x+cx)),r5(Y(y+cy)),r5(Z(hh-z)),r5(u),r5(w))}
+        v.push(r5(X(x+cx)),r5(Y(y+cy)),r5(Z(hh+z)),r5(u),r5(1-w))}  /* pictures are loaded with their top at v = 1 */
       const img=imgFile(it.IMAG)||imgFile(it.IMAB);
-      (P.flashers=P.flashers||[]).push({name:it.NAME,v,t:earcut(P2.map(q=>[q[0],q[1]])).flat(),img,col:(it.COLR||[1,1,1]).map(r5),op:it.FALP===undefined?100:it.FALP,add:!!it.ADDB,vis:it.FVIS!==false,cx:cx,cy:cy,h0:hh,k:r5(k*1e4)/1e4});break}
+      (P.flashers=P.flashers||[]).push({name:it.NAME,v,t:earcut(P2.map(q=>[q[0],q[1]])).flat(),img,col:(it.COLR||[1,1,1]).map(r5),op:it.FALP===undefined?100:it.FALP,add:!!it.ADDB,lmap:it.LMAP||undefined,db:it.FLDB||undefined,wait:!img&&it.NAME&&new RegExp('\\b'+it.NAME.replace(/\W/g,'\\$&')+'\\s*\\.\\s*image[ab]?\\s*=','i').test(SRC)||undefined,vis:it.FVIS!==false,cx:cx,cy:cy,h0:hh,k:r5(k*1e4)/1e4});break}
     }}catch(e){notes.push(it.type+' '+(it.NAME||'')+': '+e.message)}
   }
   // the plunger tip: the first spot up the lane where the ball is clear and has room to travel up
-  if(!P.plunger)P.plunger={x:r5(W-0.02),hw:0.016,rest:0.04,travel:0.03};
+  const noPl=!P.plunger;if(noPl)P.plunger={x:r5(W-0.02),hw:0.016,rest:0.04,travel:0.03};
   // the plunger tip sits just above anything that crosses the middle of the lane (a cover, the lane floor)
   {const pl=P.plunger,x=pl.x;let top=-1;
    for(const q of P.segments){const x0=Math.min(q[0],q[2]),x1=Math.max(q[0],q[2]),dx=q[2]-q[0],dy=q[3]-q[1];if(Math.abs(dy)>Math.abs(dx)*1.5||x0>x-0.004||x1<x+0.004)continue;
      const yAt=dx?q[1]+dy*(x-q[0])/dx:Math.max(q[1],q[3]);if(yAt<pl.rest+0.12&&yAt>pl.rest-0.08)top=Math.max(top,yAt+q[4])}
-   if(top>pl.rest-0.08)pl.rest=r5(Math.max(pl.rest,top+0.002))}
+   if(top>pl.rest-0.08)pl.rest=r5(Math.max(pl.rest,top+0.002));
+   if(noPl){const K=P.kickers.filter(q=>q.y<0.3&&!q.drain&&q.x>W*0.75&&(/plung|launch|shoot/i.test(q.name||'')||Math.abs(q.x-x)<0.02)).sort((a,b)=>(/plung|launch|shoot/i.test(b.name||'')-/plung|launch|shoot/i.test(a.name||''))||a.y-b.y)[0];if(K){pl.x=K.x;pl.rest=r5(K.y-R-0.012)}}}  /* no plunger at all: the script launches the ball out of a hole at the foot of the lane (Wallace and Gromit), so nothing may stand over that hole */
   // files
   if(T.$bg&&T.$bg.length){  /* old Visual Pinball drew backglass pictures flat over its one camera (inclination INCL, field of view FOVX), lined up with tall parts of the table: the Jetsons' tower domes over its tower discs. Find that view, find the tall part under each picture, and stand the picture up there, turning to face the eye */
     const th=((g0.INCL||43)+6)*Math.PI/180,c=Math.cos(th),sn=Math.sin(th),cx=(L0+R0)/2,cy=(T0+B0)/2,dist=1.4*(B0-T0),
       pj=(x,y,z)=>{const xx=x-cx,yy=y-cy,D=dist-yy*sn-z*c;return [xx/D,(yy*c-z*sn)/D]};
+    // first: pictures made to fit blank plates (Wallace and Gromit's rocket, trousers, plane): the plates' outlines, seen from that camera, match the pictures' places and sizes. Paint each picture onto its plate as that camera saw it
+    {const pic=n=>!!(n&&T.images[n.toLowerCase()]);  /* some old files hold leftover text there */
+     const box=w=>{const Q=vpSpline(w.pts,true),zz=[];if(w.VSBL!==false)zz.push(w.HTTP||0);if(w.SVBL!==false)zz.push(w.HTBT||0,w.HTTP||0);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of Q)for(const zv of zz){const v=pj(q[0],q[1],zv);x0=Math.min(x0,v[0]);x1=Math.max(x1,v[0]);y0=Math.min(y0,v[1]);y1=Math.max(y1,v[1])}return {w,Q,x:(x0+x1)/2,y:(y0+y1)/2,W:x1-x0,H:y1-y0}};
+     const all=T.items.filter(w=>w.type==='Wall'&&(w.pts||[]).length>=3&&!w.outside&&!w.outerWall&&!pic(w.IMAG)&&!pic(w.SIMG)&&(w.VSBL!==false||w.SVBL!==false)&&(w.HTTP===undefined?50:w.HTTP)>=20).map(box).filter(q=>q.W>0&&q.H>0),plates=all.filter(q=>q.w.HTTP>=100&&q.w.VSBL!==false),bg=T.$bg;
+     const off=(d,q,sc,tx,ty)=>{const dd=Math.hypot(sc*q.x+tx-d.x,sc*q.y+ty-d.y),rw=Math.abs(Math.log(sc*q.W/d.w)),rh=Math.abs(Math.log(sc*q.H/d.h));return dd<14&&rw<0.26&&rh<0.3?dd+20*(rw+rh):1e9};
+     let cam=null;for(const d0 of bg)for(const q0 of plates){const sc=d0.w/q0.W;if(Math.abs(Math.log(sc*q0.H/d0.h))>0.3)continue;const tx=d0.x-sc*q0.x,ty=d0.y-sc*q0.y;let n=0,e=0;const m=[];for(const d of bg){let b=null,be=1e8;for(const q of plates){const o=off(d,q,sc,tx,ty);if(o<be){be=o;b=q}}if(b&&!m.some(v=>v[1]===b)){n++;e+=be;m.push([d,b])}}
+       if(n>=3&&(!cam||n>cam.n||(n===cam.n&&e<cam.e)))cam={n,e,m}}
+     if(cam){const M=cam.m,n=M.length,av=f=>M.reduce((a,v)=>a+f(v),0)/n,mx=av(v=>v[1].x),my=av(v=>v[1].y),ux=av(v=>v[0].x),uy=av(v=>v[0].y);let nu=0,de=0;for(const [d,q] of M){nu+=(q.x-mx)*(d.x-ux)+(q.y-my)*(d.y-uy);de+=(q.x-mx)**2+(q.y-my)**2}const sc=nu/de,tx=ux-sc*mx,ty=uy-sc*my,done=new Set(),left=[];
+       for(const d of bg){let b=null,be=1e8;for(const q of all){if(done.has(q))continue;const o=off(d,q,sc,tx,ty);if(o<be){be=o;b=q}}if(!b){left.push(d);continue}done.add(b);
+         const w=b.w,g=geo(d.img),cxs=sc*b.x+tx,cys=sc*b.y+ty,fit=(a,c)=>Math.abs(Math.log(a/c))<0.12?a:c,pw=fit(sc*b.W,d.w),ph=fit(sc*b.H,d.h),ra=(d.r||0)*Math.PI/180,cr=Math.cos(ra),sr=Math.sin(ra);
+         const uv=(x,y,zv)=>{const v=pj(x,y,zv),dx=sc*v[0]+tx-cxs,dy=sc*v[1]+ty-cys;return [clamp((dx*cr+dy*sr)/pw+0.5,0,1),clamp(0.5-(dy*cr-dx*sr)/ph,0,1)]};
+         const top=w.HTTP===undefined?50:w.HTTP,bot=w.HTBT||0,V=ccw(b.Q.map(q=>[X(q[0]),Y(q[1]),q[0],q[1]]));
+         if(w.VSBL!==false){const s0=g.mark;for(const q of V)g.V([q[0],q[1],Z(top)+0.0007],[0,0,1],[1,1,1],uv(q[2],q[3],top),MAT.plastic);
+           for(const t of earcut(V)){const A=V[t[0]],B=V[t[1]],C=V[t[2]],o=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);if(o>=0)g.T(s0+t[0],s0+t[1],s0+t[2]);else g.T(s0+t[0],s0+t[2],s0+t[1])}}
+         if(w.SVBL!==false&&top>bot)for(let i=0;i<V.length;i++){const A=V[i],B=V[(i+1)%V.length],l=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=(B[1]-A[1])/l*0.0004,ny=-(B[0]-A[0])/l*0.0004;if(ny>-1e-5)continue;  /* only the sides that camera saw */
+           g.quad([A[0]+nx,A[1]+ny,Z(bot)],[B[0]+nx,B[1]+ny,Z(bot)],[B[0]+nx,B[1]+ny,Z(top)],[A[0]+nx,A[1]+ny,Z(top)],[1,1,1],MAT.plastic,[uv(A[2],A[3],bot),uv(B[2],B[3],bot),uv(B[2],B[3],top),uv(A[2],A[3],top)])}
+         (P.painted=P.painted||[]).push([d.img,w.NAME])}
+       T.$bg=[];P.unplaced=left.map(d=>[d.img,d.x,d.y,d.w,d.h]);P.oldCam=[sc,tx,ty]}}
     const cand=T.items.filter(w=>w.type==='Wall'&&(w.pts||[]).length>=3&&w.VSBL!==false&&(w.HTTP||0)>=150).map(w=>{const Pq=vpSpline(w.pts,true);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of Pq){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}return {x:(x0+x1)/2,y:(y0+y1)/2,z:w.HTTP,r:Math.max(x1-x0,y1-y0)/2}}).filter(q=>q.r<120);
     cand.forEach(q=>q.p=pj(q.x,q.y,q.z));const bg=T.$bg;let best=null;
     if(cand.length>=2&&bg.length>=2){let i0=0,j0=1,dm=0;for(let i=0;i<bg.length;i++)for(let j=i+1;j<bg.length;j++){const d=Math.hypot(bg[i].x-bg[j].x,bg[i].y-bg[j].y);if(d>dm){dm=d;i0=i;j0=j}}
@@ -4162,11 +4509,13 @@ async function convert(T,file,opts,progress,extra){
   const files=[],meshes=[];let n=0;
   curDyn=null;const swaps={};for(const s of SWAP){const f=imgFile(s);if(f)swaps[s.toLowerCase()]=f}
   for(const [key,g] of groups){if(!g.ix.length)continue;const mt=gmeta.get(key),img=mt.img;const name='models/part'+(n++)+(img?'_'+img.replace(/^images\//,'').replace(/\.\w+$/,''):'')+'.glb';
-    files.push({name,data:glb(g,img||null),z:true});const me={file:name,image:img||null,triangles:g.ix.length/3};if(mt.dyn){me.obj=mt.dyn.name;if(mt.dyn.hidden)me.hidden=true;if(mt.dyn.move)me.move=mt.dyn.move}if(mt.alpha)me.alpha=mt.alpha;if(mt.see)me.see=mt.see;meshes.push(me)}
-  const pf=imgFile(g0.IMAG),bdrop=!extra.preview&&g0.BIMG?imgFile(g0.BIMG):null;  // the table's backdrop (its backglass art for desktop play)
+    files.push({name,data:glb(g,img||null),z:true});const me={file:name,image:img||null,triangles:g.ix.length/3};if(mt.dyn){me.obj=mt.dyn.name;if(mt.dyn.hidden)me.hidden=true;if(mt.dyn.move)me.move=mt.dyn.move}if(mt.alpha)me.alpha=mt.alpha;if(mt.see)me.see=mt.see;if(mt.unlit)me.unlit=true;if(mt.glow)me.glow=mt.glow;meshes.push(me)}
+  const pf=imgFile(g0.IMAG),bdrop=extra.preview?null:(()=>{const q=Object.values(T.images).find(i=>/^(vr[_ ]?)?back[_ ]?glass/i.test(i.name||'')&&/png|jpeg|webp/.test(i.mime||'')&&i.w>=600&&i.w/i.h>0.8&&i.w/i.h<2.2);return q?imgFile(q.name):g0.BIMG?imgFile(g0.BIMG):null})();  /* the backglass picture of its VR room, else */  // the table's backdrop (its backglass art for desktop play)
   let ii=0;for(const [key,name] of used){progress(0.5+0.45*(ii++/Math.max(1,used.size)));const im=T.images[key];
     files.push({name,data:opts.img?await shrink(im,opts.img):im.data,z:false})}
   // the table's own sounds and music
+  const dmd={};if(extra.dmd&&/flexdmd/i.test(T.script||'')){const src=T.script.toLowerCase(),fnt=extra.dmd.filter(d=>/\.fnt$/.test(d.p)&&src.includes(d.p.split('/').pop())).map(d=>d.p.replace(/\.fnt$/,''));let di=0;
+    for(const d of extra.dmd){const base=d.p.replace(/\.\w+$/,''),isF=/\.fnt$/.test(d.p),fd=/(^|\/)fonts?\//.test(d.p);if((isF||fd)&&!fnt.some(f=>base===f||base.startsWith(f+'_')||base===f.replace(/_\d+$/,'')))continue;const nm='dmd/'+(di++)+'_'+safe(d.p.split('/').pop());files.push({name:nm,data:d.data,z:false});dmd[d.p]=nm}}
   const music={};for(const m of (extra.music||[])){const nm='music/'+safe(m.name);files.push({name:nm,data:m.data,z:false});music[m.name.toLowerCase()]=nm}
   const sounds={};{let si=0;for(const sd of (T.sounds||[])){const nm='sounds/'+safe(sd.name)+'_'+(si++)+'.'+sd.ext;files.push({name:nm,data:sd.data,z:sd.ext==='wav'});sounds[sd.name.toLowerCase()]=nm}}
   const script=extra.vbs||T.script;let conv=null,hpInfo={order:[],missing:[]};
@@ -4188,7 +4537,7 @@ async function convert(T,file,opts,progress,extra){
       else{preview='preview.'+extra.preview.ext;files.push({name:preview,data:new Uint8Array(await extra.preview.blob.arrayBuffer()),z:false})}}catch(e){notes.push('preview picture: '+e.message)}}
   else if(bdrop)preview=bdrop;
   const info={name:(T.info.TableName||file.replace(/\.vp[xt]$/i,'')).trim(),author:T.info.AuthorName||'',version:T.info.TableVersion||'',released:T.info.ReleaseDate||'',description:T.info.TableDescription||''};
-  const json={format:'pinballjs-table',version:1,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],slope:g0.SLOP||6,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST)},playfield:pf,preview,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
+  const json={format:'pinballjs-table',version:1,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],slope:g0.SLOP||6,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST)},playfield:pf,preview,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
     from:{file,vpxVersion:T.version,info:T.info,addons:(()=>{const src=(script||'')+'\n'+[...(hpInfo.order||[])].map(n=>HELPERS.get(n)||'').join('\n'),A=new Set();let m;const re=/CreateObject\s*\(\s*"([^"]+)"/gi;while((m=re.exec(script||'')))A.add(m[1]);if(/\bDOF\s*[\(\s]\s*\d/i.test(script||''))A.add('DOF');if(extra.preview)A.add('backglass picture (.directb2s)');if((extra.music||[]).length)A.add('music folder ('+extra.music.length+' files)');return [...A]})(),helpers:{loaded:hpInfo.order,missing:hpInfo.missing},rom:/\bLoadVPM\b|VPinMAME\.Controller/i.test(script||'')?((/cGameName\s*=\s*"([^"]+)"/i.exec(script||'')||[])[1]||'yes'):null,tool:'VisualPinballJS table tool '+TOOL_VERSION,toolVersion:TOOL_VERSION,srcSize:extra.srcSize||null,srcTime:extra.srcTime||null,opts:opts.key||null,made:new Date().toISOString().slice(0,10),pictures:opts.img?('up to '+opts.img+' px WebP'):'originals',script:opts.script&&script?(extra.vbs?'own .vbs from the download ('+extra.vbsName+')':'the table\'s own')+(conv?', converted to JavaScript':''):'none',download:extra.from||null},
     notes:[...new Set(notes)],personal:'A personal copy of a table made by someone else. Keep it to your own devices; share it only if the table\'s author allows it.'};
   files.unshift({name:'table.json',data:new TextEncoder().encode(JSON.stringify(json)),z:true});
