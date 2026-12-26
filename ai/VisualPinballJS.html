@@ -73,7 +73,8 @@ body.bytouch #bar.closed #bMenu,#touch #tview,#touch #tnew{background:transparen
 #hwB img{max-width:100%;height:auto;border-radius:6px;display:block;margin:8px auto}#hwB .pre{white-space:pre-wrap}#hwB .files{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#hwB iframe{width:100%;height:100%;border:0;background:#fff;border-radius:6px}#hwB table{border-collapse:collapse}#hwB td,#hwB th{border:1px solid #3a3166;padding:4px 8px;vertical-align:top}#hwB kbd{background:#2a2350;border-radius:4px;padding:1px 6px;font:16px monospace}#hwB small{color:#b9b0d8;font-size:15px}
 
 #mov{position:fixed;right:12px;top:72px;width:clamp(200px,27vw,520px);aspect-ratio:16/9;border:2px solid #6b5a99;background:#000;pointer-events:none;overflow:hidden;z-index:2}#mov[hidden]{display:none}#mov.l{right:auto;left:12px}#mov video{width:100%;height:100%;object-fit:contain;display:block}
-#ask{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-height:calc(100% - 24px);overflow:auto;z-index:11;box-sizing:border-box;width:min(400px,calc(100% - 24px));background:rgba(14,10,30,.97);border:1px solid #9a86e0;border-radius:12px;padding:14px 16px;font:17px/1.4 system-ui,sans-serif;color:#d8d2f0}#ask[hidden],#ask [hidden]{display:none}#ask b{font-size:19px;color:#ffcf8a}#ask p{margin:6px 0 12px;overflow-wrap:anywhere}#asB{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ask button{background:#46388a;color:#fff;border:1px solid #9a86e0;border-radius:8px;padding:11px 8px;font:600 16px system-ui,sans-serif;cursor:pointer}#ask #asYes{background:#1f6b3a;border-color:#7fe0a0}#ask #asStay{grid-column:1/-1}#ask #asLater,#ask #asStay{background:transparent;border-color:#6a5a9a}#asW input{box-sizing:border-box;width:100%;margin:6px 0 10px;padding:10px;font:17px system-ui,sans-serif;border-radius:8px;border:1px solid #6a5a9a;background:#0c0818;color:#fff}
+#need a{color:#9fd0ff}#need ol{margin:0 0 12px;padding-left:24px}#need li{margin:6px 0}#ndB{display:grid;grid-template-columns:1fr 1fr;gap:8px}#need #ndZip,#need #ndDir{background:#1f6b3a;border-color:#7fe0a0}#need #ndLook{grid-column:1/-1;background:transparent;border-color:#6a5a9a}#need #ndE{color:#ffb0a0}#need #ndE:empty{display:none}
+#ask,#need{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-height:calc(100% - 24px);overflow:auto;z-index:11;box-sizing:border-box;width:min(400px,calc(100% - 24px));background:rgba(14,10,30,.97);border:1px solid #9a86e0;border-radius:12px;padding:14px 16px;font:17px/1.4 system-ui,sans-serif;color:#d8d2f0}#ask[hidden],#ask [hidden],#need[hidden]{display:none}#ask b,#need b{font-size:19px;color:#ffcf8a}#ask p,#need p{margin:6px 0 12px;overflow-wrap:anywhere}#asB{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ask button,#need button{background:#46388a;color:#fff;border:1px solid #9a86e0;border-radius:8px;padding:11px 8px;font:600 16px system-ui,sans-serif;cursor:pointer}#ask #asYes{background:#1f6b3a;border-color:#7fe0a0}#ask #asStay{grid-column:1/-1}#ask #asLater,#ask #asStay{background:transparent;border-color:#6a5a9a}#asW input{box-sizing:border-box;width:100%;margin:6px 0 10px;padding:10px;font:17px system-ui,sans-serif;border-radius:8px;border:1px solid #6a5a9a;background:#0c0818;color:#fff}
 .pfoc,#bar button.pfoc,#opts button.pfoc,#tlist .rows button.pfoc{outline:3px solid #ffcf8a!important;outline-offset:1px;box-shadow:0 0 0 5px rgba(10,7,24,.9)}#padHint{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;padding:7px 14px;border-radius:10px;background:rgba(10,7,24,.94);border:1px solid #ffcf8a;color:#fff;font:600 15px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none}#padHint[hidden]{display:none}body.padnav #opts{max-height:calc(100% - 128px)!important}body.padnav #tlist{top:calc(50% - 24px);max-height:calc(100% - 72px)!important}body.padnav #tip{bottom:62px}
 #dropS{position:fixed;inset:0;z-index:90;pointer-events:none;box-sizing:border-box;padding:18px;background:rgba(10,7,24,.72);display:flex}#dropS[hidden]{display:none}#dropS div{flex:1;border:5px dashed #ffcf8a;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff;font:22px/1.4 system-ui,sans-serif}#dropS b{font-size:clamp(34px,6vw,64px);line-height:1.15;color:#ffcf8a}#dropS span{max-width:760px}#dropS i{font-style:normal;font-size:18px;color:#cfc6ee}
 /*@@end:style*/</style>
@@ -96,7 +97,7 @@ body.bytouch #bar.closed #bMenu,#touch #tview,#touch #tnew{background:transparen
  <button id="bMenu" title="Show or hide the menu">☰</button>
  <input type="file" id="fTable" accept=".vpx,.vpt,.zip" hidden>
  <input type="file" id="fDir" webkitdirectory multiple hidden>
- <input type="file" id="fScripts" webkitdirectory multiple hidden>
+ <input type="file" id="fScripts" webkitdirectory multiple hidden><input type="file" id="fScrZip" accept=".zip,application/zip" hidden>
 </div>
 <div id="opts" role="dialog" aria-label="Options" hidden><div class="top"><b>Options</b><span id="barVer" title="VisualPinballJS version"></span><button id="opClose">Close</button></div><h3>Picture</h3><div class="g"><button id="bFull" title="Full screen on or off">Full screen</button><button id="bQ">Quality</button><button id="bFps" title="Shows how many pictures a second the game draws, and the slowest one. In VR it is on a small sign under the score screen">FPS: off</button><button id="bTilt" title="How much the picture follows when you tilt the phone, tablet or laptop, in every view (needs a motion sensor)">3D tilt: slight</button><button id="bTrk" title="When you fly the camera away from a view, it keeps itself aimed at the ball. full: right at the ball; gentle: part of the way, so the flippers stay in the picture; off: you aim it. On a gamepad: D-pad up">Ball tracking: full</button><button id="bPad" hidden title="PS4 and PS5 controllers have a tilt sensor. Tilt the controller and the picture follows a little, like on a phone. Works in Chrome and Edge on a computer">Controller tilt: off</button><button id="bSticks" title="Whether a gamepad's sticks move the view">Controller sticks: on</button><button id="bChk" title="Shows what the controller sends, to find out why a stick drifts or a button does the wrong thing">Controller check</button><button id="bDmd" title="The score screen (DMD) as a panel beside the table, whenever the machine's own screen is out of view or too small to read: left, right or off">DMD: left</button><button id="bClear" title="Metal ramps, gutters and raised levels. auto: see-through only the one hiding a ball; clear: all see-through; solid">Ramps: auto</button><button id="bXray" title="A ball hidden under a ramp or behind something shows as a blue glow. auto: only when the ball is blocked from view; on: any hidden part; off">X-ray ball: auto</button><button id="bPup" title="The movies that come with some tables (Super Mario). on: on the backglass, and in a corner while that is out of view; backglass only; off">Movies: on</button><button id="bHol" title="Snow, a tree and presents in December, fireworks at New Year. auto: by the date; or always Christmas, always New Year, or off">Holidays: auto</button><button id="bSeat">Seat: auto</button></div><h3>Volume</h3><div class="vol"><label for="volS">Sounds</label><input type="range" id="volS" min="0" max="150" step="5" value="100"><span id="volST">100%</span><label for="volM">Music</label><input type="range" id="volM" min="0" max="150" step="5" value="100"><span id="volMT">100%</span></div><p class="hint">On real machines, Music is the machine's own sound: its music, voices and effects come from one chip. Sounds are the flippers, bumpers and ball.</p><h3>This table</h3><div class="g"><button id="bInfo" title="About this table: version, author, dates, scripts it needs ">Table info</button><button id="bTest" title="Test mode: switch lights on and off, see the walls and balls from above, put a ball anywhere">Test</button><button id="bDbg" title="Copy debug info for a bug report (key F9)">Copy debug info</button></div><h3>Files</h3><div class="g"><button id="bScripts" title="Choose your Visual Pinball Scripts folder (core.vbs, controller.vbs …) – many tables need it">Scripts…</button><button id="bStore" title="What the game keeps in this browser, and how to delete it">Storage</button></div></div>
 <div id="ngame" role="dialog" aria-label="New game" hidden><b>New game</b><button id="ngStart">Coin + Start</button><span>Starts a game after game over. While a game is on, it adds a player on most tables.</span><button id="ngReset">Reset table</button><span>Ends this game and opens the table fresh. High scores the table saved stay.</span><button id="ngClose">Cancel</button></div>
@@ -105,6 +106,7 @@ body.bytouch #bar.closed #bMenu,#touch #tview,#touch #tnew{background:transparen
  <button id="tnew" title="New game or reset" aria-label="New game or reset"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 3.5v4.4h4.4"/></svg></button>
  <button id="tlaunch">Hold to launch</button></div>
 <div id="mov" hidden></div><div id="padHint" hidden></div><div id="dropS" hidden><div><b>Drop your tables here</b><span id="dropS2"></span><i>.vpx, .vpt or .zip. They stay on your computer: nothing is uploaded</i></div></div>
+<div id="need" role="dialog" aria-label="This table needs helper scripts" hidden><b id="ndT"></b><p>Without them it opens, but it won't play properly. They are free and come with Visual Pinball. You only do this once:</p><ol><li><a href="https://github.com/vpinball/vpinball/releases/download/v10.8.0-2051-28dd6c3/Main.Download.Minimal.-.VPinballX80_Minimal.zip" rel="noopener">Download Visual Pinball X 10.8</a> (.zip, 48 MB). You don't need to install or unpack it. If that link doesn't work, take the one with <b>Minimal</b> in its name from <a href="https://github.com/vpinball/vpinball/releases/latest" target="_blank" rel="noopener">their page</a>.</li><li>Choose that .zip here, or your <b>Scripts</b> folder if you have Visual Pinball already. The table then starts again by itself.</li></ol><p id="ndE" role="alert"></p><div id="ndB"><button id="ndZip">Choose the .zip</button><button id="ndDir">Choose Scripts folder</button><button id="ndLook">Look at the table anyway</button></div></div>
 <div id="ask" role="dialog" aria-label="Does this table work now?" hidden><b id="asT"></b><p id="asN"></p><div id="asB"><button id="asYes">Yes, it plays</button><button id="asPart">Partly</button><button id="asNo">No, it's broken</button><button id="asLater">Skip</button><button id="asStay">Stay on this table</button></div><div id="asW" hidden><label for="asX">What is still wrong? (optional)</label><input id="asX" maxlength="300" autocomplete="off"><button id="asOk">Save</button></div></div>
 <div id="how" role="dialog" aria-label="How to play" hidden><div class="top"><b id="hwT">How to play</b><button id="hwBack" hidden>Back</button><button id="hwX">Close</button></div><div id="hwB" tabindex="0"></div></div>
 <div id="help" hidden>
@@ -133,7 +135,7 @@ body.bytouch #bar.closed #bMenu,#touch #tview,#touch #tnew{background:transparen
  <h3>Loading Visual Pinball tables (beta)</h3>
  <div>Press <b>Table…</b> (or drop a file on the game) and pick a <b>.vpx</b> table, or the <b>.zip</b> it was downloaded in. If the server that runs the game lists its <b>Tables</b> folder (<code>npx live-server</code> does), the button shows those tables to choose from. Without a server (the game opened as a file, or on a web site) it lists the tables you opened in this browser before, with their status: the last ten or so are kept and open at once. In Chrome and Edge on a computer the game also remembers the files you chose, and <b>Choose a folder…</b> lists all the tables in a folder: they open without the file window as long as the file is still there (the browser may ask whether the page may read it). These browsers refuse to share all of Downloads, Desktop or Documents (“contains system files”): keep the tables in a folder of their own, or press the button again and the game opens it without remembering it. You can also <b>drop</b> tables, or a whole folder of them, on the game. On Ubuntu, that is the way for tables on a network share: the file window there often gives nothing back. Elsewhere the others ask for their file again. The first time, the game converts it (a few seconds to a minute); after that it opens at once from the browser's memory. Then press <kbd>5</kbd> to add a coin and <kbd>1</kbd> to start.<br>
  <b>Where to get tables:</b> <a href="https://vpuniverse.com" target="_blank" rel="noopener">VPUniverse</a> and <a href="https://www.vpforums.org" target="_blank" rel="noopener">VPForums</a> (free accounts), or search <a href="https://virtualpinballspreadsheet.github.io" target="_blank" rel="noopener">Virtual Pinball Spreadsheet</a>, which lists tables from many sites. <b>Original</b> tables need nothing else; a real machine's table also needs that machine's ROM (see below).<br>
- <b>Scripts…</b>: many tables use helper scripts (core.vbs and others). They come with <b>Visual Pinball X 10.8</b> (free: <a href="https://github.com/vpinball/vpinball/releases/latest" target="_blank" rel="noopener">download page</a>, the small <b>Minimal</b> .zip has them) and are not included here. Choose your <b>Visual Pinball\Scripts</b> folder once, or drop a .zip of it (or Visual Pinball's own <b>Minimal</b> download, as it is) on the game; the game remembers it. JS Comet and many tables need no scripts.<br>
+ <b>Scripts…</b>: many tables use helper scripts (core.vbs and others). They come with <b>Visual Pinball X 10.8</b> (free: <a href="https://github.com/vpinball/vpinball/releases/latest" target="_blank" rel="noopener">download page</a>, the <b>Minimal</b> .zip under Assets has them) and are not included here. Choose your <b>Visual Pinball\Scripts</b> folder once, or drop a .zip of it (or Visual Pinball's own <b>Minimal</b> download, as it is) on the game; the game remembers it. JS Comet and many tables need no scripts.<br>
  <b>What works:</b> <i>original</i> tables (made for Visual Pinball, no <code>roms</code> folder): flippers, slingshots, bumpers, kickers, ramps, multiball, and the table's own rules and lights.<br>
  <b>Real machines (new):</b> the game can run the original program of many real machines: <b>Williams and Bally</b> from about 1991 to 1998, the ones with a dot-matrix display, such as Twilight Zone and Star Trek: The Next Generation; <b>Data East</b> from 1989 to 1994, such as Back to the Future and Batman; and <b>Sega and Stern</b> from 1995 to 2005, such as The Lord of the Rings. It needs the table, your Visual Pinball Scripts (above) and the machine's <b>ROM file</b>, as a .zip in a <code>roms</code> folder inside the table's .zip, or in a <code>roms</code> folder next to your tables. No ROM comes with the game and it never downloads one; yours stays in this browser. Music and speech play too. Later Stern machines (such as AC/DC and Metallica), Gottlieb and older Williams machines don't have their rules yet: they open to look at, with free play.<br>
  The score and the table's messages show on the cabinet's screen and at the top left. The table's own sounds and music play, as in Visual Pinball (music it loads from Visual Pinball's Music folder is not played). This is a beta: some tables still look or play differently than in Visual Pinball, and the ball can get stuck (use <b>Rescue ball</b>).<br>
@@ -166,7 +168,9 @@ body.bytouch #bar.closed #bMenu,#touch #tview,#touch #tnew{background:transparen
 <script>
 /*@@begin:main*//*@@file:core.js*/'use strict';
 const SITE='https://gigajunky.github.io/ai';  /* the page where the latest version is posted; the help shows it when it is filled in */
-const VERSION='0.9.235';
+const VERSION='0.9.237';
+// may a Tables folder, a Scripts folder or a Scripts.zip lie beside the game? Not when it is opened as a file, nor on its own web site
+const BESIDE=location.protocol!=='file:'&&!/\.github\.io$/i.test(location.hostname);
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 
@@ -222,6 +226,7 @@ function autoStatus(e,sc){if(!TABLE||!TABLE.vpx)return;const k=statKey();if(AUTO
   if(AUTO.flips>(e.flips||0)){e.flips=AUTO.flips;statSave()}  /* kept per table: the most flipper hits and balls in play seen in one session */
   if(AUTO.maxBalls>(e.maxBalls||0)){e.maxBalls=AUTO.maxBalls;statSave()}
   if(!AUTO.launched&&live.some(b=>!b.cap&&laneBall(b)))AUTO.lane+=dt;
+  if(NEED.m)return;  /* without its helper scripts: that says nothing about the table */
   let play=null,fix=null;
   if(AUTO.launched&&(AUTO.up||AUTO.hits>=5||AUTO.flips>=1))play=(lastErr||(SCR.errs&&SCR.errs.size))?'Partly':'Plays';
   else if(AUTO.launched&&AUTO.secs>60&&!AUTO.up&&AUTO.hits<2){play='Partly';fix='ball plays but nothing scores'}
@@ -2611,7 +2616,7 @@ addEventListener('gamepadconnected',e=>{if(!/oculus|quest|openxr/i.test(e.gamepa
 // buttons
 // the Table button: when the server that runs the game also lists its Tables folder (npx live-server does), choose from that list; otherwise pick a file
 const TLIST={items:null,notes:{}};try{TLIST.notes=JSON.parse(localStorage.getItem('vpjs-tablenotes')||'{}')||{}}catch(_){}
-async function tableList(){if(location.protocol==='file:')return null;
+async function tableList(){if(!BESIDE)return null;
   try{const seen=new Set(),out=[],b2s=new Map();TLIST.b2s=b2s;const RZ=new Map();TLIST.roms=RZ;let roms=false;
     for(const dir of ['Tables/','Tables/roms/']){if(dir!=='Tables/'&&!roms)break;const base=new URL(dir,location.href),r=await fetch(base,{cache:'no-store'});if(!r.ok||!/html/i.test(r.headers.get('content-type')||'')){if(dir==='Tables/')return null;break}
     const d=new DOMParser().parseFromString(await r.text(),'text/html');
@@ -2757,9 +2762,25 @@ async function storePanel(){const run=++storeRun,el=$('store'),box=el.querySelec
 $('bStore').onclick=()=>{const el=$('store');el.hidden=!el.hidden;if(!el.hidden)storePanel()};$('stClose').onclick=()=>{$('store').hidden=true};
 for(const k of ['keydown','keyup'])$('store').addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')$('store').hidden=true});
 $('bScripts').onclick=()=>$('fScripts').click();
-$('fScripts').onchange=async e=>{const m={};for(const f of e.target.files)if(/\.vbs$/i.test(f.name))m[f.name.toLowerCase()]=await f.text();
-  const n=Object.keys(m).length;if(!n){toast('No .vbs files there – choose the Scripts folder inside your Visual Pinball folder');return}
-  try{await toolDB('readwrite',st=>st.put(m,'helpers'))}catch(_){}toast(n+' helper scripts remembered');e.target.value='';showScripts(m)};
+$('fScripts').onchange=async e=>{const F=[...e.target.files],m={};e.target.value='';for(const f of F)if(/\.vbs$/i.test(f.name))m[f.name.toLowerCase()]=await f.text();await scriptsGiven(m,true)};
+$('fScrZip').onchange=async e=>{const f=e.target.files[0],m={};e.target.value='';if(!f)return;try{const z=await ZIP.open(f);for(const x of z.names())if(/\.vbs$/i.test(x))m[x.split('/').pop().toLowerCase()]=new TextDecoder('windows-1252').decode(await z.bytes(x))}catch(_){}await scriptsGiven(m,false)};
+// helper scripts chosen by the player: remembered, and a table that was missing them starts again with them
+async function scriptsGiven(m,dir){const n=Object.keys(m).length,bad=!n?(dir?'No .vbs files there – choose the Scripts folder inside your Visual Pinball folder':'There are no scripts in that .zip – choose the Visual Pinball download with “Minimal” in its name'):NEED.m&&!m['core.vbs']?'Visual Pinball\'s own scripts (core.vbs) are not in there':'';
+  if(bad){if(NEED.on)$('ndE').textContent=bad+'.';else toast(bad,6000);return}
+  let old={};if(!dir)try{old=(await toolDB('readonly',st=>st.get('helpers')))||{}}catch(_){}m={...old,...m};
+  let kept=true;try{await toolDB('readwrite',st=>st.put(m,'helpers'))}catch(_){kept=false}if(!kept){toast('The browser could not keep the scripts: its storage is off or full',7000);return}
+  toast(n+' helper scripts remembered');showScripts(m);needAgain()}
+// the card for a table whose helper scripts are missing because Visual Pinball's scripts were never chosen
+const NEED={m:null,J:null,f:null,key:null,on:false,seen:false,paused:false};
+function needHide(){if(!NEED.on)return;NEED.on=false;G.paused=NEED.paused;$('need').hidden=true;if(document.activeElement&&$('need').contains(document.activeElement))document.activeElement.blur()}
+function needTick(){if(NEED.m&&!LOAD.on&&TABLE.J!==NEED.J)NEED.m=null;if(!NEED.m||LOAD.on||XR.session){needHide();return}if(NEED.seen||NEED.on||ASK.on||!TABLE.ready)return;
+  NEED.seen=NEED.on=true;NEED.paused=!!G.paused;G.paused=true;$('ndT').textContent=(TABLE.name||'This table')+' needs Visual Pinball\'s helper scripts';$('ndE').textContent='';$('need').hidden=false}
+// the same table once more, now with the scripts: from the server, the file opened before, or its remembered file; never from the copy made without them
+async function needAgain(){if(!NEED.m)return;const key=NEED.key,f=NEED.f;needHide();NEED.m=null;while(LOAD.on)await new Promise(r=>setTimeout(r,100));let l=null;try{l=await lastDB('readonly',st=>st.get('last'))}catch(_){}
+  if(l&&l.url)await openFromServer({u:l.url,n:l.name});else if(f&&(!l||l.name===f.name))await openTableFile(f);else if(l&&l.name){await MYF.ready;const t=((await savedList())||[]).find(t=>t.n===l.name)||{n:l.name,local:true};await openSaved({...t,key:''})}else{toast('Now open the table again with the Table button',7000);return}
+  if(!NEED.m&&!lastErr&&key)cacheDrop([key]).catch(()=>{})}
+$('ndZip').onclick=()=>$('fScrZip').click();$('ndDir').onclick=()=>$('fScripts').click();$('ndLook').onclick=needHide;
+for(const n of ['keydown','keyup'])addEventListener(n,ev=>{if(!NEED.on)return;if(n==='keydown'&&ev.key==='Escape')needHide();ev.stopImmediatePropagation()},true);  /* reading it must not work the table */
 // the Scripts… button shows how many helper scripts the game has (remembered from your folder, or found next to the game)
 async function showScripts(given){const h=given||await helperScripts(),n=Object.keys(h).length,b=$('bScripts');
   b.textContent=n?'Scripts ('+n+')':'Scripts…';
@@ -2864,7 +2885,7 @@ addEventListener('keydown',e=>{if($('how').hidden)return;if(e.key==='Escape'){e.
 // the status card: before the next table opens, asks whether the one just played works, unless it is known to (once for each version of the game)
 const ASK={k:null,on:false,was:'',note:'',secs:0,go:null,paused:false};
 // called with what opens the next table: asks first about the one on screen, if it was played and is not known to work, then goes on
-function askThen(go){const e=statCur();if(XR.session||LOAD.on||!e||!TABLE.vpx||TABLE.gen||TABLE.look||ASK.k!==statKey()||e.askV===VERSION||(e.secs||0)-ASK.secs<15||(ASK.was==='Plays'&&e.play==='Plays')||(!ASK.was&&!ASK.note&&e.play==='Plays')){go();return}
+function askThen(go){const e=statCur();if(NEED.m||XR.session||LOAD.on||!e||!TABLE.vpx||TABLE.gen||TABLE.look||ASK.k!==statKey()||e.askV===VERSION||(e.secs||0)-ASK.secs<15||(ASK.was==='Plays'&&e.play==='Plays')||(!ASK.was&&!ASK.note&&e.play==='Plays')){go();return}
   optsShow(false);$('tlist').hidden=true;ngShow(false);ASK.go=go;if(!ASK.on)ASK.paused=!!G.paused;ASK.on=true;G.paused=true;
   const said=ASK.was==='Broken'?'It was marked “Broken”':ASK.was==='Partly'?'It was marked “Partly”':ASK.note?'It had a note':'It has no mark yet',n=ASK.note.replace(/^\(auto\)\s*/,'').trim();
   $('asT').textContent='Before the next table: does '+(TABLE.name||'this one')+' work?';$('asN').textContent=said+(n?': '+n:'')+'.';$('asB').hidden=false;$('asW').hidden=true;$('ask').hidden=false}
@@ -2879,7 +2900,7 @@ for(const [id,v] of [['asPart','Partly'],['asNo','Broken']])$(id).onclick=()=>{A
 $('asOk').onclick=()=>askDone(ASK.pick,$('asX').value.trim());
 for(const n of ['keydown','keyup'])$('ask').addEventListener(n,ev=>{ev.stopPropagation();if(n==='keydown'&&ev.key==='Enter'&&ev.target.id==='asX')$('asOk').click();if(n==='keydown'&&ev.key==='Escape')askStay()});
 for(const n of ['keydown','keyup'])addEventListener(n,ev=>{if(!ASK.on||ev.target instanceof Node&&$('ask').contains(ev.target))return;if(n==='keydown'&&ev.key==='Escape')askStay();ev.stopImmediatePropagation()},true);  /* answering must not work the table */
-setInterval(askTick,400);
+setInterval(()=>{askTick();needTick()},400);
 /*@@file:padmenu.js*/// ---------------------------------------------------------------- the menus with a gamepad
 // Share (Back, Select, View) opens the options, with the menu buttons above them; the D-pad or left stick moves, A (cross) chooses, B (circle) goes back.
 // The game waits meanwhile, and the flippers and plunger rest. Y (triangle) and X (square) change the view at any time.
@@ -2887,7 +2908,7 @@ const PN={on:false,was:false,rel:false,el:null,key:'',box:null,root:null,dir:'',
 function stepView(d){const n=VLIST.length;PREF.view=VLIST[(Math.max(0,VLIST.indexOf(PREF.view))+d+n)%n];savePref();toast(VIEWS[PREF.view]+' view')}
 const pnShown=e=>{if(!e||e.hidden)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
 // the window on top, or null when none is open
-function pnRoot(){for(const id of ['xrmsg','ask','err','ngame','how','store','help','tinfo'])if(pnShown($(id)))return $(id);if(PCHK.el)return PCHK.el;for(const id of ['tlist','opts','tpanel'])if(pnShown($(id)))return $(id);return null}
+function pnRoot(){for(const id of ['xrmsg','need','ask','err','ngame','how','store','help','tinfo'])if(pnShown($(id)))return $(id);if(PCHK.el)return PCHK.el;for(const id of ['tlist','opts','tpanel'])if(pnShown($(id)))return $(id);return null}
 function pnItems(root){const L=[],add=(R,not)=>{for(const e of R.querySelectorAll('button,select,input[type=range],input[type=checkbox]'))if(!e.disabled&&!(not&&not.includes(e.id))&&pnShown(e))L.push(e)};add(root);if(root.id==='opts')add($('bar'),['bMenu','bOpts']);return L}
 const pnKey=e=>e?e.id||e.textContent.trim().slice(0,60):'';
 function pnMark(e){if(PN.el&&PN.el!==e)PN.el.classList.remove('pfoc');PN.el=e;PN.key=pnKey(e);if(!e)return;if(PN.root)PN.last[PN.root.id]=PN.key;e.classList.add('pfoc');e.scrollIntoView({block:'nearest',inline:'nearest'});if(e.onfocus)e.onfocus();PN.box=e.getBoundingClientRect()}
@@ -2906,14 +2927,14 @@ function pnMove(root,L,dir){const c=PN.el&&PN.el.getBoundingClientRect(),v=dir==
   if(far){const y=box.scrollTop;box.scrollTop+=s*110;if(box.scrollTop!==y)return}
   if(best)pnMark(best)}
 // some things only open after a click, a tap or a key: the browser's rule, not ours
-const PNMOUSE=/^(bFull|bScripts|tlFile|tlDir|bPad|bAR|bVR|tiDev)$/;
+const PNMOUSE=/^(bFull|bScripts|ndZip|ndDir|tlFile|tlDir|bPad|bAR|bVR|tiDev)$/;
 function pnPress(){const e=PN.el;if(!e||!e.isConnected)return;
   if(PNMOUSE.test(e.id)&&!(navigator.userActivation&&navigator.userActivation.isActive)){toast('“'+e.textContent.replace(/…$/,'')+'” needs a mouse click, a tap or a key: the browser asks for that',4500);return}
   if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change',{bubbles:true}));return}
   if(e.type!=='range')e.click();
-  if(/^(ngStart|ngReset|bBall|asStay)$/.test(e.id))pnEnd(true)}  /* back to the game at once */
+  if(/^(ngStart|ngReset|bBall|asStay|ndLook)$/.test(e.id))pnEnd(true)}  /* back to the game at once */
 function pnBack(root,all){pnShut(root);if(!all&&PN.on&&PN.opts&&root.id!=='opts'){const r=pnRoot();if(!r||r.id==='tpanel'&&root.id!=='tpanel'){$('bar').classList.add('peek');optsShow(true)}}}  /* a window that came from the options goes back to them */
-function pnShut(root){if(root.id==='how'&&pnShown($('hwBack'))){$('hwBack').click();return}if(root===PCHK.el){padCheck();return}if(root.id==='xrmsg'){root.remove();return}if(root.id==='ask'){askStay();return}
+function pnShut(root){if(root.id==='how'&&pnShown($('hwBack'))){$('hwBack').click();return}if(root===PCHK.el){padCheck();return}if(root.id==='xrmsg'){root.remove();return}if(root.id==='ask'){askStay();return}if(root.id==='need'){needHide();return}
   const b=[...root.querySelectorAll('button')].find(e=>/^(close|cancel)$/i.test(e.textContent.trim()));if(b)b.click();else root.hidden=true}
 function pnStart(){if(LOAD.on||XR.session)return;const r=pnRoot();if(!r||r.id==='tpanel'){$('bar').classList.add('peek');optsShow(true);PN.opts=true}else PN.opts=r.id==='opts';PN.on=true;PN.was=!!G.paused;PN.root=null;PN.dir='';$('padHint').hidden=false;document.body.classList.add('padnav')}
 function pnEnd(all){if(!PN.on)return;PN.on=false;PN.rel=true;if(all)for(let i=0;i<6;i++){const r=pnRoot();if(!r||r.id==='tpanel')break;pnBack(r,true)}if(PN.el)PN.el.classList.remove('pfoc');PN.el=PN.root=null;G.paused=PN.was;$('padHint').hidden=true;document.body.classList.remove('padnav');$('bar').classList.remove('peek')}
@@ -5353,12 +5374,14 @@ function blobPack(blob,idx){const m=new Map(idx.map(q=>[q[0].toLowerCase(),q])),
 function toBlobPack(pack){if(!pack.files)return pack;const idx=[],parts=[];let o=0,run=[],n=0;const flush=()=>{if(run.length){parts.push(new Blob(run));run=[];n=0}};
   for(const f of pack.files){const d=f.data;if(!d)continue;idx.push([f.name,o,d.byteLength]);o+=d.byteLength;run.push(d);n+=d.byteLength;f.data=null;if(n>3e7)flush()}flush();
   pack.blob=new Blob(parts);pack.idx=idx;delete pack.files;return pack}
+// looked for once, and kept: every miss would show as an error in the browser's console
+const besideP={};
+async function besideFiles(){const h={};for(const n of ['core.vbs','controller.vbs','b2s.vbs','ultradmd_options.vbs','vpmkeys.vbs'])try{const r=await fetch('Scripts/'+n);if(r.ok)h[n]=await r.text();else if(n==='core.vbs')break}catch(_){}return h}
+async function besideZip(){const h={};for(const u of ['Scripts.zip','Tables/Scripts.zip'])try{const r=await fetch(u);if(!r.ok)continue;const z=await ZIP.open(await r.blob());for(const x of z.names())if(/\.vbs$/i.test(x)){const k=x.split('/').pop().toLowerCase();if(!h[k])h[k]=new TextDecoder('windows-1252').decode(await z.bytes(x))}break}catch(_){}return h}
 async function helperScripts(){
   let h={};try{h=(await toolDB('readonly',st=>st.get('helpers')))||{}}catch(_){}
-  // scripts copied next to the game (a "Scripts" folder) also work – handy on the Quest
-  if(location.protocol!=='file:')for(const n of ['core.vbs','controller.vbs','b2s.vbs','ultradmd_options.vbs','vpmkeys.vbs'])if(!h[n])try{const r=await fetch('Scripts/'+n);if(r.ok)h[n]=await r.text()}catch(_){}
-  // or a Scripts.zip next to the game (or in its Tables folder)
-  if(location.protocol!=='file:'&&!h['core.vbs'])for(const u of ['Scripts.zip','Tables/Scripts.zip'])try{const r=await fetch(u);if(!r.ok)continue;const z=await ZIP.open(await r.blob());for(const x of z.names())if(/\.vbs$/i.test(x)){const k=x.split('/').pop().toLowerCase();if(!h[k])h[k]=new TextDecoder('windows-1252').decode(await z.bytes(x))}break}catch(_){}
+  // scripts copied next to the game (a "Scripts" folder, or a Scripts.zip there or in its Tables folder) also work – handy on the Quest. The ones chosen by the player come first
+  if(BESIDE){h={...await(besideP.f||(besideP.f=besideFiles())),...h};if(!h['core.vbs'])h={...await(besideP.z||(besideP.z=besideZip())),...h}}
   return h;
 }
 let vpxWorker=null;
@@ -5385,7 +5408,7 @@ const romWhy=(set,roms)=>{const nm=typeof set==='string'&&set?set:roms.length?ro
 const fingerprint=async(b,key)=>{try{const h=await md5Async(b);if(key){const o=cidx();if(o[key]){o[key].md5=h;cidxSave(o)}}if(b===CURBLOB){CURMD5=h;statHashReady();if($('tinfo'))tableInfo()}}catch(_){}};  /* after the table is open, so it doesn't slow that down */
 // the helper scripts are part of a kept table's key: choosing the Scripts folder later makes the table convert again with them
 const packKey=async(name,size,time)=>{let hk='';try{hk=Object.keys((await helperScripts())||{}).sort().join(',')}catch(_){}return [name,size,time||0,CONVERTER,hk].join('|')};
-async function openKept(key,name){let pack=null;try{pack=await cacheDB('readonly',st=>st.get(key))}catch(_){}if(!pack)return false;
+async function openKept(key,name){NEED.key=key;let pack=null;try{pack=await cacheDB('readonly',st=>st.get(key))}catch(_){}if(!pack)return false;
   /* converted before 0.9.199 without a picture on its playfield: that may have been one that is kept as the table's screenshot, so convert this table again, once */
   /* opened only to look at by a version that couldn't run its machine: try again when this version may */
   {const j=pack.json;if(j&&j.lookV!==VERSION&&(pack.idx||[]).some(q=>q[0]==='look.txt')&&VPM.family(String(j.from&&j.from.rom||'')))return false}
@@ -5414,6 +5437,7 @@ async function openKept(key,name){let pack=null;try{pack=await cacheDB('readonly
 async function packIn(pack,name){await loadPack(blobPack(pack.blob,pack.idx),name.replace(/\.(vp[xt]|vpgen)$/i,''));
   // say which helper scripts the table used, and which it asked for but were not found
   const u=pack.used||[],m=pack.missing||[];if(TABLE.look)return;
+  if(m.length&&!(await helperScripts())['core.vbs']){Object.assign(NEED,{m,J:TABLE.J,seen:false});if(!XR.session)return}  /* none at all: a card asks for them (input.js) */
   if(m.length)toast('Helper scripts missing: '+m.join(', ')+' – click Scripts… and choose your Visual Pinball Scripts folder',8000);
   else if(u.length)toast('Helper scripts used: '+u.join(', '),5000)}
 async function openVpx(blob,name,extra){let roms=extra.roms||[];if(extra.roms){extra={...extra};delete extra.roms}CURBLOB=blob;CURMD5=null;PROB.clear();lastErr='';
@@ -5440,17 +5464,18 @@ async function openTableFile(f,srv){loadBegin(f.name);try{await openTableFile2(f
 async function openTableFile2(f,srv){
   const prevLast=lastDB('readonly',st=>st.get('last')).catch(()=>null);lastDB('readwrite',st=>st.put(srv?{name:f.name,url:srv}:f.$h?{name:f.name,h:1}:f,'last')).catch(()=>{});
   if(/[?&]comet\b/i.test(location.search)||(/[?&]make=/i.test(location.search)&&!/\.vpgen$/i.test(f.name)))try{history.replaceState(null,'',location.pathname)}catch(_){}  /* so a reload opens this table again, not JS Comet */
+  const mine=()=>{NEED.f=srv?null:f};
   try{localStorage.setItem('vpjs-opening',f.name)}catch(_){}  /* cleared once the table is open: a table that crashes the page is not reopened on the next start */
   try{
     if(/\.vpgen$/i.test(f.name)){await openVpx(f,f.name,{});madeNote();return}
-    if(/\.vp[xt]$/i.test(f.name))return await openVpx(f,f.name,{srcSize:f.size,srcTime:f.lastModified||0});
+    if(/\.vp[xt]$/i.test(f.name))mine();if(/\.vp[xt]$/i.test(f.name))return await openVpx(f,f.name,{srcSize:f.size,srcTime:f.lastModified||0});
     const z=await ZIP.open(f);
     if(z.has('table.json'))return await loadPack(z,f.name.replace(/(\.pinball)?\.zip$/i,''));
     const names=z.names().filter(n=>!n.endsWith('/')&&!/(^|\/)__MACOSX\//.test(n)),vpx=names.filter(n=>/\.vp[xt]$/i.test(n)).sort();
     if(!vpx.length||(names.some(n=>/(^|\/)blankTable\.vpx$/i.test(n))&&names.some(n=>/(^|\/)core\.vbs$/i.test(n)))){const vb=names.filter(x=>/\.vbs$/i.test(x));if(vb.length){const m={};for(const x of vb)m[x.split('/').pop().toLowerCase()]=new TextDecoder('windows-1252').decode(await z.bytes(x));let old={};try{old=(await toolDB('readonly',st=>st.get('helpers')))||{}}catch(_){}
-        Object.assign(old,m);try{await toolDB('readwrite',st=>st.put(old,'helpers'))}catch(_){}try{localStorage.removeItem('vpjs-opening')}catch(_){}toast(vb.length+' helper scripts from '+f.name+' remembered');prevLast.then(o=>{if(o)lastDB('readwrite',st=>st.put(o,'last')).catch(()=>{})});showScripts(old);return}  /* a zip of helper scripts (like Visual Pinball's Scripts folder) */
+        Object.assign(old,m);try{await toolDB('readwrite',st=>st.put(old,'helpers'))}catch(_){}try{localStorage.removeItem('vpjs-opening')}catch(_){}toast(vb.length+' helper scripts from '+f.name+' remembered');prevLast.then(o=>{if(o)lastDB('readwrite',st=>st.put(o,'last')).catch(()=>{})});showScripts(old);if(old['core.vbs'])needAgain();return}  /* a zip of helper scripts (like Visual Pinball's Scripts folder) */
       throw new Error('there is no table (.vpx) in this zip')}
-    PUP.local=srv?null:{n:f.name,z};  /* its movies stay in the file on the device */
+    mine();PUP.local=srv?null:{n:f.name,z};  /* its movies stay in the file on the device */
     const roms=await romFiles(z,names);
     // several tables in one zip: take the one whose folder matches the download's name (e.g. its version), else the last
     const zn=f.name.toLowerCase(),fit=x=>{const d=x.split('/').slice(0,-1).filter(Boolean);let m=0;for(const p of d)if(zn.includes(p.toLowerCase()))m=Math.max(m,p.length);return m};
