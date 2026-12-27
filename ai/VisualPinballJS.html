@@ -185,7 +185,7 @@ body.bytouch #bar:not(.closed) #bOpts{order:1;grid-column:1/-1}body.bytouch #bar
 <script>
 /*@@begin:main*//*@@file:core.js*/'use strict';
 const SITE='https://gigajunky.github.io/ai';  /* the page where the latest version is posted; the help shows it when it is filled in */
-const VERSION='0.9.271';
+const VERSION='0.9.284';
 // may a Tables folder, a Scripts folder or a Scripts.zip lie beside the game? Not when it is opened as a file, nor on its own web site
 const BESIDE=location.protocol!=='file:'&&!/\.github\.io$/i.test(location.hostname);
 const $=id=>document.getElementById(id);
@@ -535,6 +535,9 @@ function m3Touch(x,y,h){const g=m3Cell(x,y);if(!g)return false;const Z=TABLE.m3.
 // how high a solid block is (from the walls round it), 9 when not known
 function solidTop(s){if(s.top===undefined){s.top=9;if(s.obj){let t=0;for(const c of COL)if(c.obj&&c.obj.toLowerCase()===s.obj)t=Math.max(t,c.top==null?9:c.top);if(t)s.top=t}}return s.top}
 function m3Start(b,h,vz){b.m3={vz:vz||0,t:0,c:PT};b.z=h;b.lvl=b.floor=b.air=b.air0=b.vza=b.fall=0;b.onD=b.offD=null}
+// a ceiling over a ramp: a ball whose middle is under it can't rise through it; its climb goes on along the ceiling
+function roofs(b,m){for(const r of TABLE.roofs){if(m3Off(r.n))continue;const P=r.pts;for(let i=0;i<P.length-1;i++){const A=P[i],B=P[i+1],dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy;if(!l2)continue;const u=((b.x-A[0])*dx+(b.y-A[1])*dy)/l2;if(u<0||u>1||Math.hypot(b.x-A[0]-dx*u,b.y-A[1]-dy*u)>A[3]+(B[3]-A[3])*u)continue;
+    const z=A[2]+(B[2]-A[2])*u;if(b.z+R>=z||b.z+2*R<=z)continue;const l=Math.sqrt(l2),k=(B[2]-A[2])/l*((b.vx*dx+b.vy*dy)/l);b.z=Math.max(0,z-2*R);if(m.vz>k)m.vz=k;return}}}
 const p0y=b=>b.pen.y;
 function m3Under(b){b.m3=null;b.z=0;b.m3u=PT;b.lvl=b.floor=b.air=b.air0=b.vza=b.fall=0}  // from here the ball is on the flat table only, until it is clear of the ramp
 function m3Step(b,dt){const m=b.m3,Z=TABLE.m3.Z,N=2,h0=dt/N;
@@ -547,6 +550,7 @@ function m3Step(b,dt){const m=b.m3,Z=TABLE.m3.Z,N=2,h0=dt/N;
       const vn=b.vx*nx+b.vy*ny+m.vz*nz;if(vn<0){const e=vn<-0.35?1.25:1;b.vx-=e*vn*nx;b.vy-=e*vn*ny;m.vz-=e*vn*nz;if(vn<-0.5&&PT-(m.s||-9)>0.08){m.s=PT;SND.play('metal',[b.x,b.y,b.z],Math.min(1,-vn/3))}}}
     if(b.z<=0){b.z=0;if(m.vz<0)m.vz=m.vz<-0.4?-m.vz*0.2:0}
     const gl0=0.113+0.103*clamp(b.y/L,0,1)-2*R;if(b.z>gl0){b.z=gl0;if(m.vz>0)m.vz*=-0.3}}  /* the glass: 11 cm up at the front, 22 at the back, Visual Pinball's usual */
+  if(TABLE.roofs&&TABLE.roofs.length)roofs(b,m);
   // down onto the top of a block (a slingshot): it rolls off there
   if(b.z>0.001&&m.vz<=0)for(const s of SOLIDS){if(b.x<s.x0||b.x>s.x1||b.y<s.y0||b.y>s.y1)continue;const t=solidTop(s);if(t>8||b.z>t||b.z<t-0.01||!inPoly(s.p,b.x,b.y))continue;b.z=t;m.vz=0;m.c=m.blk=PT}
   if(b.z<0.004&&PT-m.c<0.03&&Math.hypot(b.vx,b.vy)<0.05){m.w=(m.w||0)+dt;if(m.w>0.2){m3Under(b);return false}}else m.w=0;  /* pinned between the edge of a ramp and a wall */
@@ -1110,7 +1114,7 @@ in vec3 vP;in vec3 vN;in vec3 vC;in vec2 vUV;in vec3 vM;in float vLI;
 uniform int uMode;uniform sampler2D uTex;uniform sampler2D uLampTex;uniform bool uTexOn;
 uniform vec3 uEye;uniform vec4 uBall;uniform bool uBallOn;uniform bool uFlat;uniform vec4 uBalls[3];uniform int uNB;
 uniform vec3 uLP[12];uniform vec3 uLC[12];
-uniform vec2 uPF;uniform vec3 uTint;uniform float uAlpha;uniform float uAR;uniform vec2 uUVS;uniform int uQ;uniform float uGI;uniform float uLO;uniform float uLS;uniform vec3 uEm;uniform vec4 uEmP;uniform float uPA;uniform float uUnl;uniform vec3 uDG;uniform int uHol;uniform mat3 uBR;uniform float uHT;
+uniform vec2 uPF;uniform vec3 uTint;uniform float uAlpha;uniform float uAR;uniform vec2 uUVS;uniform int uQ;uniform float uGI;uniform float uLO;uniform float uLS;uniform vec3 uEm;uniform vec4 uEmP;uniform float uPA;uniform float uUnl;uniform float uDL;uniform float uEA;uniform vec3 uDG;uniform int uHol;uniform mat3 uBR;uniform float uHT;
 out vec4 o;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 vec3 env(vec3 R){
@@ -1146,9 +1150,10 @@ vec3 lightAll(vec3 P,vec3 N,vec3 V,vec3 base,float gloss,float metal,bool shad){
   }
   vec3 F0=mix(vec3(0.04),base,metal);
   float nv=max(dot(N,V),0.);vec3 F=F0+(1.-F0)*pow(1.-nv,5.)*gloss;
-  vec3 amb=vec3(0.045,0.04,0.055)*(0.7+0.3*N.z)*(1.+uAR*2.)*uGI;
+  vec3 amb=vec3(0.045,0.04,0.055)*(0.7+0.3*N.z)*(1.+uAR*2.)*uGI+vec3(uEA)*(0.75+0.25*N.z);
   vec3 R=reflect(-V,N);
-  return base*(1.-metal)*(diff+amb)+spec*F0*(0.3+gloss)+env(R)*F*mix(gloss,1.,metal)*(metal>0.5?1.6:1.);
+  float dk=metal>0.5&&N.z>0.85&&P.y>0.&&P.x>0.&&P.x<uPF.x?mix(1.,0.1,clamp((1.-uGI)*2.8,0.,1.)):1.;
+  return base*(1.-metal)*(diff+amb)+spec*F0*(0.3+gloss)*dk+env(R)*F*mix(gloss,1.,metal)*(metal>0.5?1.6*dk/* a flat metal ramp on a dark table is nearly black in Visual Pinball (Alien) */:1.);
 }
 vec3 tone(vec3 c){c=c*(2.51*c+0.03)/(c*(2.43*c+0.59)+0.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 u=fract(sin(a)*43758.5453),w=fract(sin(a+113.)*43758.5453);vec4 m=mix(u,w,f.z);return mix(mix(m.x,m.y,f.x),mix(m.z,m.w,f.x),f.y);}
@@ -1167,8 +1172,11 @@ void main(){
   if(uMode==0&&dot(N,V)<-0.35)N=-N;  // a model whose normals point away from its visible side (Munsters' apron cards): light the side that is seen
   vec3 col;float a=1.;
   if(uMode==0){
-    vec3 base=vC;float ta=1.;if(uTexOn){vec4 tx=texture(uTex,vUV*uUVS);if(tx.a<(uPA<0.?0.03:0.4))discard;base*=lin(tx.rgb);ta=tx.a;}
-    if(uUnl<=0.)col=lightAll(vP,N,V,base,vM.x,vM.y,true)+vC*vLI*2.2+(uEmP.w>0.?uEm*base*pow(clamp(1.-length(vP.xy-uEmP.xy)/uEmP.w,0.,1.),1.2)*1.4*step(uEmP.z,vP.z):uEm*(base*0.6+0.4));  // a lit dome or bulb model glows
+    vec3 base=vC;float ta=1.,bL=uLO>0.&&vM.z>=0.?1.:0.;if(uTexOn){vec4 tx=texture(uTex,vUV*uUVS);if(tx.a<(uPA<0.?0.03:0.4))discard;base*=lin(tx.rgb);ta=tx.a;}
+    if(bL>0.)base*=mix(0.16,1.,vLI);  // the cap of an old table's bumper, lit or dark
+    if(uEmP.w>0.1&&uEmP.w<1.)base*=mix(vec3(1.),uEm,0.8);  // a cap over a bulb of one pure color takes that color
+    if(uUnl<=0.)col=lightAll(vP,N,V,base,vM.x,vM.y,true)+(bL>0.?base*vLI*0.45:vC*vLI*2.2)+(uEmP.w>0.?uEm*base*pow(clamp(1.-length(vP.xy-uEmP.xy)/uEmP.w,0.,1.),1.2)*1.4*step(uEmP.z,vP.z):uEm*(base*0.6+0.4));  // a lit dome or bulb model glows
+    if(uDL>0.&&uUnl<=0.)col=mix(col,base,uDL);  // "disable lighting": this much of its picture shows as it is, whatever the light
     // lamps light the parts just above them (posts, plastics, rubbers), fading with height
     if(uLO>0.){vec2 lu=vP.xy/uPF;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)col+=base*texture(uLampTex,lu).rgb*uLO*exp(-max(vP.z,0.)*30.)*(0.4+0.6*max(N.z,0.));}
     if(uUnl>0.){col=base*uUnl;if(vP.z<0.004&&N.z>0.5){vec2 lu=vP.xy/uPF;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)col+=texture(uLampTex,lu).rgb*(base*9.+0.35)*uLS;}}  // a part whose picture has its light painted in
@@ -1740,7 +1748,9 @@ const STATIC_C=[[1.0,0.84,0.66],[1.0,0.84,0.66],[0.75,0.82,1.0],[1.0,0.86,0.7]];
 const lightP=new Float32Array(36),lightC=new Float32Array(36);
 // a Visual Pinball table's day/night setting (its global emission scale: 1 is daylight, Bowie 0.09, Zelda 0.22) dims the room and
 // general lighting, so the table's own lamps glow, as in Visual Pinball
-function giScale(){const d=TABLE&&TABLE.vpx&&TABLE.J&&TABLE.J.light?TABLE.J.light.day:1;return Math.min(1,Math.max(0.3,0.22+0.85*Math.sqrt(Math.max(0,d))))}
+function giScale(){const T=TABLE&&TABLE.vpx&&TABLE.J&&TABLE.J.light,d=T?T.day*Math.max(1,(T.env||2)/2):1;/* a table can be lit by the picture of a room alone, set stronger (Indiana Jones: 4, most have 1 to 2) */return Math.min(1,Math.max(0.3,0.22+0.85*Math.sqrt(Math.max(0,d))))}
+// how much of its picture a part shows whatever the light ("disable lighting"): the script's number, or the table's own
+function partDL(d){let v=d.dl||0;if(d.obj&&SCR.on&&SCR.objs){const o=SCR.objs.get(d.obj),g=o?Number(o.blenddisablelighting):NaN;if(g===g)v=g}return v>0&&v<=1?v:0}
 function setLights(){
   const gi=giScale();for(let i=0;i<4;i++){lightP.set([STATIC_L[i][0]*W/0.52,STATIC_L[i][1]*L/1.08,STATIC_L[i][2]],i*3);lightC.set(STATIC_C[i].map(v=>v*1.15*gi),i*3)}
   if(TABLE.comet)BUMPERS.forEach((b,i)=>{const k=lamp[LAMP.bump+i];lightP.set([b.x,b.y,0.06],(4+i)*3);lightC.set([1*k*0.9,0.6*k*0.9,0.3*k*0.9],(4+i)*3)});
@@ -1753,8 +1763,12 @@ function setLights(){
   else{lightP.set([s[0][0]*0.5+s[2][0]*0.5,s[1][1],0.06],21);lightC.set([sl*1.2,sl*0.4,sl*0.9],21)}
 }
 let RF=0;  /* counts the pictures: what both eyes share is worked out once */
+// an old table's bumpers are lamps too: on, off or blinking, as the table and its script say
+function bumpLamps(){if(!TABLE.bmp)TABLE.bmp=(TABLE.bumpers||[]).map(b=>{const k=(b.name||'').toLowerCase();return {k,m:(TABLE.J.objects||[]).find(o=>o.type==='Bumper'&&(o.name||'').toLowerCase()===k)||{}}});const now=performance.now();
+  for(let i=0;i<TABLE.bmp.length&&i<32;i++){const {k,m}=TABLE.bmp[i],o=SCR.on&&SCR.objs&&SCR.objs.get(k),st=Number(o?o.state:m.state)||0,p=String(o?o.blinkpattern:m.blink||'10')||'10',t=Math.max(40,Number(o?o.blinkinterval:m.blinkInterval)||125);
+    const on=TEST.on&&TEST.all!==null&&TEST.all!==undefined?(TEST.all===2?Math.floor(now/300)%2:TEST.all?1:0):st===1?1:st===2?(p[Math.floor(now/t)%p.length]==='1'?1:0):0;lamp[i]+=(on-lamp[i])*0.35}}
 function renderLamps(){RF++;holTick();stkTick();pupTick();b2sTick();if(TABLE.lit)lightSheets();
-  if(TABLE.vpx){renderVpxLights();return}
+  if(TABLE.vpx){if(TABLE.old)bumpLamps();renderVpxLights();return}
   gl.bindFramebuffer(gl.FRAMEBUFFER,lampFB);gl.viewport(0,0,LAMP_W,LAMP_H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   gl.useProgram(LP.p);gl.uniform1fv(LP.u.uLamp,lamp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,TX.lit);gl.uniform1i(LP.u.uLit,0);
@@ -1766,7 +1780,7 @@ function renderLamps(){RF++;holTick();stkTick();pupTick();b2sTick();if(TABLE.lit
 /* a light under a bumper cap model ("BumperCap1" over "Bumper1Light") lights the cap itself, not a ring on the playfield */
 function capPrim(Lt){const J=TABLE.J;if(!J||Lt.dome)return false;const o0=J.origin||[0,0],k=VPXK;
   for(const o of J.objects||[])if(o.type==='Bumper'&&o.x!==undefined&&Math.hypot((o.x-o0[0])*k-Lt.x,(o0[1]-o.y)*k-Lt.y)<0.025){Lt.bump=o.name.toLowerCase();break}  /* the bumper's own stem and base glow from its light too */
-  for(const o of J.objects||[]){if(o.type!=='Primitive'||o.x===undefined||o.vis===false||!/cap/i.test(o.name))continue;const d=Math.hypot((o.x-o0[0])*k-Lt.x,(o0[1]-o.y)*k-Lt.y);if(d<0.025){Lt.dome=o.name.toLowerCase();return true}}return false}
+  for(const o of J.objects||[]){if(o.type!=='Primitive'||o.x===undefined||o.vis===false||!(/cap/i.test(o.name)||/bump/i.test(o.name)&&/cap/i.test(o.img||'')))continue;const d=Math.hypot((o.x-o0[0])*k-Lt.x,(o0[1]-o.y)*k-Lt.y);if(d<0.025){Lt.dome=o.name.toLowerCase();return true}}return false}
 function nearPrim(Lt){const J=TABLE.J,o0=J&&J.origin||[0,0],k=VPXK,num=(String(Lt.name).match(/(\d+)$/)||[])[1];let best=null,bd=1e9;
   for(const o of (J&&J.objects)||[]){if(o.type!=='Primitive'||o.x===undefined||o.vis===false)continue;const px=(o.x-o0[0])*k,py=(o0[1]-o.y)*k,d=Math.hypot(px-Lt.x,py-Lt.y);
     const kw=(String(Lt.name).match(/flash|dome|bulb/i)||[])[0],named=!!kw&&o.name.toLowerCase().includes(kw.toLowerCase())&&(!num||(o.name.match(/(\d+)$/)||[])[1]===num);
@@ -1786,10 +1800,10 @@ function fillGlows(){
   if(TABLE.comet)for(const [lid,s] of [[LAMP.slL,SLING_L],[LAMP.slR,SLING_R]]){const k=lamp[lid];if(k>0.05)add((s[0][0]+s[1][0]+s[2][0])/3,(s[0][1]+s[1][1]+s[2][1])/3,0.05,0.07,[k*0.8,k*0.35,k*0.7])}
   // a Visual Pinball table's lit lamps glow (bulbs higher up, inserts in the playfield); the table's bloom setting scales it
   if(TABLE.vpx&&SCR.lights){const bl=Math.min(2,(TABLE.J&&TABLE.J.light&&TABLE.J.light.bloom)||1),dk=1.3-giScale()*0.6;
-    for(const Lt of SCR.lights){const k=(Lt.cur||0)*(Lt.int||1);if(Lt.$halo===undefined)Lt.$halo=!!(Lt.z&&nearPrim(Lt));if(k<0.06||(Lt.bulb&&Lt.r>0.05&&!Lt.$halo)||TABLE.look&&Lt.z)continue;  /* no halo for big soft general-illumination bulbs; a bulb up high (on a tower) glows there */const c=Lt.color||[1,1,0.6];
+    for(const Lt of SCR.lights){const k=(Lt.cur||0)*(Lt.int||1);if(Lt.$halo===undefined)Lt.$halo=!!(Lt.z&&nearPrim(Lt));if(k<0.06||(Lt.bulb&&Lt.r>0.05&&!Lt.$halo)||TABLE.look&&Lt.z)continue;  /* no halo for big soft general-illumination bulbs; a bulb up high (on a tower) glows there */const c=Lt.color||[1,1,0.6],cg=Lt.bulb&&!Lt.z&&Math.max(...c)-Math.min(...c)>0.6;  /* a bulb in a strong color round the table throws a wide glow (Alien) */
       const sm=Lt.z&&Lt.r<0.025?0.35/SCR.lights.filter(o=>o.z&&(o.cur||0)>0.3&&Math.hypot(o.x-Lt.x,o.y-Lt.y)<0.03).length||0.35:1;  /* a small lamp by a sign glows a little; only a flasher shines far (Tommy) */
       const I=Lt.int===undefined?1:Lt.int,sf=Lt.z&&I<0.95?I*I/(SCR.lights.filter(o=>o.z&&o.int<0.95&&(o.cur||0)>0.3&&Math.hypot(o.x-Lt.x,o.y-Lt.y)<0.12).length||1):1;  /* soft lamps inside a building share a soft glow (Medieval Madness's castle was a white blot) */
-      add(Lt.$halo&&Lt.hx!==undefined?Lt.hx:Lt.x,Lt.$halo&&Lt.hy!==undefined?Lt.hy:Lt.y,Lt.hz!==undefined&&Lt.$halo?Lt.hz:Lt.z?Lt.z+0.008:(Lt.bulb?0.02:0.005),Lt.z?(sm<1?0.045:0.09):Math.min(0.07,Math.max(0.02,(Lt.r||0.03)*1.2)),c.map(v=>sm*sf*Math.pow(Math.max(0,v),1/2.2)*(Lt.z?Math.min(Lt.cur||0,1)*(Math.max(...c)-Math.min(...c)>0.5?1.0:0.12):Math.min(k,1)*0.17)*bl*dk))  /* a coloured bulb up high shines; a plain white one only a little */}}
+      add(Lt.$halo&&Lt.hx!==undefined?Lt.hx:Lt.x,Lt.$halo&&Lt.hy!==undefined?Lt.hy:Lt.y,Lt.hz!==undefined&&Lt.$halo?Lt.hz:Lt.z?Lt.z+0.008:(Lt.bulb?0.02:0.005),Lt.z?(sm<1?0.045:0.09):Math.min(0.07,Math.max(0.02,(Lt.r||0.03)*1.2))*(cg?1.1:1),c.map(v=>sm*sf*Math.pow(Math.max(0,v),1/2.2)*(Lt.z?Math.min(Lt.cur||0,1)*(Math.max(...c)-Math.min(...c)>0.5?1.0:0.12):Math.min(k,1)*(cg?0.2:Lt.nc>30&&!Lt.bulb?0.05:0.17))*bl*dk))  /* a coloured bulb up high shines; a plain white one only a little */}}
   MESH.glow.count=n*6;gl.bindBuffer(gl.ARRAY_BUFFER,MESH.glow.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,n*6*14);
 }
 const U=P.u;
@@ -1920,7 +1934,7 @@ function renderView(proj,view,ctrls,joints){
   gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3f(U.uEye,iv[12],iv[13],iv[14]);
   gl.uniform3f(U.uCamR,VT[0],VT[4],VT[8]);gl.uniform3f(U.uCamU,VT[1],VT[5],VT[9]);
   gl.uniform1fv(U.uLamp,lamp);gl.uniform3fv(U.uLP,lightP);gl.uniform3fv(U.uLC,lightC);gl.uniform2f(U.uPF,W,L);
-  gl.uniform1f(U.uAR,roomOn()?0:1);gl.uniform1f(U.uGI,giScale());gl.uniform1f(U.uLO,TABLE.vpx?2.5:0);gl.uniform1f(U.uLS,TABLE.vpx?(2.1-giScale()*1.1)*0.32:1);  // lamps stand out more on a darker table
+  gl.uniform1f(U.uAR,roomOn()?0:1);gl.uniform1f(U.uGI,giScale());{const t=TABLE.vpx&&TABLE.J&&TABLE.J.light;gl.uniform1f(U.uEA,t&&t.room?Math.min(0.2,0.3*t.day*(t.env||1)):0)}/* no lamps over the table, only the light of the room around it (Indiana Jones) */gl.uniform1f(U.uLO,TABLE.vpx?2.5:0);gl.uniform1f(U.uLS,TABLE.vpx?(2.1-giScale()*1.1)*0.32:1);  // lamps stand out more on a darker table
   gl.uniform1i(U.uQ,q.shadows);gl.uniform3f(U.uTint,1,1,1);
   const live=balls.filter(b=>b.live&&!b.hid).sort((a,b)=>(a.cap||a.aux?1:0)-(b.cap||b.aux?1:0)),bArr=new Float32Array(12),bz=b=>b.z+(b.ramp||b.cap?0:Math.max(b.fall>0?b.fall:0,b.air>0?b.air:0,b.lvl?b.lvl:0));  /* on an upper playfield, or still falling from one, the ball is drawn up there */live.slice(0,3).forEach((b,i)=>bArr.set([b.x,b.y,R+bz(b),R],i*4));  /* every ball is drawn (Ghostbusters keeps four captive ones); the first three, loose balls first, cast shadows */
   gl.uniform4fv(U.uBalls,bArr);gl.uniform1i(U.uNB,Math.min(3,live.length));gl.uniform1i(U.uBallOn,live.length?1:0);
@@ -1930,7 +1944,8 @@ function renderView(proj,view,ctrls,joints){
   // a loaded table's parts go first and the playfield, cabinet and room after them, so what is hidden isn't worked out (where two are in the same place, the same one shows as before)
   if(!TABLE.vpx){if(roomOn()){holGlow(1);draw(MESH.floor,0,C2T,{tex:holFloor(),uvs:CARP});holGlow(0);if(HOL.mode!=='new year')draw(MESH.room,0,C2T)}
     draw(MESH.cabw,0,C2T);draw(MESH.cab,0);draw(MESH.side,0,null,{tex:TX.side});draw(MESH.pf,1,null,{tex:TX.pf})}
-  const DOME=new Map(),DOMEP=new Map();if(TABLE.vpx&&SCR.lights)for(const Lt of SCR.lights){if(Lt.$cap===undefined)Lt.$cap=capPrim(Lt);if(Lt.dome&&(Lt.cur||0)>0.02){DOME.set(Lt.dome,Lt.color.map(v=>(Lt.$cap?0.65+v*0.35:v)*Lt.cur*(Lt.$cap?1.1:1.6)))  /* a bulb under a white cap looks white through it */;if(Lt.$cap)DOMEP.set(Lt.dome,[Lt.x,Lt.y,0,0.032])}}  /* a bumper cap glows from the bulb under its centre */
+  const DOME=new Map(),DOMEP=new Map(),DPURE=new Set();if(TABLE.vpx&&SCR.lights)for(const Lt of SCR.lights){if(Lt.$cap===undefined)Lt.$cap=capPrim(Lt);if(Lt.dome&&(Lt.cur||0)>0.02){const c=Lt.color,m=Math.max(...c),pure=Lt.$cap&&m>0.2&&c.filter(v=>v<m*0.3).length===2;  /* a bulb in one pure color (Indiana Jones: red) colors the cap, whatever else shines there; else a bulb under a white cap looks white through it */
+    if(pure){DPURE.add(Lt.dome);DOME.set(Lt.dome,c.map(v=>(v/m*0.9+0.03)*Lt.cur))}else if(!DPURE.has(Lt.dome))DOME.set(Lt.dome,c.map(v=>(Lt.$cap?0.65+v*0.35:v)*Lt.cur*(Lt.$cap?1.1:1.6)));if(Lt.$cap)DOMEP.set(Lt.dome,DPURE.has(Lt.dome)?[Lt.x,Lt.y,0,0.12]:[Lt.x,Lt.y,0,0.032])}}  /* a bumper cap glows from the bulb under its centre */
   gl.uniform1f(U.uPA,1);if(TABLE.vpx&&OPT.clear==='auto')seeUpdate([iv[12],iv[13],iv[14]],bz);const UL=[];if(TABLE.vpx){let layN=0;for(const d of TABLE.draws){if(d.alpha||d.trans||d.glow||(d.see&&(OPT.clear==='clear'||(OPT.clear==='auto'&&d.seeK>0.02))))continue;let tx=d.tex;gl.uniform3fv(U.uEm,d.obj&&DOME.get(d.obj)||[0,0,0]);if(U.uEmP)gl.uniform4fv(U.uEmP,d.obj&&DOMEP.get(d.obj)||[0,0,0,0]);
     let sink=0;
     if(d.obj){const o=SCR.on&&SCR.objs?SCR.objs.get(d.obj):null;if(o){if(o.visible===false||o.visible===0)continue;
@@ -1942,7 +1957,7 @@ function renderView(proj,view,ctrls,joints){
     if(d.obj&&!tx&&SCR.on&&SCR.objs){const o=SCR.objs.get(d.obj),g=o?Number(o.blenddisablelighting)||0:0;if(g>=2&&U.uEmP){const q=Math.min(4,g*0.7);gl.uniform3f(U.uEm,q,q,q);gl.uniform4f(U.uEmP,0,0,-9,1e4)}}  /* a part without a picture that the script makes shine by itself (Dark Chaos' line in the slot beside the plunger) */
     const mm=d.move?moveMatrix(d):null;if(d.unlit){UL.push(d,tx,sink?(mm?M4.mul(M4.tr(0,0,-sink*0.04),mm):M4.tr(0,0,-sink*0.04)):mm);continue}
     if((d.lay||0)!==layN){layN=d.lay||0;if(layN){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-0.25*layN,-6*layN)}else gl.disable(gl.POLYGON_OFFSET_FILL)}  /* on top of another part's surface in the same place */
-    draw(d.mesh,0,sink?(mm?M4.mul(M4.tr(0,0,-sink*0.04),mm):M4.tr(0,0,-sink*0.04)):mm,tx?{tex:tx}:null)}
+    const dl=tx?partDL(d):0;if(dl)gl.uniform1f(U.uDL,dl);draw(d.mesh,0,sink?(mm?M4.mul(M4.tr(0,0,-sink*0.04),mm):M4.tr(0,0,-sink*0.04)):mm,tx?{tex:tx}:null);if(dl)gl.uniform1f(U.uDL,0)}
     if(UL.length){drawBaked(UL,VP,false);layN=0}
     if(layN)gl.disable(gl.POLYGON_OFFSET_FILL);gl.uniform3f(U.uEm,0,0,0);if(U.uEmP)gl.uniform4f(U.uEmP,0,0,0,0);
     gl.depthFunc(gl.LEQUAL);if(!TABLE.lit||TABLE.J.playfield)draw(MESH.pf,1,null,{tex:TX.pf});/* a baked table brings its own playfield, with what lies under its lights */if(MESH.skinA&&MESH.skinA.length){const k=[0.55,0.55,0.55];for(const q of MESH.skinA)draw(q.m,3,null,{tex:q.t,tint:k});for(const q of MESH.skinB)draw(q.m,3,C2T,{tex:q.t,tint:k})}else draw(MESH.side,3,null,{tex:TABLE.sideTex||TX.side,tint:[0.45,0.45,0.45]});gl.uniform3f(U.uTint,1,1,1);/* the art in its own colors, a little dimmed: the room's light hardly reaches the cabinet's sides */draw(MESH.cab,0);draw(MESH.cabw,0,C2T);
@@ -2565,7 +2580,7 @@ function flipState(){
     else if(!on&&f.on){fs.forEach(q=>q.on=false);if(!G.tilted)SND.play('flipdown',[f.px,f.py,0],1)}});
   const pl=k.Enter||k.ArrowDown||k.NumpadEnter||IN.touchPl||IN.pad.pl||IN.xr.pl;
   if(pl&&!PL.held&&!PL.grab&&PL.fireT<=0){if(G.mode==='attract'){game.start();IN.plBlock=true}else if(!IN.plBlock){PL.held=true;SND.play('pull',[PL.x,0,0],0.6)}}
-  if(!pl){IN.plBlock=false;if(PL.held)release()}
+  if(!pl){IN.plBlock=false;if(PL.held){if(PL.btn&&!SCR.on)PL.pull=Math.max(PL.pull,0.9+Math.random()*0.1);release()}}
 }
 const START_KEYS=new Set(['Digit1','KeyS']);
 // in a scripted table the buttons become Visual Pinball key codes and the table's script decides what they do
@@ -3898,16 +3913,20 @@ function readGLB(u8){
 function gpuFree(q){if(!q)return;if(q.vao!==undefined){if(q.vao)gl.deleteVertexArray(q.vao);if(q.vb)gl.deleteBuffer(q.vb);if(q.ib)gl.deleteBuffer(q.ib)}else gl.deleteTexture(q)}
 // Two parts with a surface in exactly the same place flicker as the eye moves (Star Trek TNG's Borg ship: a metal ball guide inside its wall). Each part's bigger faces are noted by the plane they
 // lie in; where two parts share a stretch of one, the smaller part gets a place on top (d.lay), a few thousandths of a millimeter
-function layers(){const M=new Map(),info=[];
+function layers(){const M=new Map(),info=[],H=[];
   const put=(id,k,b)=>{let q=M.get(k);if(!q)M.set(k,q=new Map());const o=q.get(id);if(!o)q.set(id,b.slice());else for(let i=0;i<3;i++){o[i]=Math.min(o[i],b[i]);o[i+3]=Math.max(o[i+3],b[i+3])}};
   return {add(d,v,ix){const id=info.length;info.push({d,n:ix.length});const b=[0,0,0,0,0,0];
       for(let i=0;i<ix.length;i+=3){const p=ix[i]*14,q=ix[i+1]*14,r=ix[i+2]*14,ax=v[q]-v[p],ay=v[q+1]-v[p+1],az=v[q+2]-v[p+2],bx=v[r]-v[p],by=v[r+1]-v[p+1],bz=v[r+2]-v[p+2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const l2=nx*nx+ny*ny+nz*nz;if(l2<3.6e-11)continue;  /* smaller than 3 square mm */
         const l=Math.sqrt(l2),s=(Math.abs(nx)>l*0.01?nx:Math.abs(ny)>l*0.01?ny:nz)<0?-1/l:1/l;nx*=s;ny*=s;nz*=s;const dd=(nx*v[p]+ny*v[p+1]+nz*v[p+2])*8000;
         for(let k=0;k<3;k++){b[k]=Math.min(v[p+k],v[q+k],v[r+k]);b[k+3]=Math.max(v[p+k],v[q+k],v[r+k])}
+        if(nz>0.9999){let h=H.find(h=>h.id===id&&Math.abs(h.z-v[p+2])<2e-5);if(!h&&H.length<4000)H.push(h={id,z:v[p+2],b:b.slice()});if(h)for(let k=0;k<2;k++){h.b[k]=Math.min(h.b[k],b[k]);h.b[k+3]=Math.max(h.b[k+3],b[k+3])}}
         const kn=((Math.round(nx*100)+100)*201+Math.round(ny*100)+100)*201+Math.round(nz*100)+100,f=Math.floor(dd)+50000;put(id,kn*100003+f,b);if(dd-Math.floor(dd)>0.5)put(id,kn*100003+f+1,b);else put(id,kn*100003+f-1,b)}},
     done(){const E=new Map();let n=0;
       for(const [k,q] of M){if(q.size<2)continue;const L2=[...q];if(L2.length>60)continue;for(let i=0;i<L2.length;i++)for(let j=i+1;j<L2.length;j++){const a=L2[i][1],b=L2[j][1];let big=0,ok=true;for(let c=0;c<3;c++){const o=Math.min(a[c+3],b[c+3])-Math.max(a[c],b[c]);if(o<-1e-4){ok=false;break}if(o>0.0012)big++}if(!ok||big<2)continue;const x=L2[i][0],y=L2[j][0];(E.get(x)||E.set(x,new Set()).get(x)).add(y);(E.get(y)||E.set(y,new Set()).get(y)).add(x)}}
-      const ord=[...E.keys()].sort((a,b)=>info[b].n-info[a].n||a-b);for(const i of ord){let l=0;for(const j of E.get(i))if(info[j].d.lay!==undefined)l=Math.max(l,info[j].d.lay+1);info[i].d.lay=Math.min(l,8);if(l)n++}M.clear();return n}}}
+      const ord=[...E.keys()].sort((a,b)=>info[b].n-info[a].n||a-b);for(const i of ord){let l=0;for(const j of E.get(i))if(info[j].d.lay!==undefined)l=Math.max(l,info[j].d.lay+1);info[i].d.lay=Math.min(l,8);if(l)n++}
+      /* a flat piece that lies a hair above such a part (Star Wars' cards on the apron) must not be passed by it: at least the same place on top */
+      H.sort((a,b)=>a.z-b.z);for(let i=0;i<H.length;i++){const a=H[i],la=info[a.id].d.lay;if(!la)continue;for(let j=i+1;j<H.length&&H[j].z-a.z<7e-4;j++){const b=H[j],q=info[b.id].d;if(b.id===a.id||b.z-a.z<4e-5||(q.lay||0)>=la)continue;if(Math.min(a.b[3],b.b[3])-Math.max(a.b[0],b.b[0])>0.0012&&Math.min(a.b[4],b.b[4])-Math.max(a.b[1],b.b[1])>0.0012)q.lay=la}}
+      M.clear();return n}}}
 // a lamp glow needs only its places and picture places (5 numbers a corner, not 14): kept until all of a table's glows go into one buffer (glowJoin)
 function texRep(t){if(!t||t.$rep)return;t.$rep=true;gl.bindTexture(gl.TEXTURE_2D,t);ST.tex=null;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)}
 const glowPack=a=>{const n=a.v.length/14,c=new Float32Array(n*5);for(let i=0;i<n;i++){const o=i*14,q=i*5;c[q]=a.v[o];c[q+1]=a.v[o+1];c[q+2]=a.v[o+2];c[q+3]=a.v[o+9];c[q+4]=a.v[o+10]}return {vao:null,vb:null,ib:null,count:a.ix.length,c,ix:a.ix}};
@@ -3934,15 +3953,25 @@ async function b2sPicture(text){const m=/<BackglassImage\s[^>]*?Value="([^"]+)"/
 const b2sKey=n=>n.split('/').pop().replace(/\.(directb2s|vpx|vpt|zip)$/i,'').toLowerCase().replace(/[\s_]+/g,' ').trim();
 function b2sFor(...names){for(const n of names){const u=n&&TLIST.b2s&&TLIST.b2s.get(b2sKey(n));if(u)return u}return null}
 async function sideBackglass(J){try{await TLIST.ready;const F=J.from||{},u=b2sFor(F.file,F.download);if(!u)return null;const r=await fetch(u);if(!r.ok)return null;const tx=await r.text(),b=await b2sPicture(tx);if(b)J.$b2t=b2sTrim(tx);if(b)console.log('backglass: '+decodeURIComponent(u.split('/').pop()));return b}catch(e){console.log('backglass next to the table: '+e.message);return null}}
+// an old table's see-through color. In a .jpg it isn't exact any more: what is nearly that color is cut out where there is enough of it, and its blurred edge up to three pixels round that; single pixels that happen to be like it stay (they made specks and holes in the art)
+function keyOut(px,w,h,key,jpg){const N=w*h,D=new Uint16Array(N);for(let i=0,o=0;i<N;i++,o+=4)D[i]=Math.abs(px[o]-key[0])+Math.abs(px[o+1]-key[1])+Math.abs(px[o+2]-key[2]);if(!jpg){for(let i=0;i<N;i++)if(D[i]<8)px[i*4+3]=0;return}
+  const S=new Uint8Array(N),Q=new Int32Array(N),big=Math.max(24,N/20000);for(let s=0;s<N;s++){if(S[s]||D[s]>=30)continue;let a=0,b=0,ex=0;Q[b++]=s;S[s]=1;while(a<b){const i=Q[a++],x=i%w;if(D[i]<5)ex++;if(x&&!S[i-1]&&D[i-1]<30){S[i-1]=1;Q[b++]=i-1}if(x<w-1&&!S[i+1]&&D[i+1]<30){S[i+1]=1;Q[b++]=i+1}if(i>=w&&!S[i-w]&&D[i-w]<30){S[i-w]=1;Q[b++]=i-w}if(i<N-w&&!S[i+w]&&D[i+w]<30){S[i+w]=1;Q[b++]=i+w}}if(b<big||ex<b*0.2/* a photo that is only somewhat like that color there (the Sasquatch) keeps it */)for(let k=0;k<b;k++)S[Q[k]]=2}
+  let F=[];for(let i=0;i<N;i++)if(S[i]===1)F.push(i);for(const i of F)px[i*4+3]=0;for(let r=0;r<3;r++){const G=[];for(const i of F){const x=i%w;for(const j of [x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<N&&S[j]!==1&&D[j]<90){S[j]=1;px[j*4+3]=0;G.push(j)}}F=G}}
+// an author who started from Visual Pinball's example table often left its name in ("Visual Pinball Demo Table": Alien): the file's name says more
+function tblName(J,label){const n=String(J.name||label||'').trim();if(!/^(visual pinball )?(demo|example|default|blank|new) table\b|^table ?1$/i.test(n))return n;const f=J.from||{},c=s=>String(s||'').replace(/\.(zip|vp[xt])$/i,'').replace(/\s*[([][^)\]]*[)\]]/g,'').replace(/_/g,' ').trim();return c(f.download)||c(f.file)||c(label)||n}
+// a toy that moves (Monster Bash's Dracula) is often a long row of hidden walls, one for each place it can be, and the script raises one at a time. On a machine opened only to look at no script does, so only the first stays: all of them at once caught the ball
+function oneOfMany(J,P){const G=new Map(),off=new Set();(J.objects||[]).forEach((o,i)=>{const m=o.type==='Wall'&&o.droppable&&o.vis===false&&/^(.*?\D)(\d+)$/.exec(o.name||'');if(m){const k=m[1].toLowerCase();(G.get(k)||G.set(k,[]).get(k)).push([+m[2],i])}});
+  for(const L of G.values())if(L.length>=12){L.sort((a,b)=>a[0]-b[0]);for(const q of L.slice(1))off.add(q[1])}
+  if(!off.size)return;P.segments=(P.segments||[]).filter(q=>!off.has(q[10]));P.solids=(P.solids||[]).filter(s=>!off.has(s.obj));console.log(off.size+' hidden walls of moving toys left out')}
 async function loadPack(blob,label){
   toast('Opening '+label+' …');
   const z=blob&&typeof blob.bytes==='function'&&typeof blob.has==='function'?blob:await ZIP.open(blob);if(!z.has('table.json'))throw new Error('this is not a VisualPinballJS table pack (no table.json)');
   const J=JSON.parse(new TextDecoder().decode(await z.bytes('table.json')));if(J.format!=='pinballjs-table')throw new Error('unknown pack format');
-  const P=J.physics;W=J.W;L=J.L;setTL();
+  const P=J.physics;W=J.W;L=J.L;setTL();if(z.has('look.txt'))oneOfMany(J,P);
   tableSoundsStop();pupReset();TSND.buf.clear();TSND.pend.clear();
   balls.forEach(b=>{b.live=false;b.lostWhy='left over from the table before'});
   /* the table before gives its pictures and models back to the graphics card first: a phone can't hold two */const wasPf=TX.pf,wasBg=TABLE.vpx?TX.bg:null,wasGpu=TABLE.gpu||[];for(const q of wasGpu)if(q!==wasPf)gpuFree(q);if(TABLE.lit){for(const x of TABLE.lit.sheets){for(const l of x.L||[])gl.deleteFramebuffer(l.f);if(x.db)gl.deleteRenderbuffer(x.db)}TABLE.lit=null}
-  TABLE={vpx:true,pack:true,z,gen:J.gen||null,ownSnd:!!(J.sounds&&Object.keys(J.sounds).length>=5),name:(J.name||label).trim(),kickers:(P.kickers||[]).map(k=>({...k})),bumpers:P.bumpers||[],draws:[],notes:J.notes||[],J};
+  TABLE={vpx:true,pack:true,z,gen:J.gen||null,ownSnd:!!(J.sounds&&Object.keys(J.sounds).length>=5),name:tblName(J,label),kickers:(P.kickers||[]).map(k=>({...k})),bumpers:P.bumpers||[],draws:[],notes:J.notes||[],J};
   /* the table before is really stopped now: its script, its machine and its music */
   OVER.on=OVER.was=false;tableSoundsStop();if(SCR.vpm)SCR.vpm.stop();SCR.on=false;SCR.P=null;
   const own=TABLE.gpu=[],phone=/Quest|OculusBrowser|Mobile|Android/i.test(navigator.userAgent);let picMem=0;  /* a phone or headset: after 300 MB of pictures (Star Trek TNG has 600) the rest are kept smaller */
@@ -3955,7 +3984,7 @@ async function loadPack(blob,label){
   const texCache={},getTex=async name=>{if(!name)return null;if(name in texCache)return texCache[name];texCache[name]=null;
     try{const bmp=await picture(name);if(!bmp)return null;const sc=Math.min(1,(baked.has(name)&&sheet.size?4096:sheet.has(name)?(phone?2048:4096):name===J.playfield?(phone?2048:4096):phone&&picMem>3e8?1024:2048)/Math.max(bmp.width,bmp.height));  /* the playfield keeps its full detail on a PC (fine art like Bowie's bumper rings) */
       const [c,gg]=mk(Math.max(1,Math.round(bmp.width*sc)),Math.max(1,Math.round(bmp.height*sc)));gg.drawImage(bmp,0,0,c.width,c.height);
-      const key=J.keys&&J.keys[name];if(key){const id=gg.getImageData(0,0,c.width,c.height),px=id.data,tol=/\.jpe?g$/i.test(name)?90:8;for(let i=0;i<px.length;i+=4)if(Math.abs(px[i]-key[0])+Math.abs(px[i+1]-key[1])+Math.abs(px[i+2]-key[2])<tol)px[i+3]=0;gg.putImageData(id,0,0)}  /* an old table's picture: its 'transparent colour' (white, black or green) is see-through */
+      const key=J.keys&&J.keys[name];if(key&&!(key[0]===123&&key[1]===123&&key[2]===123)/* old Visual Pinball's way to say there is none */){const id=gg.getImageData(0,0,c.width,c.height);keyOut(id.data,c.width,c.height,key,/\.jpe?g$/i.test(name));gg.putImageData(id,0,0)}  /* an old table's picture: its 'transparent colour' (white, black or green) is see-through */
       texCache[name]=tex(c);texCache[name].$w=c.width;texCache[name].$h=c.height;own.push(texCache[name]);
       if(baked.has(name)&&sheet.size){  /* where a baked picture is partly see-through (the text over the playfield's lights): one mark for every 8 by 8 pixels, if a good part of them is (not just the soft edge of a piece) */
         const w8=Math.ceil(c.width/8),h8=Math.ceil(c.height/8),M=new Uint8Array(w8*h8),N=new Uint8Array(w8),Q=new Uint8Array(w8);for(let y0=0;y0<c.height;y0+=8){const h=Math.min(8,c.height-y0),px=gg.getImageData(0,y0,c.width,h).data;N.fill(0);Q.fill(0);for(let y=0;y<h;y++)for(let x=0,o=y*c.width*4+3;x<c.width;x++,o+=4){const a=px[o];if(a>12&&a<230)N[x>>3]++;else if(a<=12)Q[x>>3]++}for(let x=0;x<w8;x++)if(N[x]>24)M[(y0>>3)*w8+x]=1;else if(Q[x]>55)M[(y0>>3)*w8+x]=2}texCache[name].$am={w:w8,h:h8,M}}picMem+=c.width*c.height*5.33;bmp.close();
@@ -3983,7 +4012,9 @@ async function loadPack(blob,label){
   const gates=new Set((J.objects||[]).filter(o=>o.droppable).map(o=>(o.name||'').toLowerCase()));TABLE.under=P.under?{ramps:P.under.ramps,polys:P.under.polys.map(q=>({z:q[0],p:q[1]})),segs:P.under.segs.map(q=>({ax:q[0],ay:q[1],bx:q[2],by:q[3],bot:q[4],top:q[5],n:q[6]?q[6].toLowerCase():null,gate:!!q[6]&&gates.has(q[6].toLowerCase())}))}:null;
   TABLE.gates=(P.gates||[]).map(g=>({n:(g.n||'').toLowerCase(),ax:g.l[0],ay:g.l[1],bx:g.l[2],by:g.l[3],ow:g.ow,z:g.z||0,a:0,t:-9}));
   TABLE.pit=P.pit&&TABLE.under?P.pit:null;TABLE.holes=P.holes&&TABLE.under?P.holes:null;
-  TABLE.ramps=(P.ramps||[]).filter(Rp=>Rp.pts.some(p=>p[3]>=0.005)/* a single bent wire (a stop, a brace) is no track: a ball can't ride on it */).map(Rp=>{const len=[0];for(let i=1;i<Rp.pts.length;i++)len.push(len[i-1]+Math.hypot(Rp.pts[i][0]-Rp.pts[i-1][0],Rp.pts[i][1]-Rp.pts[i-1][1],Rp.pts[i][2]-Rp.pts[i-1][2]));
+  /* an unseen ramp called a roof is a ceiling: it keeps a ball down on the ramp under it, nothing rides on it (Theatre of Magic's ShooterRoof over the plunger lane) */
+  const roof=new Set((J.objects||[]).filter(o=>o.type==='Ramp'&&o.vis===false&&/roof|ceiling/i.test(o.name||'')).map(o=>o.name));TABLE.roofs=(P.ramps||[]).filter(r=>roof.has(r.name)).map(r=>({n:r.name.toLowerCase(),pts:r.pts}));
+  TABLE.ramps=(P.ramps||[]).filter(Rp=>!roof.has(Rp.name)&&Rp.pts.some(p=>p[3]>=0.005)/* a single bent wire (a stop, a brace) is no track: a ball can't ride on it */).map(Rp=>{const len=[0];for(let i=1;i<Rp.pts.length;i++)len.push(len[i-1]+Math.hypot(Rp.pts[i][0]-Rp.pts[i-1][0],Rp.pts[i][1]-Rp.pts[i-1][1],Rp.pts[i][2]-Rp.pts[i-1][2]));
     const o={...Rp,len,total:len[len.length-1]||0.01,ends:[]};
     for(const [s,i,j] of [[0,0,1],[1,Rp.pts.length-1,Rp.pts.length-2]]){const A=Rp.pts[i],B=Rp.pts[j];const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;
       if(A[2]>0.012){/* a ramp that starts on a raised platform (the Jetsons' lane changer): a ball rolling on that platform can enter it */const bk=R*0.9,px=A[0]-dx/l*bk,py=A[1]-dy/l*bk;if(FLOORS.some(f=>f.float&&Math.abs(f.top-A[2])<0.008&&px>f.x0&&px<f.x1&&py>f.y0&&py<f.y1&&inPoly(f.p,px,py)))o.ends.push({s:s?o.total:0,x:px,y:py,dx:dx/l,dy:dy/l,hw:Math.max(A[3],R*0.9),z:A[2]});continue}o.ends.push({s:s?o.total:0,x:A[0],y:A[1],dx:dx/l,dy:dy/l,hw:Math.max(A[3],R*0.9)})}
@@ -4029,12 +4060,14 @@ async function loadPack(blob,label){
     const rt=f.rub?f.rub[0]:0.0018,s0=g.mark;g.prism(flipOutline(f.r1-rt,f.r2-rt,f.len,18),0.001,f.h,f.color,MAT.plastic,f.color,MAT.plastic,true);const s1=g.mark;
     const rz0=f.rub?Math.max(0.001,f.rub[1]-f.rub[2]/2):f.h*0.3,rz1=f.rub?Math.min(f.h,f.rub[1]+f.rub[2]/2):f.h*0.75;
     if(rt>0)g.prism(flipOutline(f.r1,f.r2,f.len,18),rz0,rz1,f.rubber,MAT.rubber,null,null,true);  /* the rubber band, as thick, high and wide as the table says */
-    if(f.img)for(let v=s0;v<g.mark;v++){const o=v*14,x=g.v[o],y=g.v[o+1];if(v<s1)g.v[o+6]=g.v[o+7]=g.v[o+8]=1;const L=f.len+f.r1+f.r2;g.v[o+9]=(x+f.r1)/L*0.7;g.v[o+10]=1-(y+f.r1)/L*0.7}  /* same scale both ways, so the picture keeps its shape (diagonal stripes stay diagonal) */  /* the flipper's picture (12 Days: candy-cane stripes) laid along its length */
+    /* a flipper's picture is laid out like Visual Pinball's own flipper: its top is the second strip, the wide end on the right (Alien's Williams logo); the rubber takes the dark ring below it */
+    if(f.img)for(let v=s0;v<g.mark;v++){const o=v*14,x=g.v[o],y=g.v[o+1],L=f.len+f.r1+f.r2;if(v<s1){g.v[o+6]=g.v[o+7]=g.v[o+8]=1;const s=0.94;g.v[o+9]=0.3215+(0.5-(x+f.r1)/L)*0.597*s;g.v[o+10]=1-(0.2325+y/(2*f.r1)*0.127*s)}else{g.v[o+9]=0.3;g.v[o+10]=1-0.352}}  /* the flipper's picture (12 Days: candy-cane stripes) laid along its length */
     
     g.cyl(0,0,f.h,f.h+0.0025,0.0045,12,C.chrome,MAT.chrome,true);
     flips.push({name:f.name,am:f.am,z:f.z||0,px:f.x,py:f.y,rest:f.rest,up:f.up,a:f.rest,w:0,on:false,sgn:Math.sign(f.up-f.rest),i:f.side==='left'?0:1,len:f.len,r1:f.r1,r2:f.r2,mesh:f.visible?g.upload():{vao:null,count:0},img:f.img})}
   const pl=P.plunger;Object.assign(PL,{x:pl.x,hw:pl.hw,rest:pl.rest,travel:pl.travel,pull:0,spd:(pl.spd?clamp(pl.spd/80,0.6,1.4):1)*(((J.from&&J.from.vpxVersion)||1000)<800?0.5:1)});  /* old (VP5-7) tables' plungers are weaker: the Jetsons' shot only just makes its first ramp in Visual Pinball 9 */  /* the table's plunger strength (Fire Speed, 80 as usual) */
   /* no plunger of its own (the machine fires the ball): where the lane's walls end in a V, the ball rests in it, in line with the ramp's narrow mouth, and our plunger's face stays just below (The Shadow: the ball lay 1 cm to the side, hit the edge of the ramp and came back) */
+  PL.btn=pl.obj===undefined&&!J.gen;  /* no plunger of its own: the machine has a launch button, so in free play a tap launches at full strength (Attack from Mars) */
   PL.seat=null;if(pl.obj===undefined&&!J.gen){let best=null;for(const c of COL){if(!c.obj||c.kind==='gate')continue;for(const [vx,vy,ex,ey] of [[c.ax,c.ay,c.bx,c.by],[c.bx,c.by,c.ax,c.ay]]){if(ex-vx<0.008||ey-vy<(ex-vx)*0.3||ey-vy>(ex-vx)*2||Math.abs(vx-pl.x)>0.03||vy<0.02||vy>pl.rest+0.01)continue;
       const l=COL.find(o=>o.obj===c.obj&&o!==c&&[[o.ax,o.ay,o.bx,o.by],[o.bx,o.by,o.ax,o.ay]].some(q=>Math.hypot(q[0]-vx,q[1]-vy)<0.0005&&vx-q[2]>=0.008&&q[3]-vy>=(vx-q[2])*0.3&&q[3]-vy<=(vx-q[2])*2));if(l&&(!best||vy>best.y)){const a1=Math.atan2(ey-vy,ex-vx),q=Math.hypot(l.ax-vx,l.ay-vy)<0.0005?[l.bx,l.by]:[l.ax,l.ay],a2=Math.atan2(q[1]-vy,q[0]-vx),m=(a1+a2)/2,d=R/Math.sin((a2-a1)/2);best={x:vx+Math.cos(m)*d,y:vy+Math.sin(m)*d}}}}
     if(best&&best.y<pl.rest+R+0.006){PL.seat=best;PL.x=best.x;PL.rest=best.y-R-0.0015}}
@@ -4043,8 +4076,8 @@ async function loadPack(blob,label){
   buildGrid();
   TABLE.glassB=0.098;const gLb=J.L+((J.overhang||[])[2]>0.004?J.overhang[2]+0.01:0);
   const lay=layers();let mi=0,mt=0;for(const m of J.meshes||[]){{mi++;const now=performance.now();if(now-mt>150){mt=now;toast('Setting up the table: '+Math.round(mi/J.meshes.length*100)+'%')}}try{const a=readGLB(await z.bytes(m.file));
-    if(!m.hidden)for(let i=0;i<a.v.length;i+=14){const y=a.v[i+1],zz=a.v[i+2];if(y>J.L*0.25&&y<gLb+0.05&&zz>0.09){const need=0.098+(zz+0.008-0.098)*(gLb+0.13)/(y+0.11);if(need>TABLE.glassB)TABLE.glassB=Math.min(0.32,need)}}  /* the glass rises toward the back so nothing pokes through it */const d={mesh:m.glow&&m.image?glowPack(a):uploadArrays(a.v,a.ix),tex:await getTex(m.image),obj:m.obj?m.obj.toLowerCase():null,hidden:!!m.hidden,move:m.move||null,alpha:m.alpha||0,unlit:!!m.unlit,glow:m.glow||null,see:!!m.see,seeName:typeof m.see==='string'?m.see:'',seeK:0};if(d.see)seeTris(d,a.v,a.ix);
-      /* a part whose picture is laid out beyond its edge has it repeated there, as in Visual Pinball (Super Mario's eyes) */if(m.image){let u=0;for(let i=9;i<a.v.length&&!u;i+=14)if(a.v[i]<-0.02||a.v[i]>1.02||a.v[i+1]<-0.02||a.v[i+1]>1.02)u=1;if(u){d.rep=true;texRep(d.tex)}}if(d.unlit&&d.tex&&sheet.size)d.$b=a;if(d.obj&&d.tex&&/dome|bulb|cover/i.test(d.obj)&&(d.tex.$semi||0)>0.12)d.trans=true;own.push(d.mesh);TABLE.draws.push(d);if(!d.glow&&!d.trans)lay.add(d,a.v,a.ix)}catch(e){console.log('pack part '+m.file+': '+e.message)}}
+    if(!m.hidden)for(let i=0;i<a.v.length;i+=14){const y=a.v[i+1],zz=a.v[i+2];if(y>J.L*0.25&&y<gLb+0.05&&zz>0.09){const need=0.098+(zz+0.008-0.098)*(gLb+0.13)/(y+0.11);if(need>TABLE.glassB)TABLE.glassB=Math.min(0.32,need)}}  /* the glass rises toward the back so nothing pokes through it */const d={mesh:m.glow&&m.image?glowPack(a):uploadArrays(a.v,a.ix),tex:await getTex(m.image),obj:m.obj?m.obj.toLowerCase():null,hidden:!!m.hidden,move:m.move||null,alpha:m.alpha||0,dl:m.dl||0,unlit:!!m.unlit,glow:m.glow||null,see:!!m.see,seeName:typeof m.see==='string'?m.see:'',seeK:0};if(d.see)seeTris(d,a.v,a.ix);
+      /* a part whose picture is laid out beyond its edge has it repeated there, as in Visual Pinball (Super Mario's eyes) */if(m.image){let u=0;for(let i=9;i<a.v.length&&!u;i+=14)if(a.v[i]<-0.02||a.v[i]>1.02||a.v[i+1]<-0.02||a.v[i+1]>1.02)u=1;if(u){d.rep=true;texRep(d.tex)}}if(d.unlit&&d.tex&&sheet.size)d.$b=a;if(d.obj&&d.tex&&/dome|bulb|cover/i.test(d.obj)&&(d.tex.$semi||0)>0.12)d.trans=true;if(d.see&&d.tex&&(d.tex.$semi||0)>0.12&&/plastic|clear/i.test(d.seeName)){d.trans=true;d.see=false}/* a clear plastic ramp is as see-through as its picture says (Indiana Jones) */own.push(d.mesh);TABLE.draws.push(d);if(!d.glow&&!d.trans)lay.add(d,a.v,a.ix)}catch(e){console.log('pack part '+m.file+': '+e.message)}}
   {const t=performance.now(),n=lay.done();if(n)console.log(n+' parts lie in the same place as another: given a fixed order ('+Math.round(performance.now()-t)+' ms)')}
   TABLE.lit=null;if(sheet.size){const t=performance.now(),r=lightBuild(TABLE.draws);for(const d of TABLE.draws)d.$b=null;console.log('light sheets: '+r+' ('+Math.round(performance.now()-t)+' ms)')}
   // pictures the script may swap onto parts (keyed by the picture's name in the table)
@@ -4144,7 +4177,7 @@ const VBS2JS=(()=>{
   // ---------------------------------------------------------------- converter
   function convert(src,opts){
     opts=opts||{};
-    const T=lex(src),notes=[];let p=0;
+    const T=ownLines(lex(src)),notes=[];let p=0;
     const note=(line,msg)=>{if(notes.length<300)notes.push({line,msg})};
     const EOFT=T[T.length-1],peek=(k)=>T[p+(k||0)]||EOFT,next=()=>T[p++],isId=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='id'&&t.v===v},isOp=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='op'&&t.v===v};
     const expectOp=v=>{if(isOp(v)){p++;return true}note(peek().line,`expected "${v}"`);return false};
@@ -4331,7 +4364,8 @@ const VBS2JS=(()=>{
         note(peek().line,'skipped a line inside a class');skipLine()}
       p+=2;skipLine();cls=saveCls;
       const fieldInit=[...c.vars].map(v=>`${IND(d+2)}if(this.${v}===void 0)this.${v}=undefined;\n`).join('');
-      return `${IND(d)}var ${N(c.name)}=$cl.${N(c.name)}=class ${N(c.name)}{\n${IND(d+1)}constructor(){\n${fields}${fieldInit}${IND(d+2)}if(this.class_initialize)this.class_initialize();\n${IND(d+1)}}\n${methods}${c.defaultName?`${IND(d+1)}get $default(){return '${c.defaultName}'}\n`:''}${IND(d)}};\n`;
+      return `${IND(d)}var ${N(c.name)}=$cl.${N(c.name)}=class ${N(c.name)}{\n${IND(d+1)}constructor(){\n${fields}${fieldInit}${IND(d+2)}if(this.class_initialize)this.class_initialize();\n${IND(d+1)}}\n${methods}${IND(d+1)}get $type(){return ${JSON.stringify(nameT.raw||c.name)}}
+${c.defaultName?`${IND(d+1)}get $default(){return '${c.defaultName}'}\n`:''}${IND(d)}};\n`;
     }
     function assignOrCall(d,isSet){
       const startLine=peek().line;
@@ -4482,6 +4516,12 @@ ${[...HC].map(([n,v])=>'    '+n+'='+v+';\n').join('')}${code}  }
 `;
     return {js,notes,stats:{lines:src.split('\n').length,procs:procs.size,classes:classes.size,globals:gl.length}};
   }
+  // a command may stand right behind 'Sub Name()', or 'End Sub' behind the last command: give each a line of its own (before 0.9.272 such a command was lost: Star Wars never stopped a timer)
+  function ownLines(T){const o=[],word=(i,...w)=>T[i]&&T[i].t==='id'&&w.includes(T[i].v);for(let i=0;i<T.length;i++){const t=T[i],pv=T[i-1],nl=l=>o.push({...EN,line:l}),EN={t:'nl',v:null};
+      if(word(i,'end')&&word(i+1,'sub','function','property')&&pv&&pv.t!=='nl')nl(t.line);
+      if(word(i,'sub','function','property')&&T[i+1]&&T[i+1].t==='id'&&(!pv||pv.t==='nl'||word(i-1,'public','private','default','static'))){let k=i+(t.v==='property'?2:1);if(T[k+1]&&T[k+1].t==='op'&&T[k+1].v==='('){let d=0;k++;for(;k<T.length;k++){if(T[k].t==='nl'||T[k].t==='eof'){k=-1;break}if(T[k].t==='op'&&T[k].v==='(')d++;else if(T[k].t==='op'&&T[k].v===')'&&--d===0)break}}
+        if(k>0&&T[k]&&T[k+1]&&T[k+1].t!=='nl'&&T[k+1].t!=='eof'){while(i<=k)o.push(T[i++]);nl(t.line);i--;continue}}
+      o.push(t)}return o}
   return {convert,lex};
 })();
 
@@ -4687,18 +4727,27 @@ function scriptScore(){const g=SCR.G;if(!g)return null;const gv=n=>{try{return n
   for(const n of ['score','playerscore','scores','totalscore','gamescore']){let v=gv(n);if(Array.isArray(v))v=v[cp]!==undefined?v[cp]:v[cp-1];if(typeof v==='number'||(typeof v==='string'&&/^\d+$/.test(v))){s=vbNum(v);break}}
   if(s===undefined)return null;
   const inPlay=gv('bgameinplay')??gv('gameinplay')??gv('bgameinprogress')??gv('ingame');if(inPlay===false&&!s)return null;
-  const balls=gv('balls')??gv('ballnumber')??gv('currentball')??gv('ballinplay'),np=vbNum(gv('playersplayinggame')??gv('players')??1);
+  const bn=gv('ball'),bm=gv('balls'),balls=(typeof bn==='number'&&typeof bm==='number'&&bn>0&&bn<=bm?bn:null)/* 'ball' is the one being played, 'balls' how many a game has (Alien) */??gv('balls')??gv('ballnumber')??gv('currentball')??gv('ballinplay'),np=vbNum(gv('playersplayinggame')??gv('players')??1);
   return {score:s,label:((np>1?'PLAYER '+cp+'   ':'')+(typeof balls==='number'&&balls>0?'BALL '+balls:'')).trim()}}
 try{window.scriptScore=scriptScore}catch(_){}
+// a text box the script wrote. Two that belong together (DMDText1 and DMDText2) are the two lines of one display. Such displays have letters of their own for a digit or letter with a comma after it (Star Wars: "À" is "0,");
+// and a line that is blanked for a moment, to make the score blink, stays
+// a lamp has a dim color and a full one, and scripts set them in either order: it shines in the brighter of the two
+const lampCol=L=>{const s=c=>c?c[0]+c[1]+c[2]:-1;L.color=s(L.c2)>=s(L.c1)?L.c2:L.c1;L.nc=(L.nc||0)+1};
+const TXB=new Map(),txtPlain=t=>t.replace(/[\u00c0-\u00c9]/g,c=>String.fromCharCode(c.charCodeAt(0)-144)+',');
+function txtBox(name,t){t=txtPlain(t);const k=String(name||'').toLowerCase(),now=PT,o=TXB.get(k)||{t:'',at:-9};if(TXB.p!==SCR.P){TXB.clear();TXB.p=SCR.P}if(!t.trim()&&o.t.trim()&&now-o.at<0.5)t=o.t;else{o.t=t;o.at=now}TXB.set(k,o);
+  const m=/^(.*?\D)([1-4])$/.exec(k),L=m?[1,2,3,4].map(i=>TXB.get(m[1]+i)).filter(Boolean):[];SCR.dmd=L.length>1?L.slice(0,2).map(q=>q.t.replace(/\r?\n/g,' ').trim().replace(/ {3,}/g,'   ')).join('\n'):t}
 function dqHead(){const q=SCR.dq,now=PT*1000;  // the game's clock, the one the script's timers run on
   if(!q)return null;while(q.length){const h=q[0];if(h.t0===null)h.t0=now;if(now-h.t0>h.ms)q.shift();else return h}return null}
+// a table with many little number boxes (Nova: spins, resources, high score): the last one written is a bare number, not the score. The script's own score counts then, or the box named after it
+function numOnly(){if(!/^\s*[\d,.]+\s*$/.test(SCR.dmd))return false;if(scriptScore())return true;for(const [k,q] of TXB)if(/score/.test(k)&&!/high|best|hs|last|old/.test(k)&&/\d/.test(q.t)){SCR.dmd=q.t;break}return false}
 function scrDisplay(){const S=SCR,now=performance.now();if(S.vpm)return {a:dmdName(),b:''};
   const h=dqHead();if(h&&(h.a.trim()||h.b.trim()))return {a:h.a.trim(),b:h.b.trim()};
-  if(S.dmd&&S.dmdT&&now-S.dmdT<2500){const l=S.dmd.split(/\r?\n/);return {a:l[0],b:l[1]||''}}
+  if(S.dmd&&S.dmd.trim()&&S.dmdT&&now-S.dmdT<2500&&!numOnly()){const l=S.dmd.split(/\r?\n/);return {a:l[0],b:l[1]||''}}
   const bt=b2sText();if(bt){if(OVER.on&&PT%7<2.6)return {a:SCR.started&&OVER.was?'GAME OVER':dmdName(),b:document.body.classList.contains('touch')?'PRESS LAUNCH':wantsCoin()===false?'PRESS 1 TO START':'PRESS 5, THEN 1'};return bt}
   if(S.board){const B=S.board,i=Math.max(1,Math.min(4,B.hi))-1;return {a:fmt(B.s[i]||0),b:[B.n>1?'PLAYER '+(i+1):'',B.ll,B.lr].filter(Boolean).join('   '),big:true}}
   const sc=scriptScore();if(sc)return {a:fmt(sc.score),b:sc.label,big:true};
-  if(S.dmd){const l=S.dmd.split(/\r?\n/);return {a:l[0],b:l[1]||''}}
+  if(S.dmd&&S.dmd.trim()){const l=S.dmd.split(/\r?\n/);return {a:l[0],b:l[1]||''}}
   return {a:dmdName(),b:TABLE.gen?'PRESS 1 TO START':'PRESS 5, THEN 1'}}
 SCR.display=scrDisplay;SCR.ghost=n=>ghost(n);
 function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?false:k==='$ghost'?true:k==='name'?name:k==='$type'?'Object':k===Symbol.toPrimitive?(()=>0):k==='then'?undefined:ghost(name+'.'+String(k)),set:()=>true,apply:()=>gh});return gh}
@@ -4708,7 +4757,7 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
     opacity:100,color:16777215,sidevisible:true,topvisible:true,height:0,heightbottom:0,heighttop:0,disablelighting:false,reflectionenabled:true,depthbias:0,rotation:0,orientation:0,radius:0,
     hasheightevent:false,threshold:2,elasticity:0.3,friction:0.3,scatter:0,hashitevent:true,surface:'',rotandtra0:0,rotandtra1:0,rotandtra2:0,rotandtra3:0,rotandtra4:0,rotandtra5:0,rotandtra6:0,rotandtra7:0,rotandtra8:0,
     showframe(){const k=(this.name||'?')+'.showframe';if(!SCR.warned.has(k)){SCR.warned.add(k);console.log('script: not supported yet: '+k)}}/* a part's saved shapes: only the first is kept */,animate:false,damping:0,open:false,twoway:false,brightness:1,amount:1,modulatevsadd:1,videocapupdate:false,currentframe:0,dmd:false,imagea:'',imageb:'',isvisible:true};
-  class Obj{constructor(m){Object.assign(this,COMMON);this.$api=true;this.$m=m;this.name=m.name;this.$type=m.type;this.uservalue=undefined;this.visible=m.vis!==false;if(m.img)this.image=m.img;if(m.rt){[this.rotx,this.roty,this.rotz,this.transx,this.transy,this.transz,this.objrotx,this.objroty,this.objrotz]=m.rt}if(m.sz){[this.size_x,this.size_y,this.size_z]=m.sz}this.x=m.x||0;this.y=m.y||0;if(m.z!==undefined)this.z=m.z;if(m.off)this._en=false;if(m.collidable===false&&m.type==='Wall')this._col=false;this._te=!!m.timerOn;this._ti=m.timerInterval||100;this.$acc=0;if(this._te)timerTick.push(this)}
+  class Obj{constructor(m){Object.assign(this,COMMON);this.$api=true;this.$m=m;this.name=m.name;this.$type=m.type;this.uservalue=undefined;this.visible=m.vis!==false;if(m.img)this.image=m.img;if(m.dl)this.blenddisablelighting=m.dl;if(m.rt){[this.rotx,this.roty,this.rotz,this.transx,this.transy,this.transz,this.objrotx,this.objroty,this.objrotz]=m.rt}if(m.sz){[this.size_x,this.size_y,this.size_z]=m.sz}this.x=m.x||0;this.y=m.y||0;if(m.z!==undefined)this.z=m.z;if(m.off)this._en=false;if(m.collidable===false&&m.type==='Wall')this._col=false;this._te=!!m.timerOn;this._ti=m.timerInterval||100;this.$acc=0;if(this._te)timerTick.push(this)}
     get timerenabled(){return this._te}set timerenabled(v){this._te=$t(v);this.$acc=0;if(this._te&&!timerTick.includes(this))timerTick.push(this)}
     get timerinterval(){return this._ti}set timerinterval(v){this._ti=$n(v)}
     get enabled(){return this.$type==='Timer'?this._te:(this._en!==false)}set enabled(v){if(this.$type==='Timer')this.timerenabled=v;else this._en=$t(v)}
@@ -4741,6 +4790,9 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
             if(!hit&&inc>1.3&&k.sub){let bd=0.11;const E=[];for(const Rp of TABLE.ramps||[]){E.push([Rp,Rp.pts[0],0.003]);E.push([Rp,Rp.pts[Rp.pts.length-1],Rp.total-0.003])}
               for(const [Rp,p,at] of E){const q=at<0.01?Rp.pts[Rp.pts.length-1]:Rp.pts[0],d=Math.hypot(p[0]-k.x,p[1]-k.y);if(d<bd&&p[2]>0.03&&p[2]<top&&p[2]>=q[2]&&!E.some(e=>e[0]!==Rp&&Math.hypot(e[1][0]-p[0],e[1][1]-p[1],e[1][2]-p[2])<0.015)){bd=d;hit={R:Rp,s:at,v:at<0.01?1:-1}}}}  /* shot straight up through a tube: it comes out at the open high end of the track beside it (Twilight Zone's gumball machine) */
             if(hit){b.cap=false;b.capK=null;b.z=0;b.kickT=PT;b.kickK=k;b.outK=k;b.vx=b.vy=0;b.ramp={R:hit.R,s:hit.s,v:hit.v*Math.max(0.15,v*Math.cos(inc))};b.lvl=b.floor=b.air=b.air0=b.vza=0;SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit',[],b);continue}
+            /* thrown straight up out of the tunnel beside a raised platform with a hole of its own: a hood over the shaft turns the ball over the wall, onto that platform (Indiana Jones: the popper feeds the idol) */
+            if(inc>1.3&&k.sub){let q=null,F=null,bd=0.11;for(const c of TABLE.kickers||[]){if(c===k||c.sub||c.drain||!(c.z>0.02&&c.z<top)||c.script&&c.script._en===false)continue;const d=Math.hypot(c.x-k.x,c.y-k.y);if(d>=bd)continue;const f=FLOORS.find(f=>f.float&&Math.abs(f.top-c.z)<0.006&&inPoly(f.p,c.x,c.y));if(f){q=c;F=f;bd=d}}
+              if(q){const ux=(q.x-k.x)/bd,uy=(q.y-k.y)/bd;let t=0;while(t<bd&&!inPoly(F.p,k.x+ux*t,k.y+uy*t))t+=0.003;t=Math.min(bd,t+0.012);b.cap=false;b.capK=null;b.z=0;b.kickT=PT-1;b.kickK=null;b.outK=k;b.ramp=null;b.x=k.x+ux*t;b.y=k.y+uy*t;b.vx=ux*0.35;b.vy=uy*0.35;b.lvl=b.floor=b.air=b.air0=F.top;b.vza=0;SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit',[],b);continue}}
             /* thrown up into a wire loop that is a model (the Lord of the Rings' sw9): it flies, and the loop's own wires guide it over */
             if(TABLE.m3&&!k.sub){let up=false;const T3=TABLE.m3;for(let gx=-1;gx<2&&!up;gx++)for(let gy=-1;gy<2&&!up;gy++)for(const q of m3Cell(k.x+gx*0.02,k.y+gy*0.02)||[])if(T3.Z[q*2]>0.05&&T3.Z[q*2]<top&&m3Near(q,k.x,k.y,T3.Z[q*2])<0.03*0.03&&!m3Off(T3.own[q])){up=true;break}
               if(up){const v3=$n(speed)*0.054;b.cap=false;b.capK=null;b.kickT=PT;b.kickK=k;b.outK=k;b.ramp=null;b.x=k.x;b.y=k.y;b.vx=Math.sin(a)*v3*Math.cos(inc);b.vy=Math.cos(a)*v3*Math.cos(inc);m3Start(b,(k.z||0)+0.001,v3*Math.sin(inc));SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit',[],b);continue}}}}
@@ -4755,17 +4807,17 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
         destroyball(){if(!k)return 0;let n=0;const held=balls.some(b=>b.live&&b.cap&&b.capK===k);  /* only the ball it caught, as in Visual Pinball: another one rolling in right behind it must still get its own Hit (Mars Attacks' multiball) */for(let i=balls.length-1;i>=0;i--){const b=balls[i];if(held?(b.live&&b.cap&&b.capK===k):(b.live&&!b.cap&&n===0&&SCR.active===b&&Math.hypot(b.x-k.x,b.y-k.y)<k.r)){b.live=false;b.lostWhy='removed by the script ('+(k.name||'kicker')+'.DestroyBall)';b.cap=false;n++;if(balls.length>1){balls.splice(i,1);if(b===ball)ball=balls[0]}}}return n},
         get lastcapturedball(){const b=balls.find(q=>q.cap&&q.capK===k);return b?ballAPI(b):null},ballcntover(){return balls.filter(b=>b.cap&&b.capK===k).length}});
         if(k)k.script=o;break}
-      case 'Light':{const L=lightOf.get(key);o=new Obj(m);o.$L=L;defProps(o,{get state(){return L?L.state:0},set state(v){if(L){const q=$n(v);if(L.im&&q!==L.state)L.chg=++LCHG;L.state=q;L.t0=performance.now()}},get color(){return L?vbColor(L.color):0},set color(v){if(L)L.color=fromVB(v)},
-        get colorfull(){return L?vbColor(L.color):0},set colorfull(v){if(L)L.color=fromVB(v)},get intensity(){return L?L.int*10:10},set intensity(v){if(L)L.int=Math.max(0,$n(v)/10)},intensityscale:1,
+      case 'Light':{const L=lightOf.get(key);o=new Obj(m);o.$L=L;defProps(o,{get state(){return L?L.state:0},set state(v){if(L){const q=$n(v);if(L.im&&q!==L.state)L.chg=++LCHG;L.state=q;L.t0=performance.now()}},get color(){return L?vbColor(L.color):0},set color(v){if(L){L.c1=fromVB(v);lampCol(L)}},
+        get colorfull(){return L?vbColor(L.color):0},set colorfull(v){if(L){L.c2=fromVB(v);lampCol(L)}},get intensity(){return L?L.int*10:10},set intensity(v){if(L)L.int=Math.max(0,$n(v)/10)},get intensityscale(){return L&&L.is!==undefined?L.is:1},set intensityscale(v){if(L)L.is=$n(v)},
         get blinkpattern(){return L?L.blink:'10'},set blinkpattern(v){if(L)L.blink=vbStr(v)||'10'},get blinkinterval(){return L?L.blinkInterval:125},set blinkinterval(v){if(L)L.blinkInterval=$n(v)},falloff:100,falloffpower:2,fadespeedup:0.2,fadespeeddown:0.2,
         duration(a,ms,b){if(!L)return;L.state=$n(a);setTimeout(()=>{L.state=$n(b)},$n(ms))},getinplayintensity(){return L?L.cur*10:0},getinplaystate(){return L?L.state:0},getinplaystatebool(){return L?L.cur>0.5:false}});break}
       case 'Plunger':if(((J.physics&&J.physics.plungers2)||[]).some(q=>(q.name||'').toLowerCase()===key)){const q=J.physics.plungers2.find(q=>(q.name||'').toLowerCase()===key);o=new Obj(m);  /* a second plunger (a kickback): Fire knocks a ball resting on it up the table */
         defProps(o,{pullback(){},pullbackandretract(){},fire(){for(const b of balls)if(b.live&&!b.cap&&Math.abs(b.x-q.x)<q.hw+0.01&&b.y>q.rest-0.03&&b.y<q.rest+0.06){b.vy=Math.max(b.vy,3.2);b.vx*=0.3}},position:0,mechplunger:false,autoplunger:false});break}
         o=new Obj(m);let pulled=false;defProps(o,{pullback(){pulled=true;if(PL.fireT<=0)PL.held=true},pullbackandretract(){this.pullback()},fire(){if((PL.autoPl||!pulled)&&PL.pull<0.9)PL.pull=0.9;  /* a script that fires it without ever pulling it back has an automatic plunger (Guns N' Roses' trigger) */release(PL.auto)},get position(){return PL.fireT>0?0:4.17+PL.pull*20.83}/* 0 is as far forward as it goes, 25 pulled right back, and it rests at a sixth */,set position(v){PL.pull=clamp(($n(v)-4.17)/20.83,0,1)},
         mechplunger:false,get autoplunger(){return !!PL.autoPl},set autoplunger(v){PL.autoPl=$t(v)},createball(){const nb=mkBall(PL.x,PL.rest+R+0.002);balls.push(nb);if(!ball.live)ball=nb;return ballAPI(nb)},motionDevice:0});break;
-      case 'Textbox':o=new Obj(m);o._text=m.text||'';Object.defineProperty(o,'text',{get(){return this._text},set(v){this._text=vbStr(v);SCR.dmd=this._text;SCR.dmdT=performance.now()}});break;
+      case 'Textbox':o=new Obj(m);o._text=m.text||'';Object.defineProperty(o,'text',{get(){return this._text},set(v){this._text=vbStr(v);txtBox(m.name,this._text);SCR.dmdT=performance.now()}});break;
       case 'Gate':{const g=(TABLE.gates||[]).find(q=>q.n===key);o=new Obj(m);defProps(o,{get currentangle(){if(o._open)return 90;const t=g?PT-g.t:9;return t<0.9?70*(1-t/0.9)*Math.abs(Math.cos(t*9)):0},get open(){return !!o._open},set open(v){o._open=$t(v)},twoway:false});break}
-      case 'Bumper':{const tb=(TABLE.bumpers||[]).find(q=>(q.name||'').toLowerCase()===key);o=new Obj(m);defProps(o,{get force(){return tb?tb.f:15},set force(v){if(tb)tb.f=$n(v)},threshold:1,scatter:0,hashitevent:true,playhit(){},disabled:false,state:0,blinkpattern:'10',blinkinterval:125});break}  /* VP9 bumpers have their own light (State) */  /* scripts that set a bumper's strength (an options menu) */
+      case 'Bumper':{const tb=(TABLE.bumpers||[]).find(q=>(q.name||'').toLowerCase()===key);o=new Obj(m);defProps(o,{get force(){return tb?tb.f:15},set force(v){if(tb)tb.f=$n(v)},threshold:1,scatter:0,hashitevent:true,playhit(){},disabled:false,state:m.state||0,blinkpattern:m.blink||'10',blinkinterval:m.blinkInterval||125});break}  /* VP9 bumpers have their own light (State) */  /* scripts that set a bumper's strength (an options menu) */
       case 'Spinner':{const sp=(TABLE.spinners||[]).find(q=>q.key===key);o=new Obj(m);defProps(o,{get currentangle(){return sp?((sp.a*180/Math.PI)%360+360)%360:0},angle:0,anglemax:0,anglemin:0,get damping(){return sp?sp.damp:0.9879},set damping(v){if(sp)sp.damp=clamp($n(v),0.5,0.9999)},elasticity:0.3});break}
       case 'Wall':o=new Obj(m);defProps(o,{disabled:false,slingshotstrength:4,slingshotthreshold:2});break;
       case 'Flasher':{const fl=(TABLE.flashers||[]).find(q=>q.key===key);o=new Obj(m);const c0=fl?Math.round(fl.col[0]*255)+Math.round(fl.col[1]*255)*256+Math.round(fl.col[2]*255)*65536:16777215;if(fl)fl.$c0=c0;
@@ -5465,6 +5517,8 @@ const ROMEMU=ROMEMU_SRC();
 // script's questions about lamps, coils and switches. The ROM files come with the player's own table download, or are opened once by the player;
 // none are part of the game, and they stay in this browser.
 const VPM={
+  // the number a program wants its security chip to have stands in the program itself (LDD [address], SUBD #$1234): home versions have one of their own (Theatre of Magic 1.4H: 124 in place of 539, "INCORRECT U22 FOR THIS GAME")
+  picNo(rom,def){const top=rom.length-0x10000,w=a=>a>=0x8000?rom[top+a]<<8|rom[top+a+1]:-1;for(let i=0;i<rom.length-7;i++)if(rom[i]===0xec&&rom[i+1]===0x9f&&rom[i+4]===0x83&&rom[i+5]===0x12&&rom[i+6]===0x34){const p=w(rom[i+2]<<8|rom[i+3]),v=p<0?-1:w(p)-0x1234;if(v>0&&v<1000)return String(v).padStart(3,'0')}return def},
   // the machines it can run, by the start of the ROM set's name. snd 1: the 1990-1993 sound board; 2: the later digital (DCS) one, still silent. pic: the security chip's model number
   FAMILIES:(()=>{const F={},add=(names,o)=>{for(const n of names.split(' '))F[n]={...o}};
     add('t2 gi hurr',{snd:1,wired:1});  /* no computer-controlled flippers yet: the buttons work the coils themselves, through the machine's Game On relay (coil 31); its program reads the buttons as switches 11 and 12 */
@@ -5483,7 +5537,11 @@ const VPM={
     F.tz.ext=F.sttng.ext=F.ij.ext=true;F.tz.mech={0:{sol1:57,sol2:56,type:0xa0,length:3840,steps:720,sw:[[128,210,329],[128,630,719],[128,0,29],[127,150,509],[126,390,689],[125,270,450],[125,570,719],[125,0,89],[122,0,2,60],[121,15,17,60],[124,30,32,60],[123,45,47,60]]}};F.tomy.tomy=1;return F})(),
   family(set){const m=/^([a-z0-9]+?)(?:_|$)/.exec(String(set).toLowerCase());const f=m&&VPM.FAMILIES[m[1]]||null;return f&&m[1]==='pz'&&/^pz_[ld]/i.test(set)?{...f,wired:1}:f},
   // the chips of a ROM set, recognized by size, name and contents: a game program ends with the processor's start address. dcs: the digital board's sound chips U2 to U9
-  chips(files,dcs){const o={game:null,snd:{}},rest=[];for(const [n,d] of files){const m=dcs?/(?:^|[^a-z])s?u([2-9])(?!\d)/i.exec(n)||/(?:^|[_-])s([2-9])(?!\d)/i.exec(n):/u1([458])(?!\d)/i.exec(n);if(m&&d.length>=(dcs?0x80000:0x20000)&&d.length<=0x200000)o.snd[dcs?m[1]:'u1'+m[1]]=d;else rest.push([n,d])}
+  chips(files,dcs){const o={game:null,snd:{}},rest=[];
+    /* a digital sound chip says what it is in its first bytes: "S3 " or "U5 ", and the first one starts with the sound program (18 xx 2F or 3F). File names can't be trusted (Scared Stiff's sssnd_11.s3, Medieval Madness' mm_sav3.rom, Theatre of Magic's program called 1_40hb.u6) */
+    const lab=d=>!dcs||d.length<0x40000||d.length>0x200000?0:(d[0]===0x53||d[0]===0x55)&&d[1]>=0x33&&d[1]<=0x39&&d[2]===0x20?d[1]-0x30:d[0]===0x18&&(d[2]&0xef)===0x2f?2:0;
+    const all=[...files],by=new Map();if(dcs)for(const [n,d] of all){const k=lab(d);if(k){o.snd[k]=d;by.set(n,1)}}const known=by.size>=2;
+    for(const [n,d] of all){if(by.has(n))continue;const m=known?null:dcs?/(?:^|[^a-z])s?u([2-9])(?!\d)/i.exec(n)||/(?:^|[_-])s([2-9])(?!\d)/i.exec(n):/u1([458])(?!\d)/i.exec(n);if(m&&d.length>=(dcs?0x80000:0x20000)&&d.length<=0x200000)o.snd[dcs?m[1]:'u1'+m[1]]=d;else rest.push([n,d])}
     const pick=l=>{let best=0,g=null;for(const [n,d] of l){if(![0x20000,0x40000,0x80000,0x100000].includes(d.length))continue;const v=d[d.length-2]<<8|d[d.length-1];if(v>=0x8000&&v<0xfff0&&d.length>best){best=d.length;g=d}}return g};
     o.game=pick(rest);if(!o.game&&dcs&&o.snd[6]&&(o.game=pick([['u6',o.snd[6]]])))delete o.snd[6];return o},
   // the chips of a Data East set go by their place on the boards, which their names tell: B5 and C5 the program, F7 F6 F4/F5 or U7 U17 U21 the sound; the display's chip is the one left over
@@ -5515,17 +5573,28 @@ function vpmWorkerNode(ac,out,onReply){const url=URL.createObjectURL(new Blob([V
   w.onmessage=e=>{const d=e.data;if(over)return;if('reply' in d){onReply(d.reply);return}asked--;st.ms+=d.ms;st.sec+=N/ac.sampleRate;const b=ac.createBuffer(2,N,ac.sampleRate);b.getChannelData(0).set(d.L);b.getChannelData(1).set(d.R);const s=ac.createBufferSource();s.buffer=b;s.connect(out);if(!next||next<ac.currentTime)next=ac.currentTime+0.04;s.start(next);next+=N/ac.sampleRate;ask()};
   const tm=setInterval(ask,20);
   return {post:m=>w.postMessage(m),disconnect(){over=true;clearInterval(tm);w.terminate();URL.revokeObjectURL(url)}}}
-function vpmSound(roms,dcs){let node=null,busy=false,vol=null,last=[],reply=[],due=[],T=0,live=0,dead=false;
+// The digital (DCS) boards of 1993 on: their machines leave the factory at 5% of full volume, for a strong amplifier to make up for. The volume they ask for (55 AA v ~v) is raised here, with the operator's own steps kept.
+// The board drops a command whose bytes come more than about a millisecond apart, so bytes written closely together go to it in one message
+function vpmSound(roms,dcs){let pend=[],pT=0;const isD=dcs===1||dcs===2,put=()=>{const L=pend;pend=[];for(let i=0;i+3<L.length;i++)if(L[i]===0x55&&L[i+1]===0xaa&&(L[i+2]^L[i+3])===255){vol=null;if(L[i+2]>0){L[i+2]=Math.min(255,L[i+2]+0x8d);L[i+3]=255-L[i+2]}vol=L.slice(i,i+4);i+=3}/* 0 0 (all quiet) is how the machine asks if the board still works: it wants 80 soon, or it starts the sound over once a second. That answer can't wait for the audio thread, and is given without sound too */if(L[0]===0&&L[1]===0){due.push([T+0.004,0x80]);if(node&&live){mute++;muteT=T}}if(node)node.post({cmd:L})};
+  let b79=false,mute=0,muteT=0,beat=0,stat=0x80,seen=-9,quiet=-9,node=null,busy=false,vol=null,last=[],reply=[],due=[],T=0,live=0,dead=false;
   const start=async()=>{const ac=SND.ac;if(node||busy||dead||!ac||ac.state!=='running'||!roms||!(dcs>2?roms.cpu:dcs?roms[2]:roms.u18))return;busy=true;
-    try{const g=ac.createGain(),got=v=>{if(live)reply.push(v)};g.gain.value=0.7;let n;
+    try{const g=ac.createGain(),got=v=>{seen=T;
+      /* a digital board that has started says 79 and then 1: the machine got that answer already (due), and from here on it hears the board itself */if(isD&&!live){const hi=v&0x80;if(v===1&&b79||hi){live=1;if(vol)n.post({cmd:vol})}b79=v===0x79;if(!hi)return}/* (a command during its start makes it skip those two: any sign of life will do) */
+      if(isD&&v===0x80&&mute>0&&T-muteT<1){mute--;return}
+      if(live&&!VPM.ff){reply.push(v);if(v&0x80){beat=T;stat=v}}};g.gain.value=isD?0.85:0.7;let n;
       if(ac.audioWorklet&&!VPM.noWorklet){if(!VPM.wk||VPM.wkAc!==ac){VPM.wkAc=ac;VPM.wk=ac.audioWorklet.addModule(URL.createObjectURL(new Blob([VPM.WORKLET()],{type:'text/javascript'})))}await VPM.wk;if(dead)return;
         const wn=new AudioWorkletNode(ac,'vpm-sound',{numberOfInputs:0,outputChannelCount:[2]});wn.port.onmessage=e=>got(e.data);wn.connect(g);n={post:m=>wn.port.postMessage(m),disconnect(){wn.port.postMessage({stop:1});wn.disconnect()}}}
       else n=vpmWorkerNode(ac,g,got);
       n.post({roms,dcs});g.connect(SND.mus);node=n;live=0;
-      setTimeout(()=>{if(node===n){if(vol)n.post({cmd:vol});if(!VPM.ff)live=1}},1500)}catch(e){console.log('machine sound: '+e.message);dead=true}busy=false};
-  return {read(){return reply.length?reply.shift():0},ready:()=>reply.length?(dcs?0x80:1):0,reset(){reply=[];due=dcs>2?[]:dcs?[[T+1,0x79],[T+1.01,1]]:[[T+0.6,1]];live=0;if(node)node.post({reset:1})},
-    write(v){if(dcs>2){if(node){if(!VPM.ff)node.post({cmd:[v]})}else start();return}last.push(v);if(last.length>4)last.shift();if(dcs?last[0]===0x55&&last[1]===0xaa&&(last[2]^last[3])===255:last.length>3&&last[1]===0x79&&(last[2]^last[3])===255)vol=dcs?last.slice():last.slice(1);if(node)node.post({cmd:[v]});else start();if(!live&&!dcs&&v===0x5f)due.push([T+0.01,1])},
-    sync(k){T+=k/2e6;while(due.length&&due[0][0]<=T)reply.push(due.shift()[1])},start,stop(){dead=true;if(node){node.disconnect();node=null}}}}
+      if(!isD)setTimeout(()=>{if(node===n){if(vol)n.post({cmd:vol});live=1}},1500)}catch(e){console.log('machine sound: '+e.message);dead=true}busy=false};
+  return {read(){return reply.length?reply.shift():0},ready:()=>reply.length?(dcs?0x80:1):0,reset(){
+      /* between balls the machine restarts its digital board, whose start-up test would keep the music away for two seconds: a board that is alive is only told to be quiet */
+      if(isD&&live&&node&&T-seen<2){if(T-quiet>0.1){node.post({cmd:[0,0]});mute++;muteT=T}quiet=T;reply=[];pend=[];return}
+      reply=[];due=dcs>2?[]:dcs?[[T+1,0x79],[T+1.01,1]]:[[T+0.6,1]];live=0;pend=[];mute=0;b79=false;beat=T+1.1;stat=0x80;if(node)node.post({reset:1})},
+    write(v){if(isD){pend.push(v);pT=T;if(!node)start();return}if(dcs>2){if(node){if(!VPM.ff)node.post({cmd:[v]})}else start();return}last.push(v);if(last.length>4)last.shift();if(dcs?last[0]===0x55&&last[1]===0xaa&&(last[2]^last[3])===255:last.length>3&&last[1]===0x79&&(last[2]^last[3])===255)vol=dcs?last.slice():last.slice(1);if(node)node.post({cmd:[v]});else start();if((!live||VPM.ff)&&!dcs&&v===0x5f)due.push([T+0.01,1])},
+    sync(k){T+=k/2e6;if(pend.length&&T-pT>0.004)put();while(due.length&&due[0][0]<=T)reply.push(due.shift()[1]);
+      /* a digital board says every 0.77 seconds that it is alive (80, or 81 with music on). After a second without that the machine restarts it, which takes longer than a second: once missed, it went on forever. So when the board's own word is late, or there is no sound, it is given here */
+      if(isD&&T-beat>0.85){beat=T;reply.push(stat)}},start,stop(){dead=true;if(node){node.disconnect();node=null}}}}
 
 // a display of 2 x 16 characters, each of 16 segments and a dot and a comma, drawn as dots on the cabinet's 128 x 32 screen
 const SEG16=[[1,1,2,1,3,1,4,1,5,1],[6,2,6,3,6,4,6,5,6,6],[6,8,6,9,6,10,6,11,6,12],[1,13,2,13,3,13,4,13,5,13],[0,8,0,9,0,10,0,11,0,12],[0,2,0,3,0,4,0,5,0,6],[1,7,2,7],[7,13,6,15],[1,2,1,3,2,4,2,5,2,6],[3,2,3,3,3,4,3,5,3,6],[5,2,5,3,4,4,4,5,4,6],[4,7,5,7],[4,8,4,9,4,10,5,11,5,12],[3,8,3,9,3,10,3,11,3,12],[2,8,2,9,2,10,1,11,1,12],[7,13]];
@@ -5550,7 +5619,7 @@ function vpmController(log){
     get gamename(){return name},set gamename(v){name=vbStr(v).toLowerCase()},get running(){return run},get pause(){return paused},set pause(v){paused=!!vbNum(v)},
     run(){if(run)return;const r=VPM.pick(name);fam=VPM.family(name)||(r&&VPM.family(r.set));if(!r||!fam){const why=!r?'its ROM ('+name+') was not found':'this kind of machine is not supported yet ('+name+')';toast('The machine cannot start: '+why,9000);const e=new Error(why);e.vbNumber=1000;throw e}
       if(fam.de&&fam.dmd&&!r.dmd){const e=new Error('its display ROM was not found');toast('The machine cannot start: '+e.message,9000);e.vbNumber=1000;throw e}
-      M=fam.se?ROMEMU.whitestar(r.game,{dmd:r.dmd,ff:fam.ff,aux:fam.aux,led:fam.led}):fam.de?ROMEMU.dataEast(r.game,{dmd:fam.dmd?r.dmd:null,flip:fam.flip}):ROMEMU.wpc(r.game,{pic:fam.pic,wpc95:fam.wpc95,inv:fam.inv,col9:fam.ext});mechs={};for(const k in fam.mech||{})mechs[k]=mkMech(fam.mech[k]);if(!name)name=r.set;snd=vpmSound(r.snd,r.snd.bios?5:fam.snd>2?fam.snd:fam.snd===2?(fam.wpc95?2:1):0);M.setSound(snd);try{const s=localStorage.getItem(nvKey());const nv=(SCR.roms.get(r.set)||new Map()).get('saved.nv');if(s){const b=atob(s);for(let i=0;i<b.length;i++)M.ram[i]=b.charCodeAt(i)}else if(nv&&nv.length>=0x2000)M.ram.set(nv.subarray(0,0x2000));else fresh=true}catch(_){}
+      M=fam.se?ROMEMU.whitestar(r.game,{dmd:r.dmd,ff:fam.ff,aux:fam.aux,led:fam.led}):fam.de?ROMEMU.dataEast(r.game,{dmd:fam.dmd?r.dmd:null,flip:fam.flip}):ROMEMU.wpc(r.game,{pic:fam.pic&&VPM.picNo(r.game,fam.pic),wpc95:fam.wpc95,inv:fam.inv,col9:fam.ext});mechs={};for(const k in fam.mech||{})mechs[k]=mkMech(fam.mech[k]);if(!name)name=r.set;snd=vpmSound(r.snd,r.snd.bios?5:fam.snd>2?fam.snd:fam.snd===2?(fam.wpc95?2:1):0);M.setSound(snd);try{const s=localStorage.getItem(nvKey());const nv=(SCR.roms.get(r.set)||new Map()).get('saved.nv');if(s){const b=atob(s);for(let i=0;i<b.length;i++)M.ram[i]=b.charCodeAt(i)}else if(nv&&nv.length>=0x2000)M.ram.set(nv.subarray(0,0x2000));else fresh=true}catch(_){}
       for(const [k,v] of pend)M.setSw(k,v);M.reset();run=true;T=0;VPM.ff=true;C.$M=M;SCR.vpm=C;console.log('machine: running '+r.set+(r.set!==name?' for '+name:'')+', '+(r.game.length>>10)+' KB')},
     stop(){if(!run)return;nvSave();run=false;snd.stop();M=null;C.$M=null;if(SCR.vpm===C)SCR.vpm=null;SCR.FLX.vpm=false;SCR.FLX.on=false},
     switch:n=>M?M.getSw(N(n)):!!pend.get(N(n)),$let_switch(n,v){n=N(n);v=typeof v==='boolean'?v:vbNum(v)!==0;pend.set(n,v);if(M)M.setSw(n,v)},lamp:n=>!!lampOn(N(n)),solenoid:n=>!!solOn(N(n)),gistring:n=>M?M.gi[N(n)]||0:0,
@@ -5585,15 +5654,15 @@ addEventListener('pagehide',()=>{if(SCR.vpm)SCR.vpm.$save()});
 /*@@file:lights.js*/// ---------------------------------------------------------------- table lights (inserts and glows) for loaded tables
 const LGP=prog(`#version 300 es
 layout(location=0) in vec3 aP;layout(location=2) in vec3 aC;layout(location=3) in vec2 aUV;layout(location=4) in vec3 aM;
-uniform float uLI[192];uniform vec2 uPF;out vec3 vC;out vec2 vUV;out float vI;out float vK;
-void main(){vC=aC;vUV=aUV;vI=uLI[int(aM.z+0.5)];vK=aM.x;gl_Position=vec4(aP.xy/uPF*2.-1.,0.,1.);}`,`#version 300 es
-precision highp float;in vec3 vC;in vec2 vUV;in float vI;in float vK;out vec4 o;
-void main(){float f=vK>0.5?1.:pow(max(0.,1.-length(vUV)),2.)*0.6;o=vec4(vC*vI*f,1.);}`);
+uniform vec3 uLI[192];uniform vec2 uPF;out vec3 vC;out vec2 vUV;out float vK;
+void main(){vC=uLI[int(aM.z+0.5)];vUV=aUV;vK=aM.x;gl_Position=vec4(aP.xy/uPF*2.-1.,0.,1.);}`,`#version 300 es
+precision highp float;in vec3 vC;in vec2 vUV;in float vK;out vec4 o;
+void main(){float f=vK>0.5?1.:pow(max(0.,1.-length(vUV)),2.)*0.6;o=vec4(vC*f,1.);}`);
 // a table with baked lighting brings the light of its lamps as pictures: ours must not come on top of it. Lamps the author hid only steer those pictures. own: it also has lamps that are to be seen themselves
 const BAKED={t:null,on:false,own:false};
 function lampBaked(){if(BAKED.t===TABLE.J)return BAKED;const G=new Set((TABLE.J&&TABLE.J.meshes||[]).filter(m=>m.glow&&m.glow.lmap).map(m=>m.glow.lmap));Object.assign(BAKED,{t:TABLE.J,on:G.size>0,own:false});if(!BAKED.on)return BAKED;
   for(const l of SCR.lights){const n=String(l.name).toLowerCase(),o=SCR.objs&&SCR.objs.get(n);l.$bk=G.has(n)?1:0;l.$bo=o||null;if(!l.$bk&&o&&o.visible!==false&&o.visible!==0)BAKED.own=true}return BAKED}
-let LIGHTMESH=null;const lightI=new Float32Array(192);  // up to 192 table lamps (Zelda has more than 64: its general lights were never lit)
+let LIGHTMESH=null;const lightI=new Float32Array(192),lightRGB=new Float32Array(576);  // up to 192 table lamps (Zelda has more than 64: its general lights were never lit)
 // Visual Pinball places a model: scale, extra move, turn Z Y X, object turn Z Y X, then its position (all in its own units)
 function vpPlace(rt,pos,sz){const r=i=>(rt[i]||0)*Math.PI/180;let m=M4.sc(sz[0],sz[1],sz[2]);m=M4.mul(M4.tr(rt[3]||0,rt[4]||0,rt[5]||0),m);
   m=M4.mul(M4.rz(r(2)),m);m=M4.mul(M4.ry(r(1)),m);m=M4.mul(M4.rx(r(0)),m);m=M4.mul(M4.rz(r(8)),m);m=M4.mul(M4.ry(r(7)),m);m=M4.mul(M4.rx(r(6)),m);return M4.mul(M4.tr(pos[0],pos[1],pos[2]),m)}
@@ -5636,9 +5705,10 @@ function renderVpxLights(){
   if(!LIGHTMESH)return;const now=performance.now(),bk=TABLE.vpx?lampBaked():{};
   SCR.lights.forEach((Lt,i)=>{let on=Lt.state===1?1:0;if(Lt.seq!==undefined){on=Lt.seq}else
     if(Lt.state===2){const pat=Lt.blink||'10',k=Math.floor((now-Lt.t0)/Math.max(10,Lt.blinkInterval))%pat.length;on=pat[k]==='1'?1:0}
+    if(Lt.is!==undefined)on*=clamp(Lt.is,0,1.5);  /* many scripts leave their lamps switched on and fade them with this (Indiana Jones) */
     if(TEST.on){const m=Lt.test!==undefined?Lt.test:TEST.all;if(m===1)on=1;else if(m===0)on=0;else if(m===2)on=Math.floor(now/300)%2;if(Lt.tflash&&now<Lt.tflash)on=Math.floor(now/110)%2}  /* test mode */
     Lt.cur+=(on-Lt.cur)*0.35;if(i<192)lightI[i]=Lt.cur*Lt.int*1.3*(Lt.$cap?0.2:1)*(Lt.bulb&&Lt.r>0.05?(Lt.color&&Math.max(...Lt.color)-Math.min(...Lt.color)>0.5?0.7:0.15):1);if(bk.on&&i<192&&(Lt.$bk?bk.own:!Lt.$bo||Lt.$bo.visible===false||Lt.$bo.visible===0))lightI[i]=0});  /* a coloured flasher washes its colour over the table; white general lights only tint */  /* big soft general-illumination bulbs only tint the playfield */
-  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(LGP.p);gl.uniform1fv(LGP.u.uLI,lightI);gl.uniform2f(LGP.u.uPF,W,L);
+  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(LGP.p);/* each lamp's color as it is now: a script may change it at any time (Alien fades all its lamps through the rainbow) */SCR.lights.forEach((Lt,i)=>{if(i>=192)return;const own=Lt.nc>30&&!Lt.bulb;/* an insert whose color the script keeps fading (Alien; not one that is given a color now and then) shines paler and softer in Visual Pinball: its art stays white, with a hint of the color */for(let q=0;q<3;q++){const v=Math.pow(Math.max(0,Lt.color[q]),2.2);lightRGB[i*3+q]=lightI[i]*(own?(0.45+v*0.55)*0.27:v)}});gl.uniform3fv(LGP.u.uLI,lightRGB);gl.uniform2f(LGP.u.uPF,W,L);
   gl.bindVertexArray(LIGHTMESH.vao);gl.drawElements(gl.TRIANGLES,LIGHTMESH.count,gl.UNSIGNED_INT,0);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
 }
 
@@ -5683,13 +5753,17 @@ function workerConvert(buf,name,extra,onProgress){
 // the ROM sets (zips inside the table's zip): kept with the converted table, in this browser only
 // a ROM file lying in the server's Tables/roms folder (or in Tables): the one the table asks for, else another version for the same machine
 const romAt=set=>{const R=TLIST.roms,n=String(set||'').toLowerCase();if(!R||!R.size||!n)return null;if(R.has(n))return n;const p=n.split('_')[0];return [...R.keys()].filter(k=>k.split('_')[0]===p).sort().pop()||null};
-async function romHere(set){try{await TLIST.ready;const n=VPM.family(set)&&romAt(set);if(!n)return [];const r=await fetch(TLIST.roms.get(n));if(!r.ok)return [];const q=await ZIP.open(await r.blob()),out=[];for(const f of q.names())if(!f.endsWith('/'))out.push({name:'rom/'+n+'/'+f.split('/').pop(),data:new Uint8Array(await q.bytes(f))});console.log('ROM '+n+'.zip taken from the roms folder');return out}catch(e){console.log('ROM '+set+': '+e.message);return []}}
+async function romHere(set){try{await TLIST.ready;const n=VPM.family(set)&&romAt(set);if(!n)return [];const get=async k=>{const r=await fetch(TLIST.roms.get(k));if(!r.ok)return [];const q=await ZIP.open(await r.blob()),out=[];for(const f of q.names())if(!f.endsWith('/'))out.push({name:'rom/'+n+'/'+f.split('/').pop(),data:new Uint8Array(await q.bytes(f))});return out};const out=await get(n);
+  if(romHalf(set,out))for(const k of [...TLIST.roms.keys()].filter(k=>k!==n&&k.split('_')[0]===n.split('_')[0]).sort().reverse()){const more=(await get(k)).filter(f=>!/cpu|[bc]5/i.test(f.name.split('/').pop())&&!out.some(o=>o.name.toLowerCase()===f.name.toLowerCase()));if(!romHalf(set,[...out,...more])){out.push(...more);console.log('the other chips come from '+k+'.zip');break}}
+  console.log('ROM '+n+'.zip taken from the roms folder');return out}catch(e){console.log('ROM '+set+': '+e.message);return []}}
 async function romFiles(z,names){const out=[];for(const n of names){const m=/(?:^|\/)roms\/([^/]+)\.zip$/i.exec(n);if(!m)continue;try{const q=await ZIP.open(new Blob([await z.bytes(n)]));for(const f of q.names())if(!f.endsWith('/'))out.push({name:'rom/'+m[1].toLowerCase()+'/'+f.split('/').pop(),data:new Uint8Array(await q.bytes(f))})}catch(e){console.log('ROM set '+n+': '+e.message)}}
   for(const n of names){const m=/(?:^|\/)nvram\/([^/]+)\.nv$/i.exec(n);if(m)out.push({name:'rom/'+m[1].toLowerCase()+'/saved.nv',data:new Uint8Array(await z.bytes(n))})}  /* the settings and high scores saved by the machine */
   return out}
-const romOK=(set,roms)=>roms.length&&(VPM.family(set)||roms.some(f=>VPM.family(f.name.split('/')[1])));
+// a set can be just one new program chip (Star Wars 1.07 is a fan's update): without the display's chips the machine can't start. Those can come from another set of the same machine
+const romHalf=(set,roms)=>{const fm=VPM.family(set)||roms.length&&VPM.family(roms[0].name.split('/')[1]);if(!fm||!fm.de||fm.se||fm.dmd!==2||!roms.length)return false;const c=VPM.chipsDe(new Map(roms.map(f=>[f.name.split('/').pop().toLowerCase(),f.data])));return !c.dmd||c.dmd.length<0x40000};
+const romOK=(set,roms)=>roms.length&&!romHalf(set,roms)&&(VPM.family(set)||roms.some(f=>VPM.family(f.name.split('/')[1])));
 // a real machine we can't run: its table still opens to look at, with free play (look.txt in the pack, startScript). The script stays in the pack but isn't started
-const romWhy=(set,roms)=>{const nm=typeof set==='string'&&set?set:roms.length?roms[0].name.split('/')[1]:'',wpc=!!VPM.family(nm);
+const romWhy=(set,roms)=>{const nm=typeof set==='string'&&set?set:roms.length?roms[0].name.split('/')[1]:'',wpc=!!VPM.family(nm);if(romHalf(set,roms))return 'the ROM file '+roms[0].name.split('/')[1]+'.zip has only a part of the machine\'s chips (this one is an update of the main program). Put the complete ROM set, with the display and sound chips, in the Tables/roms folder as well';
   return wpc?'its rules are in the real machine\'s ROM chips: put the ROM file'+(nm?' ('+nm+'.zip)':'')+' in the Tables/roms folder (or in a "roms" folder inside the table\'s zip) to play it for real':'its rules are in the ROM chips of a kind of machine the game can\'t run yet'};
 const fingerprint=async(b,key)=>{try{const h=await md5Async(b);if(key){const o=cidx();if(o[key]){o[key].md5=h;cidxSave(o)}}if(b===CURBLOB){CURMD5=h;statHashReady();if($('tinfo'))tableInfo()}}catch(_){}};  /* after the table is open, so it doesn't slow that down */
 // the helper scripts are part of a kept table's key: choosing the Scripts folder later makes the table convert again with them
@@ -5700,6 +5774,8 @@ async function openKept(key,name){NEED.key=key;let pack=null;try{pack=await cach
   {const j=pack.json;if(j&&j.lookV!==VERSION&&(pack.idx||[]).some(q=>q[0]==='look.txt')&&VPM.family(String(j.from&&j.from.rom||'')))return false}
   /* opened without its ROM before, and that lies in the roms folder now */
   if((pack.idx||[]).some(q=>q[0]==='look.txt')&&pack.json&&pack.json.from&&VPM.family(String(pack.json.from.rom||''))){try{await TLIST.ready}catch(_){}if(romAt(pack.json.from.rom))return false}
+  /* kept with only a part of its machine's chips (0.9.281) */
+  {const L=(pack.idx||[]).map(q=>q[0]).filter(n=>/^rom\//.test(n)&&!/\.(txt|nv)$/i.test(n)),fm=L.length&&VPM.family(L[0].split('/')[1]);if(fm&&fm.de&&!fm.se&&fm.dmd===2&&L.length<3)return false}
   /* converted before 0.9.261 with the light of its lamps cut off at white: again, once */
   {const j=pack.json;if(j&&j.hdrV!==2&&!j.gen&&(j.meshes||[]).some(m=>m.glow&&/\.webp$/i.test(m.image||'')))return false}
   {const j=pack.json;if(j&&!j.pfLook&&!j.playfield&&!j.gen&&!(j.meshes||[]).some(m=>m.unlit||m.glow))return false}
@@ -5724,6 +5800,16 @@ async function openKept(key,name){NEED.key=key;let pack=null;try{pack=await cach
   {const j=pack.json;if(j&&(j.cstV!==12||!j.grvV)&&!j.gen&&j.from&&j.from.vpxVersion<1000&&(j.from.vpxVersion<800||!j.grvV))return false}  /* and before 0.9.254, for its gravity and the picture of its ball */
   /* before 0.9.257: every table again, once, for its own gravity and slope */
   {const j=pack.json;if(j&&j.grvV!==2&&!j.gen)return false}
+  /* before 0.9.276: a Visual Pinball 8 or 9 table with bumpers: again, once, for their lights */
+  /* converted before 0.9.282 without the strength of its room light and its parts' "disable lighting": again, once */
+  /* converted before 0.9.284 with an unseen ramp in its plunger lane that ends 45 to 60 units up: what it leads onto may be a floor */
+  {const j=pack.json,ph=j&&j.physics;if(j&&!j.lanV&&!j.gen&&ph&&ph.plunger&&(ph.ramps||[]).some(r=>{const o=(j.objects||[])[r.obj],q=r.pts[r.pts.length-1];return o&&o.vis===false&&o.h&&o.h[1]>45&&o.h[1]<=60&&o.h[1]-o.h[0]>=20&&Math.abs(q[0]-ph.plunger.x)<0.025}))return false}
+  {const j=pack.json;if(j&&!j.lgtV&&!j.gen&&j.from&&j.from.vpxVersion>=1000)return false}
+  {const j=pack.json;if(j&&!j.bumV&&!j.gen&&j.from&&j.from.vpxVersion<800&&(j.objects||[]).some(o=>o.type==='Bumper'))return false}
+  /* before 0.9.274: a Visual Pinball 8 or 9 table, or one with a picture on a ramp: again, once, for its labels, cards, flipper colors and ramp sides */
+  {const j=pack.json;if(j&&!j.decV&&!j.gen&&j.from&&(j.from.vpxVersion<1000||(j.objects||[]).some(o=>o.type==='Ramp'&&o.img)))return false}
+  /* before 0.9.272: every table with a script again, once: a command on the same line as its 'Sub' was lost */
+  {const j=pack.json;if(j&&!j.subV&&!j.gen&&j.script&&j.script.file)return false}
   /* converted before 0.9.250 with a backglass file: again, once, for its numbers and lights */
   {const j=pack.json;if(j&&j.b2s===undefined&&!j.gen&&j.from&&(j.from.addons||[]).some(a=>/directb2s/.test(a)))return false}
   /* converted before 0.9.242, a Williams or Bally machine whose ramps are models: again, once (The Shadow) */
@@ -5746,7 +5832,7 @@ async function openVpx(blob,name,extra){let roms=extra.roms||[];if(extra.roms){e
     const buf=await blob.arrayBuffer();
     const r=await workerConvert(buf,name,extra,(p,s)=>toast((mk?'Building a new table':'Converting '+name)+': '+(s||'')+' '+Math.round(p*100)+'%'));
     r.json.b2s=0;if(b2t&&extra.preview)try{const bm=await createImageBitmap(extra.preview.blob);r.json.b2s=1;const bw=bm.width;bm.close();r.files.push({name:'backglass.xml',data:new TextEncoder().encode(await b2sShrink(b2t,bw)+'<!--width '+bw+'-->'),z:true})}catch(e){console.log('live backglass: '+e.message)}
-    r.json.pfLook=1;r.json.cstV=12;r.json.grvV=2;r.json.hdrV=2;r.json.m3V=1;r.json.numV=1;r.json.pitV=1;r.json.lidV=1;r.json.shpV=12;r.json.lookV=VERSION;pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
+    r.json.pfLook=1;r.json.cstV=12;r.json.grvV=2;r.json.subV=1;r.json.decV=1;r.json.bumV=1;r.json.lgtV=1;r.json.lanV=1;r.json.hdrV=2;r.json.m3V=1;r.json.numV=1;r.json.pitV=1;r.json.lidV=1;r.json.shpV=12;r.json.lookV=VERSION;pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
     if(r.rom&&!roms.length)roms=await romHere(r.rom);
     if(r.rom&&!romOK(r.rom,roms))pack.files.push({name:'look.txt',data:new TextEncoder().encode(romWhy(r.rom,roms))});else for(const f of roms)pack.files.push(f);r.files=null;toBlobPack(pack);
     console.log('converted '+name+' in '+((performance.now()-t0)/1000).toFixed(1)+' s',r.json.notes);
@@ -6141,7 +6227,7 @@ const VPX=(()=>{
     VSBL:'b',RVIS:'b',ISBS:'b',DTOP:'b',DSID:'b',COLR:'c',COL2:'c',FCOL:'c',CLDR:'b',CLDW:'b',HTEV:'b',CAVI:'b',BSVS:'b',RADX:'f',RADY:'f',RIVS:'b',SKVS:'b',SCLR:'c',TCLR:'c',INCL:'f',BGLS:'b',TVIS:'b',OVRH:'f',WVHL:'f',WVHR:'f',RTV0:'f',RTV1:'f',RTV2:'f',RTV3:'f',RTV4:'f',RTV5:'f',RTV6:'f',RTV7:'f',RTV8:'f',
     LMAP:'s',FLDB:'f',SURF:'s',ELAS:'f',ELFO:'f',FRIC:'f',SCAT:'f',STRG:'f',FORC:'f',THRS:'f',STAT:'i',SHAP:'i',KSHP:'i',GATY:'i',TWWA:'b',MSPD:'f',MXST:'f',SPRK:'f',
     M3VN:'i',M3FN:'i',M3CY:'i',M3CJ:'i',M3CX:'raw',M3DX:'raw',M3DI:'raw',M3CI:'raw',U3DM:'b',SIDS:'i',ISTO:'b',BMSK:'b',EBFC:'b',
-    OFFI:'s',IMG1:'s',IMG2:'s',BULT:'b',BHHI:'f',IMGF:'s',SPRG:'f',LEFT:'f',TOPX:'f',RGHT:'f',BOTM:'f',GLAS:'f',PLMA:'s',BIMG:'s',BLIM:'s',SLOP:'f',SLPX:'f',GAVT:'f',TDFT:'f',GLES:'f',BLST:'f',ENES:'f',SVOL:'f',
+    OFFI:'s',IMG1:'s',IMG2:'s',BULT:'b',BHHI:'f',IMGF:'s',SPRG:'f',LEFT:'f',TOPX:'f',RGHT:'f',BOTM:'f',GLAS:'f',PLMA:'s',BIMG:'s',BLIM:'s',SLOP:'f',SLPX:'f',GAVT:'f',TDFT:'f',GLES:'f',BLST:'f',ENES:'f',LZDI:'c',LIES:'f',SVOL:'f',
     STAN:'f',PIDN:'f',HSCT:'f',RBRH:'f',RBRW:'f',RUMA:'s',FSTR:'f',SWAG:'b',WRLD:'s',MATE:'raw',PHMA:'raw',CODE:'raw',DTEX:'s',ENVI:'s',BGIB:'s',
     TOPD:'b',SDRW:'b',ORIG:'i',GVTY:'f',FRCT:'f',RTRN:'f',DISP:'b',SHOW:'b',LCOL:'c',CAPM:'s',BASM:'s',SKMA:'s',RIMA:'s',RTHK:'f',RHGT:'f',RWDT:'f',ZOFF:'f',
     SIDE:'b',TLGT:'f',WLGT:'f',LTLT:'f',RTLT:'f',BWDH:'f',BHGT:'f',MTRL:'s',RMAT:'s',FHGT:'f',FALL:'f',LSTR:'f',EBNC:'f',RBNC:'f',ACEN:'f',IMGA:'s',IMGB:'s',
@@ -6223,7 +6309,7 @@ const VPX=(()=>{
     const gd=c.read('GameStg/GameData');if(!gd)throw new Error('No GameData in this file');
     const g=records(gd,0);T.game={};T.cam=camera(g);
     for(const r of g){if(!r.data)continue;const k=F[r.tag];
-      if(k==='f')T.game[r.tag]=rd.f(r.data);else if(k==='s')T.game[r.tag]=rd.s(r.data);else if(k==='i')T.game[r.tag]=rd.i(r.data);else if(k==='b')T.game[r.tag]=rd.b(r.data);
+      if(k==='f')T.game[r.tag]=rd.f(r.data);else if(k==='s')T.game[r.tag]=rd.s(r.data);else if(k==='i')T.game[r.tag]=rd.i(r.data);else if(k==='b')T.game[r.tag]=rd.b(r.data);else if(k==='c'&&r.data&&r.data.length>=4)T.game[r.tag]=rd.col(r.data);
       if(r.tag==='MATE')T.mats=materials(r.data);if(r.tag==='CODE')T.script=td.decode(r.data);
       if(r.tag==='SEDT')T.nItems=rd.i(r.data);if(r.tag==='SIMG')T.nImages=rd.i(r.data)}
     {const nm=g.find(r=>r.tag==='NAME'&&r.data);if(nm)try{T.name=rd.w(nm.data)}catch(_){}}
@@ -6310,7 +6396,7 @@ const VBS2JS=(()=>{
   // ---------------------------------------------------------------- converter
   function convert(src,opts){
     opts=opts||{};
-    const T=lex(src),notes=[];let p=0;
+    const T=ownLines(lex(src)),notes=[];let p=0;
     const note=(line,msg)=>{if(notes.length<300)notes.push({line,msg})};
     const EOFT=T[T.length-1],peek=(k)=>T[p+(k||0)]||EOFT,next=()=>T[p++],isId=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='id'&&t.v===v},isOp=(v,k)=>{const t=T[p+(k||0)];return t&&t.t==='op'&&t.v===v};
     const expectOp=v=>{if(isOp(v)){p++;return true}note(peek().line,`expected "${v}"`);return false};
@@ -6497,7 +6583,8 @@ const VBS2JS=(()=>{
         note(peek().line,'skipped a line inside a class');skipLine()}
       p+=2;skipLine();cls=saveCls;
       const fieldInit=[...c.vars].map(v=>`${IND(d+2)}if(this.${v}===void 0)this.${v}=undefined;\n`).join('');
-      return `${IND(d)}var ${N(c.name)}=$cl.${N(c.name)}=class ${N(c.name)}{\n${IND(d+1)}constructor(){\n${fields}${fieldInit}${IND(d+2)}if(this.class_initialize)this.class_initialize();\n${IND(d+1)}}\n${methods}${c.defaultName?`${IND(d+1)}get $default(){return '${c.defaultName}'}\n`:''}${IND(d)}};\n`;
+      return `${IND(d)}var ${N(c.name)}=$cl.${N(c.name)}=class ${N(c.name)}{\n${IND(d+1)}constructor(){\n${fields}${fieldInit}${IND(d+2)}if(this.class_initialize)this.class_initialize();\n${IND(d+1)}}\n${methods}${IND(d+1)}get $type(){return ${JSON.stringify(nameT.raw||c.name)}}
+${c.defaultName?`${IND(d+1)}get $default(){return '${c.defaultName}'}\n`:''}${IND(d)}};\n`;
     }
     function assignOrCall(d,isSet){
       const startLine=peek().line;
@@ -6648,6 +6735,12 @@ ${[...HC].map(([n,v])=>'    '+n+'='+v+';\n').join('')}${code}  }
 `;
     return {js,notes,stats:{lines:src.split('\n').length,procs:procs.size,classes:classes.size,globals:gl.length}};
   }
+  // a command may stand right behind 'Sub Name()', or 'End Sub' behind the last command: give each a line of its own (before 0.9.272 such a command was lost: Star Wars never stopped a timer)
+  function ownLines(T){const o=[],word=(i,...w)=>T[i]&&T[i].t==='id'&&w.includes(T[i].v);for(let i=0;i<T.length;i++){const t=T[i],pv=T[i-1],nl=l=>o.push({...EN,line:l}),EN={t:'nl',v:null};
+      if(word(i,'end')&&word(i+1,'sub','function','property')&&pv&&pv.t!=='nl')nl(t.line);
+      if(word(i,'sub','function','property')&&T[i+1]&&T[i+1].t==='id'&&(!pv||pv.t==='nl'||word(i-1,'public','private','default','static'))){let k=i+(t.v==='property'?2:1);if(T[k+1]&&T[k+1].t==='op'&&T[k+1].v==='('){let d=0;k++;for(;k<T.length;k++){if(T[k].t==='nl'||T[k].t==='eof'){k=-1;break}if(T[k].t==='op'&&T[k].v==='(')d++;else if(T[k].t==='op'&&T[k].v===')'&&--d===0)break}}
+        if(k>0&&T[k]&&T[k+1]&&T[k+1].t!=='nl'&&T[k+1].t!=='eof'){while(i<=k)o.push(T[i++]);nl(t.line);i--;continue}}
+      o.push(t)}return o}
   return {convert,lex};
 })();
 
@@ -6663,7 +6756,9 @@ function earcut(P){
       if(cr(a,b,c)<=1e-14)continue;let ok=true;
       for(const j of idx){if(j===a||j===b||j===c)continue;if(cr(a,b,j)>=0&&cr(b,c,j)>=0&&cr(c,a,j)>=0){ok=false;break}}
       if(ok){out.push([a,b,c]);idx.splice(i,1);found=true;break}}
-    if(!found)break}
+    if(!found){  /* an outline that touches or crosses itself (Star Wars' apron, with a slot cut into it along its own edge): leave out corners that make no area, then cut the ear with the fewest points really inside it */
+      const m=idx.length,ep=Math.abs(ar)*1e-5;let best=-1,bn=1e9,ba=0,fl=-1;for(let i=0;i<m;i++){const a=idx[(i+m-1)%m],b=idx[i],c=idx[(i+1)%m],s=cr(a,b,c);if(Math.abs(s)<=1e-14){fl=i;break}if(s<0)continue;let k=0;for(const j of idx)if(j!==a&&j!==b&&j!==c&&cr(a,b,j)>ep&&cr(b,c,j)>ep&&cr(c,a,j)>ep)k++;if(k<bn||k===bn&&s<ba){bn=k;ba=s;best=i}}
+      if(fl>=0){idx.splice(fl,1);continue}if(best<0)break;out.push([idx[(best+m-1)%m],idx[best],idx[(best+1)%m]]);idx.splice(best,1)}}
   if(idx.length===3)out.push(idx);return out;
 }
 function vpSpline(pts,closed){
@@ -6882,13 +6977,17 @@ async function convert(T,file,opts,progress,extra){
   const textSheet=async()=>{T.$txt=true;const L=[],S=4,m0=new OffscreenCanvas(8,8).getContext('2d');
     for(const it of T.items){if(it.type!=='Decal'||!it.TEXT||it.TYPE===1||it.BGLS||!it.VCEN||it.IMAG&&T.images[it.IMAG.toLowerCase()])continue;const F=it.raw&&it.raw.FONT,sz=it.raw&&it.raw.SIZE?it.raw.SIZE[0]:0,vert=!!(it.raw&&it.raw.VERT&&it.raw.VERT[0]);
       let pt=12,fam='Arial',st='';if(F&&F.length>11){const v=new DataView(F.buffer,F.byteOffset,F.byteLength);pt=v.getInt32(6,true)/10000||12;fam=new TextDecoder('latin1').decode(F.subarray(11,11+F[10])).replace(/["\\]/g,'');st=(F[3]&2?'italic ':'')+(v.getInt16(4,true)>500?'bold ':'')}
-      const em=clamp(pt,1,100)*3.39,px=clamp(em*S,24,220),font=st+px+'px "'+fam+'",Arial,sans-serif',txt=String(it.TEXT).trim();if(!txt)continue;m0.font=font;const lines=vert?[...txt]:[txt],M=lines.map(t=>m0.measureText(t)),up=Math.max(...M.map(q=>q.actualBoundingBoxAscent)),dn=Math.max(0,...M.map(q=>q.actualBoundingBoxDescent)),tw=Math.max(1,...M.map(q=>q.width)),lh=vert?px*0.92:up+dn,th=Math.max(1,vert?lh*(lines.length-1)+up+dn:up+dn);
-      let w=tw/px*em,h=th/px*em;if(sz===2&&it.WDTH>0&&it.HIGH>0){w=it.WDTH*0.96;h=it.HIGH*0.82}else if(sz===1&&it.HIGH>0){w*=it.HIGH*0.82/h;h=it.HIGH*0.82}
+      const em=clamp(pt,1,100)*3.39,px=clamp(em*S,24,220),font=st+px+'px "'+fam+'",Arial,sans-serif',txt=String(it.TEXT).trim();if(!txt)continue;m0.font=font;/* Visual Pinball breaks a label into lines no wider than its longest word (World Series of Poker's SHOOT / AGAIN) */
+      const wrap=()=>{const ws=txt.split(/\s+/),mw=Math.max(...ws.map(v=>m0.measureText(v).width))*1.001,o=[];for(const v of ws){const j=o.length?o[o.length-1]+' '+v:v;if(o.length&&m0.measureText(j).width<=mw)o[o.length-1]=j;else o.push(v)}return o};
+      const lines=vert?[...txt.replace(/\s+/g,' ')]:wrap(),M=lines.map(t=>m0.measureText(t)),up=Math.max(...M.map(q=>q.actualBoundingBoxAscent)),dn=Math.max(0,...M.map(q=>q.actualBoundingBoxDescent)),tw=Math.max(1,...M.map(q=>q.width)),lh=vert?px*0.92:px*1.2,th=Math.max(1,lh*(lines.length-1)+up+dn),nl=lines.length,hf=nl>1?Math.min(0.96,th/(nl*lh)):0.82;
+      let w=tw/px*em,h=th/px*em;if(sz===2&&it.WDTH>0&&it.HIGH>0){w=it.WDTH*0.96;h=it.HIGH*hf}else if(sz===1&&it.HIGH>0){w*=it.HIGH*hf/h;h=it.HIGH*hf}
       L.push({it,lines,M,font,up,lh,W:Math.ceil(tw)+8,H:Math.ceil(th)+8,w,h,tw,th})}
-    if(!L.length)return;L.sort((a,b)=>b.H-a.H);const SW=2048;let x=0,y=0,rh=0;for(const q of L){q.k=Math.min(1,SW/q.W);const w=Math.ceil(q.W*q.k);if(x+w>SW){x=0;y+=rh;rh=0}q.x=x;q.y=y;x+=w;rh=Math.max(rh,Math.ceil(q.H*q.k))}const SH=Math.min(4096,y+rh),cv=new OffscreenCanvas(SW,SH),g=cv.getContext('2d');
+    if(!L.length)return;L.sort((a,b)=>b.H-a.H);const SW=2048;let x=0,y=0,rh=0;for(let kg=1;kg>0.05;kg*=0.85){x=y=rh=0;for(const q of L){q.k=Math.min(kg,SW/q.W);const w=Math.ceil(q.W*q.k);if(x+w>SW){x=0;y+=rh;rh=0}q.x=x;q.y=y;x+=w;rh=Math.max(rh,Math.ceil(q.H*q.k))}if(y+rh<=4096)break}/* many big labels: all of them a little smaller, so that none is left out */const SH=Math.min(4096,y+rh),cv=new OffscreenCanvas(SW,SH),g=cv.getContext('2d');
     for(const q of L){if(q.y+q.H*q.k>SH)continue;g.save();g.translate(q.x,q.y);g.scale(q.k,q.k);g.beginPath();g.rect(0,0,q.W,q.H);g.clip();const c=(q.it.COLR||[0,0,0]).map(v=>Math.round(v*255));g.font=q.font;g.fillStyle='rgba('+c+',0.004)';g.fillRect(0,0,q.W,q.H);g.fillStyle='rgb('+c+')';q.lines.forEach((t,i)=>g.fillText(t,4+(q.tw-q.M[i].width)/2,4+q.up+i*q.lh));g.restore();
       q.it.$t={w:q.w,h:q.h,uv:[(q.x+4*q.k)/SW,1-(q.y+(4+q.th)*q.k)/SH,(q.x+(4+q.tw)*q.k)/SW,1-(q.y+4*q.k)/SH]}}
     T.images['$text']={name:'text labels',data:new Uint8Array(await (await cv.convertToBlob({type:'image/png'})).arrayBuffer()),mime:'image/png',w:SW,h:SH}};
+  // how many decals already lie under this one on the same surface (they are stacked in the file's order, words and pictures alike)
+  const decLay=(x,y,w,h,a,st0)=>{let lay=0;const L2=T.$dec=T.$dec||[],c0=Math.abs(Math.cos(a)),s0=Math.abs(Math.sin(a)),ex=w*c0+h*s0,ey=w*s0+h*c0;for(const q of L2)if(Math.abs(q.z-st0)<0.5&&Math.abs(q.x-x)<q.ex+ex&&Math.abs(q.y-y)<q.ey+ey)lay=Math.max(lay,q.lay+1);lay=Math.min(lay,8);L2.push({x,y,ex,ey,z:st0,lay});return lay};
   const used=new Map(),imgFile=name=>{if(!name)return null;const key=name.toLowerCase(),im=T.images[key];
     if(!im||!im.data||/exr|hdr|octet/.test(im.mime))return null;
     if(!used.has(key)){const ext=opts.img?'webp':({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/bmp':'bmp','image/gif':'gif'}[im.mime]||'bin');
@@ -6898,7 +6997,7 @@ async function convert(T,file,opts,progress,extra){
   if(skin)for(const k in skin){const f=imgFile(skin[k].img);if(f)skin[k].img=f;else delete skin[k]}
   const mat=n=>T.mats[(n||'').toLowerCase()]||null,mcol=(n,d)=>{const m=mat(n);return m?m.base:d};
   const mm=n=>{const m=mat(n);return m?[clamp(m.rough,0.1,0.95),m.metal?1:0]:MAT.plastic};
-  const groups=new Map(),gmeta=new Map(),geo=img=>{const key=(img||'')+(curDyn?'|'+curDyn.name:'')+(curAlpha?'|a'+curAlpha:'')+(curSee?'|s:'+curSee:'')+(curUnlit?'|u':'')+(curGlow?'|g:'+curGlow.lmap:'');let g=groups.get(key);if(!g){g=new Geo();groups.set(key,g);gmeta.set(key,{img,dyn:curDyn,alpha:curAlpha,see:curSee,unlit:curUnlit,glow:curGlow})}return g};
+  const groups=new Map(),gmeta=new Map(),geo=img=>{const key=(img||'')+(curDyn?'|'+curDyn.name:'')+(curAlpha?'|a'+curAlpha:'')+(curDL?'|d'+curDL:'')+(curSee?'|s:'+curSee:'')+(curUnlit?'|u':'')+(curGlow?'|g:'+curGlow.lmap:'');let g=groups.get(key);if(!g){g=new Geo();groups.set(key,g);gmeta.set(key,{img,dyn:curDyn,alpha:curAlpha,dl:curDL,see:curSee,unlit:curUnlit,glow:curGlow})}return g};
   // tunnels: a hole on a floor or ramp well below the playfield belongs to a hidden tunnel (sub: that floor's name, z0: its height); a fall-through hole over such a floor leads into it (to: the hole at its low end)
   const tunnel=it=>{const low=surfTop(it.SURF)<-10;if(low)return {sub:it.SURF.toLowerCase(),z0:r5(Z(surfTop(it.SURF)))};if(it.FATH!==true)return {};
     const x=it.VCEN[0],y=it.VCEN[1],K=T.items.filter(q=>q.type==='Kicker'&&q!==it&&q.VCEN&&surfTop(q.SURF)<-10);if(!K.length)return {};
@@ -6942,7 +7041,7 @@ async function convert(T,file,opts,progress,extra){
   for(const it of T.items)if(it.type==='Primitive'&&it.TVIS===false)it.VSBL=false;  /* a model that is not visible in the table (Munsters' unfinished 3D Herman behind the flat one); a script can still show it */
   // a flasher sits where its own outline is; the X and Y stored beside it are often left over from editing (Batman: y -2566; Diablo's flames stood outside the cabinet)
   for(const it of T.items)if(it.type==='Flasher'&&(it.pts||[]).length>=3){const q=vpSpline(it.pts,true);if(q.length<3)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of q){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}it.FLAX=(x0+x1)/2;it.FLAY=(y0+y1)/2}
-  let curDyn=null,curAlpha=null,curSee=false,curUnlit=false,curGlow=null;const OVER=[0,0,0];
+  let curDyn=null,curAlpha=null,curDL=0,curSee=false,curUnlit=false,curGlow=null;const OVER=[0,0,0];
   // low walls that a ramp runs up onto are floors the ball rolls over, not walls it hits (a raised shooter lane, a step up)
   const FLOOR=new Set(),FLOAT=new Set();let DECK=()=>null;  /* DECK(x,y,h): the top of the raised level that something at height h stands on there, or null */
   {const lowW=T.items.filter(i=>i.type==='Wall'&&(i.HTTP===undefined?50:i.HTTP)<=((T.version||0)>=1000?45:30)/* above 30 only where a ramp ends exactly at its top (Metallica's launch lane) */&&(i.HTBT||0)<3&&(i.pts||[]).length>=3&&(p=>Math.min(Math.max(...p.map(q=>q.x))-Math.min(...p.map(q=>q.x)),Math.max(...p.map(q=>q.y))-Math.min(...p.map(q=>q.y)))>=25)(i.pts));  // …and wide enough for a ball to roll on (not a pin)  // a step standing on the playfield; a plastic raised on posts stays a guide
@@ -6953,6 +7052,9 @@ async function convert(T,file,opts,progress,extra){
    DECK=(x,y,h)=>{let t=null;for(const w of T.items)if(w.type==='Wall'&&FLOAT.has(w.NAME)){const q=w.HTTP===undefined?50:w.HTTP;if(h>=q-3&&h<=q+20&&(t===null||q>t)&&near(x,y,w.pts))t=q}return t};
    for(const r of T.items.filter(i=>i.type==='Ramp'&&(i.pts||[]).length>=2&&i.CLDR!==false)){const ends=[[r.pts[0],r.HTBT||0],[r.pts[r.pts.length-1],r.HTTP||0]];
      for(const w of lowW){const top=w.HTTP===undefined?50:w.HTTP;if(top<3)continue;for(const [p,h] of ends)if(Math.abs(h-top)<=(top>30?1:6)&&near(p.x,p.y,w.pts))FLOOR.add(w.NAME)}
+     /* an unseen ramp in the plunger's lane that ends right at the edge of an unseen block of its own height, 45 to 60 up: the block's top is the rest of the lane (Star Wars, Data East) */
+     if(r.HTTP>45&&r.HTTP<=60&&r.HTTP-(r.HTBT||0)>=20&&r.RVIS===false){const pl=T.items.find(i=>i.type==='Plunger'&&i.VCEN),e=r.pts[r.pts.length-1],on=w=>{if(inPoly(e.x,e.y,w.pts))return true;for(let i=0,j=w.pts.length-1;i<w.pts.length;j=i++){const A=w.pts[j],B=w.pts[i],dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((e.x-A.x)*dx+(e.y-A.y)*dy)/l2)):0;if(Math.hypot(e.x-A.x-dx*t,e.y-A.y-dy*t)<4)return true}return false};
+       if(pl&&r.pts.every(q=>Math.abs(q.x-pl.VCEN[0])<40))for(const w of T.items)if(w.type==='Wall'&&w.CLDW!==false&&w.VSBL===false&&(w.HTBT||0)<3&&Math.abs((w.HTTP===undefined?50:w.HTTP)-r.HTTP)<=1&&(w.pts||[]).length>=3&&on(w))FLOOR.add(w.NAME)}
      // a thin shelf (no thickness, 10-40 up) that a ramp runs up onto: the ball rolls on it (Munsters' plunger lane)
      for(const w of T.items.filter(i=>i.type==='Wall'&&i.CLDW!==false&&i.HTTP!==undefined&&Math.abs(i.HTTP-(i.HTBT||0))<0.5&&i.HTTP>=10&&i.HTTP<40&&(i.pts||[]).length>=3))for(const [p,h] of ends)if(h>=10&&Math.abs(h-w.HTTP)<=6&&near(p.x,p.y,w.pts)){FLOOR.add(w.NAME);FLOAT.add(w.NAME)}
      // an upper playfield: a wall floating above the playfield (bottom 40 or more) that a ramp ends on at its height; the ball rolls on it, and on the playfield underneath
@@ -6971,11 +7073,11 @@ async function convert(T,file,opts,progress,extra){
   const lights=[];
   for(const it of T.items){if(!it.NAME||it.NAME==='$base')continue;const o={name:it.NAME,type:it.type};const pos=it.VCEN||it.VPOS;if(pos){o.x=Math.round(pos[0]*10)/10;o.y=Math.round(pos[1]*10)/10;if(pos[2]!==undefined)o.z=Math.round(pos[2]*10)/10}if(it.EBLD===false&&/^(Kicker|Trigger)$/.test(it.type))o.off=true;  /* switched off in the table (Enabled = No) until the script turns it on */if(it.TMON)o.timerOn=true;if(it.TMIN)o.timerInterval=it.TMIN;if(it.HTEV)o.hitEvent=true;
     if(it.type==='Wall'||it.type==='Ramp'){o.h=[Math.round((it.HTBT||0)*10)/10,Math.round((it.HTTP===undefined?50:it.HTTP)*10)/10];if(it.raw.DROP)o.droppable=new DataView(it.raw.DROP.buffer,it.raw.DROP.byteOffset,4).getInt32(0,true)!==0;if(it.CLDW===false)o.collidable=false}
-    if(it.type==='Primitive'){if(it.CLDR===false)o.collidable=false;if(it.ISTO)o.toy=true;o.rt=[0,1,2,3,4,5,6,7,8].map(i=>Math.round((it['RTV'+i]||0)*1000)/1000);if(it.VSIZ)o.sz=it.VSIZ.map(v=>Math.round(v*1000)/1000)}
+    if(it.type==='Primitive'){if(it.CLDR===false)o.collidable=false;if(it.ISTO)o.toy=true;if(it.DILT>0.001)o.dl=r5(it.DILT);o.rt=[0,1,2,3,4,5,6,7,8].map(i=>Math.round((it['RTV'+i]||0)*1000)/1000);if(it.VSIZ)o.sz=it.VSIZ.map(v=>Math.round(v*1000)/1000)}
     if((it.VSBL===false&&!(it.type==='Wall'&&(T.version||0)<800&&it.SVBL!==false)/* only its top is unseen: 1942's planes are pictures on such walls */)||it.RVIS===false)o.vis=false;if(it.IMAG)o.img=it.IMAG;
     if(it.type==='Flasher'){o.x=it.FLAX||0;o.y=it.FLAY||0;o.fh=it.FHEI===undefined?50:it.FHEI;o.vis=it.FVIS!==false;o.op=it.FALP===undefined?100:(T.version||0)<800?it.FALP/2.55:it.FALP;if(it.COLR)o.col=it.COLR;if(it.IMAB)o.imgb=it.IMAB}
     if(it.type==='Spinner'&&it.SVIS===false)o.vis=false;
-    if(it.type==='Textbox'&&it.TEXT)o.text=it.TEXT;if(it.type==='LightSeq'){o.coll=it.COLC||'';o.ctr=[it.CTRX||0,it.CTRY||0];o.upt=it.UPTM||25}if(it.type==='Light'){o.state=it.STAT||0;if(it.BPAT)o.blink=it.BPAT;if(it.BINT)o.blinkInterval=it.BINT}
+    if(it.type==='Textbox'&&it.TEXT)o.text=it.TEXT;if(it.type==='LightSeq'){o.coll=it.COLC||'';o.ctr=[it.CTRX||0,it.CTRY||0];o.upt=it.UPTM||25}if(it.type==='Light'||it.type==='Bumper'&&(T.version||0)<800){o.state=it.STAT||0;if(it.BPAT)o.blink=it.BPAT;if(it.BINT)o.blinkInterval=it.BINT}
     objIdx.set(it.NAME.toLowerCase(),objects.length);objects.push(o)}
   // one picture over old Visual Pinball's whole view (see oldView): it becomes the playfield picture and is painted onto the walls that have no picture of their own
   let OV=null;if((T.version||0)<800&&!(g0.IMAG&&T.images[g0.IMAG.toLowerCase()])&&typeof OffscreenCanvas!=='undefined'){const d=T.items.find(i=>i.type==='Decal'&&i.BGLS&&i.VCEN&&(i.WDTH||0)>=900&&(i.HIGH||0)>=650&&i.IMAG&&T.images[i.IMAG.toLowerCase()]),im=d&&T.images[d.IMAG.toLowerCase()];
@@ -6999,9 +7101,9 @@ async function convert(T,file,opts,progress,extra){
       g0.IMAG='$overlaypf';notes.push('its artwork is one picture laid over the whole screen: projected back onto the table')}catch(e){OV=null;console.log('overlay picture: '+e.message)}}
   for(let it of T.items){curObj=it.NAME?objIdx.get(it.NAME.toLowerCase()):-1;
     {const ln=(it.NAME||'').toLowerCase(),mov=it.type==='Primitive'&&MOVE.has(ln);
-     curUnlit=false;curGlow=null;curDyn=it.NAME&&(DYN.has(ln)||mov)?{name:it.NAME,hidden:it.VSBL===false||it.RVIS===false}:null;
+     curUnlit=false;curGlow=null;curDyn=it.NAME&&(DYN.has(ln)||mov||it.type==='Primitive'&&/bump/.test(ln)&&/cap/i.test(ln+' '+(it.IMAG||''))/* its bulb lights it */)?{name:it.NAME,hidden:it.VSBL===false||it.RVIS===false}:null;
       curSee=((it.type==='Ramp'&&!(it.TYPE>0))||(it.type==='Wall'&&(FLOAT.has(it.NAME)||((it.HTBT||0)>=45&&FLOATTOPS.some(t=>Math.abs(t-it.HTBT)<=10))))||(it.type==='Primitive'&&/ramp|gutter|trough|platform|upper|habitrail/i.test(it.NAME||'')))?(it.NAME||'?'):false;  /* ramps and raised levels: can be drawn see-through (the Clear ramps option) */
-      curAlpha=null;if(it.type==='Ramp'){const m=mat(it.MATR);if(m&&m.opActive&&m.opacity<0.98)curAlpha=Math.round(Math.max(0.12,m.opacity)*100)/100;
+      curAlpha=null;curDL=0;if(it.type==='Ramp'){const m=mat(it.MATR);if(m&&m.opActive&&m.opacity<0.98)curAlpha=Math.round(Math.max(0.12,m.opacity)*100)/100;
         /* Visual Pinball 9: a ramp drawn with its picture's own see-through (Hockey Pinball's glass round the rink: 35 %) */
         if((T.version||0)<800&&it.ALPH===1&&it.IMAG){const im=T.images[it.IMAG.toLowerCase()];if(im&&im.data&&/png/.test(im.mime||'')){if(im.$ma===undefined){im.$ma=1;try{const b=await createImageBitmap(new Blob([im.data],{type:im.mime})),c=new OffscreenCanvas(32,32),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,32,32);b.close();const p=g.getImageData(0,0,32,32).data;let s=0,lo=255,hi=0;for(let i=3;i<p.length;i+=4){s+=p[i];lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}if(lo>8&&hi<235)im.$ma=s/1024/255}catch(_){}}if(im.$ma<0.95)curAlpha=Math.round(Math.max(0.12,im.$ma)*100)/100}}
         /* before pictures had an alpha of their own: a fine chequered picture with one see-through colour, laid small over the ramp, looks like half-clear plastic (1942's "TransFull") */
@@ -7056,9 +7158,10 @@ async function convert(T,file,opts,progress,extra){
          gs.quad([a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1],sc,mm(it.SIMA),sim?[[u0,0],[u1,0],[u1,1],[u0,1]]:null)}}
       if(ovF)it=Object.assign({},it,{TCLR:ovF});
       if(OV&&!ovF&&it.VSBL!==false&&!imgFile(it.IMAG)){const g=geo(imgFile('$overlay')),m=mm(it.TOMA);for(const t of earcut(pts)){const A=pts[t[0]],B=pts[t[1]],C=pts[t[2]],o=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);if(o>=0)OV.tri(g,A,B,C,top,m,0);else OV.tri(g,A,C,B,top,m,0)}}
-      else if(it.VSBL!==false){const oldT=(T.version||0)<800,tcl=oldT&&it.TCLR&&(it.TCLR[0]+it.TCLR[1]+it.TCLR[2])>0.02?it.TCLR:null,im=imgFile(it.IMAG)||(oldT&&!tcl?imgFile(g0.IMAG):null),gt=geo(im),  /* an old wall's top: its picture, else its top colour, else (black) the playfield picture */  /* an old (VP5-7) table's wall with no picture shows the playfield picture on its top (the Jetsons' apron) */
+      else if(it.VSBL!==false){const oldT=(T.version||0)<800,tcl=oldT&&it.TCLR&&((it.TCLR[0]+it.TCLR[1]+it.TCLR[2])>0.02||it.DSPT===false/* it says: no table picture on it */)?it.TCLR:null,im=imgFile(it.IMAG)||(oldT&&!tcl?imgFile(g0.IMAG):null),gt=geo(im),  /* an old wall's top: its picture, else its top colour, else (black) the playfield picture */  /* an old (VP5-7) table's wall with no picture shows the playfield picture on its top (the Jetsons' apron) */
         tc=im?[1,1,1]:tcl||mcol(it.TOMA,[0.75,0.75,0.8]),s0=gt.mark;
-      for(const p of pts)gt.V([p[0],p[1],z1+0.0002],[0,0,1],tc,[p[0]/W,p[1]/L],mm(it.TOMA));
+      const dk=!im&&tcl&&tcl[0]+tcl[1]+tcl[2]<=0.02?-0.00035:0;  /* a black one gives way to a picture at the same height (Hockey's ice over its black trophy holes) */
+      for(const p of pts)gt.V([p[0],p[1],z1+0.0002+dk],[0,0,1],tc,[p[0]/W,p[1]/L],mm(it.TOMA));
       // the top must face up (seen from above its triangles go counter-clockwise), or the game lights its underside
       for(const t of earcut(pts)){const A=pts[t[0]],B=pts[t[1]],Cc=pts[t[2]],cr=(B[0]-A[0])*(Cc[1]-A[1])-(B[1]-A[1])*(Cc[0]-A[0]);if(cr>=0)gt.T(s0+t[0],s0+t[1],s0+t[2]);else gt.T(s0+t[0],s0+t[2],s0+t[1])}}
       break}
@@ -7082,7 +7185,7 @@ async function convert(T,file,opts,progress,extra){
       const rest=th(a0);let d=th(a1)-rest;d=Math.atan2(Math.sin(d),Math.cos(d));
       const left=/left/i.test(it.NAME||'')||(!/right/i.test(it.NAME||'')&&(it.ANGE<it.ANGS));
       P.flippers.push({obj:curObj,am:it.ANGS!==undefined&&it.ANGE!==undefined?(it.ANGS+it.ANGE)/2:undefined,x:r5(X(it.VCEN[0])),y:r5(Y(it.VCEN[1])),rest:r5(rest),up:r5(rest+d),len:r5((it.FLPR||130)*k),r1:r5((it.BASR||21)*k),r2:r5((it.ENDR||13)*k),h:r5(Z(it.HGHT||50)),z:r5(Z(surfTop(it.SURF))),
-        side:left?'left':'right',img:it.IMAG?imgFile(it.IMAG):null,color:mcol(it.MATR,[0.95,0.95,0.95]),rubber:mcol(it.RUMA,(T.version||0)<800&&it.raw&&it.raw.FCLR?[0,1,2].map(i=>r5(Math.max(0.03,it.raw.FCLR[i]/255))):[0.85,0.1,0.1]),rub:(()=>{const iv=v=>{if(v===undefined)return undefined;if(v!==0&&Math.abs(v)<1e-30){const b=new Float32Array([v]);return new Int32Array(b.buffer)[0]}return v};  /* older tables store the rubber's size as whole numbers */
+        side:left?'left':'right',img:it.IMAG?imgFile(it.IMAG):null,color:(T.version||0)<800&&it.COLR?it.COLR.map(v=>r5(Math.max(0.03,v))):mcol(it.MATR,[0.95,0.95,0.95]),rubber:mcol(it.RUMA,(T.version||0)<800&&it.raw&&it.raw.FCLR?[0,1,2].map(i=>r5(Math.max(0.03,it.raw.FCLR[i]/255))):[0.85,0.1,0.1]),rub:(()=>{const iv=v=>{if(v===undefined)return undefined;if(v!==0&&Math.abs(v)<1e-30){const b=new Float32Array([v]);return new Int32Array(b.buffer)[0]}return v};  /* older tables store the rubber's size as whole numbers */
           const t=iv(it.RTHK),hh=iv(it.RHGT),w=iv(it.RWDT);return t===undefined?null:[r5(t*k),r5((hh||19)*k),r5((w||24)*k)]})(),visible:it.VSBL!==false,name:it.NAME});
       break}
     case 'Plunger':{const stroke=it.HPSL||it.STRK||80;  /* VP keeps the plunger's stroke under HPSL */const pl={obj:curObj,name:it.NAME,spd:it.SPDF===undefined?undefined:r5(it.SPDF),x:r5(X(it.VCEN[0])),hw:r5(Math.max(0.016,(it.WDTH||25)*k*0.9)),rest:r5(Y(it.VCEN[1]-stroke*0.833)),travel:r5(stroke*0.7*k)};
@@ -7093,9 +7196,9 @@ async function convert(T,file,opts,progress,extra){
       // each part shows only if the table says so (a table often hides the cap and puts its own model on top)
       const g=geo(null),bz=Z(surfTop(it.SURF)),old=(T.version||0)<800;  /* bz: a bumper standing on a raised deck (the Jetsons' FlashDeck) */
       if(it.BSVS!==false)g.cyl(x,y,bz,bz+0.006,r*0.68,24,mcol(it.BAMA||it.BASM,[0.1,0.1,0.1]).map(v=>Math.max(v,0.62)),MAT.plastic,true);if(it.SKVS!==false)g.cyl(x,y,bz+0.006,bz+0.011,r*0.6,24,old&&it.SCLR?it.SCLR:mcol(it.SKMA,[0.7,0.1,0.1]),MAT.plastic,true);  /* the skirt around the stem's foot, in its material (Bowie: red) */
-      if(it.RIVS!==false)g.cyl(x,y,bz+0.012,bz+0.041,r*0.4,20,[0.5,0.5,0.53],MAT.plastic,true);if(it.CAVI!==false)g.cyl(x,y,bz+0.041,bz+0.054,old?Math.max(r*0.7,(it.RADI+(it.OVRH||0))*k*0.8):r*0.7,24,old&&it.COLR?it.COLR:mcol(it.CAPM,[1,0.5,0.2]),MAT.gloss,true);
+      if(it.RIVS!==false)g.cyl(x,y,bz+0.012,bz+0.041,r*0.4,20,[0.5,0.5,0.53],MAT.plastic,true);const bl=old&&id<32?id:-1,lampV=(g,s,side)=>{if(bl<0)return;for(let v=s;v<g.mark;v++){const o=v*14;g.v[o+13]=bl;if(side&&g.v[o+5]<0.5)for(let q=0;q<3;q++)g.v[o+6+q]=side[q]}};  /* an old bumper's cap is a lamp of its own: lit, dark or blinking (World Series of Poker), with its own color round the side */const cs0=g.mark;if(it.CAVI!==false)g.cyl(x,y,bz+0.041,bz+0.054,old?Math.max(r*0.7,(it.RADI+(it.OVRH||0))*k*0.8):r*0.7,24,old&&it.COLR?it.COLR:mcol(it.CAPM,[1,0.5,0.2]),MAT.gloss,true);lampV(g,cs0,it.SCLR);
       if(old&&it.IMAG&&it.CAVI!==false){const im=imgFile(it.IMAG);if(im){const gi=geo(im),cr=Math.max(r*0.7,(it.RADI+(it.OVRH||0))*k*0.8),z=bz+0.0545,s0=gi.mark;gi.V([x,y,z],[0,0,1],[1,1,1],[0.5,0.5],MAT.gloss);
-        for(let i=0;i<=24;i++){const a=i/24*Math.PI*2;gi.V([x+Math.cos(a)*cr,y+Math.sin(a)*cr,z],[0,0,1],[1,1,1],[0.5+Math.cos(a)/2,0.5+Math.sin(a)/2],MAT.gloss)}for(let i=0;i<24;i++)gi.T(s0,s0+1+i,s0+2+i)}}  /* an old bumper's picture on its cap (the Jetsons' "2500 points") */
+        for(let i=0;i<=24;i++){const a=i/24*Math.PI*2;gi.V([x+Math.cos(a)*cr,y+Math.sin(a)*cr,z],[0,0,1],[1,1,1],[0.5+Math.cos(a)/2,0.5+Math.sin(a)/2],MAT.gloss)}for(let i=0;i<24;i++)gi.T(s0,s0+1+i,s0+2+i);lampV(gi,s0)}}  /* an old bumper's picture on its cap (the Jetsons' "2500 points") */
       break}
     case 'Kicker':{
       const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||25)*k;P.kickers.push({obj:curObj,x:r5(x),y:r5(y),r:r5(r),drain:/drain/i.test(it.NAME||''),ft:it.FATH===true||undefined,z:surfTop(it.SURF)>30?r5(Z(Math.max(30,localTop(it.SURF,it.VCEN[0],it.VCEN[1])))):undefined,rp:onRamp(it.SURF),name:it.NAME,...tunnel(it)});  /* a hole on a ramp lies as high as the ramp is there, not at its top (the boosters along Super Mario's kart track) */
@@ -7149,7 +7252,7 @@ async function convert(T,file,opts,progress,extra){
         for(let i=0;i<F.length-1;i++){const a=F[i],b=F[i+1];const al=[a.c[0]-a.s[0],a.c[1]+a.s[1],a.c[2]],ar=[a.c[0]+a.s[0],a.c[1]-a.s[1],a.c[2]],bl=[b.c[0]-b.s[0],b.c[1]+b.s[1],b.c[2]],br=[b.c[0]+b.s[0],b.c[1]-b.s[1],b.c[2]];
           // image mode: 'world' (Visual Pinball's default) lays the picture over the whole table, 'wrap' stretches it along the ramp
           const wuv=q=>[q[0]/W,q[1]/L];g.quad(al,ar,br,bl,c,mm(it.MATR),it.ALGN===1?[[0,a.t],[1,a.t],[1,b.t],[0,b.t]]:[wuv(al),wuv(ar),wuv(br),wuv(bl)]);
-          if(wvl+wvr>0&&hb+ht>1){const gw=geo(null),wc=oc||mcol(it.MATR,[0.6,0.6,0.7]);if(wvl>0){const up=[0,0,wvl];gw.quad(al,bl,V3.add(bl,up),V3.add(al,up),wc,mm(it.MATR))}if(wvr>0){const up=[0,0,wvr];gw.quad(br,ar,V3.add(ar,up),V3.add(br,up),wc,mm(it.MATR))}}}}
+          if(wvl+wvr>0&&hb+ht>1){const iw=im&&it.raw&&it.raw.IMGW&&it.raw.IMGW[0],gw=iw?g:geo(null),wu=(p,q,l)=>{if(!iw)return null;const e=l?1:-1,at=o=>it.ALGN===1?[l,o.t]:wuv([o.c[0]+e*o.s[0],o.c[1]-e*o.s[1]]),A=at(p),B=at(q);return [A,B,B,A]},wc=iw?[1,1,1]:oc||mcol(it.MATR,[0.6,0.6,0.7]);if(wvl>0){const up=[0,0,wvl];gw.quad(al,bl,V3.add(bl,up),V3.add(al,up),wc,mm(it.MATR),wu(a,b,0))}if(wvr>0){const up=[0,0,wvr];gw.quad(br,ar,V3.add(ar,up),V3.add(br,up),wc,mm(it.MATR),wu(b,a,1))}}}}
       else{const gw=geo(null),wc=(T.version||0)<800&&it.COLR?it.COLR:it.MATR&&mat(it.MATR)?mcol(it.MATR,[0.85,0.86,0.9]):[0.85,0.86,0.9],wr=Math.max(0.0012,Math.min(0.006,(it.RADI||8)*k/2));  // the wires' own colour (material) and thickness, as in Visual Pinball
         // Visual Pinball's wire types: 1 four wires, 2 two (bottom), 3 three (top wire on the left), 4 three (top on the right), 5 one wire in the middle
         const bx=(it.RADX||38)/2,top=(it.RADY||88)/2*k,WS={1:[[-1,0],[1,0],[-2,1],[2,1]],2:[[-1,0],[1,0]],3:[[-1,0],[1,0],[-2,1]],4:[[-1,0],[1,0],[2,1]],5:[[0,0]]}[it.TYPE]||[[-1,0],[1,0],[-2,1],[2,1]];
@@ -7160,7 +7263,7 @@ async function convert(T,file,opts,progress,extra){
       if(/^ball_?shadow/i.test(it.NAME||'')&&!it.CLDR)break;  // flat pictures a script slides under the balls: the game draws its own ball shadows, and spare ones lie beside the cabinet (Voodoo's Carnival)
       // baked lighting: a model with AddBlend is the glow one lamp throws on a part (LightMap = that lamp). It is added on top of the part, as bright as the lamp; without a picture we can read (.exr) it is left out
       const glo=it.ADDB===true;if(glo&&!imgFile(it.IMAG))break;
-      curUnlit=!glo&&it.DILT===1&&!!imgFile(it.IMAG);curGlow=glo?{lmap:(it.LMAP||'').toLowerCase(),name:it.NAME,op:it.raw&&it.raw.FALP&&it.raw.FALP.length>=4?new DataView(it.raw.FALP.buffer,it.raw.FALP.byteOffset,4).getFloat32(0,true):100,col:(it.COLR||[1,1,1]).map(r5),hdr:(T.images[(it.IMAG||'').toLowerCase()]||{}).hdr}:null;if(curGlow||curUnlit)curSee=false;const M=vpMatrix(it),v=it.mesh.v,ix=it.mesh.i,nv=v.length/8,vis=it.VSBL!==false||(it.NAME&&DYN.has(it.NAME.toLowerCase())&&!!curDyn),coll=it.CLDR&&!it.ISTO;if(!vis&&!coll)break;
+      curUnlit=!glo&&it.DILT===1&&!!imgFile(it.IMAG);curGlow=glo?{lmap:(it.LMAP||'').toLowerCase(),name:it.NAME,op:it.raw&&it.raw.FALP&&it.raw.FALP.length>=4?new DataView(it.raw.FALP.buffer,it.raw.FALP.byteOffset,4).getFloat32(0,true):100,col:(it.COLR||[1,1,1]).map(r5),hdr:(T.images[(it.IMAG||'').toLowerCase()]||{}).hdr}:null;if(!glo&&!curUnlit&&it.IMAG&&it.DILT>0.02&&it.DILT<1)curDL=Math.round(it.DILT*100)/100;/* shows this much of its picture without any light on it */if(curGlow||curUnlit)curSee=false;const M=vpMatrix(it),v=it.mesh.v,ix=it.mesh.i,nv=v.length/8,vis=it.VSBL!==false||(it.NAME&&DYN.has(it.NAME.toLowerCase())&&!!curDyn),coll=it.CLDR&&!it.ISTO;if(!vis&&!coll)break;
       const Pt=new Float32Array(nv*3);for(let i=0;i<nv;i++){const q=M4.pt(M,[v[i*8],v[i*8+1],v[i*8+2]]);Pt[i*3]=X(q[0]);Pt[i*3+1]=Y(q[1]);Pt[i*3+2]=Z(q[2])}if(coll&&/^playfield_mesh$/i.test(it.NAME||''))T.$pfm={Pt,ix};else if(coll){let lo=0;for(let i=2;i<nv*3;i+=3)if(Pt[i]<lo)lo=Pt[i];if(lo<-0.012)(T.$low=T.$low||[]).push({Pt,ix})}
       // a plain box round the whole table is the table's own cabinet body (Star Trek TNG's Korpus): the game draws a cabinet of its own
       if(nv&&ix.length<900&&!imgFile(it.IMAG)&&!coll){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<nv*3;i++){lo[i%3]=Math.min(lo[i%3],Pt[i]);hi[i%3]=Math.max(hi[i%3],Pt[i])}if(lo[0]<0.02&&hi[0]>W-0.02&&hi[1]-lo[1]>L*0.85&&hi[2]-lo[2]>0.05){notes.push('left out the table\'s own cabinet body ('+it.NAME+')');break}}
@@ -7187,13 +7290,13 @@ async function convert(T,file,opts,progress,extra){
       break}
     case 'Decal':{
       if(it.TEXT&&it.TYPE!==1&&!imgFile(it.IMAG)&&!it.BGLS&&!it.outside&&!it.$done&&it.VCEN&&typeof OffscreenCanvas!=='undefined'){if(!T.$txt)await textSheet();const q=it.$t||(T.items.find(o=>o.raw===it.raw)||{}).$t;if(!q)break;  /* words on the playfield (Hockey Pinball's POWER PLAY, 1942's bonus numbers) */
-        const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),w=q.w*k/2,h=q.h*k/2,a=-(it.ROTA||0)*Math.PI/180,z=Z((surfTop(it.SURF)||0)+3.2),cs=Math.cos(a),sn=Math.sin(a),Q=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([u,vv])=>[x+u*cs-vv*sn,y+u*sn+vv*cs,z]),[u0,v0,u1,v1]=q.uv;
+        const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),w=q.w*k/2,h=q.h*k/2,a=-(it.ROTA||0)*Math.PI/180,oldD=(T.version||0)<800,sT=surfTop(it.SURF)||0,z=Z(sT+(oldD?2.3+0.15*decLay(x,y,w,h,a,sT):3.2)),cs=Math.cos(a),sn=Math.sin(a),Q=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([u,vv])=>[x+u*cs-vv*sn,y+u*sn+vv*cs,z]),[u0,v0,u1,v1]=q.uv;
         geo(imgFile('$text')).quad(Q[0],Q[1],Q[2],Q[3],[1,1,1],MAT.gloss,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]]);break}
       if(!it.VCEN||it.outside||it.$done)break;const im=imgFile(it.IMAG);if(!im)break;const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),w=(it.WDTH||100)*k/2,h=(it.HIGH||100)*k/2,a=-(it.ROTA||0)*Math.PI/180;
       if((T.version||0)<800&&it.BGLS){(T.$bg=T.$bg||[]).push({img:im,x:it.VCEN[0],y:it.VCEN[1],w:it.WDTH||100,h:it.HIGH||100,r:it.ROTA||0});break}  /* an old table's backglass picture: drawn flat over old Visual Pinball's one fixed view (the Jetsons' tower domes); placed below on the part it covers */
       // decals lying over each other on the same surface are stacked in the file's order (Wallace and Gromit's cards on its apron picture), so they never fight over the same height
-      const st0=surfTop(it.SURF)||0;let lay=0;{const L2=T.$dec=T.$dec||[],c0=Math.abs(Math.cos(a)),s0=Math.abs(Math.sin(a)),ex=w*c0+h*s0,ey=w*s0+h*c0;for(const q of L2)if(Math.abs(q.z-st0)<0.5&&Math.abs(q.x-x)<q.ex+ex&&Math.abs(q.y-y)<q.ey+ey)lay=Math.max(lay,q.lay+1);lay=Math.min(lay,8);L2.push({x,y,ex,ey,z:st0,lay})}
-      const z=Z(st0+0.6+lay*0.6),g=geo(im),  /* its wall's top, found by name (the wall may come later in the file: the Jetsons' apron cards) */
+      const st0=surfTop(it.SURF)||0,oldD=(T.version||0)<800;/* on an old table a decal lies over the lamps (World Series of Poker's cards) */const lay=decLay(x,y,w,h,a,st0);
+      const z=Z(st0+(oldD?2.3+lay*0.15:0.6+lay*0.6)),g=geo(im),  /* its wall's top, found by name (the wall may come later in the file: the Jetsons' apron cards) */
         cs=Math.cos(a),sn=Math.sin(a),Q=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([u,vv])=>[x+u*cs-vv*sn,y+u*sn+vv*cs,z]);
       g.quad(Q[0],Q[1],Q[2],Q[3],[1,1,1],MAT.gloss,[[0,0],[1,0],[1,1],[0,1]]);break}
     case 'Light':{
@@ -7277,7 +7380,7 @@ async function convert(T,file,opts,progress,extra){
   const files=[],meshes=[];let n=0;
   curDyn=null;const swaps={};for(const s of SWAP){const f=imgFile(s);if(f)swaps[s.toLowerCase()]=f}
   for(const [key,g] of groups){if(!g.ix.length)continue;const mt=gmeta.get(key),img=mt.img;const name='models/part'+(n++)+(img?'_'+img.replace(/^images\//,'').replace(/\.\w+$/,''):'')+'.glb';
-    files.push({name,data:glb(g,img||null),z:true});const me={file:name,image:img||null,triangles:g.ix.length/3};if(mt.dyn){me.obj=mt.dyn.name;if(mt.dyn.hidden)me.hidden=true;if(mt.dyn.move)me.move=mt.dyn.move}if(mt.alpha)me.alpha=mt.alpha;if(mt.see)me.see=mt.see;if(mt.unlit)me.unlit=true;if(mt.glow)me.glow=mt.glow;meshes.push(me)}
+    files.push({name,data:glb(g,img||null),z:true});const me={file:name,image:img||null,triangles:g.ix.length/3};if(mt.dyn){me.obj=mt.dyn.name;if(mt.dyn.hidden)me.hidden=true;if(mt.dyn.move)me.move=mt.dyn.move}if(mt.alpha)me.alpha=mt.alpha;if(mt.dl)me.dl=mt.dl;if(mt.see)me.see=mt.see;if(mt.unlit)me.unlit=true;if(mt.glow)me.glow=mt.glow;meshes.push(me)}
   const pf=imgFile(g0.IMAG),bdrop=extra.preview&&!extra.preview.shot?null:(()=>{const q=Object.values(T.images).find(i=>(extra.preview?/^(vr|pincab)[_ ]?back[_ ]?glass/i:/^(vr[_ ]?|pincab[_ ]?)?back[_ ]?glass/i).test(i.name||'')&&/png|jpeg|webp/.test(i.mime||'')&&i.w>=600&&i.w/i.h>0.8&&i.w/i.h<2.2);return q?imgFile(q.name):!extra.preview&&g0.BIMG?imgFile(g0.BIMG):null})();  /* the backglass picture of its VR room, else */  // the table's backdrop (its backglass art for desktop play)
   let ii=0;for(const [key,name] of used){progress(0.5+0.45*(ii++/Math.max(1,used.size)));const im=T.images[key];
     files.push({name,data:opts.img?await shrink(im,opts.img):im.data,z:false})}
@@ -7341,7 +7444,7 @@ async function convert(T,file,opts,progress,extra){
       H.push({p:F,c:T.items.filter(i=>i.type==='Wall'&&i.CLDW!==false&&(i.pts||[]).length>=3&&Math.abs(i.HTTP===undefined?50:i.HTTP)<=6&&on(vpSpline(i.pts,true).map(p=>[X(p[0]),Y(p[1])]))).map(i=>(i.NAME||'').toLowerCase())})}  /* c: walls lying over it as a cover (the Brain Bug's pit) */
     if(H.length&&P.under)P.holes=H}
   const info={name:(T.info.TableName||file.replace(/\.vp[xt]$/i,'')).trim(),author:T.info.AuthorName||'',version:T.info.TableVersion||'',released:T.info.ReleaseDate||'',description:T.info.TableDescription||''};
-  const json={format:'pinballjs-table',version:1,gen:T.gen,cam:T.cam,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],zBase:T.$zBase,slope:g0.SLOP||6,grav:r5(g0.GAVT>0?g0.GAVT:1.76299),tilt:r5(((a,b,d)=>a+(b-a)*d)(g0.SLOP||6,g0.SLPX>0?g0.SLPX:g0.SLOP||6,g0.TDFT>=0&&g0.TDFT<=1?g0.TDFT:0.2)),/* the slope lies between the table's easy and hard one, by its difficulty */ballImg,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST)},playfield:pf,preview,cab:skin||undefined,cabV:3,railV:1,upV:1,holV:2,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
+  const json={format:'pinballjs-table',version:1,gen:T.gen,cam:T.cam,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],zBase:T.$zBase,slope:g0.SLOP||6,grav:r5(g0.GAVT>0?g0.GAVT:1.76299),tilt:r5(((a,b,d)=>a+(b-a)*d)(g0.SLOP||6,g0.SLPX>0?g0.SLPX:g0.SLOP||6,g0.TDFT>=0&&g0.TDFT<=1?g0.TDFT:0.2)),/* the slope lies between the table's easy and hard one, by its difficulty */ballImg,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST),env:g0.ENES===undefined?1:r5(g0.ENES),room:g0.LIES===0||g0.LZDI&&Math.max(...g0.LZDI)<0.01?1:undefined},playfield:pf,preview,cab:skin||undefined,cabV:3,railV:1,upV:1,holV:2,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
     from:{file,vpxVersion:T.version,info:T.info,addons:(()=>{const src=(script||'')+'\n'+[...(hpInfo.order||[])].map(n=>HELPERS.get(n)||'').join('\n'),A=new Set();let m;const re=/CreateObject\s*\(\s*"([^"]+)"/gi;while((m=re.exec(script||'')))A.add(m[1]);if(/\bDOF\s*[\(\s]\s*\d/i.test(script||''))A.add('DOF');if(extra.preview)A.add('backglass picture (.directb2s)');if((extra.music||[]).length)A.add('music folder ('+extra.music.length+' files)');return [...A]})(),helpers:{loaded:hpInfo.order,missing:hpInfo.missing},rom:/\bLoadVPM\b|VPinMAME\.Controller/i.test(script||'')?((/cGameName\s*=\s*"([^"]+)"/i.exec(script||'')||[])[1]||'yes'):null,tool:'VisualPinballJS table tool '+TOOL_VERSION,toolVersion:TOOL_VERSION,srcSize:extra.srcSize||null,srcTime:extra.srcTime||null,opts:opts.key||null,made:new Date().toISOString().slice(0,10),pictures:opts.img?('up to '+opts.img+' px WebP'):'originals',script:opts.script&&script?(extra.vbs?'own .vbs from the download ('+extra.vbsName+')':'the table\'s own')+(conv?', converted to JavaScript':''):'none',download:extra.from||null},
     notes:[...new Set(notes)],personal:T.gen?'Made by the VisualPinballJS table maker. Free to share: the seed is all anyone needs.':'A personal copy of a table made by someone else. Keep it to your own devices; share it only if the table\'s author allows it.'};
   files.unshift({name:'table.json',data:new TextEncoder().encode(JSON.stringify(json)),z:true});
