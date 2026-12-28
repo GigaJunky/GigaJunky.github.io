@@ -28,10 +28,12 @@ body.nocur,body.nocur *{cursor:none!important}
 #help td{padding:1px 12px 1px 0;vertical-align:top}#help kbd{background:#2a2350;border-radius:4px;padding:1px 5px;font:14px monospace}
 #help .x{float:right}#help a{color:#ffb347}
 #tlist{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:720px;max-height:82vh;display:flex;flex-direction:column;gap:10px;background:rgba(14,10,30,.97);border:1px solid #6a5a9a;border-radius:12px;padding:14px 16px;font:16px/1.4 system-ui,sans-serif;color:#eee;z-index:9;box-sizing:border-box}
-#store{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:640px;box-sizing:border-box;max-height:82vh;display:flex;flex-direction:column;gap:10px;background:rgba(14,10,30,.97);border:1px solid #6a5a9a;border-radius:12px;padding:14px 16px;z-index:10;font:16px/1.4 system-ui,sans-serif;color:#eee}
-#store[hidden]{display:none}#store .top{display:flex;justify-content:space-between;align-items:center;font-size:16px}#store .rows{overflow:auto;display:flex;flex-direction:column}
-#store .r{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #3a3166}#store .r.sub{padding-left:16px}#store .n{flex:1;min-width:0;overflow-wrap:anywhere}#store .n small{display:block;color:#b9b0d8}#store .z{white-space:nowrap;font-variant-numeric:tabular-nums;color:#b9b0d8}#store .foot{color:#b9b0d8;font-size:14px}
-#store button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:7px 11px;font:600 15px system-ui,sans-serif;cursor:pointer;min-width:74px}#store button:hover,#store button:focus-visible{background:#3a3170}#store button.arm{background:#8a1f2a;border-color:#ff8f8f}
+#store,#keys,#deck{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:640px;box-sizing:border-box;max-height:82vh;display:flex;flex-direction:column;gap:10px;background:rgba(14,10,30,.97);border:1px solid #6a5a9a;border-radius:12px;padding:14px 16px;z-index:10;font:16px/1.4 system-ui,sans-serif;color:#eee}
+#store[hidden],#keys[hidden],#deck[hidden]{display:none}#store .top,#keys .top,#deck .top{display:flex;justify-content:space-between;align-items:center;font-size:16px}#store .rows,#keys .rows,#deck .rows{overflow:auto;display:flex;flex-direction:column}
+#store .r,#keys .r{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #3a3166}#store .r.sub{padding-left:16px}#store .n,#keys .n{flex:1;min-width:0;overflow-wrap:anywhere}#store .n small,#keys .n small{display:block;color:#b9b0d8}#store .z{white-space:nowrap;font-variant-numeric:tabular-nums;color:#b9b0d8}#store .foot,#keys .foot{color:#b9b0d8;font-size:14px}
+#store button,#keys button,#deck button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:7px 11px;font:600 15px system-ui,sans-serif;cursor:pointer;min-width:74px}#deck button:hover,#deck button:focus-visible,#keys button:hover,#keys button:focus-visible,#store button:hover,#store button:focus-visible{background:#3a3170}#store button.arm{background:#8a1f2a;border-color:#ff8f8f}
+#deck .top b{font-size:18px}#deck .rows{display:block;padding-right:10px;color-scheme:dark}#deck h3{margin:16px 0 4px;color:#9fd0ff;font-size:17px}#deck p{margin:8px 0}#deck .bt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#dkS{color:#ffcf8a;font-weight:600}#dkS.ok{color:#7be08a}#deck td{padding:3px 14px 3px 0;vertical-align:top}#deck kbd{background:#2a2350;border-radius:4px;padding:1px 7px;font:600 15px system-ui,sans-serif;white-space:nowrap}#deck ol{margin:6px 0;padding-left:24px}#deck li{margin:8px 0}#deck code{display:block;margin:6px 0;padding:8px 10px;background:#0a0718;border-radius:6px;font:14px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#keys{max-width:520px}#keys .rows{padding-right:10px;color-scheme:dark}#keys .top b{font-size:18px}#keys .n small{font-size:15px}#keys .rows button{min-width:120px}#keys button.ask{background:#ffb347;color:#1a1026;border-color:#ffb347}#kyN{min-height:22px;color:#ffcf8a}
 #opts{position:fixed;right:10px;top:58px;width:min(400px,calc(100% - 20px));max-height:calc(100% - 78px);overflow:auto;box-sizing:border-box;background:rgba(14,10,30,.95);border:1px solid #6a5a9a;border-radius:12px;padding:12px 14px 14px;z-index:8;font:16px/1.4 system-ui,sans-serif;color:#eee}
 #opts[hidden]{display:none}#opts .vol{display:grid;grid-template-columns:auto 1fr 3.2em;gap:10px 12px;align-items:center;font-weight:600}#opts .vol input{width:100%;height:28px;margin:0;accent-color:#9a86e0;cursor:pointer}#opts .vol span{text-align:right;font-variant-numeric:tabular-nums}#opts .hint{margin:8px 0 0;font-size:14px;color:#b9b0d8}#opts .top{display:flex;align-items:center;gap:10px}#opts .top b{flex:1;font-size:18px}#opts h3{margin:12px 0 6px;font:600 14px system-ui,sans-serif;color:#b9b0d8}#opts .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #opts button{background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:9px 10px;font:600 15px system-ui,sans-serif;cursor:pointer;text-align:left}#opts .top button{text-align:center}#opts button:hover,#opts button:focus-visible{background:#46388a}#opts button[hidden]{display:none}
@@ -61,6 +63,9 @@ body.ph3 #hud{display:none}
 body.bytouch #bar.closed{right:6px;top:6px}body.bytouch #bar.closed #bMenu{width:44px;height:44px;padding:0;font-size:22px}
 body.bytouch #bar.closed #bMenu,#touch #tview,#touch #tback,#touch #tnew{background:transparent;border-color:transparent;opacity:.45;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000);transition:opacity .2s}body.bytouch #bar.closed #bMenu:active,#touch #tview:active,#touch #tnew:active{opacity:1}
 #touch #tback{opacity:.85}#bar:not(.closed)~#touch #tview,#bar:not(.closed)~#touch #tback,#bar:not(.closed)~#touch #tnew{display:none}
+/* with a mouse: the same two icons under the menu, there while the mouse moves */
+#pcI{position:fixed;right:6px;top:52px;z-index:4;display:flex;flex-direction:column;gap:2px;transition:opacity .3s}body.bytouch #pcI{display:none}body.nocur #pcI{opacity:0}
+#pcI button{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:8px;color:#eee;opacity:.6;cursor:pointer;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000);transition:opacity .2s}#pcI button:hover{opacity:1;background:rgba(20,16,40,.78);border-color:#6a5a9a}#pcI #pback{color:#ffcf8a;opacity:.85}#pcI button[hidden]{display:none}
 #err{cursor:pointer;position:fixed;left:10px;bottom:10px;right:10px;background:#5a0000;color:#fff;padding:8px 10px;font:14px/1.4 monospace;display:none;white-space:pre-wrap;z-index:20;border-radius:6px}
 #tip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:12px;background:rgba(10,7,24,.92);border:1px solid #6a5a9a;font:600 clamp(16px,1.6vw,21px)/1.4 system-ui,sans-serif;color:#fff;pointer-events:none;text-align:center;transition:opacity .2s;z-index:6}
 #fps{position:fixed;left:10px;bottom:8px;padding:3px 10px;border-radius:8px;background:rgba(6,4,14,.75);color:#8dffb0;font:600 13px/1.4 ui-monospace,Consolas,monospace;pointer-events:none;white-space:nowrap;z-index:5}#fps[hidden]{display:none}
@@ -113,14 +118,19 @@ body.bytouch #bar:not(.closed) #bOpts{order:1;grid-column:1/-1}body.bytouch #bar
  <input type="file" id="fDir" webkitdirectory multiple hidden>
  <input type="file" id="fScripts" webkitdirectory multiple hidden><input type="file" id="fScrZip" accept=".zip,application/zip" hidden>
 </div>
-<div id="opts" role="dialog" aria-label="Options" hidden><div class="top"><b>Options</b><span id="barVer" title="VisualPinballJS version"></span><button id="opClose">Close</button></div><h3>Picture</h3><div class="g"><button id="bFull" title="Full screen on or off">Full screen</button><button id="bQ">Quality</button><button id="bFps" title="Shows how many pictures a second the game draws, and the slowest one. In VR it is on a small sign under the score screen">FPS: off</button><button id="bTilt" title="How much the picture follows when you tilt the phone, tablet or laptop, in every view (needs a motion sensor)">3D tilt: slight</button><button id="bTrk" title="The camera keeps itself aimed at the ball. full: right at the ball; gentle: part of the way, so the flippers stay in the picture; off: you aim it. On a gamepad: D-pad up">Ball tracking: full</button><button id="bTrkV" title="Follow the ball in every view (Player, Visual Pinball, Overhead and so on), or only after you have flown the camera away from its place">Track the ball in: flying only</button><button id="bPad" hidden title="PS4 and PS5 controllers have a tilt sensor. Tilt the controller and the picture follows a little, like on a phone. Works in Chrome and Edge on a computer">Controller tilt: off</button><button id="bSticks" title="Whether a gamepad's sticks move the view">Controller sticks: on</button><button id="bChk" title="Shows what the controller sends, to find out why a stick drifts or a button does the wrong thing">Controller check</button><button id="bDmd" title="The score screen (DMD) as a panel beside the table, whenever the machine's own screen is out of view or too small to read: left, right or off">DMD: left</button><button id="bClear" title="Metal ramps, gutters and raised levels. auto: see-through only the one hiding a ball; clear: all see-through; solid">Ramps: auto</button><button id="bXray" title="A ball hidden under a ramp or behind something shows as a blue glow. auto: only when the ball is blocked from view; on: any hidden part; off">X-ray ball: auto</button><button id="bStk" title="A ring round a ball that is stuck, and a line that says when the game nudges it by itself">Stuck-ball marker: on</button><button id="bPup" title="The movies that come with some tables (Super Mario). on: on the backglass, and in a corner while that is out of view; backglass only; off. A live backglass with its scores (Hockey) shows in the corner the same way">Movies: on</button><button id="bHol" title="Snow, a tree and presents in December, fireworks at New Year. auto: by the date; or always Christmas, always New Year, or off">Holidays: auto</button><button id="bSeat">Seat: auto</button></div><h3>Volume</h3><div class="vol"><label for="volS">Sounds</label><input type="range" id="volS" min="0" max="150" step="5" value="100"><span id="volST">100%</span><label for="volM">Music</label><input type="range" id="volM" min="0" max="150" step="5" value="100"><span id="volMT">100%</span></div><p class="hint">On real machines, Music is the machine's own sound: its music, voices and effects come from one chip. Sounds are the flippers, bumpers and ball.</p><h3>This table</h3><div class="g"><button id="bVer" hidden title="This zip holds several tables: choose which one to play">Table version</button><button id="bInfo" title="About this table: version, author, dates, scripts it needs ">Table info</button><button id="bCen" hidden title="How every table does on all your devices, from the pinball server">All devices…</button><button id="bShare" hidden title="High scores and favorites are the same on all your devices, through the pinball server">Share scores: on</button><button id="bTest" title="Test mode: switch lights on and off, see the walls and balls from above, put a ball anywhere">Test</button><button id="bDbg" title="Copy debug info for a bug report (key F9)">Copy debug info</button></div><div class="vol" title="How fast the ball and the flippers move on this table, remembered for each table. The notch is the speed the table's author chose"><label for="spdR" id="spdL" style="grid-column:1/-1;margin-top:8px">Ball speed</label><span class="nch" style="grid-column:1/3"><input type="range" id="spdR" min="50" max="150" step="1" data-step="5" value="100"><i id="spdN"></i></span><span id="spdT">100%</span></div><h3>Files</h3><div class="g"><button id="bScripts" title="Choose your Visual Pinball Scripts folder (core.vbs, controller.vbs …) – many tables need it">Scripts…</button><button id="bStore" title="What the game keeps in this browser, and how to delete it">Storage</button></div></div>
+<div id="opts" role="dialog" aria-label="Options" hidden><div class="top"><b>Options</b><span id="barVer" title="VisualPinballJS version"></span><button id="opClose">Close</button></div><h3>Picture</h3><div class="g"><button id="bFull" title="Full screen on or off">Full screen</button><button id="bQ">Quality</button><button id="bFps" title="Shows how many pictures a second the game draws, and the slowest one. In VR it is on a small sign under the score screen">FPS: off</button><button id="bTilt" title="How much the picture follows when you tilt the phone, tablet or laptop, in every view (needs a motion sensor)">3D tilt: slight</button><button id="bTrk" title="The camera keeps itself aimed at the ball. full: right at the ball; gentle: part of the way, so the flippers stay in the picture; off: you aim it. On a gamepad: D-pad up">Ball tracking: full</button><button id="bTrkV" title="Follow the ball in every view (Player, Visual Pinball, Overhead and so on), or only after you have flown the camera away from its place">Track the ball in: flying only</button><button id="bPad" hidden title="PS4 and PS5 controllers have a tilt sensor. Tilt the controller and the picture follows a little, like on a phone. Works in Chrome and Edge on a computer">Controller tilt: off</button><button id="bSticks" title="Whether a gamepad's sticks move the view">Controller sticks: on</button><button id="bDeck" hidden title="Set up the Steam Deck's controls, and see what every button does">Steam Deck…</button><button id="bKeys" title="Your own key or controller button for the flippers, plunger, coin, start, nudges and more">Choose keys…</button><button id="bChk" title="Shows what the controller sends, to find out why a stick drifts or a button does the wrong thing">Controller check</button><button id="bScr2" title="The backglass and the score display in a window of their own, for a second monitor or a cabinet">Second screen: off</button><button id="bDmd" title="The score screen (DMD) as a panel beside the table, whenever the machine's own screen is out of view or too small to read: left, right or off">DMD: left</button><button id="bDmc" title="Full color on the score display, for machines you have color files for (Tables/roms/altcolor)">DMD colors: on</button><button id="bCrom" title="Saves this machine's color ROM and its colors as one zip, for your own roms folder. Then the color patch and the normal ROM are no longer needed" hidden>Save color ROM</button><button id="bClear" title="Metal ramps, gutters and raised levels. auto: see-through only the one hiding a ball; clear: all see-through; solid">Ramps: auto</button><button id="bXray" title="A ball hidden under a ramp or behind something shows as a blue glow. auto: only when the ball is blocked from view; on: any hidden part; off">X-ray ball: auto</button><button id="bStk" title="A ring round a ball that is stuck, and a line that says when the game nudges it by itself">Stuck-ball marker: on</button><button id="bPup" title="The movies that come with some tables (Super Mario). on: on the backglass, and in a corner while that is out of view; backglass only; off. A live backglass with its scores (Hockey) shows in the corner the same way">Movies: on</button><button id="bHol" title="Snow, a tree and presents in December, fireworks at New Year. auto: by the date; or always Christmas, always New Year, or off">Holidays: auto</button><button id="bSeat">Seat: auto</button></div><h3>Volume</h3><div class="vol"><label for="volS">Sounds</label><input type="range" id="volS" min="0" max="150" step="5" value="100"><span id="volST">100%</span><label for="volM">Music</label><input type="range" id="volM" min="0" max="150" step="5" value="100"><span id="volMT">100%</span></div><p class="hint">On real machines, Music is the machine's own sound: its music, voices and effects come from one chip. Sounds are the flippers, bumpers and ball.</p><h3>This table</h3><div class="g"><button id="bVer" hidden title="This zip holds several tables: choose which one to play">Table version</button><button id="bInfo" title="About this table: version, author, dates, scripts it needs ">Table info</button><button id="bCen" hidden title="How every table does on all your devices, from the pinball server">All devices…</button><button id="bShare" hidden title="High scores and favorites are the same on all your devices, through the pinball server">Share scores: on</button><button id="bTest" title="Test mode: switch lights on and off, see the walls and balls from above, put a ball anywhere">Test</button><button id="bDbg" title="Copy debug info for a bug report (key F9)">Copy debug info</button></div><div class="vol" title="How fast the ball and the flippers move on this table, remembered for each table. The notch is the speed the table's author chose"><label for="spdR" id="spdL" style="grid-column:1/-1;margin-top:8px">Ball speed</label><span class="nch" style="grid-column:1/3"><input type="range" id="spdR" min="50" max="150" step="1" data-step="5" value="100"><i id="spdN"></i></span><span id="spdT">100%</span></div><h3>Files</h3><div class="g"><button id="bScripts" title="Choose your Visual Pinball Scripts folder (core.vbs, controller.vbs …) – many tables need it">Scripts…</button><button id="bStore" title="What the game keeps in this browser, and how to delete it">Storage</button></div></div>
+<div id="keys" role="dialog" aria-label="Choose keys" hidden><div class="top"><b>Choose keys</b><button id="kyX">Close</button></div><div class="foot">Press Change, then the key or controller button you want. The usual keys go on working too, unless you give one of them another job.</div><div id="kyN" role="status"></div><div class="rows" id="kyR"></div><button id="kyD">Back to the usual keys</button></div>
+<div id="deck" role="dialog" aria-label="Steam Deck" hidden><div class="top"><b>Steam Deck</b><button id="dkX">Close</button></div><div class="rows"><p id="dkS" role="status"></p><div class="bt"><button id="dkF" title="Which buttons work the flippers, on every controller. The other pair nudges the table">Flippers</button><button id="dkK">Choose keys…</button></div><table id="dkT"></table>
+<h3>The triggers don't flip, or X opens a keyboard?</h3><p>Then Steam is using the controls as a mouse and keyboard, as it does in Desktop Mode. Hold the <b>☰</b> button for a second or two: that normally switches them to a gamepad, and the line above turns green. If it doesn't, turn this on:</p><div class="bt"><button id="dkM">Triggers as mouse buttons</button></div><p>Then L2 and R2 flip with Steam's usual desktop layout, and A works the plunger and starts a game. To turn the view with a mouse, use its middle button meanwhile.</p>
+<h3>Best: Gaming Mode. Set up, once</h3><ol><li>In <b>Desktop Mode</b>, install <b>Google Chrome</b> from the Discover store.</li><li>Open <b>Konsole</b> and run this line, so Chrome may see the controls:<code id="dkC"></code><button id="dkC1">Copy</button></li><li>In Steam, choose <b>Games → Add a Non-Steam Game</b> and pick Google Chrome.</li><li>Open its <b>Properties</b>. At the end of <b>Launch Options</b>, after what is there, add:<code id="dkU"></code><button id="dkC2">Copy</button></li><li>Set its controller layout to the <b>Gamepad with Mouse Trackpad</b> template.</li><li>Go back to <b>Gaming Mode</b> and start it from your library.</li></ol>
+<h3>Back buttons</h3><p>Steam keeps L4, R4, L5 and R5 to itself. In the controller layout, give them keys the game knows. Good for pinball: <b>L4</b> = Z (left flipper), <b>R4</b> = / (right flipper), <b>L5</b> = Space (nudge), <b>R5</b> = B (rescue ball).</p></div></div>
 <div id="ngame" role="dialog" aria-label="New game" hidden><b>New game</b><button id="ngStart">Coin + Start</button><span>Starts a game after game over. While a game is on, it adds a player on most tables.</span><button id="ngReset">Reset table</button><span>Ends this game and opens the table fresh. High scores the table saved stay.</span><button id="ngClose">Cancel</button></div>
 <div id="touch"><div class="tz" id="tzl"></div><div class="tz" id="tzr"></div><div id="tlook"></div><div class="nz" id="nzl"><span>Nudge ▸</span></div><div class="nz" id="nzr"><span>◂ Nudge</span></div>
  <button id="tview" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
  <button id="tback" title="Put the view back" aria-label="Put the view back" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5V4.5a1.5 1.5 0 0 1 1.5-1.5h4M15.500 3h4A1.500 1.500 0 0 1 21 4.500v4M21 15.500v4a1.500 1.500 0 0 1-1.500 1.500h-4M8.500 21h-4A1.500 1.500 0 0 1 3 19.500v-4"/><circle cx="12" cy="12" r="2.8"/></svg></button>
  <button id="tnew" title="New game or reset" aria-label="New game or reset"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 3.5v4.4h4.4"/></svg></button>
  <button id="tlaunch">Hold to launch</button></div>
-<div id="mov" hidden></div><div id="padHint" hidden></div><div id="dropS" hidden><div><b>Drop your tables here</b><span id="dropS2"></span><i>.vpx, .vpt or .zip. They stay on your computer: nothing is uploaded</i></div></div>
+<div id="pcI"></div><div id="mov" hidden></div><div id="padHint" hidden></div><div id="dropS" hidden><div><b>Drop your tables here</b><span id="dropS2"></span><i>.vpx, .vpt or .zip. They stay on your computer: nothing is uploaded</i></div></div>
 <div id="need" role="dialog" aria-label="This table needs helper scripts" hidden><b id="ndT"></b><p>Without them it opens, but it won't play properly. They are free and come with Visual Pinball. You only do this once:</p><ol><li><a href="https://github.com/vpinball/vpinball/releases/download/v10.8.0-2051-28dd6c3/Main.Download.Minimal.-.VPinballX80_Minimal.zip" rel="noopener">Download Visual Pinball X 10.8</a> (.zip, 48 MB). You don't need to install or unpack it. If that link doesn't work, take the one with <b>Minimal</b> in its name from <a href="https://github.com/vpinball/vpinball/releases/latest" target="_blank" rel="noopener">their page</a>.</li><li>Choose that .zip here, or your <b>Scripts</b> folder if you have Visual Pinball already. The table then starts again by itself.</li></ol><p id="ndE" role="alert"></p><div id="ndB"><button id="ndZip">Choose the .zip</button><button id="ndDir">Choose Scripts folder</button><button id="ndLook">Look at the table anyway</button></div></div>
 <div id="verp" role="dialog" aria-labelledby="vpT" hidden><b id="vpT"></b><p id="vpN"></p><div id="vpL"></div><button id="vpW"></button><button id="vpX"></button></div>
 <div id="ask" role="dialog" aria-label="Does this table work now?" hidden><b id="asT"></b><p id="asN"></p><div id="asB"><button id="asYes">Yes, it plays</button><button id="asPart">Partly</button><button id="asNo">No, it's broken</button><button id="asLater">Skip</button><button id="asStay">Stay on this table</button></div><div id="asW" hidden><label for="asX">What is still wrong? (optional)</label><input id="asX" maxlength="300" autocomplete="off"><button id="asOk">Save</button></div></div>
@@ -130,6 +140,7 @@ body.bytouch #bar:not(.closed) #bOpts{order:1;grid-column:1/-1}body.bytouch #bar
  <h2>VisualPinballJS – JS Comet</h2>
  <div>An original table. Light <b>C-O-M-E-T</b> on the left targets to light the <b>jackpot</b> at the saucer. Roll through the 3 top lanes to raise the <b>bonus multiplier</b> (up to 5X); the flipper buttons move the lit lanes. Two jackpots light <b>extra ball</b> at the saucer. Every ball has a ball save. Plunge into the flashing top lane for a <b>skill shot</b>.</div>
  <h3>Keyboard</h3>
+ <div>These are the usual keys. Options → <b>Choose keys…</b> sets your own, for the keyboard, a controller or a cabinet's buttons.</div>
  <table>
  <tr><td><kbd>Left Shift</kbd> <kbd>Z</kbd> <kbd>←</kbd></td><td>Left flipper</td></tr>
  <tr><td><kbd>Right Shift</kbd> <kbd>/</kbd> <kbd>→</kbd></td><td>Right flipper</td></tr>
@@ -161,6 +172,10 @@ body.bytouch #bar:not(.closed) #bOpts{order:1;grid-column:1/-1}body.bytouch #bar
  Tables are their authors' work: keep them for yourself, don't upload or share them.</div>
  <h3>Credits</h3>
  <div>VisualPinballJS and JS Comet were made by <b>GigaJunky</b> and <b>Claude</b> (Anthropic). Visual Pinball and its tables belong to their own authors; this is a separate project, not made by the Visual Pinball team. What we know about running real machines' ROMs was learned from <b>PinMAME</b> (the PinMAME team), <b>WPC-Emu</b> (neophob) and <b>FreeWPC</b>: thank you.<span id="hSite" hidden><br><b>Latest version:</b> <a target="_blank" rel="noopener"></a></span></div>
+ <h3>Steam Deck</h3>
+ <div>Start the game from Gaming Mode, in Chrome added to Steam as a non-Steam game. Options → <b>Steam Deck…</b> shows the steps, whether the game sees the controls, and what every button does.</div>
+ <h3>Second screen</h3>
+ <div>Options → <b>Second screen</b> opens a window with the backglass, its movies and the score display. Drag it to your other monitor and double-click it for full screen. Move the mouse over it to choose what it shows (both, only the backglass or only the score) or to close it; <kbd>Esc</kbd> leaves full screen, and once more closes it. If the other monitor is unplugged, the window closes by itself. Keep the table's window in view on its own screen: the game stops while it is hidden.</div>
  <h3>Gamepad</h3>
  <div>Triggers: flippers (or left/right on the D-pad). Shoulder buttons: nudge from that side; B: nudge forward. A (hold): plunger. Start: new game. <b>Sticks:</b> they fly the camera like a drone, the same in every view. Left stick: up and down for height, left and right to turn. Right stick: forward, back, left and right. While you fly, the shoulder buttons tilt the camera down and up. Once you have flown away from a view, the camera keeps itself aimed at the ball, and turning circles round it. <b>D-pad up</b> switches this ball tracking: full, gentle or off. Click the left stick to put the view back, the right stick to rescue a stuck ball. <b>Views:</b> Y is the next view, X the one before. <b>Options and menus:</b> Back (the small button on the left) opens the options and pauses the game. The D-pad or left stick moves, A chooses, B goes back, left and right change a volume, and the shoulder buttons jump through a long list. Up from the options are the other buttons, such as Table and New game. Back again returns to the game. <b>PS4 pads:</b> L1/R1 nudge, L2/R2 flip, Cross is the plunger, Options starts, Share (Create on PS5) opens the options, Triangle and Square change the view. Click the touchpad for the next view; where it works as a mouse, press it and slide to look around. Press any button once so the browser notices the pad. If a stick doesn't reach all the way in some direction, use Options → Controller check → <b>Calibrate sticks</b>. <b>Tilt sensor:</b> press Options → Controller tilt and pick the pad in the browser's list (Chrome or Edge on a computer); the picture then follows as you tilt the pad, as strongly as 3D tilt is set.</div>
  <h3>VR (Meta Quest and other headsets)</h3>
@@ -185,7 +200,7 @@ body.bytouch #bar:not(.closed) #bOpts{order:1;grid-column:1/-1}body.bytouch #bar
 <script>
 /*@@begin:main*//*@@file:core.js*/'use strict';
 const SITE='https://gigajunky.github.io/ai';  /* the page where the latest version is posted; the help shows it when it is filled in */
-const VERSION='0.9.284';
+const VERSION='0.9.298';
 // may a Tables folder, a Scripts folder or a Scripts.zip lie beside the game? Not when it is opened as a file, nor on its own web site
 const BESIDE=location.protocol!=='file:'&&!/\.github\.io$/i.test(location.hostname);
 const $=id=>document.getElementById(id);
@@ -616,6 +631,9 @@ function stepBall(b,dt,nz){
   if(!b.live)return;if(SCR.on&&TABLE.gates&&TABLE.gates.length)gatePass(b);if(b.aux&&!b.hid&&(laneBall(b)||(SCR.started&&!b.cap&&(b.ramp||b.y>0.2)&&Math.hypot(b.vx,b.vy)+(b.ramp?Math.abs(b.ramp.v||0):0)>0.3&&(b.hx===undefined||Math.hypot(b.x-b.hx,b.y-b.hy)>0.12))))b.aux=false;  /* out on the table during a game, away from where it was made: a ball like any other (Star Trek TNG fills its lock holes before the game and shoots those balls out later) */if(b.slim>0)b.slim-=dt;
   if(!b.cap&&(b.ramp?Math.abs(b.ramp.v||0)>0.02:Math.hypot(b.vx,b.vy)>0.05))b.movedT=PT;
   if(b.hx!==undefined&&Math.hypot(b.x-b.hx,b.y-b.hy)>0.15)b.hx=undefined;  /* it has left for the table: a ball like any other, made in a hole that waits with the others (Back to the Future's kicker1) */
+  /* a helper ball under the apron, let go on a little slope of its own: it rocks there and the script moves a toy with it (Metallica's Sparky) */
+  if(b.hx!==undefined&&!b.cap&&b.sway===undefined)b.sway=b.hy<0.12&&b.hx<PL.x-0.08&&Math.hypot(b.x-b.hx,b.y-b.hy)<0.004&&(TABLE.ramps||[]).some(r=>r.pts.some(p=>Math.hypot(p[0]-b.hx,p[1]-b.hy)<0.012));
+  if(b.sway&&!b.cap){b.hid=b.aux=true;b.vx-=((b.x-b.hx)*400+b.vx*3)*dt;b.vy-=((b.y-b.hy)*400+b.vy*3)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.still=0;b.movedT=PT;return}
   if(b.hx!==undefined&&!b.cap&&Math.hypot(b.x-b.hx,b.y-b.hy)<0.03){b.movedT=PT;b.still=0;b.anc=null}  /* a captive ball at home in its pen is not stuck (Cyber Race: the shakes threw them out) */
   // (flippers thinner than 4 mm are no flippers but an author's hidden helpers that turn a door or a toy: a ball is never held on one, Serious Sam II)
   // a ball that has sat still for 4 s somewhere it can't be played (wedged in a notch under a ramp or plastic) gets the small shake a real cabinet would give it; not on a flipper, in the plunger lane or by a hole
@@ -637,7 +655,10 @@ function stepBall(b,dt,nz){
     if(b.tun>0){b.tun-=dt;b.z=-0.04;b.movedT=PT;if(b.via&&b.via.length){const q=b.via[0],d=Math.hypot(q.x-b.x,q.y-b.y),st=0.6*dt;if(d<=st+1e-4){b.via.shift();b.tun=0.1+Math.hypot(K.x-b.x,K.y-b.y)/0.6}else{b.x+=(q.x-b.x)/d*st;b.y+=(q.y-b.y)/d*st;b.tun+=dt;sensors(b,-0.04);return}}const f=Math.min(1,dt/Math.max(dt,b.tun+dt));b.x+=(K.x-b.x)*f;b.y+=(K.y-b.y)*f;b.vx=b.vy=0;sensors(b,-0.04);if(b.tun<=0&&balls.some(q=>q!==b&&q.live&&q.cap&&q.capK===K&&!(q.tun>0)))b.tun=0.05;  /* another ball still waits there */if(b.tun<=0){b.tun=0;b.x=K.x;b.y=K.y;b.capT=0;scriptFire(K.name,'hit',[],b)}return}
     if(K.to&&b.capT>0.15){const q=TABLE.kickers.find(q=>q.name===K.to);if(q){if(!goUnder(b,K.x,K.y,q))tunnelTo(b,q,0.8);return}}
     // a fall-through hole in the shooter lane: the ball goes down under the playfield and comes back to the plunger
-    if(K.ft&&b.capT>1.5&&Math.abs(K.x-PL.x)<PL.hw+0.01){b.cap=false;b.capK=null;b.x=PL.x;b.y=PL.rest+R+0.002;b.z=0;b.vx=b.vy=0;b.kickT=PT;return}b.x+=(K.x-b.x)*Math.min(1,dt*20);b.y+=(K.y-b.y)*Math.min(1,dt*20);b.z=Math.max((K.z||0)-0.0075,b.z-dt*0.06);b.vx=b.vy=0;return}
+    if(K.ft&&b.capT>1.5&&Math.abs(K.x-PL.x)<PL.hw+0.01){b.cap=false;b.capK=null;b.x=PL.x;b.y=PL.rest+R+0.002;b.z=0;b.vx=b.vy=0;b.kickT=PT;return}
+    /* a held ball that the script itself carries about (the two at Indiana Jones' Temple of Doom) stays where the script puts it: pulled back to its hole in between, it shook */
+    if(b.scT!==undefined&&PT-b.scT<0.25){if(b.zo&&b.zo.k===K)b.z=(b.zo.v-(TABLE.J&&TABLE.J.zBase||0))*VPXK-R;b.vx=b.vy=0;return}
+    b.x+=(K.x-b.x)*Math.min(1,dt*20);b.y+=(K.y-b.y)*Math.min(1,dt*20);b.z=Math.max((K.z||0)-0.0075,b.z-dt*0.06);b.vx=b.vy=0;return}
   if(b.offD&&laneBall(b))b.offD=null;
   if(b.ramp){if(b.ramp.R)vpRampStep(b,dt);else rampStep(b,dt);return}
   if(TABLE.m3&&b.m3u){if(b.lvl||b.ramp||b.air>0||b.floor>0||!m3Touch(b.x,b.y,0))b.m3u=0}
@@ -813,6 +834,11 @@ function vpRampStep(b,dt){
   r.v+=(-9.81*slope-Math.sign(r.v)*0.1-r.v*0.06)*dt;r.s+=r.v*dt;
   const q=rampAtR(Rp,r.s);b.x=q.p[0];b.y=q.p[1];b.z=q.p[2];sensors(b,b.z);if(b.ramp!==r||b.cap||!b.live)return;
   if(Math.abs(r.v)<0.02&&SCR.on&&!b.aux&&b.movedT!==undefined&&PT-b.movedT>0.6){b.rn=-(b.rn||1);r.v=b.rn*0.35;b.movedT=PT}  /* balanced on the highest point of a level track: a small push */
+  // a swinging arm across the track (a flipper called a diverter): the ball bounces off it, over the open side, onto the track that starts there (the Ark of Indiana Jones 2008)
+  if(SCR.on&&b.z>0.02)for(const f of flips){if(!/div/i.test(f.name||''))continue;const ex=Math.cos(f.a)*f.len,ey=Math.sin(f.a)*f.len,u=clamp(((b.x-f.px)*ex+(b.y-f.py)*ey)/(f.len*f.len),0,1),nx=f.px+ex*u-b.x,ny=f.py+ey*u-b.y,d=Math.hypot(nx,ny);if(d>R+0.003)continue;
+    const p2=rampAtR(Rp,clamp(r.s+Math.sign(r.v||1)*0.004,0,Rp.total)).p;if(Math.hypot(nx,ny)<=Math.hypot(f.px+ex*u-p2[0],f.py+ey*u-p2[1]))continue;  /* moving away from it */
+    SND.play('metal',[b.x,b.y,b.z],0.5);let best=null;for(const R2 of TABLE.ramps)if(R2!==Rp)for(const at of [0,1]){const e=R2.pts[at?R2.pts.length-1:0],o=R2.pts[at?0:R2.pts.length-1],dd=Math.hypot(e[0]-b.x,e[1]-b.y);if(dd<0.05&&Math.abs(e[2]-b.z)<0.012&&o[1]<e[1]-0.01&&(!best||dd<best.dd))best={dd,R2,at}}
+    if(best){const s=best.at?best.R2.total-0.003:0.003;b.ramp={R:best.R2,s,v:best.at?-0.25:0.25};if(best.R2.name)scriptFire(best.R2.name,'hit',[],b)}else{r.v*=-0.35;r.s=clamp(r.s+r.v*dt*2,0.002,Rp.total-0.002)}return}
   // a ball already waiting up on the track holds up the next one behind it
   if(SCR.on)for(const o of balls){if(o===b||!o.live||!o.cap||!o.capK||!(o.capK.z>0.03)||Math.abs(b.z-o.capK.z)>0.03)continue;const d0=Math.hypot(b.x-o.x,b.y-o.y);if(d0>2*R)continue;const nx=rampAtR(Rp,clamp(r.s+Math.sign(r.v||1)*0.002,0,Rp.total)).p,d1=Math.hypot(nx[0]-o.x,nx[1]-o.y);
     if(d1<d0||d0<0.006){r.s=clamp(r.s-r.v*dt,0.002,Rp.total-0.002);r.v=0;b.movedT=PT;return}}
@@ -1041,7 +1067,7 @@ function release(auto){
   if(PL.fireT>0)return;
   const face=PL.rest-PL.travel*PL.pull,reach=PL.rest+R+(auto?0.035:0.02),  /* it hits only a ball it can touch: one lying in the lane, or that close to its tip. A ball just coming out of the trough 5 cm further up was shot off before it reached the lane's switch, and Dark Chaos waited for it for ever */
     b=balls.filter(o=>o.live&&!o.ramp&&!o.cap&&laneBall(o)&&(o.y<reach||Math.hypot(o.vx,o.vy)<0.12&&(o.movedT===undefined||PT-o.movedT>0.15))).sort((p,q)=>p.y-q.y)[0];
-  if(b){b.vy=0.45+PL.pull*3.95*(TABLE.vpx&&PL.spd||1)+(Math.random()-0.5)*0.06;b.vx=0;if(PL.pull>0.3&&typeof AUTO!=='undefined')AUTO.plunges=(AUTO.plunges||0)+1}
+  if(b){b.vy=Math.max(b.vy,0.45+PL.pull*3.95*(TABLE.vpx&&PL.spd||1)+(Math.random()-0.5)*0.06);/* a script's own launcher may have shot it already (Indiana Jones 2008) */b.vx=0;if(PL.pull>0.3&&typeof AUTO!=='undefined')AUTO.plunges=(AUTO.plunges||0)+1}
   if(PL.pull>0.05)SND.play('plunge',[PL.x,0.02,0],0.4+PL.pull*0.6);
   PL.fireT=0.06;PL.held=false;PL.grab=null;
 }
@@ -1183,6 +1209,7 @@ void main(){
     if(uPA<0.)a=clamp(ta*1.15,0.,1.);  // a see-through dome or bulb cover: its picture's own alpha
     else if(uPA<0.999){float F=pow(1.-max(dot(N,V),0.),3.);a=uPA+(1.-uPA)*F*0.6;}  // see-through plastic (a ramp with a clear material)
   }else if(uMode==1){
+    if(uPA<0.&&texture(uTex,vUV).a<0.4)discard;  // a window onto a smaller playfield below (AC/DC)
     vec3 base=lin(texture(uTex,vUV).rgb);
     col=lightAll(vP,N,V,base,0.55,0.,true);
     // a lit insert brightens the art under it (its own colour, as in Visual Pinball) instead of painting it white
@@ -1374,7 +1401,7 @@ function buildCabinet(){
     g.cyl(0,0,0,0.02,0.018,16,C.black,MAT.rubber,true);g.xf(g.mark-16*4-16,M4.mul(M4.tr(p[0],0,p[2]),M4.rx(-Math.PI/2)))}
   const bt=M4.pt(TL,[W/2,(Lb+0.04),ztB]);const yb=bt[1]-0.03,zf=bt[2]+(TABLE&&TABLE.vpx?0.035:0.1);  // a Visual Pinball table's back-wall art stands at the very end of the playfield: the head sits behind it
   // the backglass takes the shape of its picture: nearly square (5:4) as on old machines, up to wide-screen (16:9), as most .directb2s files are now
-  const bgA=clamp((TABLE&&TABLE.bgA)||1.25,1.25,1.8),hx=0.30+0.05*(bgA-1.25)/0.55,bgH=2*hx/bgA,ht=0.25+bgH+0.05,hw=hx+0.04;MESH.bb={yb,zf,top:ht,hw};
+  const bgA=clamp((TABLE&&TABLE.bgA)||1.25,1.25,1.8),hx=0.30+0.05*(bgA-1.25)/0.55,bgH=2*hx/bgA,ht=0.25+bgH+0.05,hw=hx+0.04;MESH.bb={yb,zf,top:ht,hw,hx,bgH};
   g.box(-hw,yb,zf-0.24,hw,yb+ht,zf,CC,MAT.paint);
   g.box(-hw-0.005,yb+ht-0.005,zf-0.245,hw+0.005,yb+ht+0.01,zf+0.005,C.trim,MAT.chrome);
   g.box(-0.30,yb+0.03,zf,-0.215,yb+0.21,zf+0.004,[0.05,0.05,0.06],MAT.rubber);g.box(0.215,yb+0.03,zf,0.30,yb+0.21,zf+0.004,[0.05,0.05,0.06],MAT.rubber);
@@ -1822,7 +1849,7 @@ function puckM(b,bz,cam,k,fw){const c=[b.x,b.y,R+bz(b)],f=[cam[0]-c[0],cam[1]-c[
   const n=Math.hypot(f[2],f[0])||1,r=[f[2]/n,0,-f[0]/n],u=[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]],s=R*k;return [r[0]*s,r[1]*s,r[2]*s,0,u[0]*s,u[1]*s,u[2]*s,0,f[0],f[1],f[2],0,c[0],c[1],c[2],1]}
 const OPT=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('vpjs-opt')||'{}')}catch(_){}o=Object.assign({clear:'auto',xray:'auto',dmd:'left',tilt:'slight'},o);if(o.clear===true)o.clear='clear';if(o.clear===false)o.clear='solid';if(o.xray===true)o.xray='auto';if(o.xray===false)o.xray='off';return o})();
 function optSave(){try{localStorage.setItem('vpjs-opt',JSON.stringify(OPT))}catch(_){}}
-function drawDmd(m,M){const me=m||MESH.dmd,mo=m?M:TLi;if(TABLE.gen&&SCR.on){gl.uniform3f(U.uDG,128,32,1);draw(me,5,mo,{tex:TX.dmd,tint:[1,1,1]});return}const F=SCR.FLX&&SCR.FLX.on&&SCR.on?SCR.FLX:null,gray=F&&(F.vpm||!(Number(SCR.flex.rendermode)>=2)),c=F?(F.vpm?0x2058ff:Number(SCR.flex.color)|0):0;gl.uniform3f(U.uDG,F?F.cv.width:128,F?F.cv.height:32,F?(gray?2:1):0);draw(me,5,mo,{tex:F?F.tex:TX.dmd,tint:gray?[(c&255)/255,((c>>8)&255)/255,((c>>16)&255)/255]:[1,1,1]})}
+function drawDmd(m,M){const me=m||MESH.dmd,mo=m?M:TLi;if(TABLE.gen&&SCR.on){gl.uniform3f(U.uDG,128,32,1);draw(me,5,mo,{tex:TX.dmd,tint:[1,1,1]});return}const F=SCR.FLX&&SCR.FLX.on&&SCR.on?SCR.FLX:null,gray=F&&!F.rgb&&(F.vpm||!(Number(SCR.flex.rendermode)>=2)),c=F?(F.vpm?0x2058ff:Number(SCR.flex.color)|0):0;gl.uniform3f(U.uDG,F?F.cv.width:128,F?F.cv.height:32,F?(gray?2:1):0);draw(me,5,mo,{tex:F?F.tex:TX.dmd,tint:gray?[(c&255)/255,((c>>8)&255)/255,((c>>16)&255)/255]:[1,1,1]})}
 // the baked lamp glows that shine now (Twilight Zone has 1237, a few hundred of them lit): found once a picture, for both eyes, and kept by texture. The way they are blended gives the same picture in any order
 function glowJoin(A){A=A.filter(d=>d.mesh.c);if(!A.length)return;let nv=0,ni=0;for(const d of A){nv+=d.mesh.c.length/5;ni+=d.mesh.ix.length}
   const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer(),ix=new Uint32Array(ni);let v=0,i=0;
@@ -1960,7 +1987,7 @@ function renderView(proj,view,ctrls,joints){
     const dl=tx?partDL(d):0;if(dl)gl.uniform1f(U.uDL,dl);draw(d.mesh,0,sink?(mm?M4.mul(M4.tr(0,0,-sink*0.04),mm):M4.tr(0,0,-sink*0.04)):mm,tx?{tex:tx}:null);if(dl)gl.uniform1f(U.uDL,0)}
     if(UL.length){drawBaked(UL,VP,false);layN=0}
     if(layN)gl.disable(gl.POLYGON_OFFSET_FILL);gl.uniform3f(U.uEm,0,0,0);if(U.uEmP)gl.uniform4f(U.uEmP,0,0,0,0);
-    gl.depthFunc(gl.LEQUAL);if(!TABLE.lit||TABLE.J.playfield)draw(MESH.pf,1,null,{tex:TX.pf});/* a baked table brings its own playfield, with what lies under its lights */if(MESH.skinA&&MESH.skinA.length){const k=[0.55,0.55,0.55];for(const q of MESH.skinA)draw(q.m,3,null,{tex:q.t,tint:k});for(const q of MESH.skinB)draw(q.m,3,C2T,{tex:q.t,tint:k})}else draw(MESH.side,3,null,{tex:TABLE.sideTex||TX.side,tint:[0.45,0.45,0.45]});gl.uniform3f(U.uTint,1,1,1);/* the art in its own colors, a little dimmed: the room's light hardly reaches the cabinet's sides */draw(MESH.cab,0);draw(MESH.cabw,0,C2T);
+    gl.depthFunc(gl.LEQUAL);if(!TABLE.lit||TABLE.J.playfield){if(TABLE.win)gl.uniform1f(U.uPA,-1);draw(MESH.pf,1,null,{tex:TX.pf});if(TABLE.win)gl.uniform1f(U.uPA,1)}/* a baked table brings its own playfield, with what lies under its lights */if(MESH.skinA&&MESH.skinA.length){const k=[0.55,0.55,0.55];for(const q of MESH.skinA)draw(q.m,3,null,{tex:q.t,tint:k});for(const q of MESH.skinB)draw(q.m,3,C2T,{tex:q.t,tint:k})}else draw(MESH.side,3,null,{tex:TABLE.sideTex||TX.side,tint:[0.45,0.45,0.45]});gl.uniform3f(U.uTint,1,1,1);/* the art in its own colors, a little dimmed: the room's light hardly reaches the cabinet's sides */draw(MESH.cab,0);draw(MESH.cabw,0,C2T);
     if(roomOn()){if(HOL.mode!=='new year')draw(MESH.room,0,C2T);holGlow(1);draw(MESH.floor,0,C2T,{tex:holFloor(),uvs:CARP});holGlow(0)}gl.depthFunc(gl.LESS)}
   holSolid(C2T);
   gl.uniform3f(U.uEm,0,0,0);if(U.uEmP)gl.uniform4f(U.uEmP,0,0,0,0);
@@ -2009,7 +2036,7 @@ function renderView(proj,view,ctrls,joints){
       const o=SCR.on&&SCR.objs?SCR.objs.get(f.key):null;  /* flashers: shown, faded and coloured as the script says */
       const tm=TEST.on?(f.test!==undefined?f.test:TEST.all):null,tOn=tm===1||(tm===2&&Math.floor(performance.now()/300)%2===1);  /* test mode can switch flashers too */
       if(tm===0||(tm===2&&!tOn))continue;if(TABLE.look&&f.add&&!tOn)continue;  /* a machine opened only to look at: its flashers wait for rules that don't run, so they are off (The Walking Dead) */
-      if(!tOn&&(o?(o.visible===false||o.visible===0):!f.vis))continue;let op=(o?Number(o.opacity):f.op)/100*(o?Number(o.intensityscale):1);if(f.lmap&&!tOn){if(f.$la!==SCR.lights){f.$la=SCR.lights;f.$lt=(SCR.lights||[]).find(l=>String(l.name).toLowerCase()===f.lmap.toLowerCase())||null}if(f.$lt)op*=clamp(f.$lt.cur,0,1);else if(!SCR.on)op=0}  /* tied to a lamp: only as bright as that lamp is now */
+      if(!tOn&&(o?(o.visible===false||o.visible===0):!f.vis))continue;let op=(o?Number(o.opacity):f.op)/100*(o?Number(o.intensityscale):1);if(!f.add&&/maskfill|pf\w*shadow/i.test(f.name||''))op*=0.4;/* sheets of shade over the whole table, several on top of each other: Visual Pinball has far brighter lamps under them (Batman Dark Knight) */if(f.lmap&&!tOn){if(f.$la!==SCR.lights){f.$la=SCR.lights;f.$lt=(SCR.lights||[]).find(l=>String(l.name).toLowerCase()===f.lmap.toLowerCase())||null}if(f.$lt)op*=clamp(f.$lt.cur,0,1);else if(!SCR.on)op=0}  /* tied to a lamp: only as bright as that lamp is now */
       if(tOn)op=Math.max(op,Math.max(1,f.op/100));if(!(op>0.004))continue;let ftx=f.tex;if(o&&o.imagea&&TABLE.swapTex){const im=String(o.imagea).toLowerCase(),q=TABLE.swapTex[im];if(q)f.$last=q;ftx=q||(im in TABLE.swapTex&&f.$last)||ftx;if(!ftx&&im)continue}
       if(!ftx&&f.wait&&!tOn)continue;  /* a small screen the script gives its pictures to: nothing to show before the first one */
       if(f.board&&TABLE.board.bb!==MESH.bb)boardMesh();
@@ -2488,7 +2515,7 @@ function pupTick(){const S=PUP.S;if(!S||!S.v)return;const v=S.v,stop=G.paused||L
 const pupTex=()=>PUP.tex&&PUP.S&&PUP.S.v&&pupOpt()!=='off'?PUP.tex:TX.bg;
 // the corner screen, while the backglass isn't (nearly) whole in the picture or is small
 function pupPanel(proj,view){const el=$('mov');const live=!(PUP.S&&PUP.S.v)&&BGL.on&&BGL.used;  /* no movie: a live backglass (b2s.js) shows there instead */
-  if(!live&&(!PUP.S||!PUP.S.v)||(live?OPT.pup==='off'||OPT.pup==='backglass only'||document.body.classList.contains('touch'):pupOpt()!=='on')||LOAD.on||document.body.classList.contains('touch')&&innerWidth<innerHeight){if(!el.hidden)el.hidden=true;return}
+  if(!live&&(!PUP.S||!PUP.S.v)||(live?OPT.pup==='off'||OPT.pup==='backglass only'||document.body.classList.contains('touch'):pupOpt()!=='on')||LOAD.on||S2.on&&S2.mode()!=='score'||document.body.classList.contains('touch')&&innerWidth<innerHeight){if(!el.hidden)el.hidden=true;return}
   if(live&&el.firstChild!==BGL.cv){el.replaceChildren(BGL.cv);el.style.aspectRatio=BGL.cv.width+'/'+BGL.cv.height}else if(!live&&el.style.aspectRatio)el.style.aspectRatio='';
   const {yb,zf,top,hw}=MESH.bb,VP=M4.mul(proj,M4.mul(view,TW)),y0=yb+0.25,y1=yb+top-0.05;let ok=true,x0=9,x1=-9;for(const [x,y] of [[-hw+.04,y0],[hw-.04,y0],[hw-.04,y1],[-hw+.04,y1]]){const p=M4.pt(TLi,[x,y,zf]),w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];if(w<=0.01){ok=false;break}const X=(VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12])/w,Y=(VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13])/w;if(Math.abs(X)>1.02||Math.abs(Y)>1.12){ok=false;break}x0=Math.min(x0,X);x1=Math.max(x1,X)}
   const now=performance.now(),want=!(ok&&(x1-x0)/2*innerWidth>200);if(want===!el.hidden)PUP.pt=now;else if(now-(PUP.pt||0)>350){el.hidden=!want;PUP.pt=now}el.classList.toggle('l',OPT.dmd==='right')}
@@ -2614,35 +2641,42 @@ setInterval(()=>{if(!SCR.on||!SCR.started||!SCR.P||G.paused||LOAD.on||SCR.vpm||!
   if(PT-SERVE.t<1.5||SERVE.tries>=4)return;SERVE.t=PT;SERVE.tries++;const n=SERVE.n;scriptKey(true,n);setTimeout(()=>{if(SCR.P===SERVE.k)scriptKey(false,n)},150)},300);
 // typing in a text box (Table info notes) doesn't play the table
 for(const t of ['keydown','keyup'])addEventListener(t,e=>{if(/^(TEXTAREA|SELECT|INPUT)$/.test(e.target&&e.target.tagName||''))e.stopImmediatePropagation()},true);
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{const own=KEYM.own(e.code);  /* a key of the player's own (keys.js) */
   if(!/^Shift/.test(e.code))shiftFix(e);
-  if(e.repeat){if(['Space','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();return}
+  if(e.repeat){if(own||['Space','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();return}
   SND.init();
   if(e.code==='Escape'&&!$('help').hidden){$('help').hidden=true;return}
   if(mouseKey(e,true)){e.preventDefault();return}
-  IN.keys[e.code]=true;
-  if(START_KEYS.has(e.code)&&!SCR.on)game.start();
-  if(e.code==='Space'){e.preventDefault();if(!scriptKey(true,57))game.nudge(0,1)}
-  if(e.code==='KeyA')nudgeSide('l');
-  if(e.code==='KeyD')nudgeSide('r');
-  if(e.code==='KeyC'&&!e.ctrlKey&&!e.metaKey){if(e.altKey){e.preventDefault();padHome()}else stepView(e.shiftKey?-1:1)}
-  if(e.code==='Escape')hideErr();
-  if(e.code==='F8'){e.preventDefault();SHOT.want=true}
-  if(e.code==='F9'){e.preventDefault();copyText(debugInfo());cenDebug()}
-  if(e.code==='KeyB')rescueBall();
-  if(e.code==='KeyP'){G.paused=!G.paused;PAUSED.p=G.paused;quietTick();toast(G.paused?'Paused':'')}
-  if(e.key==='?'||(e.code==='KeyH'&&!tableHasKeys())){$('help').hidden=!$('help').hidden}
-  if(toTable(e.code)&&tableHasKeys())scriptKey(true,DIK[e.code]);
-  if(['ArrowDown','ArrowLeft','ArrowRight','Slash'].includes(e.code))e.preventDefault();
+  if(own)e.preventDefault();else if(e.code==='Space')e.preventDefault();
+  KEYM.down.set(e.code,own||e.code);keyDown(own||e.code,own?{}:e)});
+// what a key does; e: the event, for the keys it is pressed together with
+function keyDown(c,e){
+  IN.keys[c]=true;
+  if(START_KEYS.has(c)&&!SCR.on)game.start();
+  if(c==='Space'){if(!scriptKey(true,57))game.nudge(0,1)}
+  if(c==='KeyA')nudgeSide('l');
+  if(c==='KeyD')nudgeSide('r');
+  if(c==='KeyC'&&!e.ctrlKey&&!e.metaKey){if(e.altKey){e.preventDefault();padHome()}else stepView(e.shiftKey?-1:1)}
+  if(c==='Escape')hideErr();
+  if(c==='F8'){e.preventDefault();SHOT.want=true}
+  if(c==='F9'){e.preventDefault();copyText(debugInfo());cenDebug()}
+  if(c==='KeyB')rescueBall();
+  if(c==='KeyP'){G.paused=!G.paused;PAUSED.p=G.paused;quietTick();toast(G.paused?'Paused':'')}
+  if(e.key==='?'||(c==='KeyH'&&!tableHasKeys())){$('help').hidden=!$('help').hidden}
+  if(toTable(c)&&tableHasKeys())scriptKey(true,DIK[c]);
+  if(e.preventDefault&&['ArrowDown','ArrowLeft','ArrowRight','Slash'].includes(c))e.preventDefault();
   flipState();
-});
-addEventListener('keyup',e=>{if(mouseKey(e,false))return;IN.keys[e.code]=false;shiftFix(e);flipState();if(DIK[e.code]&&tableHasKeys())scriptKey(false,DIK[e.code])});
+}
+// let go: unless another key with the same job is still down
+function keyLift(id){const c=KEYM.down.get(id);if(c===undefined)return;KEYM.down.delete(id);for(const v of KEYM.down.values())if(v===c)return;IN.keys[c]=false;flipState();if(DIK[c]&&tableHasKeys())scriptKey(false,DIK[c])}
+function keysUp(){KEYM.down.clear();IN.keys={};flipState()}
+addEventListener('keyup',e=>{if(mouseKey(e,false))return;keyLift(e.code);shiftFix(e)});
 // Windows sends no key-up for one Shift key while the other is still held, so letting go of both flippers could leave one up:
 // whenever a key event says Shift is no longer down, both Shift flippers are let go
-function shiftFix(e){if(e.getModifierState&&!e.getModifierState('Shift'))for(const c of ['ShiftLeft','ShiftRight'])if(IN.keys[c]&&c!==e.code){IN.keys[c]=false;if(DIK[c]&&tableHasKeys())scriptKey(false,DIK[c])}}
-addEventListener('blur',()=>{const held=Object.keys(IN.keys).some(k=>IN.keys[k]);IN.keys={};flipState();PERF.blurs=(PERF.blurs||0)+1;
+function shiftFix(e){if(e.getModifierState&&!e.getModifierState('Shift'))for(const c of ['ShiftLeft','ShiftRight'])if(c!==e.code)keyLift(c)}
+addEventListener('blur',()=>{const held=Object.keys(IN.keys).some(k=>IN.keys[k]);keysUp();PERF.blurs=(PERF.blurs||0)+1;
   // something took the keyboard during play (Windows' Sticky Keys prompt after Shift was pressed 5 times, another window): say so
-  if(held||document.body.classList.contains('playing'))PERF.blurNote=true});
+  if(!S2.on&&(held||document.body.classList.contains('playing')))PERF.blurNote=true});
 addEventListener('focus',()=>{if(PERF.blurNote){PERF.blurNote=false;toast('The game lost the keyboard for a moment (another window, or Windows\' Sticky Keys prompt) – see ? for turning that prompt off',6000)}});
 function toast(t,ms){if(LOAD.on){if(t)loadText(t);return}const e=$('tip');e.textContent=t;e.style.opacity=t?1:0;clearTimeout(toast.h);if(t)toast.h=setTimeout(()=>e.style.opacity=0,ms||1800)}
 // touch
@@ -2714,7 +2748,7 @@ tb('tview',()=>touchView());
 const ngShow=on=>{$('ngame').hidden=!on};
 async function resetTable(){ngShow(false);
   if(!SCR.on){G.mode='attract';game.start();return}
-  if(await reopenTable()&&!lastErr)toast(isTouch?'Table reset: press Launch to start':'Table reset: press 5 for a coin, then 1 to start',4000)}
+  if(await reopenTable()&&!lastErr)toast(isTouch?'Table reset: press Launch to start':'Table reset: press '+keyOf('coin')+' for a coin, then '+keyOf('start')+' to start',4000)}
 // the table on screen once more, from its file
 async function reopenTable(){
   let l=null;try{l=await lastDB('readonly',st=>st.get('last'))}catch(_){}
@@ -2731,7 +2765,9 @@ tb('tlaunch',()=>{if(isTouch)foldMenu();if(!SCR.on&&G.mode==='attract')game.star
 const PADS={},padSt=p=>PADS[p.index||0]||(PADS[p.index||0]={ed:{},vt:0,vs:0,t0:0,moved:0});
 // pads the browser doesn't know (some copies of the PS4 pad) report their raw order: square, cross, circle, triangle ..., the right stick on axes 2 and 5, the D-pad as one axis
 const PADRAW={0:1,1:2,2:0,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,11:11,16:12,17:13};
-function padRead(p){const B=i=>!!p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>0.4),A=p.axes||[];if(p.mapping||A.length<6)return {b:B,ax:A};
+// the Steam Deck without Steam in between: the order of Linux' own driver; its back buttons L4, R4, L5, R5 keep their numbers 20 to 23, the triggers are axes 9 and 8 too
+const PADDECK={0:3,1:4,2:5,3:6,4:7,5:8,6:9,7:10,8:11,9:12,10:14,11:15,12:16,13:17,14:18,15:19,16:13,20:20,21:21,22:22,23:23};
+function padRead(p){const B=i=>!!p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>0.4),A=p.axes||[];if(!p.mapping&&/28de.*1205/i.test(p.id||'')&&p.buttons.length>=20)return {b:i=>B(PADDECK[i])||i===6&&A[9]>-0.3&&A[9]!==0||i===7&&A[8]>-0.3&&A[8]!==0,ax:A};if(p.mapping||A.length<6)return {b:B,ax:A};
   const h=A[9],at=(...v)=>v.some(q=>Math.abs(h-q)<0.07);
   return {b:i=>i===14?at(0.714,0.43,1):i===15?at(-0.43,-0.714,-0.143):i===13?at(0.143):i===12?at(-1):B(PADRAW[i]),ax:[A[0],A[1],A[2],A[5]]}}
 // sticks rarely rest at exactly zero, and worn or cheap ones rest well off it: a stick that hasn't moved for a while near the middle is at rest, and that spot counts as zero.
@@ -2765,12 +2801,16 @@ function padHome(){if(XR.session){if(XR.lastPose)placeInFront(XR.lastPose);retur
   if(PREF.look&&PREF.look[v]){delete PREF.look[v];savePref();toast('View put back')}else toast(VIEWS[v]+' view: it is as it should be')}
 // a moved view shows a way back: an icon under the view icon by touch, a button in the menu
 tb('tback',()=>{},()=>padHome());$('bBack').onclick=()=>padHome();
-setInterval(()=>{const L=PREF.look&&PREF.look[PREF.view%VIEWS.length],m=!!L&&!XR.session&&(['y','p','a','b','t','dy','dp'].some(k=>Math.abs(L[k]||0)>0.015)||Math.abs((L.z===undefined?1:L.z)-1)>0.02||!!L.D&&Math.hypot(...L.D)>0.01);if($('tback').hidden===m)$('tback').hidden=$('bBack').hidden=!m},200);
+// the phone's New game and Put the view back icons, for the mouse as well
+for(const [a,b,f] of [['tnew','pnew',()=>{SND.init();ngShow(true)}],['tback','pback',()=>padHome()]]){const e=$(a).cloneNode(true);e.id=b;if(b==='pback')e.title+=' (Alt+C, or double-click)';e.addEventListener('mousedown',e=>e.preventDefault());e.onclick=f;$('pcI').appendChild(e)}
+setInterval(()=>{const L=PREF.look&&PREF.look[PREF.view%VIEWS.length],m=!!L&&!XR.session&&(['y','p','a','b','t','dy','dp'].some(k=>Math.abs(L[k]||0)>0.015)||Math.abs((L.z===undefined?1:L.z)-1)>0.02||!!L.D&&Math.hypot(...L.D)>0.01);if($('tback').hidden===m)$('tback').hidden=$('bBack').hidden=$('pback').hidden=!m;
+  const B=$('bar'),up=B.style.display!=='none'&&(!B.classList.contains('closed')||B.classList.contains('peek'))?B.getBoundingClientRect().bottom+6:52,q=Math.round(Math.max(52,up))+'px';if($('pcI').style.top!==q)$('pcI').style.top=q},200);
 const PADDO={9:()=>coinStart(),1:()=>game.nudge(0,1),4:()=>nudgeSide('l'),5:()=>nudgeSide('r'),10:padHome,11:()=>rescueBall(),12:()=>{if(!XR.session)trkNext()}};
 function pollPads(){mouseFly();
   const pads=navigator.getGamepads?navigator.getGamepads():[];let l=false,r=false,pl=false;const S={dir:'',y2:0},was=PN.on;
-  for(const p of pads){if(!p||!p.connected||p.mapping==='xr-standard'||/oculus|quest|openxr/i.test(p.id||''))continue;const {b,ax}=padRead(p),q=padSt(p);
-    l=l||b(6)||b(14);r=r||b(7)||b(15);pl=pl||b(0)||b(13);
+  for(const p of pads){if(!p||!p.connected||p.mapping==='xr-standard'||/oculus|quest|openxr/i.test(p.id||''))continue;const {b:b0,ax}=padRead(p),q=padSt(p);if(KEYM.ask){KEYM.padAsk(b0);continue}
+    const OWN=KEYM.pads();for(const i in OWN)if(was)KEYM.on[i]=b0(+i);else KEYM.pad(i,b0(+i));const SW=OPT.padFlip==='shoulder'?{4:6,5:7,6:4,7:5}:{},b=i=>{i=SW[i]??i;return !Object.hasOwn(OWN,i)&&b0(i)};  /* buttons with a job of the player's own (keys.js); while the options are open they do nothing */
+    l=l||b(6)||b(14)||b(20)||b(22);r=r||b(7)||b(15)||b(21)||b(23);pl=pl||b(0)||b(13);
     for(const i in PADDO){const d=b(+i),sh=i==='4'||i==='5';if(sh&&!d&&!b(4)&&!b(5))q.tilt=false;if(d&&!q.ed[i]&&!was){if(sh&&!trkAim()&&(q.tilt||PADFLY(q)))q.tilt=true;else PADDO[i]()}q.ed[i]=d;if(d)PN.used=performance.now()}
     // the options and other windows with the pad (padmenu.js), and the views
     {const nm=[0,2,3,8],hit=i=>{const k='n'+i,d=b(i),e=d&&!q.ed[k];q.ed[k]=d;if(e){PN.used=performance.now();PN.sony=PADSONY.test(p.id||'')}return e},H={};for(const i of [...nm,1,4,5,9])H[i]=hit(i);
@@ -2809,7 +2849,7 @@ function padCheck(){if(PCHK.el){PCHK.el.remove();PCHK.el=null;clearInterval(PCHK
     if(!n)L.push('','No controller seen yet: press a button on it.');L.push('','tilt: '+(PADTILT.dev?'on, '+GYRO.x.toFixed(2)+' '+GYRO.y.toFixed(2):'off')+'   sticks: '+(OPT.sticks==='off'?'off':'on')+'   view: '+VIEWS[PREF.view%VIEWS.length]);tx.textContent=L.join('\n')};
   show();PCHK.t=setInterval(show,150)}
 {const sg=()=>{$('bSticks').textContent='Controller sticks: '+(OPT.sticks==='off'?'off':'on')};sg();$('bSticks').onclick=()=>{OPT.sticks=OPT.sticks==='off'?'on':'off';optSave();sg()};$('bChk').onclick=()=>{$('opClose').click();padCheck()}}
-addEventListener('gamepadconnected',e=>{if(!/oculus|quest|openxr/i.test(e.gamepad.id||''))toast('Controller ready: triggers flip, shoulder buttons nudge, sticks fly the camera like a drone. '+(PADSONY.test(e.gamepad.id||'')?'Share: options. Triangle: next view':'Back: options. Y: next view'),7000)});
+addEventListener('gamepadconnected',e=>{if(!/oculus|quest|openxr/i.test(e.gamepad.id||''))toast('Controller ready: '+(OPT.padFlip==='shoulder'?'shoulder buttons flip, triggers nudge':'triggers flip, shoulder buttons nudge')+', sticks fly the camera like a drone. '+(PADSONY.test(e.gamepad.id||'')?'Share: options. Triangle: next view':'Back: options. Y: next view'),7000)});
 // buttons
 // the Table button: when the server that runs the game also lists its Tables folder (npx live-server does), choose from that list; otherwise pick a file
 const TLIST={items:null,notes:{}};try{TLIST.notes=JSON.parse(localStorage.getItem('vpjs-tablenotes')||'{}')||{}}catch(_){}
@@ -2998,7 +3038,7 @@ const mouseSave=()=>{clearTimeout(MFLY.save);MFLY.save=setTimeout(savePref,500)}
 function mouseFly(){const now=performance.now(),d=Math.min(0.05,(now-(MFLY.t||now))/1000),K=MFLY.k,V=MFLY.v;MFLY.t=now;if(XR.session)return;const a=(p,n)=>(K[p]?1:0)-(K[n]?1:0),w=[a('KeyE','KeyQ')*0.5,a('KeyW','KeyS')*0.65,a('KeyD','KeyA')*0.55],k=1-Math.exp(-d/0.1);let go=false;
   for(let i=0;i<3;i++){V[i]+=(w[i]-V[i])*k;if(!w[i]&&Math.abs(V[i])<0.004)V[i]=0;if(V[i])go=true}if(go&&camCur){droneMove(0,V[0]*d,V[1]*d,V[2]*d,0);mouseSave()}}
 {const cvs=cv;let drag=null;const end=()=>{drag=null;MFLY.on=false;MFLY.k={}};
- cvs.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;if(e.button===1)e.preventDefault();drag={x:e.clientX,y:e.clientY,pan:e.button===1||e.shiftKey,go:false};MFLY.on=true;cvs.setPointerCapture(e.pointerId)});
+ cvs.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||OPT.mflip&&e.button!==1)return;if(e.button===1)e.preventDefault();drag={x:e.clientX,y:e.clientY,pan:e.button===1||e.shiftKey,go:false};MFLY.on=true;cvs.setPointerCapture(e.pointerId)});
  cvs.addEventListener('pointermove',e=>{if(!drag||!camCur||XR.session)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.go){if(Math.hypot(dx,dy)<5)return;drag.go=true;PADS.drag=performance.now();  /* a click without moving changes nothing */
      if(!(PREF.mouseTip>1)){PREF.mouseTip=(PREF.mouseTip||0)+1;toast('While you hold the button: W A S D move, E / Q up and down. Wheel: forward and back. Double-click: view back',7000)}}
    drag.x=e.clientX;drag.y=e.clientY;if(drag.pan)droneMove(0,dy*0.0014,0,-dx*0.0014,0);else droneMove(dx*0.004,0,0,0,-dy*0.004);mouseSave()});
@@ -3013,14 +3053,14 @@ $('bQ').onclick=()=>{const k=Object.keys(QUAL).filter(q=>q!=='auto'||XR.session)
 function qualLabel(){$('bQ').textContent='Quality: '+PREF.quality}
 qualLabel();seatLabel();
 $('bSnd').onclick=()=>{SND.init();setSound(!PREF.sound)};setSound(PREF.sound);
-{const sc=()=>{$('bClear').textContent='Ramps: '+OPT.clear;$('bXray').textContent='X-ray ball: '+OPT.xray;$('bStk').textContent='Stuck-ball marker: '+(OPT.stuck||'on');$('bDmd').textContent='DMD: '+OPT.dmd;$('bTilt').textContent='3D tilt: '+OPT.tilt;$('bHol').textContent='Holidays: '+(OPT.hol||'auto');$('bPup').textContent='Movies: '+pupOpt()};sc();$('bStk').onclick=()=>{OPT.stuck=OPT.stuck==='off'?'on':'off';optSave();sc()};$('bPup').onclick=()=>pupSet({on:'backglass only','backglass only':'off',off:'on'}[pupOpt()]);$('bHol').onclick=()=>{OPT.hol={auto:'christmas',christmas:'new year','new year':'off',off:'auto'}[OPT.hol||'auto']||'auto';optSave();sc()};$('bTilt').onclick=()=>{OPT.tilt={slight:'strong',strong:'off',off:'slight'}[OPT.tilt]||'slight';optSave();sc();gyroAsk(true)};$('bDmd').onclick=()=>{OPT.dmd={left:'right',right:'off',off:'left'}[OPT.dmd]||'left';optSave();sc()};
+{const sc=()=>{$('bClear').textContent='Ramps: '+OPT.clear;$('bXray').textContent='X-ray ball: '+OPT.xray;$('bStk').textContent='Stuck-ball marker: '+(OPT.stuck||'on');$('bDmd').textContent='DMD: '+OPT.dmd;$('bDmc').textContent='DMD colors: '+(OPT.dmc||'on');$('bTilt').textContent='3D tilt: '+OPT.tilt;$('bHol').textContent='Holidays: '+(OPT.hol||'auto');$('bPup').textContent='Movies: '+pupOpt()};sc();$('bCrom').onclick=()=>ALTC.save();$('bDmc').onclick=()=>{OPT.dmc=OPT.dmc==='off'?'on':'off';optSave();sc();toast(SCR.color||OPT.dmc==='on'?'This counts from the next time a table is opened':'The display stays in one color from now on',4000)};$('bStk').onclick=()=>{OPT.stuck=OPT.stuck==='off'?'on':'off';optSave();sc()};$('bPup').onclick=()=>pupSet({on:'backglass only','backglass only':'off',off:'on'}[pupOpt()]);$('bHol').onclick=()=>{OPT.hol={auto:'christmas',christmas:'new year','new year':'off',off:'auto'}[OPT.hol||'auto']||'auto';optSave();sc()};$('bTilt').onclick=()=>{OPT.tilt={slight:'strong',strong:'off',off:'slight'}[OPT.tilt]||'slight';optSave();sc();gyroAsk(true)};$('bDmd').onclick=()=>{OPT.dmd={left:'right',right:'off',off:'left'}[OPT.dmd]||'left';optSave();sc()};
  const fp=()=>{$('bFps').textContent='FPS: '+(OPT.fps?'on':'off');$('fps').hidden=!OPT.fps};fp();$('bFps').onclick=()=>{OPT.fps=!OPT.fps;optSave();fp()};
  $('bClear').onclick=()=>{OPT.clear={auto:'clear',clear:'solid',solid:'auto'}[OPT.clear]||'auto';optSave();sc()};$('bXray').onclick=()=>{OPT.xray={auto:'on',on:'off',off:'auto'}[OPT.xray]||'auto';optSave();sc()}}
 if(SITE){const h=$('hSite'),a=h.querySelector('a');h.hidden=false;a.href=SITE;a.textContent=SITE.replace(/^https?:\/\//,'')}
 $('bHelp').onclick=()=>{$('help').hidden=!$('help').hidden};
 // ☰ shows or hides the other buttons (remembered); it also shows the version
 $('barVer').textContent='v'+VERSION;
-function optsShow(on){$('opts').hidden=!on;$('bOpts').setAttribute('aria-expanded',on);const tc=document.body.classList.contains('bytouch'),in_=$('opts').parentNode===$('bar');
+function optsShow(on){if(on)ALTC.btn();$('opts').hidden=!on;$('bOpts').setAttribute('aria-expanded',on);const tc=document.body.classList.contains('bytouch'),in_=$('opts').parentNode===$('bar');
   /* by touch the options unfold inside the menu, one panel for both; it scrolls so that they fill it */
   if(on&&tc&&!in_)$('bar').append($('opts'));else if(on&&!tc&&in_)$('bar').after($('opts'));
   if(on&&tc){toast('');$('opts').style.top=$('opts').style.maxHeight='';if($('bar').classList.contains('closed'))setMenu(true);requestAnimationFrame(()=>{$('bar').scrollTop+=$('bOpts').getBoundingClientRect().top-$('bar').getBoundingClientRect().top-54})}
@@ -3031,7 +3071,7 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&
 // a click or tap outside a window closes it, and does nothing else (it doesn't start a game or turn the view). Not the questions that need an answer, nor the test panel, which works with the table behind it
 const OUTC={t:-1e9};
 addEventListener('pointerdown',e=>{if(XR.session||LOAD.on)return;const at=s=>e.target.closest&&e.target.closest(s),w=pnRoot();
-  if(w&&(/^(verp|how|store|help|tinfo|tlist|ngame)$/.test(w.id)||w===PCHK.el)&&!w.contains(e.target)&&!at('#bar,#opts,#padHint')){e.preventDefault();e.stopImmediatePropagation();if(w.id==='how')howClose();else pnShut(w);OUTC.t=performance.now();return}
+  if(w&&(/^(verp|how|store|help|tinfo|tlist|ngame|keys|deck)$/.test(w.id)||w===PCHK.el)&&!w.contains(e.target)&&!at('#bar,#opts,#padHint')){e.preventDefault();e.stopImmediatePropagation();if(w.id==='how')howClose();else pnShut(w);OUTC.t=performance.now();return}
   if(!$('opts').hidden&&!at('#opts,#bOpts')&&!($('opts').parentNode===$('bar')&&at('#bar')))optsShow(false)},true);
 for(const t of ['mousedown','mouseup','click','dblclick','touchstart','touchend','pointerup'])addEventListener(t,e=>{if(performance.now()-OUTC.t>(t==='touchstart'||t==='mousedown'?250:700))return;if(t==='click'||t==='touchend')OUTC.t=-1e9;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()},{capture:true,passive:false});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('opts').hidden)optsShow(false)});
@@ -3122,7 +3162,7 @@ const PN={on:false,was:false,rel:false,el:null,key:'',box:null,root:null,dir:'',
 function stepView(d){const n=VLIST.length;PREF.view=VLIST[(Math.max(0,VLIST.indexOf(PREF.view))+d+n)%n];savePref();toast(VIEWS[PREF.view]+' view')}
 const pnShown=e=>{if(!e||e.hidden)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
 // the window on top, or null when none is open
-function pnRoot(){for(const id of ['xrmsg','verp','need','ask','err','ngame','how','store','help','tinfo'])if(pnShown($(id)))return $(id);if(PCHK.el)return PCHK.el;for(const id of ['tlist','opts','tpanel'])if(pnShown($(id)))return $(id);return null}
+function pnRoot(){for(const id of ['xrmsg','verp','need','ask','err','ngame','keys','deck','how','store','help','tinfo'])if(pnShown($(id)))return $(id);if(PCHK.el)return PCHK.el;for(const id of ['tlist','opts','tpanel'])if(pnShown($(id)))return $(id);return null}
 function pnItems(root){const L=[],add=(R,not)=>{for(const e of R.querySelectorAll('button,select,input[type=range],input[type=checkbox]'))if(!e.disabled&&!(not&&not.includes(e.id))&&pnShown(e)&&!L.includes(e))L.push(e)};add(root);if(root.id==='opts')add($('bar'),['bMenu','bOpts']);return L}
 const pnKey=e=>e?e.id||e.textContent.trim().slice(0,60):'';
 function pnMark(e){if(PN.el&&PN.el!==e)PN.el.classList.remove('pfoc');PN.el=e;PN.key=pnKey(e);if(!e)return;if(PN.root)PN.last[PN.root.id]=PN.key;e.classList.add('pfoc');e.scrollIntoView({block:'nearest',inline:'nearest'});if(e.onfocus)e.onfocus();PN.box=e.getBoundingClientRect()}
@@ -3158,6 +3198,105 @@ function pnTick(S){if(!PN.on)return;const root=pnRoot();if(!root||LOAD.on||XR.se
   $('padHint').textContent='D-pad: move'+(PN.el&&PN.el.type==='range'?', ◀ ▶ changes it':'')+'  ·  '+(PN.sony?'✕':'A')+': choose  ·  '+(PN.sony?'○':'B')+': '+(root.id==='opts'?'close':'back')+'  ·  '+(PN.sony?'Share':'Back')+': '+(root.id==='tpanel'?'play on':'back to the game');
   if(S.y2&&root!==PCHK.el){const b=pnScroller(root);if(b)b.scrollTop+=S.y2*16}
   const d=S.dir;if(d!==PN.dir){PN.dir=d;PN.t=now+380;if(d)pnMove(root,L,d)}else if(d&&now>PN.t){PN.t=now+95;pnMove(root,L,d)}}
+/*@@file:keys.js*/// ---------------------------------------------------------------- Options, Choose keys: a key or controller button of the player's own for each thing the game does
+// Every action has a key the game always knew ("code", what the rest of the game works with); a chosen key stands in for it. The usual keys go on working, unless one of them was given another job.
+const KEYM={ask:null,down:new Map(),on:{},
+  A:[['l','Left flipper','KeyZ',['ShiftLeft','KeyZ','ArrowLeft']],['r','Right flipper','Slash',['ShiftRight','Slash','ArrowRight']],['pl','Plunger (hold)','Enter',['Enter','ArrowDown','NumpadEnter']],['coin','Coin','Digit5',['Digit5']],['start','Start','Digit1',['Digit1']],
+    ['nl','Nudge from the left','KeyA',['KeyA']],['nc','Nudge forward','Space',['Space']],['nr','Nudge from the right','KeyD',['KeyD']],['ml','Left MagnaSave','ControlLeft',['ControlLeft']],['mr','Right MagnaSave','ControlRight',['ControlRight']],
+    ['view','Next view','KeyC',['KeyC']],['ball','Rescue ball','KeyB',['KeyB']],['pause','Pause','KeyP',['KeyP']]],
+  // the pad's own buttons, for the list (buttons of a standard pad)
+  P:{l:'left trigger',r:'right trigger',pl:'A',start:'Start',nl:'left shoulder',nr:'right shoulder',nc:'B',view:'Y',ball:'right stick click'},
+  code(id){return KEYM.A.find(a=>a[0]===id)[2]},
+  own(c){const k=OPT.keys;return k&&Object.hasOwn(k,c)?KEYM.code(k[c]):''},
+  pads(){return OPT.padKeys||{}},
+  // a player's own controller buttons work the same way as keys; the pad's usual job for that button is off
+  pad(i,on){const id='pad'+i,was=!!KEYM.on[i];if(was===on)return;KEYM.on[i]=on;const c=KEYM.code(KEYM.pads()[i]);if(on){KEYM.down.set(id,c);keyDown(c,{})}else keyLift(id)},
+  names:{ShiftLeft:'Left Shift',ShiftRight:'Right Shift',ControlLeft:'Left Ctrl',ControlRight:'Right Ctrl',AltLeft:'Left Alt',AltRight:'Right Alt',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Slash:'/',Backslash:'\\',Period:'.',Comma:',',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Backquote:'`',IntlBackslash:'< >',CapsLock:'Caps Lock',NumpadEnter:'Numpad Enter',NumpadAdd:'Numpad +',NumpadSubtract:'Numpad -',NumpadMultiply:'Numpad *',NumpadDivide:'Numpad /',NumpadDecimal:'Numpad .',PageUp:'Page Up',PageDown:'Page Down'},
+  name(c){return KEYM.names[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad(\d)$/,'Numpad $1')},
+  // the keys an action has now: the chosen one first
+  list(id){const K=OPT.keys||{},a=KEYM.A.find(a=>a[0]===id);return [...Object.keys(K).filter(c=>K[c]===id),...a[3].filter(c=>!Object.hasOwn(K,c))]},
+  set(id,c,pad){const F=pad?'padKeys':'keys',K=OPT[F]={...(OPT[F]||{})},a=KEYM.A.find(a=>a[0]===id);for(const k in K)if(K[k]===id)delete K[k];const lost=K[c]||(pad?'':(KEYM.A.find(q=>q[0]!==id&&q[3].includes(c))||[])[0]);delete K[c];if(pad||!a[3].includes(c))K[c]=id;optSave();
+    const n=pad?'Controller button '+c:KEYM.name(c);$('kyN').textContent=n+' is now: '+a[1]+(lost&&lost!==id?'. It no longer does: '+KEYM.A.find(q=>q[0]===lost)[1]:'')},
+  stop(){KEYM.ask=null;KEYM.draw()},
+  draw(){const R=$('kyR');R.replaceChildren();const P=KEYM.pads();for(const [id,t] of KEYM.A){const r=document.createElement('div');r.className='r';const n=document.createElement('div');n.className='n';n.textContent=t;const s=document.createElement('small'),L=KEYM.list(id),pb=Object.keys(P).filter(i=>P[i]===id);
+      s.textContent=(L.length?L.map(KEYM.name).join('  ·  '):'no key')+(pb.length?'  ·  controller button '+pb[0]:'');if(!L.length&&!pb.length)s.style.color='#ff8f8f';n.append(s);
+      const b=document.createElement('button');b.dataset.id=id;const ask=KEYM.ask&&KEYM.ask.id===id;b.textContent=ask?'Press a key…':'Change';if(ask)b.classList.add('ask');b.onclick=()=>{if(ask){KEYM.stop();return}KEYM.ask={id,t:performance.now(),held:null};$('kyN').textContent=t+': press the key you want, or a controller button. Escape: leave it as it is';KEYM.draw()};r.append(n,b);R.append(r)}},
+  show(on){KEYM.ask=null;$('keys').hidden=!on;if(on){$('kyN').textContent='';KEYM.draw()}},
+  // while it asks, the first button pressed after they were all let go is the one (the A button that chose Change is still down)
+  padAsk(b){const q=KEYM.ask,D=[];for(let i=0;i<32;i++)if(b(i))D.push(i);if(!q.held){if(!D.length&&performance.now()-q.t>200)q.held=true;return}if(!D.length)return;KEYM.on={};KEYM.on[D[0]]=true;KEYM.set(q.id,D[0],true);KEYM.stop();KEYM.eat=performance.now()}};
+$('bKeys').onclick=()=>{optsShow(false);KEYM.show(true)};$('kyX').onclick=()=>KEYM.show(false);
+$('kyD').onclick=()=>{delete OPT.keys;delete OPT.padKeys;optSave();KEYM.ask=null;KEYM.draw();$('kyN').textContent='The usual keys and buttons are back'};
+$('keys').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+for(const n of ['keydown','keyup'])addEventListener(n,e=>{if($('keys').hidden)return;const q=KEYM.ask;
+  if(q){e.preventDefault();e.stopImmediatePropagation();if(n==='keyup'||e.repeat)return;if(e.code==='Escape'){KEYM.stop();$('kyN').textContent='';return}
+    if(!e.code||/^(F\d+|Meta.*|OS.*|ContextMenu|Unidentified)$/.test(e.code)){$('kyN').textContent='That key belongs to the computer or the browser: choose another';return}KEYM.set(q.id,e.code);KEYM.stop();KEYM.eat2=e.code;return}
+  if(e.code==='Tab'||['Enter','Space'].includes(e.code)&&e.target instanceof Element&&e.target.closest('#keys button')&&KEYM.eat2!==e.code){e.stopImmediatePropagation();return}
+  if(n==='keyup'&&KEYM.eat2===e.code)KEYM.eat2=null;if(n==='keydown'&&e.key==='Escape')KEYM.show(false);e.stopImmediatePropagation();e.preventDefault()},true);  /* choosing keys must not work the table */
+const keyOf=id=>{const c=KEYM.list(id)[0];return c?KEYM.name(c):'its button'};
+/*@@file:screen2.js*/// ---------------------------------------------------------------- Options, Second screen: the backglass and the score display in a window of their own, for a second monitor or a cabinet
+// The graphics card draws them into a corner of the game's own canvas just before the table, and that corner is copied to the other window. So it shows whatever the machine's head shows: the art, a live backglass, movies, the score display in color
+const S2={w:null,cv:null,g:null,t:0,asked:false,get on(){return !!(S2.w&&!S2.w.closed&&S2.cv)},mode:()=>/^(both|glass|score)$/.test(OPT.s2)?OPT.s2:'both',
+  MODES:{both:'Backglass and score',glass:'Backglass only',score:'Score only'},
+  label(){$('bScr2').textContent='Second screen: '+(S2.on?'on':'off')},
+  async open(){let at='',other=null;
+    if('getScreenDetails' in window&&screen.isExtended)try{const D=await getScreenDetails();other=D.screens.find(s=>s!==D.currentScreen)||null}catch(_){}
+    if(other)at=',left='+Math.round(other.availLeft)+',top='+Math.round(other.availTop)+',width='+Math.round(other.availWidth)+',height='+Math.round(other.availHeight);else at=',width='+Math.min(960,Math.round(screen.availWidth*0.6))+',height='+Math.min(860,Math.round(screen.availHeight*0.75));
+    const w=window.open('','pinjs-screen2','popup'+at);if(!w){toast('The browser did not open the window. Allow pop-ups for this page, then press Second screen again',7000);return}
+    S2.w=w;S2.build(w.document);S2.label();toast(other?'Double-click the new window for full screen. Escape closes it':'Drag the new window to your other screen, then double-click it for full screen',7000)},
+  build(d){const w=S2.w;d.title='Pinball backglass';d.documentElement.lang='en';d.head.querySelectorAll('style').forEach(e=>e.remove());const st=d.createElement('style');
+    st.textContent='html,body{margin:0;height:100%;background:#000;overflow:hidden;font:600 16px system-ui,sans-serif;color:#eee;-webkit-user-select:none;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#b{position:fixed;left:0;right:0;top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;transition:opacity .3s}#b button{background:rgba(20,16,40,.88);color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}#b button:hover{background:#46388a}body.q{cursor:none}body.q #b{opacity:0;pointer-events:none}';
+    d.head.append(st);const c=d.createElement('canvas'),b=d.createElement('div'),m=d.createElement('button'),f=d.createElement('button'),x=d.createElement('button');b.id='b';d.body.replaceChildren(c,b);b.append(m,f,x);x.textContent='Close';x.onclick=()=>S2.close();S2.far=false;S2.cv=c;S2.g=c.getContext('2d',{alpha:false});S2.t=0;
+    const lab=()=>{m.textContent=S2.MODES[S2.mode()]};lab();m.title='What this window shows';f.textContent='Full screen';
+    const full=()=>{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})};
+    m.onclick=()=>{const k=Object.keys(S2.MODES);OPT.s2=k[(k.indexOf(S2.mode())+1)%k.length];optSave();lab();S2.t=0};f.onclick=full;c.ondblclick=full;
+    let h=0;const wake=()=>{d.body.classList.remove('q');clearTimeout(h);h=setTimeout(()=>d.body.classList.add('q'),2500)};d.addEventListener('mousemove',wake);wake();
+    for(const e of [m,f,x])e.addEventListener('mousedown',e=>e.preventDefault());
+    // the keys work the table from this window too: after a click here it has the keyboard
+    for(const n of ['keydown','keyup'])w.addEventListener(n,e=>{if(/^F\d/.test(e.code))return;if(e.code==='Escape'){if(n==='keydown'&&!d.fullscreenElement)S2.close();return}e.preventDefault();window.dispatchEvent(new KeyboardEvent(n,{key:e.key,code:e.code,location:e.location,repeat:e.repeat,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,modifierCapsLock:false,cancelable:true}))});
+    w.addEventListener('blur',()=>keysUp());w.addEventListener('pagehide',()=>setTimeout(()=>{if(S2.w===w&&w.closed){S2.w=S2.cv=S2.g=null}S2.label()},300))},
+  prog(){if(S2.pr)return S2.pr;const mkS=(k,t)=>{const h=gl.createShader(k);gl.shaderSource(h,'#version 300 es\nprecision highp float;'+t);gl.compileShader(h);return h},p=gl.createProgram();
+    gl.attachShader(p,mkS(gl.VERTEX_SHADER,'uniform vec2 c;out vec2 u;void main(){vec2 q=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);u=c+q*(1.-2.*c);gl_Position=vec4(q*2.-1.,0.,1.);}'));
+    gl.attachShader(p,mkS(gl.FRAGMENT_SHADER,'uniform sampler2D t;in vec2 u;out vec4 o;void main(){o=vec4(texture(t,u).rgb,1.);}'));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))console.log('second screen: '+gl.getProgramInfoLog(p));
+    return S2.pr={p,t:gl.getUniformLocation(p,'t'),c:gl.getUniformLocation(p,'c'),v:gl.createVertexArray()}},
+  // the other screen was unplugged: its window now lies over the game, perhaps in full screen with nothing to move it by, so it closes
+  look(){const w=S2.w;if(!w||w.closed)return;let same=true;try{const a=w.screen,b=window.screen;same=a.availLeft===b.availLeft&&a.availTop===b.availTop&&a.width===b.width&&a.height===b.height}catch(_){}
+    const ext=window.screen.isExtended;if(!same||ext===true){S2.far=true;return}if(S2.far&&(ext===false||document.hidden)){S2.close();toast('The second screen is gone, so its window was closed',6000)}},
+  close(){const w=S2.w;S2.w=S2.cv=S2.g=null;if(w&&!w.closed)w.close();S2.label()},
+  // the places: x, y from the bottom left corner
+  places(W,H){const m=S2.mode(),B=TABLE.board,bb=MESH.bb,bk=B?Math.min(0.41/B.w,0.17/B.h):0,da=B?(B.w*bk+0.004)/(B.h*bk+0.004):4,ga=bb.hx*2/bb.bgH,fit=(a,x,y,w,h)=>{const q=Math.min(w,h*a);return [Math.round(x+(w-q)/2),Math.round(y+(h-q/a)/2),Math.round(q),Math.round(q/a)]};
+    if(m==='glass')return {g:fit(ga,0,0,W,H)};if(m==='score')return {d:fit(da,W*0.02,H*0.02,W*0.96,H*0.96)};
+    const p=Math.round(Math.min(W,H)*0.015),dh=Math.min(H*0.3,(W-2*p)/da),dw=dh*da;return {d:[Math.round((W-dw)/2),p,Math.round(dw),Math.round(dh)],g:fit(ga,0,dh+2*p,W,H-dh-2*p)}},
+  draw(now){if(!S2.w)return;if(S2.w.closed){S2.close();return}if(now-S2.t<30||!MESH.bb||!MESH.bg||!S2.g||S2.w.document.hidden)return;S2.t=now;
+    const r=S2.w.devicePixelRatio||1,PW=Math.round(S2.w.innerWidth*r),PH=Math.round(S2.w.innerHeight*r);if(PW<40||PH<40)return;const k=Math.min(1,cv.width/PW,cv.height/PH),W=Math.round(PW*k),H=Math.round(PH*k),L=S2.places(W,H);
+    if(S2.cv.width!==W||S2.cv.height!==H){S2.cv.width=W;S2.cv.height=H}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthMask(true);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    if(L.g){const t=pupTex(),q=t===TX.bg?18/1400:0,[x,y,w,h]=L.g;  /* the picture as it is, without the thin frame drawn round it */
+      gl.viewport(x,y,w,h);gl.disable(gl.DEPTH_TEST);const p=S2.prog();gl.useProgram(p.p);gl.uniform1i(p.t,0);gl.uniform2f(p.c,q,q*MESH.bb.hx*2/MESH.bb.bgH);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.bindVertexArray(p.v);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);ST.tex=null}
+    gl.useProgram(P.p);ST.mode=ST.on=-1;ST.tex=ST.uv=null;ST.id=false;gl.uniform1i(U.uTex,0);if(L.d)scoreBox(...L.d);
+    gl.uniform3f(U.uTint,1,1,1);gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,cv.width,cv.height);
+    try{S2.g.drawImage(cv,0,cv.height-H,W,H,0,0,W,H)}catch(_){}}};
+$('bScr2').onclick=()=>{if(S2.on)S2.close();else S2.open()};S2.label();
+if(isTouch&&!matchMedia('(pointer:fine)').matches||/Quest|OculusBrowser|Mobile/i.test(navigator.userAgent))$('bScr2').hidden=true;
+setInterval(()=>S2.look(),700);
+addEventListener('pagehide',()=>{if(S2.w&&!S2.w.closed)S2.w.close()});
+/*@@file:deck.js*/// ---------------------------------------------------------------- Options, Steam Deck: whether the game sees its controls, how to set it up, and what every button does
+// In Gaming Mode Steam shows its controls to the browser as an Xbox pad (28de:11ff); without Steam they come as they are (28de:1205, the order of Linux' own hid-steam driver), back buttons included
+const DECK={re:/28de.*(11ff|1205)/i,t:0,CMD:'flatpak --user override --filesystem=/run/udev:ro com.google.Chrome',
+  pad(){for(const p of navigator.getGamepads?navigator.getGamepads():[])if(p&&p.connected&&DECK.re.test(p.id||''))return p;return null},
+  linux:/Linux/.test(navigator.userAgent)&&!/Android|Quest|OculusBrowser/.test(navigator.userAgent),
+  url(){return !SITE||/^http/.test(location.protocol)&&!/^(localhost|127\.|\[::1)/.test(location.host)?location.origin+location.pathname:SITE.replace(/\/$/,'')+'/VisualPinballJS.html'},
+  show(on){clearInterval(DECK.t);$('deck').hidden=!on;if(!on)return;DECK.draw();DECK.t=setInterval(DECK.state,300)},
+  state(){const p=DECK.pad(),any=p||[...(navigator.getGamepads?navigator.getGamepads():[])].find(q=>q&&q.connected),e=$('dkS'),t=p?'The game sees the Steam Deck\'s controls. You are ready to play.':any?'The game sees a controller, but it is not the Steam Deck\'s own.':'No controls seen yet. Press A. If nothing changes here, Steam is using them as a mouse and keyboard: see below.';if(e.textContent!==t){e.textContent=t;e.className=p?'ok':''}},
+  draw(){DECK.state();const s=OPT.padFlip==='shoulder',R=[[s?'L1 / R1':'L2 / R2','flippers'],[s?'L2 / R2':'L1 / R1','nudge from that side'],['A (hold)','plunger'],['B','nudge forward'],['☰ (right small button)','coin and start'],['⧉ (left small button)','options and menu'],['Y / X','next view, the view before'],['Sticks','fly the camera; click the left one to put the view back'],['Click the right stick','rescue a stuck ball'],['D-pad up','ball tracking']];
+    $('dkF').textContent='Flippers: '+(s?'L1 / R1':'L2 / R2');$('dkT').replaceChildren(...R.map(([a,b])=>{const r=document.createElement('tr'),x=document.createElement('td'),y=document.createElement('td'),k=document.createElement('kbd');k.textContent=a;x.append(k);y.textContent=b;r.append(x,y);return r}));$('dkM').textContent='Triggers as mouse buttons: '+(OPT.mflip?'on':'off');$('dkC').textContent=DECK.CMD;$('dkU').textContent='--kiosk "'+DECK.url()+'"'}};
+$('bDeck').onclick=()=>{optsShow(false);DECK.show(true)};$('dkX').onclick=()=>DECK.show(false);$('dkF').onclick=()=>{OPT.padFlip=OPT.padFlip==='shoulder'?'trigger':'shoulder';optSave();DECK.draw()};
+$('dkM').onclick=()=>{OPT.mflip=!OPT.mflip;optSave();DECK.draw()};
+// mouse buttons as flippers: in Steam's desktop layout the Deck's right trigger is the left button and its left trigger the right one
+cv.addEventListener('mousedown',e=>{if(!OPT.mflip||e.button===1||XR.session||document.body.classList.contains('bytouch'))return;e.preventDefault();SND.init();const c=e.button===2?'KeyZ':'Slash';KEYM.down.set('mouse'+e.button,c);keyDown(c,{})});addEventListener('mouseup',e=>keyLift('mouse'+e.button));
+$('dkC1').onclick=()=>copyText(DECK.CMD);$('dkC2').onclick=()=>copyText($('dkU').textContent);$('dkK').onclick=()=>{DECK.show(false);KEYM.show(true)};
+$('deck').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+addEventListener('keydown',e=>{if(!$('deck').hidden&&e.key==='Escape')DECK.show(false)});
+$('bDeck').hidden=!DECK.linux;addEventListener('gamepadconnected',e=>{if(DECK.re.test(e.gamepad.id||''))$('bDeck').hidden=false});
 /*@@file:myfiles.js*/// ---------------------------------------------------------------- tables on this computer, remembered
 // A page never learns a file's path. But Chrome and Edge can give it a "handle" to a file or folder the player chose, which can be kept: later the game opens the same file without the file window, if it is still there.
 // The browser may ask once more whether the page may read it. Elsewhere (Firefox, Safari, phones) the file window opens as before
@@ -3176,18 +3315,18 @@ const TABFILE=/\.(vpx|vpt|zip)$/i;
 // what is in the chosen folder: its tables, the ones in folders of their own (.vpx and .vpt), backglasses, and the machines' ROMs in a roms folder
 const myKind=(n,p)=>{const R=p.length===1&&/^roms$/i.test(p[0]);if(/\.directb2s$/i.test(n))return {b:1};if(!TABFILE.test(n)||/^scripts\.zip$/i.test(n))return null;
   const m=/^([a-z][a-z0-9]{1,9}(?:_[a-z0-9]{1,8})?)\.zip$/i.exec(n);if(m&&(R||(!p.length&&m[1].includes('_')&&VPM.family(m[1]))))return {m:m[1].toLowerCase()};return p.length&&!R&&/\.zip$/i.test(n)?null:{t:1,rom:R}};
-async function myScan(){const L=[],b2s=new Map(),roms=new Map(),seen=new Set();
-  const walk=async(d,p)=>{for await(const e of d.values()){if(e.kind==='directory'){if(!p.length)await walk(e,[e.name]).catch(()=>{});continue}const n=e.name,k=myKind(n,p);if(!k)continue;const f=await e.getFile();
+async function myScan(){const L=[],b2s=new Map(),roms=new Map(),seen=new Set(),color=new Map();
+  const walk=async(d,p)=>{for await(const e of d.values()){if(e.kind==='directory'){if(!p.length)await walk(e,[e.name]).catch(()=>{});else if(/^roms$/i.test(p[0])&&/^altcolor$/i.test(e.name))for await(const c of e.values()){if(c.kind!=='directory')continue;const A=[];for await(const f of c.values())if(f.kind==='file')A.push({n:f.name,f:await f.getFile()});color.set(c.name.toLowerCase(),A)}/* the color files of the displays, a folder for each ROM */continue}const n=e.name,k=myKind(n,p);if(!k)continue;const f=await e.getFile();
       if(k.b)b2s.set(b2sKey(n),URL.createObjectURL(f));else if(k.m)roms.set(k.m,URL.createObjectURL(f));else if(!seen.has(n)){seen.add(n);L.push({n,p:p.concat(n),size:f.size,date:f.lastModified||0,rom:k.rom})}}};
-  await walk(MYF.dir,[]);for(const u of [...MYF.b2s.values(),...MYF.roms.values()])URL.revokeObjectURL(u);Object.assign(MYF,{list:L,b2s,roms,scanned:true});mySave('myfolder',{h:MYF.dir,list:L});myUse()}
+  await walk(MYF.dir,[]);for(const u of [...MYF.b2s.values(),...MYF.roms.values()])URL.revokeObjectURL(u);Object.assign(MYF,{list:L,b2s,roms,color,scanned:true});mySave('myfolder',{h:MYF.dir,list:L});myUse()}
 // a folder from the ordinary window: its files are at hand until the page is closed
 async function myTake(files){await myTakeAll([...files].map(f=>({f,p:(f.webkitRelativePath||f.name).split('/')})))}
-async function myTakeAll(all){const sess=new Map(),L=[],b2s=new Map(),roms=new Map();let top='';
+async function myTakeAll(all){const sess=new Map(),L=[],b2s=new Map(),roms=new Map(),color=new Map();let top='';
   const under=all.some(q=>q.p.length===2&&TABFILE.test(q.f.name))?1:all.some(q=>q.p.length===3&&/^Tables$/i.test(q.p[1]))?2:1;
-  for(const {f,p} of all){top=top||p[under-1]||'';if(under===2&&!/^Tables$/i.test(p[1]||''))continue;const d=p.slice(under,-1);if(d.length>1||p.length<=under)continue;const k=myKind(f.name,d);if(!k)continue;
+  for(const {f,p} of all){top=top||p[under-1]||'';if(under===2&&!/^Tables$/i.test(p[1]||''))continue;const d=p.slice(under,-1);if(d.length===3&&/^roms$/i.test(d[0])&&/^altcolor$/i.test(d[1])){const c=d[2].toLowerCase();if(!color.has(c))color.set(c,[]);color.get(c).push({n:f.name,f});continue}if(d.length>1||p.length<=under)continue;const k=myKind(f.name,d);if(!k)continue;
     if(k.b)b2s.set(b2sKey(f.name),URL.createObjectURL(f));else if(k.m)roms.set(k.m,URL.createObjectURL(f));else if(!sess.has(f.name)){sess.set(f.name,f);L.push({n:f.name,p:[],size:f.size,date:f.lastModified||0,rom:k.rom})}}
   if(!L.length){toast('No tables (.vpx, .vpt or .zip) in that folder',5000);$('tlist').hidden=false;return}
-  Object.assign(MYF,{sess,sessN:under===2?'Tables':top,list:L,b2s,roms,dir:null,plainD:0});await mySave('myfolder');await tlRead();$('tlist').hidden=false;tableRows();toast(L.length+' tables in '+MYF.sessN+', until this page is closed'+(!myLinux&&myCanDir()?'. To have a folder remembered, use Choose a folder…':''),8000)}
+  Object.assign(MYF,{sess,sessN:under===2?'Tables':top,list:L,b2s,roms,color,dir:null,plainD:0});await mySave('myfolder');await tlRead();$('tlist').hidden=false;tableRows();toast(L.length+' tables in '+MYF.sessN+', until this page is closed'+(!myLinux&&myCanDir()?'. To have a folder remembered, use Choose a folder…':''),8000)}
 for(const id of ['fTable','fDir'])$(id).addEventListener('cancel',()=>{if(myLinux)toast('Nothing was chosen.'+myHint(),9000)});
 // can the browser really read it? A file on a share that has gone, or that the browser is kept away from, fails only here
 async function myReads(f){try{await f.slice(0,4).arrayBuffer();return true}catch(_){toast('The browser is not allowed to read '+f.name+'.'+(myLinux?' If it is on a network share, drag it from the Files app onto the game, or copy it to this computer first.':' Copy it to a folder on this computer first.'),10000);return false}}
@@ -3205,7 +3344,7 @@ async function myDrop(dt){const it=[...(dt.items||[])].filter(i=>i.kind==='file'
 let dropT=0;function dropSign(on){clearTimeout(dropT);const e=$('dropS');if(on){$('dropS2').textContent=TLIST.items?'Let go anywhere on this page to open the table':'Let go anywhere on this page. One table opens at once; several, or a whole folder, go in your table list';dropT=setTimeout(()=>dropSign(false),900)}e.hidden=!on}
 // the files of a dropped folder, and of the folders in it
 async function myWalk(root){const out=[],all=async d=>{const rd=d.createReader(),L=[];for(;;){const a=await new Promise((res,rej)=>rd.readEntries(res,rej));if(!a.length)return L;L.push(...a)}};
-  const go=async(d,p)=>{for(const e of await all(d).catch(()=>[])){if(e.isDirectory){if(p.length<3)await go(e,p.concat(e.name))}else if(/\.(vpx|vpt|zip|directb2s)$/i.test(e.name))try{out.push({f:await new Promise((res,rej)=>e.file(res,rej)),p:p.concat(e.name)})}catch(_){}}};
+  const go=async(d,p)=>{for(const e of await all(d).catch(()=>[])){if(e.isDirectory){if(p.length<3||p.length<6&&(/^altcolor$/i.test(e.name)||p.some(x=>/^altcolor$/i.test(x))))await go(e,p.concat(e.name))}else if(/\.(vpx|vpt|zip|directb2s|diff|pal)$/i.test(e.name))try{out.push({f:await new Promise((res,rej)=>e.file(res,rej)),p:p.concat(e.name)})}catch(_){}}};
   await go(root,[root.name]);return out}
 $('fDir').onchange=e=>{const f=e.target.files;if(f&&f.length)myTake(f).finally(()=>{e.target.value=''})};
 function myUse(){if(TLIST.items||!MYF.dir&&!MYF.sess)return;TLIST.b2s=MYF.b2s;TLIST.roms=MYF.roms}
@@ -3492,11 +3631,12 @@ const tableIdle=()=>SCR.on&&!nameEntry()&&PT-(XR.csT||-99)>10&&!(SCR.started&&PT
 /* 1942 asks after Start how many balls to play, on a screen that is hard to see here */
 let askT=-99;setInterval(()=>{if(SCR.on&&SCR.G&&SCR.G.choosingballs===true&&!G.paused&&PT-askT>4){askT=PT;toast('Choose your game: left flipper = 3 balls, right flipper = 5 balls',4500)}},400);
 function gameOver(){if(SCR.on&&SCR.G&&SCR.G.choosingballs===true)return false;if(LOAD.on||G.paused||TEST.on||nameEntry()||PT-(XR.csT||-99)<3)return false;if(!SCR.on)return G.mode==='attract';
+  const sam=SCR.vpm&&SCR.vpm.$M&&SCR.vpm.$M.sam&&SCR.vpm.$M;if(sam){if(sam.sol2&1)OVER.live=PT;if(PT-(OVER.live===undefined||OVER.live>PT?-99:OVER.live)<14)return false}  /* a Stern S.A.M. switches its flippers off while it counts the bonus */
   const g=SCR.G||{};for(const k of ['bgameinplay','gameinplay','bgameinprogress','glf_gamestarted']){const v=g[k];if(v===true||v===-1||v===1)return false;if(v===false||v===0)return true}return tableIdle()}
 // does it want a coin first? yes, no, or null when the table doesn't tell (a real machine's program keeps its credits to itself)
 function wantsCoin(){if(!SCR.on)return false;if(SCR.vpm)return null;if(!SCR.coinKey)return false;const g=SCR.G||{},on=v=>v===true||v===-1||v===1;for(const k of ['bfreeplay','freeplay'])if(on(g[k]))return false;for(const k of ['credits','credit'])if(typeof g[k]==='number'||typeof g[k]==='string'&&g[k]!==''&&!isNaN(g[k]))return Number(g[k])<=0;return null}
 const OVER={coin:false,start:false,on:false,t:0,was:false,blink:()=>OVER.on&&performance.now()%900<450};
-function overTick(){const now=performance.now();if(now-OVER.t<250)return;OVER.t=now;const o=gameOver();if(o&&!OVER.on&&OVER.was)toast('Game over \u2013 '+(XR.session?'touch the blinking button, or Coin + Start in the menu':isTouch&&document.body.classList.contains('touch')?'press Launch to start again':SCR.on?(wantsCoin()===false?'press 1 to start again':'5 for a coin, then 1 to start again'):'Enter to start again'),6000);if(!o)OVER.was=true;OVER.on=o;const c=o?wantsCoin():false;OVER.coin=o&&c!==false;OVER.start=o&&c!==true}
+function overTick(){const now=performance.now();if(now-OVER.t<250)return;OVER.t=now;const o=gameOver();if(o&&!OVER.on&&OVER.was)toast('Game over \u2013 '+(XR.session?'touch the blinking button, or Coin + Start in the menu':isTouch&&document.body.classList.contains('touch')?'press Launch to start again':SCR.on?(wantsCoin()===false?'press '+keyOf('start')+' to start again':keyOf('coin')+' for a coin, then '+keyOf('start')+' to start again'):'Enter to start again'),6000);if(!o)OVER.was=true;OVER.on=o;const c=o?wantsCoin():false;OVER.coin=o&&c!==false;OVER.start=o&&c!==true}
 function coinStart(){if(!SCR.on){game.start();return}XR.csT=PT;
   /* most Data East machines want two coins for a game */
   const two=!!(SCR.vpm&&SCR.vpm.$M&&SCR.vpm.$M.de),wait=two?1900:500;if(two)setTimeout(()=>{IN.coinBtn=true;flipState();setTimeout(()=>{IN.coinBtn=false;flipState()},150)},450);
@@ -4011,6 +4151,7 @@ async function loadPack(blob,label){
     for(const c of COL)if(c.obj&&c.top===null&&c.bot===null){const m=M.get(c.obj);c.lo=c.kind==='rubber'||c.kind==='target'||c.kind==='bumper'&&!!J.upV||(c.kind==='wood'||c.kind==='metal')&&m[1]-m[0]<0.022&&m[3]-m[2]<0.022}}
   const gates=new Set((J.objects||[]).filter(o=>o.droppable).map(o=>(o.name||'').toLowerCase()));TABLE.under=P.under?{ramps:P.under.ramps,polys:P.under.polys.map(q=>({z:q[0],p:q[1]})),segs:P.under.segs.map(q=>({ax:q[0],ay:q[1],bx:q[2],by:q[3],bot:q[4],top:q[5],n:q[6]?q[6].toLowerCase():null,gate:!!q[6]&&gates.has(q[6].toLowerCase())}))}:null;
   TABLE.gates=(P.gates||[]).map(g=>({n:(g.n||'').toLowerCase(),ax:g.l[0],ay:g.l[1],bx:g.l[2],by:g.l[3],ow:g.ow,z:g.z||0,a:0,t:-9}));
+  TABLE.win=(J.objects||[]).some(o=>o.type==='Wall'&&o.vis!==false&&o.img&&o.h&&o.h[1]<=-50&&/pf|playfield|field/i.test(o.name||''));
   TABLE.pit=P.pit&&TABLE.under?P.pit:null;TABLE.holes=P.holes&&TABLE.under?P.holes:null;
   /* an unseen ramp called a roof is a ceiling: it keeps a ball down on the ramp under it, nothing rides on it (Theatre of Magic's ShooterRoof over the plunger lane) */
   const roof=new Set((J.objects||[]).filter(o=>o.type==='Ramp'&&o.vis===false&&/roof|ceiling/i.test(o.name||'')).map(o=>o.name));TABLE.roofs=(P.ramps||[]).filter(r=>roof.has(r.name)).map(r=>({n:r.name.toLowerCase(),pts:r.pts}));
@@ -4089,7 +4230,7 @@ async function loadPack(blob,label){
   await pupLoad(J);b2sReset();J.$b2t=null;let prev=null,side=false;TABLE.bgA=PUP.on?16/9:1.25;{const b=await sideBackglass(J);if(b)try{prev=await createImageBitmap(b);side=true}catch(e){console.log('backglass next to the table: '+e.message)}}
   if(!prev&&J.preview)try{prev=await createImageBitmap(await z.blobOf(J.preview))}catch(_){}
   if(prev){if(!PUP.on)TABLE.bgA=clamp(prev.width/prev.height,1.25,1.8);const cw=1400,ch=Math.round(cw/TABLE.bgA),[c,gg]=mk(cw,ch);gg.fillStyle='#05040c';gg.fillRect(0,0,cw,ch);
-    const iw=cw-24,ih=ch-24,sc=Math[(side?J.$b2t:z.has('backglass.xml'))?'min':'max'](iw/prev.width,ih/prev.height)/* a live one is shown whole */,w=prev.width*sc,h=prev.height*sc;gg.save();gg.beginPath();gg.rect(12,12,iw,ih);gg.clip();gg.imageSmoothingQuality='high';gg.drawImage(prev,cw/2-w/2,ch/2-h/2,w,h);gg.restore();
+    const iw=cw-24,ih=ch-24,sc=Math[(side?J.$b2t:z.has('backglass.xml'))||prev.width/prev.height>1.8?'min':'max'](iw/prev.width,ih/prev.height)/* a live one is shown whole, and a very wide one (Hockey) */,w=prev.width*sc,h=prev.height*sc;gg.save();gg.beginPath();gg.rect(12,12,iw,ih);gg.clip();gg.imageSmoothingQuality='high';gg.drawImage(prev,cw/2-w/2,ch/2-h/2,w,h);gg.restore();
     gg.strokeStyle='#ffb347';gg.lineWidth=8;gg.strokeRect(14,14,cw-28,ch-28);TX.bg=tex(c);
     try{const tx=side?J.$b2t:z.has('backglass.xml')?new TextDecoder().decode(await z.bytes('backglass.xml')):null;if(tx)await b2sLoad(tx,c,{x:cw/2-w/2,y:ch/2-h/2,s:side?sc:w/(+(/<!--width (\d+)-->$/.exec(tx)||[0,prev.width])[1])})}catch(e){console.log('live backglass: '+e.message)}J.$b2t=null}
   else{const [c,gg]=mk(1024,820);const gr=gg.createLinearGradient(0,0,0,820);gr.addColorStop(0,'#141026');gr.addColorStop(1,'#05040c');gg.fillStyle=gr;gg.fillRect(0,0,1024,820);
@@ -4244,7 +4385,7 @@ const VBS2JS=(()=>{
       const t=peek();
       if(t.t==='num'){p++;return {k:'lit',js:String(t.v)}}
       if(t.t==='str'){p++;return {k:'lit',js:JSON.stringify(t.v)}}
-      if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');const pe={k:'paren',e};return isOp('(')||(isOp('.')&&peek(1).t==='id')?post(pe):pe}  /* (New Thing)(a, b): its default method */
+      if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');if(e.k==='name'&&isOp('(')&&kind(e.n)==='bfunc')return post(e);/* (int)(a / b), as Batman Dark Knight writes it */const pe={k:'paren',e};return isOp('(')||(isOp('.')&&peek(1).t==='id')?post(pe):pe}  /* (New Thing)(a, b): its default method */
       if(t.t==='op'&&t.v==='.'){p++;const m=next();return post({k:'mem',o:{k:'with'},n:m.v})}
       if(t.t==='id'){p++;
         switch(t.v){case 'true':return {k:'lit',js:'true'};case 'false':return {k:'lit',js:'false'};case 'nothing':case 'null':return {k:'lit',js:'null'};case 'empty':return {k:'lit',js:'undefined'};
@@ -4689,7 +4830,7 @@ function flexNew(log){
   return wrap(X,'FlexDMD')}
 // draws the table's FlexDMD stage, about 30 times a second; true while it has something to show
 const FLX={cv:null,g:null,tex:null,t:0,on:false,seen:-9};
-function flexDraw(){if(SCR.vpm){SCR.vpm.$draw();return}FLX.vpm=false;const F=SCR.on&&SCR.flex;if(!F||!$t(F.run)||!$t(F.show)||!F.stage.childcount){FLX.on=false;return}
+function flexDraw(){if(SCR.vpm){SCR.vpm.$draw();return}FLX.vpm=FLX.rgb=false;const F=SCR.on&&SCR.flex;if(!F||!$t(F.run)||!$t(F.show)||!F.stage.childcount){FLX.on=false;return}
   const now=PT,dt=now-FLX.t;if(dt>=0&&dt<0.03)return;FLX.t=now;const w=F.$w,h=F.$h;
   if(!FLX.cv||FLX.cv.width!==w||FLX.cv.height!==h){[FLX.cv,FLX.g]=mk(w,h);if(FLX.tex)gl.deleteTexture(FLX.tex);FLX.tex=tex(FLX.cv,{nearest:true})}
   let n=0;try{n=F.$draw(FLX.g,clamp(dt,0,0.25))}catch(e){if(!FLX.err){FLX.err=1;console.log('DMD: '+(e.stack||e.message))}}
@@ -4796,6 +4937,9 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
             /* thrown up into a wire loop that is a model (the Lord of the Rings' sw9): it flies, and the loop's own wires guide it over */
             if(TABLE.m3&&!k.sub){let up=false;const T3=TABLE.m3;for(let gx=-1;gx<2&&!up;gx++)for(let gy=-1;gy<2&&!up;gy++)for(const q of m3Cell(k.x+gx*0.02,k.y+gy*0.02)||[])if(T3.Z[q*2]>0.05&&T3.Z[q*2]<top&&m3Near(q,k.x,k.y,T3.Z[q*2])<0.03*0.03&&!m3Off(T3.own[q])){up=true;break}
               if(up){const v3=$n(speed)*0.054;b.cap=false;b.capK=null;b.kickT=PT;b.kickK=k;b.outK=k;b.ramp=null;b.x=k.x;b.y=k.y;b.vx=Math.sin(a)*v3*Math.cos(inc);b.vy=Math.cos(a)*v3*Math.cos(inc);m3Start(b,(k.z||0)+0.001,v3*Math.sin(inc));SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit',[],b);continue}}}}
+          /* a hood in the hole: two short sheets on the same line, one curving up and the next one back over. The ball is turned round and thrown back over the hole (Metallica's scoop) */
+          if(k.sub&&TABLE.under&&$n(speed)>15){const U=TABLE.under.ramps,E=r=>[r[0],r[r.length-1]],sa=Math.sin(a),ca=Math.cos(a);let h=null;for(let i=0;i<U.length&&!h;i++){const [p,q]=E(U[i]),l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<0.015||l>0.06||p[2]>-0.03||Math.abs(p[2]-q[2])>0.004||Math.hypot(p[0]-k.x,p[1]-k.y)>0.05||((q[0]-p[0])*sa+(q[1]-p[1])*ca)/l<0.95)continue;for(let j=i+1;j<U.length;j++){const [p2,q2]=E(U[j]);if(Math.hypot(p2[0]-p[0],p2[1]-p[1])<0.002&&Math.hypot(q2[0]-q[0],q2[1]-q[1])<0.002){h=[p[0],p[1],0,q[0]-p[0],q[1]-p[1]];break}}}
+            if(h){const v3=Math.sqrt(Math.max(0.6,v*v-1.6))*0.65,a3=Math.atan2(h[3],h[4])-0.1+(Math.random()-0.5)*0.06;/* measured: it comes to the end of the left flipper; 6 degrees wider it bounced off the slingshot straight back in */b.cap=false;b.capK=null;b.hx=b.hy=undefined;b.aux=false;b.ramp=null;b.z=0;b.x=h[0];b.y=h[1];b.vx=-Math.sin(a3)*v3;b.vy=-Math.cos(a3)*v3;b.lvl=0;b.air=b.air0=b.floor=0.02;b.vza=0;b.kickT=PT;b.kickK=k;b.outK=k;SND.play('kick',[k.x,k.y,0],0.8);scriptFire(m.name,'unhit',[],b);continue}}
           if(k.sub&&hz===undefined&&!(zu>0.008)){let q=null,qd=9;for(const c of TABLE.kickers){if(c===k||!c.sub)continue;const dx=c.x-k.x,dy=c.y-k.y,d=Math.hypot(dx,dy),dir=(dx*Math.sin(a)+dy*Math.cos(a))/(d||1);if(c.sub!==k.sub&&!(d<0.07&&dir>0.9&&c.z0<=k.z0+0.004&&!($n(speed)>25)))continue;  /* a deeper hole right in front of it, on a floor of its own (Addams Family: the swamp's release kicks to its lock-up) */if(dir>0.75&&d<qd){q=c;qd=d}}if(q){b.cap=false;b.capK=null;scriptFire(m.name,'unhit',[],b);b.uh=true;if(!(q.script&&q.script._en===false)){b.uh=false;tunnelTo(b,q,v);SND.play('kick',[k.x,k.y,0],0.5);continue}}}  /* its Unhit may have just switched that one off (Twilight Zone's slot machine) */  /* along the tunnel to its next hole */
           if(k.z>0.02&&!k.sub&&(k.rp||!FLOORS.some(f=>f.float&&Math.abs(f.top-k.z)<0.006&&inPoly(f.p,k.x,k.y)))){  /* a hole up on a ramp, kicked along it: the ball rolls on down that ramp (Alien's Kicker006 brings the ball back at the top of one) */
             let hit=null,bd=0.012;for(const Rp of TABLE.ramps||[])for(let i=0;i+1<Rp.pts.length;i++){const p=Rp.pts[i],q=Rp.pts[i+1],dx=q[0]-p[0],dy=q[1]-p[1],l2=dx*dx+dy*dy;if(l2<1e-10)continue;const u=clamp(((k.x-p[0])*dx+(k.y-p[1])*dy)/l2,0,1),d=Math.hypot(p[0]+dx*u-k.x,p[1]+dy*u-k.y);if(d>=bd||Math.abs(p[2]+(q[2]-p[2])*u-k.z)>0.012)continue;const c=(Math.sin(a)*dx+Math.cos(a)*dy)/Math.sqrt(l2);if(Math.abs(c)<0.6)continue;bd=d;hit={R:Rp,s:clamp(Rp.len[i]+(Rp.len[i+1]-Rp.len[i])*u,0.003,Rp.total-0.003),v:Math.sign(c)}}
@@ -4929,7 +5073,10 @@ function scriptFire(objName,ev,args,b){if((ev==='hit'||ev==='unhit')&&SCR.objs){
 }
 function scriptTick(dt){
   if(!SCR.on)return;SCR.frame=(SCR.frame||0)+1;
-  for(const o of SCR.timerTick){if(!o._te)continue;const iv=Math.max(1,o._ti);o.$acc+=dt*1000;if(o.$acc>=iv||o._ti<=0){o.$acc=o._ti<=0?0:Math.min(o.$acc-iv,iv);scriptFire(o.name,'timer')}}
+  for(const o of SCR.timerTick){if(!o._te)continue;const iv=Math.max(1,o._ti);o.$acc+=dt*1000;if(o._ti<=0){o.$acc=0;scriptFire(o.name,'timer');continue}if(o.$acc<iv)continue;
+    /* Visual Pinball looks at its timers every millisecond, so one of 2 ms runs several times a picture (Indiana Jones 2008 raises the Ark that way). A costly one runs once */
+    const n=Math.floor(o.$acc/iv);if(n<2){o.$acc-=iv;scriptFire(o.name,'timer');continue}
+    const t0=performance.now(),N=o.$ms===undefined?1:Math.min(n,20,1+Math.floor(0.5/Math.max(o.$ms,0.004)));let k=0;for(;k<N&&o._te&&Math.max(1,o._ti)===iv;k++)scriptFire(o.name,'timer');const ms=(performance.now()-t0)/Math.max(1,k);o.$ms=o.$ms===undefined?ms:o.$ms*0.95+ms*0.05;o.$acc=o._te?Math.min(o.$acc-iv*n,iv):0}
   animTick();
 }
 // Visual Pinball 10.8's Animate events: LeftFlipper_Animate, Spinner1_Animate ... whenever the part has moved (and once at the start)
@@ -5375,14 +5522,14 @@ const ROMEMU_SRC=()=>{
       l=l/65536;r=r/65536;b.out[0]=(l>32767?32767:l<-32768?-32768:l)/32768;b.out[1]=(r>32767?32767:r<-32768?-32768:r)/32768};return b}
   // ==== ARM7TDMI (the processor of Stern's sound board from The Lord of the Rings on), written from ARM's architecture manual.
   // ram: the memory at address 0 (seen as bytes, halves and words); everything else goes through io. c.irq: an interrupt waits. c.run(n) does about n cycles; it stops early in a loop that only waits (c.idle)
-  function arm7(buf,io){const B=new Uint8Array(buf),H=new Uint16Array(buf),I=new Int32Array(buf),SZ=buf.byteLength,r=new Int32Array(16),bank={},snap=new Int32Array(16);let fN=0,fZ=1,fC=0,fV=0,irqOff=1,fiqOff=1,T=0,mode=0x13,spsr=0,pc=0,wrN=0,left=0,idT=-1,idW=0;
+  function arm7(buf,io){const B=new Uint8Array(buf),H=new Uint16Array(buf),I=new Int32Array(buf),RM=io.rmap,WM=io.wmap,CPI=io.cpi||1.5,SZ=RM?0x100000:buf.byteLength,r=new Int32Array(16),bank={},snap=new Int32Array(16);let fN=0,fZ=1,fC=0,fV=0,irqOff=1,fiqOff=1,T=0,mode=0x13,spsr=0,pc=0,wrN=0,left=0,idT=-1,idW=0;
     const c={irq:0,fiq:0,idle:false,r};for(const m of [0x10,0x11,0x12,0x13,0x17,0x1b])bank[m]={a:0,b:0,s:0};const hi=new Int32Array(5),hiF=new Int32Array(5);const bk=m=>m===0x1f?0x10:bank[m]?m:0x10;
     const cpsr=()=>(fN<0?0x80000000:0)|(fZ===0?0x40000000:0)|(fC?0x20000000:0)|(fV?0x10000000:0)|(irqOff?128:0)|(fiqOff?64:0)|(T?32:0)|mode;
     const setMode=m=>{const o=bk(mode),n=bk(m);if(o!==n){bank[o].a=r[13];bank[o].b=r[14];bank[o].s=spsr;r[13]=bank[n].a;r[14]=bank[n].b;spsr=bank[n].s;if(o===0x11)for(let i=0;i<5;i++){hiF[i]=r[8+i];r[8+i]=hi[i]}if(n===0x11)for(let i=0;i<5;i++){hi[i]=r[8+i];r[8+i]=hiF[i]}}mode=m};
     const flags=v=>{fN=v;fZ=v&0x40000000?0:1;fC=v>>>29&1;fV=v>>>28&1},setCpsr=v=>{flags(v);irqOff=v>>>7&1;fiqOff=v>>>6&1;T=v>>>5&1;setMode(v&31|16)};
     const exc=(m,vec,ret)=>{const s=cpsr();setMode(m);spsr=s;r[14]=ret;T=0;irqOff=1;if(m===0x11)fiqOff=1;pc=vec};
-    const l8=a=>{a>>>=0;return a<SZ?B[a]:io.r8(a)},l16=a=>{a>>>=0;return a<SZ?H[a>>>1]:io.r16(a&~1)},l32=a=>{a>>>=0;const v=a<SZ?I[a>>>2]:io.r32((a&~3)>>>0),k=(a&3)*8;return k?v>>>k|v<<32-k:v},w32r=a=>{a>>>=0;return a<SZ?I[a>>>2]:io.r32((a&~3)>>>0)};
-    const s8=(a,v)=>{a>>>=0;wrN++;if(a<SZ){B[a]=v;if(CW[a>>>2])drop()}else io.w8(a,v&255)},s16=(a,v)=>{a>>>=0;wrN++;if(a<SZ){H[a>>>1]=v;if(CW[a>>>2])drop()}else io.w16((a&~1)>>>0,v&0xffff)},s32=(a,v)=>{a>>>=0;wrN++;if(a<SZ){I[a>>>2]=v;if(CW[a>>>2])drop()}else io.w32((a&~3)>>>0,v)};
+    const l8=a=>{a>>>=0;if(a<SZ)return B[a];if(RM){const o=RM[a>>>12];if(o>=0)return B[o+(a&4095)]}return io.r8(a)},l16=a=>{a>>>=0;if(a<SZ)return H[a>>>1];if(RM){const o=RM[a>>>12];if(o>=0)return H[o+(a&4095)>>>1]}return io.r16((a&~1)>>>0)},l32=a=>{a>>>=0;const v=w32r(a),k=(a&3)*8;return k?v>>>k|v<<32-k:v},w32r=a=>{a>>>=0;if(a<SZ)return I[a>>>2];if(RM){const o=RM[a>>>12];if(o>=0)return I[o+(a&4095)>>>2]}return io.r32((a&~3)>>>0)};
+    const s8=(a,v)=>{a>>>=0;wrN++;if(a<SZ){B[a]=v;if(CW[a>>>2])drop()}else{if(WM){const o=WM[a>>>12];if(o>=0){const p=o+(a&4095);B[p]=v;if(CW[p>>>2])drop();return}}io.w8(a,v&255)}},s16=(a,v)=>{a>>>=0;wrN++;if(a<SZ){H[a>>>1]=v;if(CW[a>>>2])drop()}else{if(WM){const o=WM[a>>>12];if(o>=0){const p=o+(a&4095);H[p>>>1]=v;if(CW[p>>>2])drop();return}}io.w16((a&~1)>>>0,v&0xffff)}},s32=(a,v)=>{a>>>=0;wrN++;if(a<SZ){I[a>>>2]=v;if(CW[a>>>2])drop()}else{if(WM){const o=WM[a>>>12];if(o>=0){const p=o+(a&4095);I[p>>>2]=v;if(CW[p>>>2])drop();return}}io.w32((a&~3)>>>0,v)}};
     const cond=n=>{switch(n){case 0:return fZ===0;case 1:return fZ!==0;case 2:return fC!==0;case 3:return fC===0;case 4:return fN<0;case 5:return fN>=0;case 6:return fV!==0;case 7:return fV===0;case 8:return fC!==0&&fZ!==0;case 9:return fC===0||fZ===0;case 10:return fN<0===(fV!==0);case 11:return fN<0!==(fV!==0);case 12:return fZ!==0&&fN<0===(fV!==0);case 13:return fZ===0||fN<0!==(fV!==0);case 14:return true}return false};
     const add=(a,b)=>{const t=a+b|0;fN=fZ=t;fC=t>>>0<a>>>0?1:0;fV=((a^t)&(b^t))<0?1:0;return t},sub=(a,b)=>{const t=a-b|0;fN=fZ=t;fC=a>>>0>=b>>>0?1:0;fV=((a^b)&(a^t))<0?1:0;return t},adc=(a,b)=>{const q=(a>>>0)+(b>>>0)+fC,t=q|0;fN=fZ=t;fC=q>4294967295?1:0;fV=((a^t)&(b^t))<0?1:0;return t},sbc=(a,b)=>{const q=(a>>>0)-(b>>>0)-1+fC,t=q|0;fN=fZ=t;fC=q>=0?1:0;fV=((a^b)&(a^t))<0?1:0;return t};
     let sc=0;const shift=(ty,v,n)=>{  /* by a register's value n (0-255); sc: the bit shifted out */if(n===0){sc=fC;return v}switch(ty){case 0:if(n<32){sc=v>>>32-n&1;return v<<n}sc=n===32?v&1:0;return 0;case 1:if(n<32){sc=v>>>n-1&1;return v>>>n|0}sc=n===32?v>>>31:0;return 0;case 2:if(n<32){sc=v>>>n-1&1;return v>>n}sc=v>>>31;return v>>31;default:n&=31;if(!n){sc=v>>>31;return v}sc=v>>>n-1&1;return v>>>n|v<<32-n}};
@@ -5434,15 +5581,16 @@ const ROMEMU_SRC=()=>{
         case 14:{const t=pc+2+(op<<21>>20)|0;if(t<pc)back(t);pc=t;left-=2;return}
         default:if(op&0x800){const t=r[14]+(op&0x7ff)*2|0;r[14]=pc|1;pc=t&~1;left-=2}else r[14]=pc+2+(op<<21>>9)|0}}
     // the translator: a run of instructions that is used often becomes one JavaScript function (registers and flags as its own variables). It leaves rare instructions to the code above. F: flags on the way in and out, [4] the time used
-    const F=new Int32Array(8),J=new Array(SZ>>>2).fill(undefined),heat=new Uint8Array(SZ>>>2),CW=new Uint8Array(SZ>>>2),RT=new Float64Array(1);let jit=typeof c.noJit==='undefined',marks=[];const drop=()=>{for(const i of marks){J[i]=undefined;CW[i]=0;heat[i]=0}marks=[]};
-    const inv=a=>{if(CW[a>>>2])drop()},SH=(ty,v,n)=>shift(ty,v,n&255),HL={r,F,RT,B,H,I,SZ,CW,inv,l8,l16,l32,W:w32r,s8,s16,s32,SH,MH:mulh,MS:mulhs};
+    const F=new Int32Array(8),N4=buf.byteLength>>>2,J=RM?null:new Array(N4).fill(undefined),JP=[],heat=new Uint8Array(N4),CW=new Uint8Array(N4),RT=new Float64Array(2);let jit=typeof c.noJit==='undefined',marks=[];const drop=()=>{for(const i of marks){if(J)J[i]=undefined;else if(JP[i>>>12])JP[i>>>12][i&4095]=undefined;CW[i]=0;heat[i]=0}marks=[]};
+    const inv=a=>{if(CW[a>>>2])drop()},SH=(ty,v,n)=>shift(ty,v,n&255),HL={r,F,RT,K:c,B,H,I,SZ,RM,WM,CW,inv,l8,l16,l32,W:w32r,s8,s16,s32,SH,MH:mulh,MS:mulhs};
     const CN=['z===0','z!==0','c!==0','c===0','n<0','n>=0','v!==0','v===0','(c!==0&&z!==0)','(c===0||z===0)','(n<0)===(v!==0)','(n<0)!==(v!==0)','(z!==0&&(n<0)===(v!==0))','(z===0||(n<0)!==(v!==0))'];
-    const compile=p0=>{const used=new Set(),dirty=new Set();let out='',fl=false,cost=0,p=p0,k=0,open=true,stores=false;const R=n=>{used.add(n);return 'r'+n},Wr=n=>{used.add(n);dirty.add(n);return 'r'+n};
-      const exit=(t,d)=>[...d].map(n=>'r['+n+']=r'+n+';').join('')+(fl?'F[0]=n;F[1]=z;F[2]=c;F[3]=v;':'')+(stores?'F[5]=1;':'')+'RT[0]='+cost+';return '+t+';';
+    const compile=(p0,D=0)=>{  /* D: how far the real place in the buffer lies from the address the program uses */const used=new Set(),dirty=new Set();let out='',fl=false,cost=0,p=p0,k=0,open=true,stores=false;const R=n=>{used.add(n);return 'r'+n},Wr=n=>{used.add(n);dirty.add(n);return 'r'+n};
+      let loop=false,lS=false,D9=[];const exit=(t,d)=>'\x01'+JSON.stringify([[...d],stores,cost])+'\x02return '+t+';';  /* what it leaves behind is written in at the end, when the whole block is known */
       const addF=(a,b,d)=>'{const x='+a+',y='+b+',t=x+y|0;n=z=t;c=t>>>0<x>>>0?1:0;v=((x^t)&(y^t))<0?1:0;'+(d?d+'=t;':'')+'}',subF=(a,b,d)=>'{const x='+a+',y='+b+',t=x-y|0;n=z=t;c=x>>>0>=y>>>0?1:0;v=((x^y)&(x^t))<0?1:0;'+(d?d+'=t;':'')+'}';
-      const ld=(d,a,by)=>by?'{const a='+a+'>>>0;'+d+'=a<SZ?B[a]:l8(a)}':'{const a='+a+'|0;'+d+'=(a&3)===0&&a>>>0<SZ?I[a>>>2]:l32(a)}',st=(a,x,by)=>by?'{const a='+a+'>>>0;if(a<SZ){B[a]='+x+';if(CW[a>>>2])inv(a)}else s8(a,'+x+')}':'{const a='+a+'>>>0;if(a<SZ){I[a>>>2]='+x+';if(CW[a>>>2])inv(a)}else s32(a,'+x+')}';
-      while(open&&k<64&&p<SZ){const op=I[p>>>2],cc=op>>>28,here=p,m=op>>>25&7,rn=op>>>16&15,rd=op>>>12&15,rm=op&15;let t=null,end=false,ex=0;const PC=(here+8)|0,G=n=>n===15?'('+PC+')':R(n);if(cc===15)break;const d0=new Set(dirty),f0=fl,s0=stores;
-        if(m===5){const to=(here+8+(op<<8>>6))|0;cost+=3.5;const d1=new Set(dirty);let e='';if(op&0x1000000){used.add(14);e='r14='+(here+4)+';';d1.add(14)}e+=exit(to,d1);if(cc===14){out+=e+'\n';open=false}else{fl=true;e=e.includes('F[0]')?e:(op&0x1000000?'r14='+(here+4)+';':'')+exit(to,d1);out+='if('+CN[cc]+'){'+e+'}\n';cost-=2}p+=4;k++;continue}
+      const ld=RM?(d,a,by)=>'{const a='+a+'>>>0,o=RM[a>>>12];'+(by?d+'=o>=0?B[o+(a&4095)]:l8(a)}':d+'=o>=0&&(a&3)===0?I[o+(a&4095)>>>2]:l32(a)}'):(d,a,by)=>by?'{const a='+a+'>>>0;'+d+'=a<SZ?B[a]:l8(a)}':'{const a='+a+'|0;'+d+'=(a&3)===0&&a>>>0<SZ?I[a>>>2]:l32(a)}',st=RM?(a,x,by)=>'{const a='+a+'>>>0,o=WM[a>>>12];if(o>=0){const p=o+(a&4095);'+(by?'B[p]=':'I[p>>>2]=')+x+';if(CW[p>>>2])inv(p)}else '+(by?'s8':'s32')+'(a,'+x+')}':(a,x,by)=>by?'{const a='+a+'>>>0;if(a<SZ){B[a]='+x+';if(CW[a>>>2])inv(a)}else s8(a,'+x+')}':'{const a='+a+'>>>0;if(a<SZ){I[a>>>2]='+x+';if(CW[a>>>2])inv(a)}else s32(a,'+x+')}';
+      const seen=new Set(),ret=[],go=q=>(RM?q<0x1100000&&RM[q>>>12]-(q&~4095)===D:q<SZ)&&!seen.has(q);  /* calls and jumps to a known place are followed, and a routine's way back too */
+      while(open&&k<160&&!seen.has(p)&&(RM?RM[p>>>12]-(p&~4095)===D:p<SZ)){const op=I[p+D>>>2],cc=op>>>28,here=p,m=op>>>25&7,rn=op>>>16&15,rd=op>>>12&15,rm=op&15;let t=null,end=false,ex=0,next=0;const PC=(here+8)|0,G=n=>n===15?'('+PC+')':R(n);if(cc===15)break;seen.add(here);const d0=new Set(dirty),f0=fl,s0=stores;
+        if(m===5){const to=(here+8+(op<<8>>6))|0;cost+=3.5;if(cc===14&&to!==p0&&to>=0&&k<120&&go(to)){if(op&0x1000000){out+=Wr(14)+'='+(here+4)+';\n';ret.push(here+4)}p=to;k++;continue}const d1=new Set(dirty);let e='';if(op&0x1000000){used.add(14);e='r14='+(here+4)+';';d1.add(14)}else if(to===p0){loop=true;lS=stores;D9=[...d1];e='\x03'+cost+'\x04'}  /* a loop back to its own start stays inside */e+=exit(to,d1);if(cc===14){out+=e+'\n';open=false}else{fl=true;out+='if('+CN[cc]+'){'+e+'}\n';cost-=2}p+=4;k++;continue}
         const dp2=()=>{const S=op&0x100000,o=op>>>21&15,test=o>7&&o<12;if(test&&!S)return null;if(S&&rd===15&&!test)return null;let b,sc=null;
           if(m===1){const q=op>>>7&30;let v=op&255;if(q){v=v>>>q|v<<32-q;sc=String(v>>>31)}b='('+v+')'}
           else if(op&16){if(rn===15||rm===15)return null;if(S&&(o<2||o===8||o===9||o>11))return null;b='SH('+(op>>>5&3)+','+R(rm)+','+R(op>>>8&15)+')';ex=1}
@@ -5455,25 +5603,30 @@ const ROMEMU_SRC=()=>{
         if(m===1){if((op&0x1900000)!==0x1000000)t=dp2()}
         else if(m===0){if((op&0x90)===0x90){const q=op>>>5&3;if(q===0){if(!(op&0x1000000)){const rs=op>>>8&15;ex=2;if([rn,rd,rs,rm].includes(15)&&(op&0xa00000));else if(rn===15||rs===15||rm===15)t=null;else if(!(op&0x800000)){t=(()=>{const e='Math.imul('+R(rm)+','+R(rs)+')'+(op&0x200000?'+'+R(rd)+'|0':'');return op&0x100000?(fl=true,'{const t='+e+';n=z=t;'+Wr(rn)+'=t}'):Wr(rn)+'='+e+';'})()}else if(!(op&0x100000)&&rd!==15)t='{const x='+R(rm)+',y='+R(rs)+',h='+(op&0x400000?'MS':'MH')+'(x,y);'+(op&0x200000?'const q=(Math.imul(x,y)>>>0)+('+R(rd)+'>>>0);'+'const g='+R(rn)+';'+Wr(rd)+'=q|0;'+Wr(rn)+'=h+g+(q>4294967295?1:0)|0}':Wr(rd)+'=Math.imul(x,y);'+Wr(rn)+'=h}')}}
             else if(rd!==15&&rm!==15&&!(rn===15&&(!(op&0x1000000)||op&0x200000))){ex=1;const of=op&0x400000?String(op>>>4&0xf0|op&15):R(rm),a1='('+G(rn)+(op&0x800000?'+':'-')+of+'|0)',pre=op&0x1000000,wb=!pre||op&0x200000;
-              if(op&0x100000){const e=q===1?'l16(a)':q===2?'l8(a)<<24>>24':'l16(a)<<16>>16';t='{const u='+a1+',a='+(pre?'u':G(rn))+',t='+e+';'+(wb?Wr(rn)+'=u;':'')+Wr(rd)+'=t}'}else if(q===1){stores=true;t='{const u='+a1+',a='+(pre?'u':G(rn))+';if(a>>>0<SZ){H[a>>>1]='+R(rd)+';if(CW[a>>>2])inv(a)}else s16(a,'+R(rd)+');'+(wb?Wr(rn)+'=u;':'')+'}'}}}
+              if(op&0x100000){const e=q===1?'l16(a)':q===2?'l8(a)<<24>>24':'l16(a)<<16>>16';t='{const u='+a1+',a='+(pre?'u':G(rn))+',t='+e+';'+(wb?Wr(rn)+'=u;':'')+Wr(rd)+'=t}'}else if(q===1){stores=true;t='{const u='+a1+',a='+(pre?'u':G(rn))+';'+(RM?'const o=WM[a>>>12];if(o>=0){const p=o+(a&4095);H[p>>>1]='+R(rd)+';if(CW[p>>>2])inv(p)}else s16(a,'+R(rd)+');':'if(a>>>0<SZ){H[a>>>1]='+R(rd)+';if(CW[a>>>2])inv(a)}else s16(a,'+R(rd)+');')+(wb?Wr(rn)+'=u;':'')+'}'}}}
           else if((op&0x1900000)===0x1000000){if((op&0xffffff0)===0x12fff10&&rm!==15){end=true;t='EXIT('+R(rm)+')'}}else t=dp2()}
         else if(m===2||m===3&&!(op&16)){const pre=op&0x1000000,wb=!pre||op&0x200000,L=op&0x100000;if(!(wb&&rn===15)&&!(m===3&&rm===15)&&!(rd===15&&!L)){ex=1;let of;if(m===2)of=String(op&0xfff);else{const n=op>>>7&31,ty=op>>>5&3,x=R(rm);if(ty===3&&!n)of=null;else of=ty===0?(n?'('+x+'<<'+n+')':x):ty===1?(n?'('+x+'>>>'+n+')':'0'):ty===2?'('+x+'>>'+(n||31)+')':'('+x+'>>>'+n+'|'+x+'<<'+(32-n)+')'}
             if(of!==null){const a1='('+G(rn)+(op&0x800000?'+':'-')+of+'|0)',by=op&0x400000;if(L){if(rd===15){ex+=2;end=true;t='{const u='+a1+',w='+(pre?'u':G(rn))+';let t;'+ld('t','w',by)+(wb?Wr(rn)+'=u;':'')+'EXIT(t)&~3}'}else t=wb?'{const u='+a1+',w='+(pre?'u':G(rn))+';let t;'+ld('t','w',by)+Wr(rn)+'=u;'+Wr(rd)+'=t}':ld(Wr(rd),a1,by)}else{stores=true;t=wb?'{const u='+a1+',w='+(pre?'u':G(rn))+';'+st('w',R(rd),by)+Wr(rn)+'=u}':st(a1,R(rd),by)}}}}
-        else if(m===4&&!(op&0x400000)&&rn!==15&&(op&0xffff)){const list=op&0xffff,L=op&0x100000,pre=!!(op&0x1000000),up=!!(op&0x800000),wb=op&0x200000;let n=0;for(let i=0;i<16;i++)n+=list>>i&1;if(!(wb&&list>>rn&1)&&!(!L&&list&0x8000)){const lo=(up?0:-n*4)+(up===pre?4:0);ex=n;let e='{const g='+R(rn)+'+'+lo+'>>>0,i=g>>>2,q=g+'+n*4+'<=SZ;'+(wb?Wr(rn)+'='+R(rn)+(up?'+':'-')+n*4+'|0;':''),j=0,w='';
+        else if(m===4&&!(op&0x400000)&&rn!==15&&(op&0xffff)){const list=op&0xffff,L=op&0x100000,pre=!!(op&0x1000000),up=!!(op&0x800000),wb=op&0x200000;let n=0;for(let i=0;i<16;i++)n+=list>>i&1;if(!(wb&&list>>rn&1)&&!(!L&&list&0x8000)){const lo=(up?0:-n*4)+(up===pre?4:0);ex=n;let e='{const g='+R(rn)+'+'+lo+'>>>0,'+(RM?'o='+(L?'RM':'WM')+'[g>>>12],i=o+(g&4095)>>>2,q=o>=0&&(g&4095)+'+n*4+'<=4096;':'i=g>>>2,q=g+'+n*4+'<=SZ;')+(wb?Wr(rn)+'='+R(rn)+(up?'+':'-')+n*4+'|0;':''),j=0,w='';
             if(L){let a='',b='';for(let i=0;i<16;i++)if(list>>i&1){const d=i===15?'w':Wr(i);a+=d+'=I[i+'+j+'];';b+=d+'=W(g+'+j*4+');';j++}e+=(list&0x8000?'let w;':'')+'if(q){'+a+'}else{'+b+'}';if(list&0x8000){end=true;e+='EXIT(w)&~3'}e+='}'}
-            else{stores=true;let a='',b='';for(let i=0;i<16;i++)if(list>>i&1){a+='I[i+'+j+']='+(i===rn&&wb?'r'+i:R(i))+';if(CW[i+'+j+'])inv(g+'+j*4+');';b+='s32(g+'+j*4+','+R(i)+');';j++}e+='if(q){'+a+'}else{'+b+'}}'}t=e}}
-        if(t===null){dirty.clear();for(const x of d0)dirty.add(x);fl=f0;stores=s0;break}
-        cost+=1.5+ex;if(end){const i=t.indexOf('EXIT('),q=t.slice(i+5),bal=(()=>{let n=1,j=0;while(n){if(q[j]==='(')n++;else if(q[j]===')')n--;j++}return j})(),val=q.slice(0,bal-1),rest=q.slice(bal),tail=rest.endsWith('}')?'}':'',mk=rest.startsWith('&~3')?'&~3':'';t=t.slice(0,i)+'const E=('+val+')'+mk+';'+exit('E',dirty)+tail;if(!tail)t='{'+t+'}'}
-        if(cc!==14){fl=true;if(end&&!t.includes('F[0]'))t=t.replace('RT[0]=','F[0]=n;F[1]=z;F[2]=c;F[3]=v;RT[0]=');t='if('+CN[cc]+'){'+t+'}'}else if(end)open=false;out+=t+'\n';p+=4;k++}
+            else{stores=true;let a='',b='';for(let i=0;i<16;i++)if(list>>i&1){a+='I[i+'+j+']='+(i===rn&&wb?'r'+i:R(i))+';if(CW[i+'+j+'])inv('+(RM?'(i+'+j+')*4':'g+'+j*4)+');';b+='s32(g+'+j*4+','+R(i)+');';j++}e+='if(q){'+a+'}else{'+b+'}}'}t=e}}
+        if(t===null){seen.delete(here);dirty.clear();for(const x of d0)dirty.add(x);fl=f0;stores=s0;break}
+        cost+=CPI+ex;if(end){const i=t.indexOf('EXIT('),q=t.slice(i+5),bal=(()=>{let n=1,j=0;while(n){if(q[j]==='(')n++;else if(q[j]===')')n--;j++}return j})(),val=q.slice(0,bal-1),rest=q.slice(bal),tail=rest.endsWith('}')?'}':'',mk=rest.startsWith('&~3')?'&~3':'',bk=cc===14&&ret.length&&go(ret[ret.length-1])?ret.pop():0;t=t.slice(0,i)+'const E=('+val+')'+mk+';'+(bk?'if(E!=='+bk+'){'+exit('E',dirty)+'}':exit('E',dirty))+tail;if(bk)next=bk;if(!tail)t='{'+t+'}'}
+        if(cc!==14){fl=true;t='if('+CN[cc]+'){'+t+'}'}else if(end&&!next)open=false;out+=t+'\n';p=next||p+4;k++}
       if(!k)return null;if(open)out+=exit(p,dirty);
-      const src='const {r,F,RT,B,H,I,SZ,CW,inv,l8,l16,l32,W,s8,s16,s32,SH,MH,MS}=q;return ()=>{'+(used.size?'let '+[...used].map(n=>'r'+n+'=r['+n+']').join()+';':'')+(fl?'let n=F[0],z=F[1],c=F[2],v=F[3];':'')+'\n'+out+'}';let f;try{f=new Function('q',src)(HL)}catch(e){if(c.debug)throw new Error(e.message+'\n'+src);if(/unsafe-eval|Content Security/i.test(e.message))jit=false;return null}
-      for(let i=p0>>>2;i<p>>>2;i++){CW[i]=1;marks.push(i)}return f};
-    c.jit=v=>{jit=v;drop()};c.stat=()=>({blocks:J.filter(f=>f).length,jit});
+      out=out.replace(/\x01(.*?)\x02/g,(_,j)=>{const [d,s,co]=JSON.parse(j);return (loop?[...new Set([...D9,...d])]:d).map(n=>'r['+n+']=r'+n+';').join('')+(fl?'F[0]=n;F[1]=z;F[2]=c;F[3]=v;':'')+(s||lS?'F[5]=1;':'')+'RT[0]='+(loop?'C+':'')+co+';'}).replace(/\x03(.*?)\x04/g,(_,co)=>'if(C+'+co+'<RT[1]'+(lS?'&&!K.irq&&!K.fiq':D9.length?'&&('+D9.map(n=>'r'+n+'!==p'+n).join('||')+')':'&&false')+'){C+='+co+';continue}');
+      if(loop)out='let C=0;for(;;){'+(lS?'':D9.map(n=>'const p'+n+'=r'+n+';').join(''))+'\n'+out+'}';
+      const src='const {r,F,RT,K,B,H,I,SZ,RM,WM,CW,inv,l8,l16,l32,W,s8,s16,s32,SH,MH,MS}=q;return ()=>{'+(used.size?'let '+[...used].map(n=>'r'+n+'=r['+n+']').join()+';':'')+(fl?'let n=F[0],z=F[1],c=F[2],v=F[3];':'')+'\n'+out+'}';let f;try{f=new Function('q',src)(HL)}catch(e){if(c.debug)throw new Error(e.message+'\n'+src);if(/unsafe-eval|Content Security/i.test(e.message))jit=false;return null}
+      for(const a of seen){const i=a+D>>>2;CW[i]=1;marks.push(i)}return f};
+    c.jit=v=>{jit=v;drop()};c.stat=()=>({blocks:J?J.filter(f=>f).length:JP.reduce((n,q)=>n+(q?q.filter(f=>f).length:0),0),jit});
     c.reset=()=>{drop();r.fill(0);T=0;fN=0;fZ=1;fC=fV=0;irqOff=fiqOff=1;mode=0x13;spsr=0;pc=0;c.irq=c.fiq=0;c.idle=false;idT=-1};
     c.run=n=>{left=n;c.idle=false;while(left>0){if(c.fiq&&!fiqOff){c.fiq=0;exc(0x11,0x1c,pc+4);idT=-1}else if(c.irq&&!irqOff){exc(0x12,0x18,pc+4);idT=-1}
-        if(jit&&T===0){const p=pc>>>0;if(p<SZ){let f=J[p>>>2];if(f===undefined&&++heat[p>>>2]>30){f=J[p>>>2]=compile(p);if(f===null)marks.push(p>>>2)}
-            if(f){F[0]=fN;F[1]=fZ;F[2]=fC;F[3]=fV;F[5]=0;const t=f();fN=F[0];fZ=F[1];fC=F[2];fV=F[3];left-=RT[0];if(t&1){T=1;pc=t&~1}else{pc=t;if(F[5])wrN++;else if(t>>>0<=p&&p-t<400)back(t)}continue}}}
-        if(T){const p=pc>>>0,o=p<SZ?H[p>>>1]:io.r16(p);pc=pc+2|0;thumb(o)}else{const p=pc>>>0,o=p<SZ?I[p>>>2]:io.r32(p);pc=pc+4|0;arm(o)}left-=1.5}return -left};
+        if(RM&&jit&&T===0){const p=pc>>>0,o=RM[p>>>12];if(o>=0){const q=o+(p&4095)>>>2,P=JP[q>>>12]||(JP[q>>>12]=new Array(4096).fill(undefined)),k=q&4095;let f=P[k];if(f&&f.$v!==p){f=P[k]=undefined;heat[q]=20}  /* the same place seen at another address (the banks) */
+            if(f===undefined&&++heat[q]>30){f=P[k]=compile(p,o-(p&~4095)|0);if(f===null)marks.push(q);else f.$v=p}
+            if(f){F[0]=fN;F[1]=fZ;F[2]=fC;F[3]=fV;F[5]=0;RT[1]=left;const t=f();fN=F[0];fZ=F[1];fC=F[2];fV=F[3];left-=RT[0];if(t&1){T=1;pc=t&~1}else{pc=t;if(F[5])wrN++;else if(t>>>0<=p&&p-t<400)back(t)}continue}}}
+        else if(jit&&T===0){const p=pc>>>0;if(p<SZ){let f=J[p>>>2];if(f===undefined&&++heat[p>>>2]>30){f=J[p>>>2]=compile(p);if(f===null)marks.push(p>>>2)}
+            if(f){F[0]=fN;F[1]=fZ;F[2]=fC;F[3]=fV;F[5]=0;RT[1]=left;const t=f();fN=F[0];fZ=F[1];fC=F[2];fV=F[3];left-=RT[0];if(t&1){T=1;pc=t&~1}else{pc=t;if(F[5])wrN++;else if(t>>>0<=p&&p-t<400)back(t)}continue}}}
+        if(T){const p=pc>>>0,o=p<SZ?H[p>>>1]:l16(p);pc=pc+2|0;thumb(o)}else{const p=pc>>>0,o=p<SZ?I[p>>>2]:w32r(p);pc=pc+4|0;arm(o)}left-=CPI}return -left};
     c.pc=()=>pc>>>0;c.setPc=v=>{pc=v};c.cpsr=cpsr;c.setCpsr=setCpsr;c.remapped=()=>{idT=-1;drop()};return c}
   // ---- sound board 3 (Stern, from The Lord of the Rings on): an AT91 (ARM7 at 40 MHz) that mixes everything in software, about 24242 times a second. Its built-in timers, interrupt controller and pins as PinMAME (BSD-3-Clause) describes them. roms: {bios: U8, cpu: U7, a,b,c,d: U17 U21 U36 U37}
   function deSound3(roms){const lowB=new ArrayBuffer(0x100000),low=new Uint8Array(lowB),ram=new Uint8Array(0x100000),bios=roms.bios,u7=roms.cpu,chips=[roms.d,roms.b,roms.c,roms.a];
@@ -5497,7 +5650,79 @@ const ROMEMU_SRC=()=>{
     b.command=v=>{if(v===lastC)return;lastC=v;q.push(v);if(q.length>256)q.shift()};let acc=0;
     b.step=()=>{acc+=1650;while(acc>0){let n=acc;for(const t of tc)if(t.per&&t.t<n)n=t.t;if(n<1)n=1;const ov=cpu.run(n),k=cpu.idle?n:n+ov;acc-=k;for(let i=0;i<3;i++){const t=tc[i];if(t.per&&t.run&&(t.t-=k)<=0){t.t+=t.per;t.st|=0x10;fire(4+i)}}}
       if(oL.length)L=oL.shift();if(oR.length)Rr=oR.shift();const l=L/10900,r=Rr/10900;b.out[0]=l>1?1:l<-1?-1:l;b.out[1]=r>1?1:r<-1?-1:r};return b}  /* three times as loud as it comes, like the other machines */
-  return {cpu6809,wpc,pic,ym2151,wpcSound,adsp2105,dcsSound,cpu6808,cpuZ80,dataEast,whitestar,arm7,deSound1,deSound2,deSound3}};
+  // ==== Stern S.A.M. (2006-2014): one AT91 (ARM7 at 40 MHz) runs the rules, draws the display and mixes the sound. How the board is wired was learned from PinMAME (sam.c, at91.c, BSD-3-Clause); the processor is our own.
+  // rom: the game's file, 16 to 128 MB. m.run(n): n half-microseconds, as with the other machines. m.pcm: the sound made so far, left and right, 24000 a second
+  function sam(rom,o){const FL=0x400000,big=Math.ceil(rom.length/0x800000)*0x800000,buf=new ArrayBuffer(FL+big),B=new Uint8Array(buf);B.fill(255,FL);B.set(rom,FL);
+    // the buffer: 0 memory at address 0; 1 MB the work memory; 2 MB the memory that takes its place at 0 after the start; 3 MB the saved settings (128 KB); 4 MB the game's file
+    const RM=new Int32Array(1<<20).fill(-1),WM=new Int32Array(1<<20).fill(-1),map=(a,n,to,w)=>{for(let i=0;i<n>>>12;i++){RM[(a>>>12)+i]=to+(i<<12);if(w)WM[(a>>>12)+i]=to+(i<<12)}};
+    map(0,0x100000,0,1);map(0x300000,0x100000,0x200000,1);map(0x1000000,0x9f000,0x100000,1);map(0x109f000,0x61000,0x19f000,0);map(0x2100000,0x20000,0x300000,1);map(0x3000000,0x1000,0x320000,1);for(const a of [0x4000000,0x5000000,0x6000000,0x7000000])map(a,0x800000,FL,0);
+    let bankN=0;const bank=n=>{const at=n*0x800000;bankN=n;for(const a of [0x4800000,0x5800000,0x6800000,0x7800000])for(let i=0;i<0x800;i++)RM[(a>>>12)+i]=at<big?FL+at+(i<<12):-1};
+    const m={sam:true,ram:B.subarray(0x300000,0x320000),lamps:new Uint8Array(o.cols||10),gi:[0,0,0,0,0],sol:0,sol2:0,aux:0,ext:0,frameNo:0,pcm:[],io:new Uint8Array(256),log:null,bank:()=>bankN},sw=new Uint8Array(12),pic=new Uint8Array(4096),litT=new Float64Array(80);let btn=0,dip=o.dip||0,door=1,stb=0,zc=0,vp=[0,0],colL=0,rowL=0,auxD=0,auxS=0,sNow=0,sOr=0,s1=0,R0=0,now=0,vol=[1,1],pcmP=16,pcmV=0;
+    // ---- the processor's own peripherals: timers, interrupt controller, pins, two serial ports
+    let pend=0,mask=0,act=0,stack=[],spur=0,smr=new Int32Array(32),vec=new Int32Array(32),pio=0,pioOut=0,pioEn=0x1ffffff,power=0x17c;const tc=[0,1,2].map(()=>({})),us=[{},{}];
+    const top=()=>{let b=0,p=-1;const w=pend&mask;for(let i=1;i<32;i++)if(w>>>i&1&&(smr[i]&7)>p){p=smr[i]&7;b=i}return b},raise=()=>{const b=top();if(b&&(!act||(smr[b]&7)>(smr[act]&7)))cpu.irq=1},fire=i=>{pend|=1<<i;raise()};
+    const per=a=>{const q=a&0xfff,g=a>>>12&255;switch(g){
+      case 0xe0:{const n=q>>6&3,t=tc[n];if(n===3)return 0;switch(q&0x3f){case 4:return t.mode;case 0x10:return t.run&&t.per?Math.floor((t.per-t.t)/t.div)&0xffff:t.run?Math.floor((now-t.t0)/t.div)&0xffff:0;case 0x1c:return t.rc;case 0x20:{const v=t.st|(t.on?0x10000:0);t.st=0;return v}case 0x2c:return t.im}return 0}
+      case 0xff:switch(q){case 0x100:{const b=top();stack.push(act);if(stack.length>32)stack.shift();cpu.irq=0;if(!b)return spur;act=b;pend&=~(1<<b);return vec[b]}case 0x104:return vec[0];case 0x108:return act;case 0x10c:return pend;case 0x110:return mask;case 0x114:return cpu.irq<<1;default:return q<0x80?smr[q>>2]:q<0x100?vec[q-0x80>>2]:0}
+      case 0xf0:switch(q){case 8:return pioEn;case 0x18:return pioOut;case 0x38:return pio;case 0x3c:return pio&pioOut|0xc00}return 0;case 0xf4:return q===12?power:0;
+      case 0xcc:case 0xd0:{const u=us[g===0xcc?0:1];switch(q&255){case 0x10:return u.im;case 0x14:return u.st;case 0x18:{const v=u.rx.shift()||0;if(!u.rx.length)u.st&=~1;return v}case 0x30:return u.rp;case 0x34:return u.rc;case 0x38:return u.tp;case 0x3c:return u.tc}return 0}}return 0};
+    const perW=(a,v)=>{const q=a&0xfff,g=a>>>12&255;switch(g){
+      case 0:if(q===0x20&&v&1){B.copyWithin(0,0x200000,0x300000);cpu.remapped()}return;
+      case 0xe0:{const n=q>>6&3,t=tc[n];if(n===3)return;switch(q&0x3f){case 0:t.st=0;if(v&1){t.on=1;t.run=0}if(v&2){t.on=0;t.run=0;t.per=0}if(v&4&&t.on){t.run=1;t.t0=now;t.per=t.mode&0x4000&&t.im&0x10&&t.rc?t.div*t.rc:0;t.t=t.per}break;case 4:t.mode=v;t.div=[2,8,32,128,1024,2,2,2][v&7];break;case 0x1c:t.rc=v&0xffff;break;case 0x24:t.im|=v;break;case 0x28:t.im&=~v}return}
+      case 0xf0:switch(q){case 0:pioEn|=v;break;case 4:pioEn&=~(v&~0x18f0000);break;case 0x10:pioOut|=v;break;case 0x14:pioOut&=~v;break;case 0x30:v&=pioOut&pioEn;if(v){pio|=v;pins(pio&pioOut)}break;case 0x34:v&=pioOut&pioEn;if(v){pio&=~v;pins(pio&pioOut)}}return;
+      case 0xf4:if(q===4)power|=v;else if(q===8)power&=~v;return;
+      case 0xcc:case 0xd0:{const u=us[g===0xcc?0:1];switch(q&255){case 0:if(v&0x100)u.st&=~0xe0;break;case 8:u.im|=v;if(u.im&u.st&0x212)fire(g===0xcc?3:2);break;case 0xc:u.im&=~v;break;case 0x1c:if(m.tx)m.tx(g===0xcc?0:1,v&255);if(u.im&0x202)fire(g===0xcc?3:2);break;case 0x20:u.br=v;break;case 0x30:u.rp=v;break;case 0x34:u.rc=v&0xffff;u.st&=~8;break;case 0x38:u.tp=v;break;
+          case 0x3c:u.tc=v&0xffff;if(u.tc){if(m.tx)for(let i=0;i<u.tc;i++)m.tx(g===0xcc?0:1,rd8(u.tp+i));u.st&=~0x10;u.at=now+u.tc*Math.max(400,(u.br||20)*160)}}return}
+      case 0xff:if(q<0x80)smr[q>>2]=v;else if(q<0x100)vec[q-0x80>>2]=v;else switch(q){case 0x120:mask|=v;raise();break;case 0x124:mask&=~v;break;case 0x128:pend&=~v;break;case 0x12c:pend|=v;raise();break;case 0x130:if(stack.length){act=stack.pop();raise()}break;case 0x134:spur=v}}};
+    // the volume goes to the sound chip bit by bit over three pins
+    const pins=v=>{if(v&0x10&&pcmP>=0)pcmV|=(v>>5&1)<<pcmP--;if(v&8){const r=pcmV>>8,d=pcmV&255;if(r===0x10||r===0x11)vol[r-0x10]=d>0x80?(d&127)/127:0;else if(r===0x12||r===0x13)m.mute=d&3;pcmP=16;pcmV=0}};
+    const rd8=a=>{const p=RM[a>>>12];return p>=0?B[p+(a&4095)]:r8(a)};
+    const flip=()=>((btn&1?0xc00:0)|(btn&2?0x300:0)|(btn&4?0xc000:0)|(btn&8?0x3000:0));  /* right, left, upper right, upper left: button and end switch together */
+    let dBusy=0;  /* the display board is still showing the last picture: the program waits with the next one. Always answering 'free' let Indiana Jones 2008 draw hundreds of pictures a second, with no time left for the game */
+    const in16=a=>{switch(a){case 0x1100028:return dBusy;case 0x1100000:return ~(stb<4?sw[2+stb*2]<<8|sw[1+stb*2]:0)&0xffff;case 0x1100002:return ~(flip()|sw[9])&0xffff;case 0x1100004:return ~(dip<<8|sw[0])&0xffff;case 0x1180000:return bankN|0x10}return a>=0x1100000&&a<0x1200000?0:0};
+    const io8=a=>{switch(a&255){case 0x25:return 0x38|zc<<2|(door?3:0)}return 0};
+    const r8=a=>a>=0xffc00000?per(a&~3)>>>(a&3)*8&255:a>=0x1100000&&a<0x1200000?in16(a&~1)>>(a&1)*8&255:a>=0x2400000&&a<0x2400100?io8(a):0,r16=a=>a>=0xffc00000?per(a&~3)>>>(a&2)*8&0xffff:a>=0x1100000&&a<0x1200000?in16(a):r8(a)|r8(a+1)<<8,r32=a=>a>=0xffc00000?per(a)|0:r16(a)|r16(a+2)<<16;
+    // lamps are lit one column at a time: how long each has been on since the last picture
+    const lampOut=()=>{const c=colL&0x3ff;if(!c||!rowL)return;for(let i=0;i<10;i++)if(c>>i&1)for(let r=0;r<8;r++)if(rowL>>r&1)litT[i*8+r]=now};
+    const out8=(a,v)=>{if(a>0x24000ff){if(a===0x2580000)bank(v&(big>0x2000000?15:3));return}const k=a&255;m.io[k]=v;switch(k){
+        case 0x20:sNow=sNow&~0xff00|v<<8;break;case 0x21:sNow=sNow&~0xff|v;break;case 0x22:sNow=sNow&~0xff0000|v<<16;break;case 0x23:sNow=sNow&0xffffff|v<<24;break;case 0x26:auxD=v;if(o.ij)m.ext=v>>3&7;break;
+        case 0x28:colL=colL&0x300|v;lampOut();return;case 0x29:colL=colL&255|(v&3)<<8;lampOut();return;case 0x2a:{let r=0;for(let i=0;i<8;i++)if(v>>i&1)r|=128>>i;rowL=r;lampOut();return}
+        case 0x2b:m.gi[0]=v&1?0:8;if(auxS&~v&0xf8&&m.strobe)m.strobe(auxS&~v,auxD);auxS=v;return}sOr|=sNow};
+    const w8=(a,v)=>{if(a>=0xffc00000)perW(a&~3,v);else if(a>=0x2400000&&a<0x3000000)out8(a,v)};
+    const w16=(a,v)=>{if(a>=0xffc00000)perW(a&~3,v);else if(a>=0x109f000&&a<0x1100000){if(a&2){if(m.pcm.length<96000)m.pcm.push(v<<16>>16,R0)}else R0=v<<16>>16}else if(a>=0x1100000&&a<0x2000000){if(a===0x1100008){stb=v&&!(v&v-1)?31-Math.clz32(v):0}else if(a===0x1100020){vp[0]=v&31;dBusy=1}else if(a===0x1100022){vp[1]=v&31;dBusy=1}}
+        else if(a>=0x2400000&&a<0x3000000){if(a===0x2400028){colL=v&0x3ff;lampOut()}else{out8(a,v&255);if(a<0x2400100)out8(a+1,v>>>8)}}};
+    const w32=(a,v)=>{if(a>=0xffc00000)perW(a,v);else if(a>=0x109f000&&a<0x1100000){R0=v<<16>>16;if(m.pcm.length<96000)m.pcm.push(v>>16,R0)}else{w16(a,v&0xffff);if(a<0x2400100)w16(a+2,v>>>16)}};
+    const cpu=arm7(buf,{cpi:1,rmap:RM,wmap:WM,r8,r16,r32,w8,w16,w32,busy:()=>false});m.cpu=cpu;m.buf=B;m.st=()=>({pend,mask,act,tc,us,pio,stb,vp:[...vp],now,door,vol:[...vol]});
+    // the display: a byte for each dot, the low four bits its light, the high four let the picture behind it show through
+    const shade=[];for(let i=0;i<16;i++)shade.push(((i&1)+(i>>1&1)*2+(i>>2&1)*4+(i>>3&1)*5)/12);m.shade=shade;
+    const show=()=>{const a=0x180000+(vp[0]<<12),b=0x180000+(vp[1]<<12);let ch=false;for(let i=0;i<4096;i++){const p=B[a+i],x=p>>4,v=B[b+i]&x|p&~x&15;if(v!==pic[i]){pic[i]=v;ch=true}}if(palP>=0&&(ch||now-palT>2e6)){m.palN=palP;palP=-1;ch=true}if(ch)m.frameNo++};
+    let palP=-1,palT=0,palS='';m.palN=-1;  /* a color ROM names its palette on the second serial port, 'P' and two hex digits, just before the picture it is for */
+    let tF=0,tZ=0,tD=0,tS=0,lag=0;const FQ=40e6/4008,ZQ=40e6/120,DQ=40e6/62.67,SQ=40e6/60;
+    m.run=n=>{let left=n*20+lag;while(left>0){let k=Math.min(left,FQ-tF);for(const t of tc)if(t.per&&t.t<k)k=t.t;if(k<1)k=1;const ov=cpu.run(k),d=cpu.idle?k:k+ov;m.idleT=(m.idleT||0)+(cpu.idle?1:0);now+=d;left-=d;
+        for(let i=0;i<3;i++){const t=tc[i];if(t.per&&t.run&&(t.t-=d)<=0){t.t+=t.per;t.st|=0x10;fire(4+i)}}
+        if((tF+=d)>=FQ){tF-=FQ;cpu.fiq=1}if((tZ+=d)>=ZQ){tZ-=ZQ;zc^=1}if((tD+=d)>=DQ){tD-=DQ;show();dBusy=0}
+        for(let i=0;i<2;i++){const u=us[i];if(u.q.length&&now>=u.qt){u.qt=now+4000;const v=u.q.shift();if(u.rc>0){B[RM[u.rp>>>12]+(u.rp&4095)]=v;u.rp++;if(!--u.rc){u.st|=8;if(u.im&8)fire(i?2:3)}}else{u.rx.push(v);u.st|=1;if(u.im&1)fire(i?2:3)}}if(u.tc&&now>=u.at){u.tp+=u.tc;u.tc=0;u.st|=0x10;if(u.im&0x10)fire(i?2:3)}}
+        if((tS+=d)>=SQ){tS-=SQ;m.sol=(sOr|s1)>>>0;s1=sOr;sOr=sNow;for(let c=0;c<10;c++){let q=0;for(let r=0;r<8;r++)if(litT[c*8+r]&&now-litT[c*8+r]<1.4e6)q|=1<<r;m.lamps[c]=q}if(o.mag&&!(auxS&8))m.ext=m.ext&~0xc0|(auxD>>7&1)<<6|(auxD>>6&1)<<7;m.sol2=o.ff&&B[0x100000+(o.ff&0xfffff)]===1?1:0}}
+      lag=left};
+    m.reset=()=>{B.fill(0,0,0x300000);B.set(rom.subarray(0,Math.min(rom.length,0x100000)),0);B.fill(0,0x320000,0x321000);bank(0);pend=mask=act=spur=pio=pioOut=0;pioEn=0x1ffffff;power=0x17c;stack=[];smr.fill(0);vec.fill(0);for(const t of tc)Object.assign(t,{on:0,run:0,mode:0,rc:0,im:0,st:0,per:0,t:0,t0:0,div:2});for(const u of us)Object.assign(u,{im:0,st:0x202|0x10,rx:[],q:[],qt:0,rp:0,rc:0,tp:0,tc:0,br:0,at:0});
+      stb=zc=colL=rowL=auxD=auxS=sNow=sOr=s1=now=lag=0;litT.fill(0);vp=[0,0];pcmP=16;pcmV=0;vol=[1,1];m.pcm=[];pic.fill(0);cpu.reset();if(m.snd)m.snd.reset()};
+    // switches 1-64; 65-72 coins; 0 to -7 tilt, slam tilt and the buttons in the coin door; flipper buttons 82 right, 84 left, 86 and 88 upper right and left
+    m.door=v=>{door=v?1:0};m.setSw=(n,v)=>{if(n>=81&&n<=88){const b={82:1,84:2,86:4,88:8}[n];if(b)btn=v?btn|b:btn&~b;return}const q=n+7;if(q<0||q>79)return;if(v)sw[q>>3]|=1<<(q&7);else sw[q>>3]&=~(1<<(q&7))};
+    m.getSw=n=>{if(n>=81&&n<=88)return !!(btn&({82:1,84:2,86:4,88:8}[n]||0));const q=n+7;return q>=0&&q<80?!!(sw[q>>3]>>(q&7)&1):false};
+    // the light boards of the later games hang on the first serial port. lampV: how bright lamps 81 and up are, 0 to 255
+    const LV=m.lampV=new Uint8Array(300),bus=o.bus,led=(n,v)=>{if(n>80&&n<300)LV[n]=v};let msg=[],ans=[];const NB={};
+    const flush=nd=>{const u=us[0];if(nd){if(bus==='twd')ans.push(-ans.reduce((s,v)=>s+v,0)&255);ans.push(128)}u.q.push(...ans);ans=[];u.qt=now+20000};
+    if(bus==='simple')m.tx=(p,v)=>{if(p)return;msg.push(v);if(msg.length<(msg[0]===0x80?50:2))return;if(msg[0]===0x80)for(let i=0;i<48;i++)led(81+i,Math.min(255,msg[2+i]*2.55));else if((msg[0]&0xf0)===0x90)led(130+(msg[0]&15)*2,Math.min(255,msg[1]*5.1));msg=[]};
+    else if(bus)m.tx=(p,v)=>{if(p)return;msg.push(v);if(msg.length<2||msg.length<(msg[0]&128?3:2)+msg[1])return;const q=msg;msg=[];if(!(q[0]&128)){if(q[0]===3){ans=[0,bus==='twd'?0x0d:8,5];flush(0)}else if(q[0]===5){ans=[128];flush(0)}return}
+      const ad=q[0]&15,nb=NB[ad]||(NB[ad]={n:0,st:1}),c=q[2],pay=q[1];nb.n++;const num=bus==='twd'?i=>(ad===3?82:117)+(i>31?i+38:i):bus==='st'?i=>81+(ad-5)*65+i:i=>81+i;
+      if((c&0xc0)===0x80){const at=c&63;if(bus!=='twd')for(let i=0;i<pay-1;i++)led(num(at+i),q[3+i]);else if(q[3]===255)for(let i=0;i<(pay-3>>1);i++)led(num(at+i),q[5+i*2]);else for(let i=0;i<pay-3;i++)led(num(at+i),q[4+i]);return}
+      const d32=v=>{ans.push(v&255,v>>>8&255,v>>>16&255,v>>>24&255)};if(c===0xf1){nb.n=0;nb.st=4;for(let i=0;i<64;i++)led(num(i),0)}else if(c===0xf2){ans=[4];flush(1)}else if(c===0xf8){d32(1);flush(1)}else if(c===0xfe){ans=[ad,0,bus==='twd'?0x0d:8,5];d32(0x042d502b);ans.push(0,5);flush(1)}else if(c===0xff){if(bus==='twd'){if(ad===8){d32(nb.n);d32(nb.st)}}else if(bus==='mt'){d32(nb.n-1);ans.push(nb.st,0)}flush(1);nb.st=0}};
+    {const tx=m.tx;m.tx=(p,v)=>{if(p!==1){if(tx)tx(p,v);return}if(v!==10&&v!==13){if(palS.length<80)palS+=String.fromCharCode(v);return}const q=/^P([0-9A-F]{2})$/i.exec(palS);palS='';if(q){palP=parseInt(q[1],16);palT=now}}}
+    // boards on the auxiliary connector: more coils (51 and up, in m.ext) and a few lamps. st: the strobe lines that just fell
+    m.strobe=(st,d)=>{const put=(k,n)=>{m.ext=(m.ext&~(((1<<n)-1)<<k)|(d&(1<<n)-1)<<k)>>>0};if(o.led3&&st&(o.led3===1?8:16))for(let i=0;i<3;i++)led(86+i,d>>(2-i)&1?255:0);if(o.aux8&&st&(o.aux8===1?16:32))put(0,8);if(o.aux6&&st&32)put(0,6);if(o.aux12){if(st&16)put(8,6);if(st&32)put(0,6)}if(o.flames&&st&8)for(let i=0;i<8;i++)led(151+i,d>>i&1?255:0);
+      if(o.tron){if(st&16)for(let i=0;i<3;i++)led(101+i,d>>(3+i)&1?255:0);if(st&32)for(let i=0;i<3;i++)led(104+i,d>>(3+i)&1?255:0)}if(o.fg&&st&128){fgL.unshift(d);fgL.length=4;const c=fgL[0]&128?0:fgL[3];for(let g=0;g<2;g++)if(c>>g&1)for(const [k,w,n] of [[2,0,4],[1,8,4],[0,16,5]])for(let i=0;i<n;i++)led(81+g*24+w+i,fgL[k]>>i&1?255:0)}};const fgL=[0,0,0,0];
+    m.pixels=out=>{for(let i=0;i<4096;i++)out[i]=pic[i];return out};m.setSound=s=>{m.snd=s};return m}
+  return {cpu6809,wpc,pic,ym2151,wpcSound,adsp2105,dcsSound,cpu6808,cpuZ80,dataEast,whitestar,arm7,deSound1,deSound2,deSound3,sam}};
 const ROMEMU=ROMEMU_SRC();
 /* Notices for the parts that follow other projects' code (the security chip, the speech chip's filter, the signal processor):
    PinMAME, wpc.c, hc55516.c and adsp2100.c: BSD-3-Clause, copyright (C) 1999-2026 PinMAME development team and contributors, and Aaron Giles. Redistribution and use in source and binary forms, with or without
@@ -5512,6 +5737,61 @@ const ROMEMU=ROMEMU_SRC();
    WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
    ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    WPC-Emu: copyright 2018 Michael Vogt (neophob), Apache License 2.0, http://www.apache.org/licenses/LICENSE-2.0 */
+/*@@file:altcolor.js*/// ---------------------------------------------------------------- color for the dot-matrix displays: the user's own files in Tables/roms/altcolor/<rom>/
+// Stern's color ROMs are the normal ROM with a patch (.diff, the BSDIFF40 kind) and a list of palettes (pin2dmd.pal). The patch is worked in here, in memory; the ROM file stays as it is
+const ALTC={
+  // a bzip2 stream
+  bunzip2(src){let p=0,bb=0,bn=0;const bits=n=>{let v=0;while(n>0){if(!bn){bb=src[p++]|0;bn=8}const k=Math.min(n,bn);v=v*(1<<k)+(bb>>bn-k&(1<<k)-1);bn-=k;n-=k}return v};
+    if(bits(24)!==0x425a68)throw new Error('not a bzip2 stream');const max=(bits(8)-48)*100000,tt=new Uint32Array(max),out=[];let total=0,buf=new Uint8Array(1<<20),bp=0;
+    const put=b=>{if(bp===buf.length){out.push(buf);buf=new Uint8Array(1<<20);bp=0}buf[bp++]=b;total++};
+    for(;;){const h=bits(24),l=bits(24);bits(32);if(h===0x177245&&l===0x385090)break;if(h!==0x314159||l!==0x265359)throw new Error('damaged bzip2 stream');if(bits(1))throw new Error('old bzip2 stream');
+      const orig=bits(24),u16=bits(16),sym=[];for(let i=0;i<16;i++)if(u16>>15-i&1){const m=bits(16);for(let j=0;j<16;j++)if(m>>15-j&1)sym.push(i*16+j)}
+      const nG=bits(3),nS=bits(15),mt=[0,1,2,3,4,5],sel=new Uint8Array(nS),alpha=sym.length+2;for(let i=0;i<nS;i++){let j=0;while(bits(1))j++;const t=mt[j];mt.splice(j,1);mt.unshift(t);sel[i]=t}
+      const T=[];for(let t=0;t<nG;t++){let len=bits(5);const L=new Uint8Array(alpha);for(let i=0;i<alpha;i++){while(bits(1))len+=bits(1)?-1:1;L[i]=len}
+        const cnt=new Int32Array(22),lim=new Int32Array(22),base=new Int32Array(22),perm=[];for(const v of L)cnt[v]++;for(let v=1;v<=20;v++)for(let i=0;i<alpha;i++)if(L[i]===v)perm.push(i);let code=0,ix=0;for(let v=1;v<=20;v++){base[v]=ix-code;code+=cnt[v];lim[v]=code-1;ix+=cnt[v];code<<=1}T.push({lim,base,perm})}
+      const mtf=sym.slice(),cf=new Int32Array(257);let n=0,gi=0,left=0,t=null,run=0,w=1;
+      for(;;){if(!left){t=T[sel[gi++]];left=50}left--;let len=1,c=bits(1);while(c>t.lim[len]){c=c*2+bits(1);if(++len>20)throw new Error('damaged bzip2 stream')}const s=t.perm[c+t.base[len]];
+        if(s<2){run+=w<<s;w<<=1;continue}if(run){const b=mtf[0];cf[b+1]+=run;while(run--)tt[n++]=b;run=0}w=1;if(s===alpha-1)break;const b=mtf[s-1];mtf.splice(s-1,1);mtf.unshift(b);cf[b+1]++;tt[n++]=b}
+      for(let i=1;i<257;i++)cf[i]+=cf[i-1];for(let i=0;i<n;i++)tt[cf[tt[i]&255]++]|=i<<8;
+      let q=tt[orig]>>>8,rep=0,last=-1;for(let i=0;i<n;i++){q=tt[q];const b=q&255;q>>>=8;if(rep===4){for(let k=0;k<b;k++)put(last);rep=0;last=-1;continue}if(b===last)rep++;else{rep=1;last=b}put(b)}}
+    out.push(buf.subarray(0,bp));const r=new Uint8Array(total);let o=0;for(const c of out){r.set(c,o);o+=c.length}return r},
+  // old file + patch = new file
+  bspatch(old,d){const off=(b,i)=>{let v=b[i+7]&127;for(let k=6;k>=0;k--)v=v*256+b[i+k];return b[i+7]&128?-v:v};if(String.fromCharCode(...d.subarray(0,8))!=='BSDIFF40')throw new Error('not a patch of the usual kind');
+    const c=off(d,8),f=off(d,16),size=off(d,24),C=ALTC.bunzip2(d.subarray(32,32+c)),D=ALTC.bunzip2(d.subarray(32+c,32+c+f)),E=ALTC.bunzip2(d.subarray(32+c+f)),out=new Uint8Array(size);let o=0,n=0,dp=0,ep=0,top=0;
+    for(let i=0;i+24<=C.length;i+=24){const x=off(C,i),y=off(C,i+8),z=off(C,i+16);if(x<0||y<0||n+x+y>size)throw new Error('damaged patch');for(let k=0;k<x;k++)out[n+k]=D[dp+k]+(old[o+k]|0);n+=x;dp+=x;o+=x;if(o>top)top=o;out.set(E.subarray(ep,ep+y),n);n+=y;ep+=y;o+=z}if(n!==size)throw new Error('damaged patch');if(top>old.length)throw new Error('the color patch is for another version of the ROM');return out},
+  crc(d){const T=ALTC.T||(ALTC.T=(()=>{const t=new Int32Array(256);for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=c&1?c>>>1^0xedb88320:c>>>1;t[i]=c}return t})());let c=~0;for(let i=0;i<d.length;i++)c=c>>>8^T[(c^d[i])&255];return (~c)>>>0},
+  // pin2dmd.pal: version, number of palettes, then for each: its number, how many colors, its kind, the colors
+  pal(d){const w=i=>d[i]<<8|d[i+1],P=new Map();let p=3;for(let n=w(1);n>0&&p+5<=d.length;n--){const id=w(p),k=w(p+2);P.set(id,{kind:d[p+4],rgb:d.slice(p+5,p+5+k*3)});p+=5+k*3}return P},
+  // the patched ROM and its colors as one zip, for the user's own roms folder: with it neither the patch nor the normal ROM is needed
+  async zip(set,rom,pal){const P=[],w=new ZIP.Writer(b=>{P.push(b)});await w.add((/^(mtl)_/.test(set)?set.replace('_',''):set)+'.bin',rom,true)/* the name PinMAME looks for, so the zip works there as well */;await w.add('pin2dmd.pal',pal);await w.finish();return new Blob(P,{type:'application/zip'})},
+  async save(){const C=SCR.color,R=C&&SCR.roms.get(C.set);if(!R||ALTC.busy)return;ALTC.busy=true;ALTC.btn();try{toast('Making '+C.set+'.zip …',60000);await new Promise(r=>setTimeout(r,60));const b=await ALTC.zip(C.set,R.get('color.bin'),C.raw),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=C.set+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);toast(C.set+'.zip is in your downloads. Put it in your Tables/roms folder. It is for your own use: please do not share it',12000)}catch(e){toast('The zip could not be made: '+e.message,8000)}ALTC.busy=false;ALTC.btn()},
+  btn(){const b=$('bCrom'),C=SCR.color;b.hidden=!(C&&C.made);b.disabled=!!ALTC.busy;b.textContent=ALTC.busy?'Making the zip …':'Save color ROM'},
+  // the folders in Tables/roms/altcolor, each named after the ROM its colors are for
+  async list(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok||!/html/i.test(r.headers.get('content-type')||''))return [];const base=u.href.replace(/\/?$/,'/');return [...new DOMParser().parseFromString(await r.text(),'text/html').querySelectorAll('a[href]')].map(a=>new URL(a.getAttribute('href'),base)).filter(x=>x.origin===u.origin&&x.pathname.startsWith(new URL(base).pathname)&&x.pathname.length>new URL(base).pathname.length)},
+  part(s){const m=/^([a-z0-9]+?)_(\d+)([a-z]*)$/.exec(String(s).toLowerCase());return m?{fam:m[1],ver:+m[2],kind:m[3].replace(/c$/,'')}:null},  // mtl_180hc: Metallica, 1.80, h (Limited Edition)
+  // which ROM a patch is for, from its file name: acd_170hc_ByPinballMikeD.diff is for acd_170h
+  meant(n){const m=/^([a-z0-9]+?)_?(\d{3})([a-z]*?)c?(?![a-z0-9])/.exec(String(n||'').split('/').pop().toLowerCase());if(!m)return null;const k=m[3]==='le'?'h':m[3]==='pro'?'':m[3];return {fam:m[1],ver:+m[2],kind:k,set:m[1]+'_'+m[2]+k}},
+  async use(){SCR.color=null;if(OPT.dmc==='off'||!TLIST.roms||!TLIST.roms.size||!SCR.roms||!SCR.roms.size)return;
+    try{const have=[...SCR.roms.keys()].find(k=>(VPM.family(k)||{}).sam),me=have&&ALTC.part(have);if(!me)return;
+      const nm=u=>decodeURIComponent(u.pathname.replace(/\/$/,'').split('/').pop()),mine=TLIST.roms===MYF.roms,near=L=>L.map(q=>({...q,p:ALTC.part(q.n)})).filter(q=>q.p&&q.p.fam===me.fam&&q.p.kind===me.kind).sort((a,b)=>(a.p.ver===me.ver)-(b.p.ver===me.ver)||a.p.ver-b.p.ver).pop();
+      const unzip=async(b,F,re)=>{const z=await ZIP.open(b);for(const q of z.names())if(re.test(q))F.set(q.split('/').pop().toLowerCase(),new Uint8Array(await z.bytes(q)))},get=(F,x)=>{const k=[...F.keys()].find(k=>k.endsWith(x));return k&&F.get(k)};
+      const romOf=async k=>{const F=new Map();await unzip(await(await fetch(TLIST.roms.get(k))).blob(),F,/^(?!.*\.(txt|nv|pdf|pal|diff)$).*[^/]$/i);let r=null;for(const d of F.values())if(!r||d.length>r.length)r=d;return r};
+      let set='',rom=null,pal=null,how='';
+      // the color files in a folder of their own: on the server, or in the folder chosen in the page
+      const dirs=mine?[...(MYF.color||new Map())].map(([n,files])=>({n,files})):(await ALTC.list(new URL('Tables/roms/altcolor/',location.href))).map(u=>({n:nm(u).toLowerCase(),u})),fit=near(dirs);
+      if(fit){const F=new Map(),files=fit.files||(await ALTC.list(new URL(fit.u.href.replace(/\/?$/,'/')))).map(u=>({n:nm(u),u}));
+        for(const f of files){const b=async()=>f.f||(await fetch(f.u)).blob();if(/\.zip$/i.test(f.n))await unzip(await b(),F,/\.(diff|pal)$/i);else if(/\.(diff|pal)$/i.test(f.n))F.set(f.n.toLowerCase(),new Uint8Array(await(await b()).arrayBuffer()))}
+        pal=get(F,'.pal');const diff=get(F,'.diff');set=fit.n.replace(/c$/,'');const fo=ALTC.meant([...F.keys()].find(k=>k.endsWith('.diff')));if(diff&&fo&&fo.fam===me.fam){if(fo.kind!==me.kind)throw new Error('the patch is for '+fo.set+', another model of this machine');set=fo.set}  /* the patch decides which ROM it goes on, whatever its folder is called */
+        if(!pal)console.log('colors for '+fit.n+': no .pal file in its folder (other kinds of color files are not supported)');
+        else if(TLIST.roms.has(set+'c')){rom=await romOf(set+'c');how=set+'c'}
+        else if(diff&&TLIST.roms.has(set)){loadText('Coloring the display …');rom=ALTC.bspatch(await romOf(set),diff);how=set+' with its color patch'}
+        else{const w='The display colors need '+(diff?set:set+'c')+'.zip in the roms folder';console.log(w);toast(w,7000)}}
+      // or all in one: a patched ROM (mtl_180hc.zip) with the .pal file in the same zip
+      if(!rom){const q=near([...TLIST.roms.keys()].filter(k=>/\dh?c$|\d[a-z]+c$/.test(k)).map(n=>({n})));if(q){const F=new Map();await unzip(await(await fetch(TLIST.roms.get(q.n))).blob(),F,/\.pal$/i);pal=get(F,'.pal');if(pal){set=q.n.replace(/c$/,'');rom=await romOf(q.n);how=q.n}}}
+      if(!rom||!pal)return;if(rom[3]>>4!==14||rom[7]>>4!==14)throw new Error('the patch does not fit '+set+'.zip');const P=ALTC.pal(pal);if(!P.size)throw new Error('no palettes in the .pal file');
+      SCR.color={set:set+'c',pal:P,raw:pal,made:how!==set+'c'};SCR.roms.set(set+'c',new Map([['color.bin',rom]]));console.log('display colors: '+P.size+' palettes, ROM '+how)}
+    catch(e){SCR.color=null;console.log('display colors: '+e.message);toast('The display colors could not be used: '+e.message,7000)}}
+};
 /*@@file:machine.js*/// ---------------------------------------------------------------- real machines: tables whose rules come from the original machine's ROM chips
 // Such a table's script talks to a program called VPinMAME. This is our own stand-in: it runs the ROM on the emulator (romemu.js), and answers the
 // script's questions about lamps, coils and switches. The ROM files come with the player's own table download, or are opened once by the player;
@@ -5534,7 +5814,12 @@ const VPM={
     // switches that work with a light beam, so they are on when nothing is there: one byte for each switch column, from the coin switches (0) on
     for(const q of 'afm:0000007f cftbl:001000c8 dm:0000303f0000402f drac:00000000007f000702 ft:000000c0 gi:000000000000006000000070 gw:00000000000000001f hurr:00000001 ij:000000005f0000067f00007018 jd:0000000200f86e3e7f mm:0000007f01 nbaf:0000007f0000000000000010 ngg:000000ff3b000c pz:000000000007000000000005 rs:001200001f ss:000200ffff sttng:000000ffff007f t2:00000002 taf:00000000007c000018 tafg:00000000007c000018 tom:0000003f00f0 tz:000000000000003f7f000000ff wcs:0000003f1f07 ww:000000000000bf0060 cc:0000007f030000c1 congo:0000003f07 corv:0000007f07330003 cp:0000003fff cv:0000003f dh:000000ff7f dw:000000070000007f01 fs:0000003f7f i500:000000001fe027 jb:00e0001f jm:0000003f00000078 jy:0000007f07 mb:0000003f06 nf:000000ffe3 pop:0000007fe07f000007 sc:0000007f06e03f3f totan:0000007f ts:000000e77f000000f0 wd:0002107fcf'.split(' ')){const [k,v]=q.split(':');F[k].inv=v.match(/../g).map(x=>parseInt(x,16))}
     // extra hardware: a ninth switch column (121-128) and eight more coils (51-58); and the motor of the Twilight Zone's clock
-    F.tz.ext=F.sttng.ext=F.ij.ext=true;F.tz.mech={0:{sol1:57,sol2:56,type:0xa0,length:3840,steps:720,sw:[[128,210,329],[128,630,719],[128,0,29],[127,150,509],[126,390,689],[125,270,450],[125,570,719],[125,0,89],[122,0,2,60],[121,15,17,60],[124,30,32,60],[123,45,47,60]]}};F.tomy.tomy=1;return F})(),
+    F.tz.ext=F.sttng.ext=F.ij.ext=true;F.tz.mech={0:{sol1:57,sol2:56,type:0xa0,length:3840,steps:720,sw:[[128,210,329],[128,630,719],[128,0,29],[127,150,509],[126,390,689],[125,270,450],[125,570,719],[125,0,89],[122,0,2,60],[121,15,17,60],[124,30,32,60],[123,45,47,60]]}};F.tomy.tomy=1;
+    // Stern S.A.M., 2006-2014 (sam). ff: where the program keeps "the flippers are live", by version; bus: light boards on the serial port; the rest: boards on the auxiliary connector
+    add('wpt simpprty potc sman scarn9nj scarn twenty4 nba bbh rsn',{sam:1});add('im tf avr smanve',{sam:1,aux12:1});add('fg shr',{sam:1,fg:1});add('ij4',{sam:1,ij:1});add('bdk',{sam:1,led3:1});add('csi',{sam:1,led3:2});add('trn',{sam:1,tron:1});add('wof',{sam:1});add('xmn avs',{sam:1,aux8:1});add('acd',{sam:1,aux8:2,flames:1,bus:'simple'});add('mtl',{sam:1,aux6:1,mag:1,bus:'simple'});add('st',{sam:1,aux12:1,bus:'st'});add('mt',{sam:1,aux12:1,bus:'mt'});add('twd',{sam:1,aux12:1,bus:'twd'});
+    return F})(),
+  SAMFF:{trn_174h:0x107adc2,trn_174:0x107614a,acd_168h:0x107cd82,acd_170h:0x107af62,acd_170:0x106e1b6,mtl_170h:0x107f646,mtl_180h:0x107f676,mtl_180:0x1078e52,twd_160h:0x107f7d2,twd_160:0x1074d4a,wof_602h:0x107050a,wof_500:0x106e7e6,st_161h:0x107d7a2,st_162h:0x1079aaa,st_162:0x1075d6a,xmn_151h:0x107b222,xmn_151:0x107680a,fg_1200:0x10681d6,potc_600:0x105a7fe,im_183ve:0x1055bf6,im_185ve:0x1053ed6,im_186ve:0x1053fee,im_185:0x1068bde,im_186:0x1068cf6,avr_120h:0x1069772,avr_200:0x1056afa,avs_170h:0x106dada,avs_170:0x106db1e,wpt_140a:0x1075712,tf_180h:0x107472e,tf_180:0x106ea72,bdk_294:0x10791be,shr_141:0x1068fde,bbh_170:0x106acae,sman_261:0x107d89e,smanve_101:0x106d61e,nba_802:0x10609be,rsn_110h:0x1070716,rsn_110:0x106fb3a,csi_240:0x106475e,ij4_210:0x1072dea,twenty4_150:0x106ec1e,mt_145hb:0x1077a92,mt_145h:0x1077b82,mt_145:0x1070912},
+  chipsSam(files){let g=null;for(const [n,d] of files)if(!/\.(nv|txt)$/i.test(n)&&d.length>=0x400000&&(!g||d.length>g.length))g=d;return {game:g,snd:{}}},
   family(set){const m=/^([a-z0-9]+?)(?:_|$)/.exec(String(set).toLowerCase());const f=m&&VPM.FAMILIES[m[1]]||null;return f&&m[1]==='pz'&&/^pz_[ld]/i.test(set)?{...f,wired:1}:f},
   // the chips of a ROM set, recognized by size, name and contents: a game program ends with the processor's start address. dcs: the digital board's sound chips U2 to U9
   chips(files,dcs){const o={game:null,snd:{}},rest=[];
@@ -5554,9 +5839,9 @@ const VPM={
   chipsSe(files){const o={game:null,snd:{},dmd:null};for(const [n,d] of files){if(n==='saved.nv')continue;const q=n.toLowerCase(),k=d.length;if(/bios/.test(q)){o.snd.bios=d;continue}const u=/u(7|17|21|36|37)(?!\d)/.exec(q);if(u&&k>=0x8000){o.snd[{7:'cpu',17:'a',21:'b',36:'c',37:'d'}[u[1]]]=d;continue}if(k===0x20000){const v=d[k-2]<<8|d[k-1];if(v>=0x4000&&v<0xfff0&&(!o.game||/cpu/.test(q)))o.game=d}else if(k>=0x40000&&(!o.dmd||/dsp|dmd/.test(q)))o.dmd=d}
     if(o.snd.cpu&&o.snd.cpu[o.snd.cpu.length-2]===255&&!o.snd.bios){o.snd={};console.log('machine sound: the ROM set has no bios.u8, the program of its newer sound board: it plays without sound')}else if(o.snd.cpu&&o.snd.cpu[o.snd.cpu.length-2]!==255)delete o.snd.bios;  /* from The Lord of the Rings on */return o},
   // reads the ROM sets that came with the table
-  async load(z){SCR.roms=new Map();if(!z||!z.names)return;for(const n of z.names()){const m=/^rom\/([^/]+)\/(.+)$/.exec(n);if(!m)continue;if(!SCR.roms.has(m[1]))SCR.roms.set(m[1],new Map());SCR.roms.get(m[1]).set(m[2],new Uint8Array(await z.bytes(n)))}},
-  pick(name){const R=SCR.roms;if(!R||!R.size)return null;const fam=s=>/^([a-z0-9]+)/.exec(s)[1],n=String(name||'').toLowerCase(),list=[n,...[...R.keys()].filter(k=>fam(k)===fam(n)),...R.keys()];
-    let game=null,set='',snd={};const F0=VPM.family(n);for(const k of list){const f=R.get(k);if(!f)continue;const q=VPM.family(k)||F0||{};if(q.de){const c=q.se?VPM.chipsSe(f):VPM.chipsDe(f);if(c.game)return {game:c.game,set:k,snd:c.snd,dmd:c.dmd};continue}const c=VPM.chips(f,q.snd===2);if(!game&&c.game){game=c.game;set=k}for(const u in c.snd)if(!snd[u])snd[u]=c.snd[u]}return game?{game,set,snd}:null}};
+  async load(z){SCR.roms=new Map();SCR.color=null;if(!z||!z.names)return;for(const n of z.names()){const m=/^rom\/([^/]+)\/(.+)$/.exec(n);if(!m)continue;if(!SCR.roms.has(m[1]))SCR.roms.set(m[1],new Map());SCR.roms.get(m[1]).set(m[2],new Uint8Array(await z.bytes(n)))}await ALTC.use()},
+  pick(name){const R=SCR.roms;if(!R||!R.size)return null;const fam=s=>/^([a-z0-9]+)/.exec(s)[1],n=String(name||'').toLowerCase(),list=[n,...[...R.keys()].filter(k=>fam(k)===fam(n)),...R.keys()];if(SCR.color&&fam(SCR.color.set)===fam(n))list.unshift(SCR.color.set);
+    let game=null,set='',snd={};const F0=VPM.family(n);for(const k of list){const f=R.get(k);if(!f)continue;const q=VPM.family(k)||F0||{};if(q.sam){const c=VPM.chipsSam(f);if(c.game)return {game:c.game,set:k,snd:{}};continue}if(q.de){const c=q.se?VPM.chipsSe(f):VPM.chipsDe(f);if(c.game)return {game:c.game,set:k,snd:c.snd,dmd:c.dmd};continue}const c=VPM.chips(f,q.snd===2);if(!game&&c.game){game=c.game;set=k}for(const u in c.snd)if(!snd[u])snd[u]=c.snd[u]}return game?{game,set,snd}:null}};
 
 // the sound board, wherever it runs: takes the machine's messages and fills blocks of samples at the browser's own rate
 VPM.BOARD=()=>`const E=(${ROMEMU_SRC})();class Board{constructor(rate,post){this.rate=rate;this.post=post;this.a=[0,0];this.b=[0,0];this.t=0}
@@ -5596,13 +5881,25 @@ function vpmSound(roms,dcs){let pend=[],pT=0;const isD=dcs===1||dcs===2,put=()=>
       /* a digital board says every 0.77 seconds that it is alive (80, or 81 with music on). After a second without that the machine restarts it, which takes longer than a second: once missed, it went on forever. So when the board's own word is late, or there is no sound, it is given here */
       if(isD&&T-beat>0.85){beat=T;reply.push(stat)}},start,stop(){dead=true;if(node){node.disconnect();node=null}}}}
 
+// Stern S.A.M.: the main processor makes the sound itself, 24000 samples a second. They are turned to the browser's own rate and lined up a moment ahead; the speed is corrected by a hair so the line never runs dry or gets long
+function samSound(){let next=0,env=0.35,pos=0,h=[0,0,0,0,0,0,0,0],g=null,dead=false;return {read:()=>0,ready:()=>0,write(){},sync(){},reset(){pos=0},start(){},stop(){dead=true;if(g){g.disconnect();g=null}},lead:()=>next&&SND.ac?next-SND.ac.currentTime:0,
+  feed(M,skip){const p=M.pcm,ac=SND.ac;if(skip||dead||!ac||ac.state!=='running'||!SND.mus){p.length=0;next=0;return}if(p.length<640)return;if(!g){g=ac.createGain();g.gain.value=1;g.connect(SND.mus)}
+    const t=ac.currentTime;let lead=next-t;if(lead<0.005){next=t+0.07;lead=0.07}if(lead>0.3){p.length=0;return}
+    const st=24048/ac.sampleRate*(1+clamp((lead-0.07)*0.06,-0.012,0.012)),n=p.length>>1,N=Math.floor((n-pos)/st);if(N<8)return;const b=ac.createBuffer(2,N,ac.sampleRate),L=b.getChannelData(0),R=b.getChannelData(1),v=M.st().vol,vl=v[0]/32768,vr=v[1]/32768,at=(i,c)=>i<0?h[8+i*2+c]:p[i*2+c];
+    for(let i=0;i<N;i++){const x=pos+i*st,k=Math.floor(x),f=x-k;for(let c=0;c<2;c++){const a=at(k-3,c),q=at(k-2,c),r=at(k-1,c),s=at(k,c);(c?R:L)[i]=(q+0.5*f*(r-a+f*(2*a-5*q+4*r-s+f*(3*(q-r)+s-a))))*(c?vr:vl)}}
+    let pk=0;for(let i=0;i<N;i+=2){const a=Math.abs(L[i]),b=Math.abs(R[i]);if(a>pk)pk=a;if(b>pk)pk=b}env=Math.max(0.2,pk,env-N/ac.sampleRate*0.03);g.gain.setTargetAtTime(Math.min(2.4,0.62/env),t,0.05);  /* Spider-Man is recorded far softer than AC/DC: the loudest of the last while sets the level */
+    pos=pos+N*st-n;h=p.slice(-8);p.length=0;const s=ac.createBufferSource();s.buffer=b;s.connect(g);s.start(next);next+=N/ac.sampleRate}}}
+// the saved settings of those machines, 128 KB and mostly empty: runs of equal bytes are written short
+function nvPack(r){let s='';for(let i=0;i<r.length;){const v=r[i];let n=1;while(n<255&&i+n<r.length&&r[i+n]===v)n++;if(n>3||v===0xfe)s+=String.fromCharCode(0xfe,n,v);else for(let k=0;k<n;k++)s+=String.fromCharCode(v);i+=n}return 'R'+btoa(s)}
+function nvUnpack(t,r){const s=atob(t.slice(1));let o=0;for(let i=0;i<s.length&&o<r.length;i++){const v=s.charCodeAt(i);if(v===0xfe){const n=s.charCodeAt(i+1),b=s.charCodeAt(i+2);r.fill(b,o,o+n);o+=n;i+=2}else r[o++]=v}}
+
 // a display of 2 x 16 characters, each of 16 segments and a dot and a comma, drawn as dots on the cabinet's 128 x 32 screen
 const SEG16=[[1,1,2,1,3,1,4,1,5,1],[6,2,6,3,6,4,6,5,6,6],[6,8,6,9,6,10,6,11,6,12],[1,13,2,13,3,13,4,13,5,13],[0,8,0,9,0,10,0,11,0,12],[0,2,0,3,0,4,0,5,0,6],[1,7,2,7],[7,13,6,15],[1,2,1,3,2,4,2,5,2,6],[3,2,3,3,3,4,3,5,3,6],[5,2,5,3,4,4,4,5,4,6],[4,7,5,7],[4,8,4,9,4,10,5,11,5,12],[3,8,3,9,3,10,3,11,3,12],[2,8,2,9,2,10,1,11,1,12],[7,13]];
 function segDots(seg,out){out.fill(0);for(let i=0;i<32;i++){const x=(i&15)*8,y=(i>>4)*16,v=seg[i];if((v&0x840)===0x840)out[(y+7)*128+x+3]=3;for(let b=0;b<16;b++)if(v>>b&1){const p=SEG16[b];for(let k=0;k<p.length;k+=2)out[(y+p[k+1])*128+x+p[k]]=3}}return out}
 // the object a table script gets from CreateObject("VPinMAME.Controller")
 function vpmController(log){
-  let name='',M=null,snd=null,fam=null,run=false,paused=false,T=0,saveT=0,seenSol=null,seenLamp=null,seenGi=null,seenNv=null,seenSeg=null,seenFrame=-1,eos=0,eosT=0,frameN=-1,fresh=false,mechs={},mset=[],mT=0,mN=0;
-  const N=v=>vbNum(v)|0,mask=[0,0,0],dips=[0,0,0,0,0,0],px=new Uint8Array(4096),pend=new Map(),nvKey=()=>{shrUse('pinjs-nv-'+name);return 'pinjs-nv-'+name};
+  let name='',M=null,snd=null,fam=null,run=false,paused=false,T=0,saveT=0,seenSol=null,seenLamp=null,seenLv=null,seenGi=null,seenNv=null,seenSeg=null,seenFrame=-1,eos=0,eosT=0,frameN=-1,fresh=false,samMs=0,mechs={},mset=[],mT=0,mN=0;
+  let run0='';const N=v=>vbNum(v)|0,mask=[0,0,0],dips=[0,0,0,0,0,0],px=new Uint8Array(4096),pend=new Map(),nvKey=()=>{const n=SCR.color&&run0===SCR.color.set?run0:name;shrUse('pinjs-nv-'+n);return 'pinjs-nv-'+n};
   // a motor that moves something and works switches along the way: its position runs from 0 to length (in 60ths of a second, or 480ths for a fast one)
   const mkMech=d=>({ret:1,acc:1,...d,ang:0,pos:-1,speed:0,last:0}),mechStep=m=>{const bit=n=>{const v=solOn(Math.abs(n))?1:0;return n<0?1-v:v},ty=m.type;let dir=0;
     if((ty&0x60)===0x60){let s=0;for(let i=0;i<4;i++)s=s<<1|bit(Math.abs(m.sol1)+i);if(s){if(m.last===(s>>1|(s&1)<<3))dir=1;else if(m.last===(s<<1&15|s>>3))dir=-1;m.last=s}}
@@ -5610,34 +5907,34 @@ function vpmController(log){
     const top=m.acc*m.ret;if(!dir)m.speed-=Math.sign(m.speed);else m.speed=clamp(m.speed+dir*m.ret+(m.speed*dir<0?dir:0),-top,top);if(!m.speed&&m.pos>=0)return;
     const L=m.length;let a=m.ang+m.speed/top;if(ty&2)a=clamp(a,0,L-1);else{const w=ty&4?2*L:L;a=(a%w+w)%w}m.ang=a;const p=ty&1?L*(1-Math.cos(a*Math.PI/L))/2:a>=L?2*L-a:a;m.pos=Math.floor(p*m.steps/L);const at=ty&0x100?Math.floor(p):m.pos,on={};
     for(const [n,x,y,k] of m.sw){const q=k?at%k:at;on[n]=on[n]||(q>=x&&q<=y)}for(const n in on)M.setSw(+n,on[n])};
-  const nvSave=()=>{if(!M)return;try{let s='';for(let i=0;i<0x2000;i++)s+=String.fromCharCode(M.ram[i]);localStorage.setItem(nvKey(),btoa(s))}catch(_){}};
+  let nvOld='';const nvSave=()=>{if(!M)return;try{if(fam.sam){const p=nvPack(M.ram);if(p!==nvOld){nvOld=p;localStorage.setItem(nvKey(),p)}return}let s='';for(let i=0;i<0x2000;i++)s+=String.fromCharCode(M.ram[i]);localStorage.setItem(nvKey(),btoa(s))}catch(_){}};
   // coils 1-28, the relays 29-31, and the flipper coils 33-36 (upper) and 45-48 (lower): hold follows power, as scripts only watch the hold coil
   const extT=new Float64Array(8).fill(-9);
-  const solOn=n=>{if(!M)return 0;if(fam.se&&n>=33&&n<=36)return M.aux>>(n-33)&1;if(fam.de&&n<=32)return M.sol>>>(n-1)&1;if(fam.prt&&(n>=37&&n<=44||n>=51&&n<=53))return M.ext>>(n>50?fam.tomy?7:n-51:n-37)&1;if(n>=1&&n<=28)return M.sol>>>(n-1)&1;if(n===31)return fam.fast?(M.ram[fam.fast]>0?1:0):M.io[0xe6]>>7&1;if(n===29||n===30)return M.io[0xe6]>>(n-24)&1;if(n>=51&&n<=58)return fam.ext?M.io[0xeb]>>(n-51)&1:0;if(n>=37&&n<=44)return M.sol2>>((n-37&3)+12)&1;const b=n>=45&&n<=48?n-45:n>=33&&n<=36?n-33+4:-1;if(b<0)return 0;if(fam.wired)return b>3||!(M.io[0xe6]>>7&1)?0:M.getSw(b<2?112:114)?1:0;const f=M.sol2&255;return b&1?(f>>b|f>>(b-1))&1:f>>b&1};
-  const lampOn=n=>{const c=fam&&fam.de?n-1>>3:Math.floor(n/10)-1,r=fam&&fam.de?n-1&7:n%10-1;return M&&c>=0&&c<M.lamps.length&&r>=0&&r<8?M.lamps[c]>>r&1:0};
+  const solOn=n=>{if(!M)return 0;if(fam.sam)return n<=32?M.sol>>>(n-1)&1:n===33?M.sol2&1:n>=51&&n<=66?M.ext>>>(n-(fam.ij?54:51))&(fam.ij&&n<54?0:1):0;if(fam.se&&n>=33&&n<=36)return M.aux>>(n-33)&1;if(fam.de&&n<=32)return M.sol>>>(n-1)&1;if(fam.prt&&(n>=37&&n<=44||n>=51&&n<=53))return M.ext>>(n>50?fam.tomy?7:n-51:n-37)&1;if(n>=1&&n<=28)return M.sol>>>(n-1)&1;if(n===31)return fam.fast?(M.ram[fam.fast]>0?1:0):M.io[0xe6]>>7&1;if(n===29||n===30)return M.io[0xe6]>>(n-24)&1;if(n>=51&&n<=58)return fam.ext?M.io[0xeb]>>(n-51)&1:0;if(n>=37&&n<=44)return M.sol2>>((n-37&3)+12)&1;const b=n>=45&&n<=48?n-45:n>=33&&n<=36?n-33+4:-1;if(b<0)return 0;if(fam.wired)return b>3||!(M.io[0xe6]>>7&1)?0:M.getSw(b<2?112:114)?1:0;const f=M.sol2&255;return b&1?(f>>b|f>>(b-1))&1:f>>b&1};
+  const seq=()=>fam&&(fam.de||fam.sam),lampOn=n=>{if(M&&fam.sam&&n>80)return M.lampV[n]||0;const c=seq()?n-1>>3:Math.floor(n/10)-1,r=seq()?n-1&7:n%10-1;return M&&c>=0&&c<M.lamps.length&&r>=0&&r<8?M.lamps[c]>>r&1:0};
   const C={$type:'Controller',version:'03070000',splashinfoline:'',handlekeyboard:false,handlemechanics:0,showtitle:false,showdmdonly:true,showframe:false,lockdisplay:false,doublesize:false,hidden:true,wpcnumbering:true,samplerate:48000,timefence:0,fastflips:0,cheat:false,border:false,antialias:false,b2sname:'',
     get gamename(){return name},set gamename(v){name=vbStr(v).toLowerCase()},get running(){return run},get pause(){return paused},set pause(v){paused=!!vbNum(v)},
-    run(){if(run)return;const r=VPM.pick(name);fam=VPM.family(name)||(r&&VPM.family(r.set));if(!r||!fam){const why=!r?'its ROM ('+name+') was not found':'this kind of machine is not supported yet ('+name+')';toast('The machine cannot start: '+why,9000);const e=new Error(why);e.vbNumber=1000;throw e}
+    run(){if(run)return;const r=VPM.pick(name);fam=VPM.family(name)||(r&&VPM.family(r.set));run0=r?r.set:'';if(!r||!fam){const why=!r?'its ROM ('+name+') was not found':'this kind of machine is not supported yet ('+name+')';toast('The machine cannot start: '+why,9000);const e=new Error(why);e.vbNumber=1000;throw e}
       if(fam.de&&fam.dmd&&!r.dmd){const e=new Error('its display ROM was not found');toast('The machine cannot start: '+e.message,9000);e.vbNumber=1000;throw e}
-      M=fam.se?ROMEMU.whitestar(r.game,{dmd:r.dmd,ff:fam.ff,aux:fam.aux,led:fam.led}):fam.de?ROMEMU.dataEast(r.game,{dmd:fam.dmd?r.dmd:null,flip:fam.flip}):ROMEMU.wpc(r.game,{pic:fam.pic&&VPM.picNo(r.game,fam.pic),wpc95:fam.wpc95,inv:fam.inv,col9:fam.ext});mechs={};for(const k in fam.mech||{})mechs[k]=mkMech(fam.mech[k]);if(!name)name=r.set;snd=vpmSound(r.snd,r.snd.bios?5:fam.snd>2?fam.snd:fam.snd===2?(fam.wpc95?2:1):0);M.setSound(snd);try{const s=localStorage.getItem(nvKey());const nv=(SCR.roms.get(r.set)||new Map()).get('saved.nv');if(s){const b=atob(s);for(let i=0;i<b.length;i++)M.ram[i]=b.charCodeAt(i)}else if(nv&&nv.length>=0x2000)M.ram.set(nv.subarray(0,0x2000));else fresh=true}catch(_){}
+      M=fam.sam?ROMEMU.sam(r.game,{...fam,ff:VPM.SAMFF[r.set]||VPM.SAMFF[r.set.replace(/c$/,'')]||0,dip:dips[0]}):fam.se?ROMEMU.whitestar(r.game,{dmd:r.dmd,ff:fam.ff,aux:fam.aux,led:fam.led}):fam.de?ROMEMU.dataEast(r.game,{dmd:fam.dmd?r.dmd:null,flip:fam.flip}):ROMEMU.wpc(r.game,{pic:fam.pic&&VPM.picNo(r.game,fam.pic),wpc95:fam.wpc95,inv:fam.inv,col9:fam.ext});mechs={};for(const k in fam.mech||{})mechs[k]=mkMech(fam.mech[k]);if(!name)name=r.set;snd=fam.sam?samSound():vpmSound(r.snd,r.snd.bios?5:fam.snd>2?fam.snd:fam.snd===2?(fam.wpc95?2:1):0);M.setSound(snd);try{const s=localStorage.getItem(nvKey());const nv=(SCR.roms.get(r.set)||new Map()).get('saved.nv');if(s&&fam.sam)nvUnpack(s,M.ram);else if(fam.sam){if(nv&&nv.length>=0x2000)M.ram.set(nv.subarray(0,M.ram.length))}else if(s){const b=atob(s);for(let i=0;i<b.length;i++)M.ram[i]=b.charCodeAt(i)}else if(nv&&nv.length>=0x2000)M.ram.set(nv.subarray(0,0x2000));else fresh=true}catch(_){}
       for(const [k,v] of pend)M.setSw(k,v);M.reset();run=true;T=0;VPM.ff=true;C.$M=M;SCR.vpm=C;console.log('machine: running '+r.set+(r.set!==name?' for '+name:'')+', '+(r.game.length>>10)+' KB')},
-    stop(){if(!run)return;nvSave();run=false;snd.stop();M=null;C.$M=null;if(SCR.vpm===C)SCR.vpm=null;SCR.FLX.vpm=false;SCR.FLX.on=false},
+    stop(){if(!run)return;nvSave();run=false;snd.stop();M=null;C.$M=null;if(SCR.vpm===C)SCR.vpm=null;SCR.FLX.vpm=SCR.FLX.rgb=false;SCR.FLX.on=false},
     switch:n=>M?M.getSw(N(n)):!!pend.get(N(n)),$let_switch(n,v){n=N(n);v=typeof v==='boolean'?v:vbNum(v)!==0;pend.set(n,v);if(M)M.setSw(n,v)},lamp:n=>!!lampOn(N(n)),solenoid:n=>!!solOn(N(n)),gistring:n=>M?M.gi[N(n)]||0:0,
     dip:n=>dips[N(n)]||0,$let_dip(n,v){dips[N(n)]=N(v)},solmask:n=>mask[N(n)]||0,$let_solmask(n,v){mask[N(n)]=N(v)},mech:()=>0,
     // motors a script describes one number at a time (core.vbs, cvpmMech); number 0 starts it
     $let_mech(n,v){n=N(n);v=N(v);if(n===0){const a=mset,sw=[];for(let i=10;a[i]>0;i+=10)sw.push(a[i+1]<0?[a[i],0,a[i+2]-1,-a[i+1]]:[a[i],a[i+1]||0,a[i+2]||0,a[i+3]||0]);if(v>0&&a[1])mechs['u'+v]=mkMech({sol1:a[1],sol2:a[2]||0,length:a[3]||1,steps:a[4]||1,type:a[5]||0,acc:a[6]||1,ret:a[7]||1,sw});mset=[]}else mset[n]=v},
     getmech(n){n=N(n);const q=mechs[(C.handlemechanics?'':'u')+Math.abs(n)];return q?(n<0?q.speed/q.ret:q.pos):0},
-    get changedsolenoids(){if(!M)return undefined;const md=mask[2],out=[];seenSol=seenSol||new Uint8Array(65);for(let n=1;n<=58;n++){const v=solOn(n)||(n>50&&T-extT[n-51]<0.09?1:0);  /* a coil held by quick pulses (Star Trek's tunnel diverters) stays on in between */if(v!==seenSol[n]){seenSol[n]=v;out.push([n,md?v*255:v])}}return out.length?out:undefined},
-    get changedlamps(){if(!M)return undefined;const out=[];const nl=M.lamps.length;seenLamp=seenLamp&&seenLamp.length===nl?seenLamp:new Uint8Array(nl);for(let c=0;c<nl;c++){const d=M.lamps[c]^seenLamp[c];if(d){for(let r=0;r<8;r++)if(d>>r&1)out.push([fam.de?c*8+r+1:(c+1)*10+r+1,(M.lamps[c]>>r&1)*(mask[2]>=2?255:1)]);seenLamp[c]=M.lamps[c]}}return out.length?out:undefined},
-    get changedgistrings(){if(!M||fam.de&&!fam.se)return undefined;const out=[];seenGi=seenGi||new Uint8Array(5).fill(99);for(let i=0;i<(fam.se?1:5);i++)if(M.gi[i]!==seenGi[i]){seenGi[i]=M.gi[i];out.push([i,mask[2]>=2?Math.round(M.gi[i]*255/8):M.gi[i]])}return out.length?out:undefined},
+    get changedsolenoids(){if(!M)return undefined;const md=mask[2],out=[];seenSol=seenSol||new Uint8Array(70);for(let n=1;n<=(fam.sam?66:58);n++){const v=solOn(n)||(n>50&&n<59&&T-extT[n-51]<0.09?1:0);  /* a coil held by quick pulses (Star Trek's tunnel diverters) stays on in between */if(v!==seenSol[n]){seenSol[n]=v;out.push([n,md?v*255:v])}}return out.length?out:undefined},
+    get changedlamps(){if(!M)return undefined;const out=[];const nl=M.lamps.length;seenLamp=seenLamp&&seenLamp.length===nl?seenLamp:new Uint8Array(nl);for(let c=0;c<nl;c++){const d=M.lamps[c]^seenLamp[c];if(d){for(let r=0;r<8;r++)if(d>>r&1)out.push([seq()?c*8+r+1:(c+1)*10+r+1,(M.lamps[c]>>r&1)*(mask[2]>=2?255:1)]);seenLamp[c]=M.lamps[c]}}if(fam.sam){seenLv=seenLv||new Uint8Array(300);for(let n=81;n<300;n++)if(M.lampV[n]!==seenLv[n])out.push([n,seenLv[n]=M.lampV[n]])}return out.length?out:undefined},
+    get changedgistrings(){if(!M||fam.de&&!fam.se)return undefined;const out=[];seenGi=seenGi||new Uint8Array(5).fill(99);for(let i=0;i<(fam.se||fam.sam?1:5);i++)if(M.gi[i]!==seenGi[i]){seenGi[i]=M.gi[i];out.push([i,mask[2]>=2?Math.round(M.gi[i]*255/8):M.gi[i]])}return out.length?out:undefined},
     get changedgis(){return C.changedgistrings},changedleds(){if(!M||!M.seg)return undefined;const out=[];seenSeg=seenSeg||new Uint16Array(32);for(let i=0;i<32;i++){const v=M.seg[i];if(v!==seenSeg[i]){out.push([i,v^seenSeg[i],v]);seenSeg[i]=v}}return out.length?out:undefined},changedpdleds:undefined,
-    get rawdmdwidth(){return 128},get rawdmdheight(){return 32},get dmdwidth(){return 128},get dmdheight(){return 32},get rawdmdpixels(){if(!M||M.frameNo===seenFrame)return undefined;seenFrame=M.frameNo;return Array.from(M.pixels(px),v=>[0,33,67,100][v])},get rawdmdcoloredpixels(){return undefined},dmdpixel:(x,y)=>M?M.pixels(px)[N(y)*128+N(x)]:0,
+    get rawdmdwidth(){return 128},get rawdmdheight(){return 32},get dmdwidth(){return 128},get dmdheight(){return 32},get rawdmdpixels(){if(!M||M.frameNo===seenFrame)return undefined;seenFrame=M.frameNo;return Array.from(M.pixels(px),fam.sam?v=>Math.round(M.shade[v]*100):v=>[0,33,67,100][v])},get rawdmdcoloredpixels(){return undefined},dmdpixel:(x,y)=>M?M.pixels(px)[N(y)*128+N(x)]:0,
     get nvram(){return M?Array.from(M.ram.subarray(0,0x2000)):undefined},get changednvram(){if(!M)return undefined;const out=[];if(!seenNv){seenNv=M.ram.slice(0,0x2000);return undefined}for(let i=0;i<0x2000;i++)if(M.ram[i]!==seenNv[i]){out.push([i,M.ram[i],seenNv[i]]);seenNv[i]=M.ram[i]}return out.length?out:undefined},
     games:()=>({$type:'Game',settings:{$type:'Settings',value:()=>0,$let_value(){},setdisplayposition(){},showsettingsdlg(){}}}),setdisplayposition(){},showoptsdialog(){},showaboutdialog(){},showpathesdialog(){},checkroms:()=>true,newsoundcommands:undefined,
     // the backglass program (B2S.Server) offers the same machine plus these
     ...B2SAPI,b2sstartsound(){},b2splaysound(){},b2sstopsound(){},b2ssetpos(){},b2ssetlampstate(){}};
   // one step of game time: the machine runs along with the ball, so a switch the ball touches for a thousandth of a second is really pressed
-  C.$advance=dt=>{if(!run||paused)return;if(fam.wired){const l=M.getSw(114),r=M.getSw(112);if(l!==M.getSw(12))M.setSw(12,l);if(r!==M.getSw(11))M.setSw(11,r)}let k=1;if(VPM.ff){k=T<(fresh?16:9)?12:1;if(T>=(fresh?16:9))VPM.ff=false}  /* the machine's start-up tests go by quickly */
+  C.$advance=dt=>{if(!run||paused)return;if(fam.wired){const l=M.getSw(114),r=M.getSw(112);if(l!==M.getSw(12))M.setSw(12,l);if(r!==M.getSw(11))M.setSw(11,r)}let k=1;if(fam.sam){if(VPM.ff){k=clamp(Math.round(0.4/(samMs||0.1)),1,10);if(T>=6)VPM.ff=false}const t0=performance.now(),n=Math.round(dt*2e6)*k;M.run(n);const c=(performance.now()-t0)/1000/(n/2e6);samMs=samMs?samMs*0.95+c*0.05:c;T+=dt*k;snd.feed(M,k>1);if((saveT+=dt)>10){saveT=0;nvSave()}return}if(VPM.ff){k=T<(fresh?16:9)?12:1;if(T>=(fresh?16:9))VPM.ff=false}  /* the machine's start-up tests go by quickly */
     M.run(Math.round(dt*2e6)*k);T+=dt*k;if(fam.ext&&!fam.mech){const e=M.io[0xeb];for(let i=0;i<8;i++)if(e>>i&1)extT[i]=T}
     for(mT+=dt*k*480;mT>=1;mT--){mN++;for(const i in mechs){const q=mechs[i];if((i[0]==='u')===!C.handlemechanics&&(q.type&0x80||mN%8===0))mechStep(q)}}
     if(fresh&&T>16){fresh=false;nvSave();T=0;extT.fill(-9);VPM.ff=true;M.reset();console.log('machine: first start done, starting again')}  /* with no saved settings the program restores the factory ones and waits to be switched off and on */
@@ -5646,7 +5943,7 @@ function vpmController(log){
   C.$start=()=>snd&&snd.start();C.$save=nvSave;
   // the dot-matrix display, on the cabinet's screen
   C.$draw=()=>{if(!M||M.frameNo===frameN)return;frameN=M.frameNo;const F=SCR.FLX;if(!F.cv||F.cv.width!==128||F.cv.height!==32){[F.cv,F.g]=mk(128,32);if(F.tex)gl.deleteTexture(F.tex);F.tex=tex(F.cv,{nearest:true})}
-    if(M.seg&&!fam.dmd)segDots(M.seg,px);else M.pixels(px);const im=C.$im||(C.$im=F.g.createImageData(128,32)),d=im.data;for(let i=0;i<4096;i++){const v=[0,95,165,255][px[i]];d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}F.g.putImageData(im,0,0);F.on=F.vpm=true;
+    if(M.seg&&!fam.dmd)segDots(M.seg,px);else M.pixels(px);const im=C.$im||(C.$im=F.g.createImageData(128,32)),d=im.data;const CP=SCR.color&&run0===SCR.color.set&&(SCR.color.pal.get(M.palN)||SCR.color.pal.get(0));F.rgb=!!CP;if(CP){const c=CP.rgb;for(let i=0;i<4096;i++){const q=px[i]*3;d[i*4]=c[q];d[i*4+1]=c[q+1];d[i*4+2]=c[q+2];d[i*4+3]=255}}else for(let i=0;i<4096;i++){const v=fam.sam?px[i]?40+Math.round(M.shade[px[i]]*215):0:[0,95,165,255][px[i]];d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}F.g.putImageData(im,0,0);F.on=F.vpm=true;
     gl.bindTexture(gl.TEXTURE_2D,F.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,F.cv);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)};
   return new Proxy(C,{get:(t,k)=>k in t?t[k]:k==='$api'?true:undefined,has:(t,k)=>k in t,set:(t,k,v)=>{t[k]=v;return true}})}
 addEventListener('pagehide',()=>{if(SCR.vpm)SCR.vpm.$save()});
@@ -5752,7 +6049,7 @@ function workerConvert(buf,name,extra,onProgress){
 }
 // the ROM sets (zips inside the table's zip): kept with the converted table, in this browser only
 // a ROM file lying in the server's Tables/roms folder (or in Tables): the one the table asks for, else another version for the same machine
-const romAt=set=>{const R=TLIST.roms,n=String(set||'').toLowerCase();if(!R||!R.size||!n)return null;if(R.has(n))return n;const p=n.split('_')[0];return [...R.keys()].filter(k=>k.split('_')[0]===p).sort().pop()||null};
+const romAt=set=>{const R=TLIST.roms,n=String(set||'').toLowerCase();if(!R||!R.size||!n)return null;if(R.has(n))return n;const p=n.split('_')[0],same=k=>{let i=0;while(i<k.length&&k[i]===n[i])i++;return i},model=k=>{const m=/_\d+(h?)[a-z]*$/.exec(k);return m?m[1]:'?'},sam=(VPM.family(n)||{}).sam,fits=k=>sam&&model(k)===model(n)?1:0;return [...R.keys()].filter(k=>k.split('_')[0]===p).sort((a,b)=>fits(a)-fits(b)||same(a)-same(b)||(a<b?-1:1)).pop()||null};  /* the most alike name: mtl_170hc takes mtl_170h (Limited Edition), not mtl_180 (Pro); on Stern S.A.M. the model comes before the version: twd_156h takes twd_160h, not twd_156 */
 async function romHere(set){try{await TLIST.ready;const n=VPM.family(set)&&romAt(set);if(!n)return [];const get=async k=>{const r=await fetch(TLIST.roms.get(k));if(!r.ok)return [];const q=await ZIP.open(await r.blob()),out=[];for(const f of q.names())if(!f.endsWith('/'))out.push({name:'rom/'+n+'/'+f.split('/').pop(),data:new Uint8Array(await q.bytes(f))});return out};const out=await get(n);
   if(romHalf(set,out))for(const k of [...TLIST.roms.keys()].filter(k=>k!==n&&k.split('_')[0]===n.split('_')[0]).sort().reverse()){const more=(await get(k)).filter(f=>!/cpu|[bc]5/i.test(f.name.split('/').pop())&&!out.some(o=>o.name.toLowerCase()===f.name.toLowerCase()));if(!romHalf(set,[...out,...more])){out.push(...more);console.log('the other chips come from '+k+'.zip');break}}
   console.log('ROM '+n+'.zip taken from the roms folder');return out}catch(e){console.log('ROM '+set+': '+e.message);return []}}
@@ -6031,7 +6328,7 @@ function frame(now){
   if(XR.session)return;
   requestAnimationFrame(frame);
   const gap=lastT?now-lastT:16,dt=lastT?Math.min(0.05,gap/1000):0.016;lastT=now;
-  if(LOAD.on)return;fpsTick(gap);const w0=performance.now();step(dt);renderDesk();const work=performance.now()-w0;
+  if(LOAD.on)return;fpsTick(gap);const w0=performance.now();step(dt);S2.draw(w0);renderDesk();const work=performance.now()-w0;
   autoQuality(gap);
   PERF.n++;PERF.work=PERF.work*0.98+work*0.02;if(gap>50&&!document.hidden){PERF.slow++;PERF.worst=Math.max(PERF.worst,gap);PERF.last.push(new Date().toTimeString().slice(0,8)+' '+Math.round(gap)+' ms (this frame\'s work '+work.toFixed(1)+' ms)');if(PERF.last.length>12)PERF.last.shift()}
   if(SHOT.want){SHOT.want=false;cv.toBlob(b=>{if(!b)return;const a=document.createElement('a'),d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -6050,9 +6347,13 @@ function dmdPanel(proj,view){
     const want=!(ok&&(x1-x0)/2*cv.clientWidth>=(DP.show?190:170));if(want===DP.show)DP.t=now;else if(now-DP.t>350){DP.show=want;DP.t=now}}
   const ph=phoneOn();  /* The upright Overhead view keeps a strip free for it above the table */
   if(!DP.show)return;
-  const B=TABLE.board,k=B?Math.min(0.41/B.w,0.17/B.h):0,hw=B?B.w*k/2+0.002:0.2,hh=B?B.h*k/2+0.002:0.05,yc=yb+(B?0.125:0.12),cw=cv.clientWidth,ch=cv.clientHeight;
+  if(S2.on&&S2.mode()!=='glass')return;  /* it is on the second screen */
+  const B=TABLE.board,k=B?Math.min(0.41/B.w,0.17/B.h):0,hw=B?B.w*k/2+0.002:0.2,hh=B?B.h*k/2+0.002:0.05,cw=cv.clientWidth,ch=cv.clientHeight;
   const w=Math.round((ph?Math.min(cw*0.62,66*hw/hh,560):clamp(cw>ch?cw*0.27:cw*0.5,170,520))*dpr),h=Math.round(w*hh/hw),m=Math.round(12*dpr),b=Math.max(2,Math.round(2*dpr)),x=ph?Math.round((cv.width-w)/2):OPT.dmd==='right'?cv.width-w-m:m,y=cv.height-h-(ph?Math.round(9*dpr):Math.round((cw>ch?0.16*ch:76)*dpr)+m);
-  gl.enable(gl.SCISSOR_TEST);gl.scissor(x-b,y-b,w+2*b,h+2*b);gl.clearColor(0.42,0.35,0.6,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.scissor(x,y,w,h);gl.clearColor(0.01,0.008,0.012,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.viewport(x,y,w,h);
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(x-b,y-b,w+2*b,h+2*b);gl.clearColor(0.42,0.35,0.6,1);gl.clear(gl.COLOR_BUFFER_BIT);scoreBox(x,y,w,h)}
+// the score screen alone, straight from the front, at a place of the picture
+function scoreBox(x,y,w,h){const {yb,zf}=MESH.bb,B=TABLE.board,k=B?Math.min(0.41/B.w,0.17/B.h):0,hw=B?B.w*k/2+0.002:0.2,hh=B?B.h*k/2+0.002:0.05,yc=yb+(B?0.125:0.12);
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,w,h);gl.clearColor(0.01,0.008,0.012,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.viewport(x,y,w,h);
   gl.useProgram(P.p);const O=new Float32Array([1/hw,0,0,0,0,1/hh,0,0,0,0,-2,0,0,-yc/hh,2*zf,1]);gl.uniformMatrix4fv(U.uVP,false,M4.mul(O,M4.inv(TLi)));{const e=M4.pt(TLi,[0,yc,zf+3]);gl.uniform3f(U.uEye,e[0],e[1],e[2])}
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(U.uAlpha,1);gl.uniform1i(U.uTex,0);
   if(!B)drawDmd();
@@ -6463,7 +6764,7 @@ const VBS2JS=(()=>{
       const t=peek();
       if(t.t==='num'){p++;return {k:'lit',js:String(t.v)}}
       if(t.t==='str'){p++;return {k:'lit',js:JSON.stringify(t.v)}}
-      if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');const pe={k:'paren',e};return isOp('(')||(isOp('.')&&peek(1).t==='id')?post(pe):pe}  /* (New Thing)(a, b): its default method */
+      if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');if(e.k==='name'&&isOp('(')&&kind(e.n)==='bfunc')return post(e);/* (int)(a / b), as Batman Dark Knight writes it */const pe={k:'paren',e};return isOp('(')||(isOp('.')&&peek(1).t==='id')?post(pe):pe}  /* (New Thing)(a, b): its default method */
       if(t.t==='op'&&t.v==='.'){p++;const m=next();return post({k:'mem',o:{k:'with'},n:m.v})}
       if(t.t==='id'){p++;
         switch(t.v){case 'true':return {k:'lit',js:'true'};case 'false':return {k:'lit',js:'false'};case 'nothing':case 'null':return {k:'lit',js:'null'};case 'empty':return {k:'lit',js:'undefined'};
@@ -7265,6 +7566,8 @@ async function convert(T,file,opts,progress,extra){
       const glo=it.ADDB===true;if(glo&&!imgFile(it.IMAG))break;
       curUnlit=!glo&&it.DILT===1&&!!imgFile(it.IMAG);curGlow=glo?{lmap:(it.LMAP||'').toLowerCase(),name:it.NAME,op:it.raw&&it.raw.FALP&&it.raw.FALP.length>=4?new DataView(it.raw.FALP.buffer,it.raw.FALP.byteOffset,4).getFloat32(0,true):100,col:(it.COLR||[1,1,1]).map(r5),hdr:(T.images[(it.IMAG||'').toLowerCase()]||{}).hdr}:null;if(!glo&&!curUnlit&&it.IMAG&&it.DILT>0.02&&it.DILT<1)curDL=Math.round(it.DILT*100)/100;/* shows this much of its picture without any light on it */if(curGlow||curUnlit)curSee=false;const M=vpMatrix(it),v=it.mesh.v,ix=it.mesh.i,nv=v.length/8,vis=it.VSBL!==false||(it.NAME&&DYN.has(it.NAME.toLowerCase())&&!!curDyn),coll=it.CLDR&&!it.ISTO;if(!vis&&!coll)break;
       const Pt=new Float32Array(nv*3);for(let i=0;i<nv;i++){const q=M4.pt(M,[v[i*8],v[i*8+1],v[i*8+2]]);Pt[i*3]=X(q[0]);Pt[i*3+1]=Y(q[1]);Pt[i*3+2]=Z(q[2])}if(coll&&/^playfield_mesh$/i.test(it.NAME||''))T.$pfm={Pt,ix};else if(coll){let lo=0;for(let i=2;i<nv*3;i+=3)if(Pt[i]<lo)lo=Pt[i];if(lo<-0.012)(T.$low=T.$low||[]).push({Pt,ix})}
+      // a sheet of clear plastic over a window in the playfield (AC/DC's small playfield below)
+      {const m=mat(it.MATR);if(m&&m.opActive&&m.opacity<=0.5&&!coll&&!glo&&!curUnlit&&nv){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<nv*3;i++){lo[i%3]=Math.min(lo[i%3],Pt[i]);hi[i%3]=Math.max(hi[i%3],Pt[i])}if(hi[0]-lo[0]>W*0.2&&hi[1]-lo[1]>L*0.1&&hi[2]<0.004&&hi[2]-lo[2]<0.012)curAlpha=Math.round(Math.max(0.12,m.opacity)*100)/100}}
       // a plain box round the whole table is the table's own cabinet body (Star Trek TNG's Korpus): the game draws a cabinet of its own
       if(nv&&ix.length<900&&!imgFile(it.IMAG)&&!coll){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<nv*3;i++){lo[i%3]=Math.min(lo[i%3],Pt[i]);hi[i%3]=Math.max(hi[i%3],Pt[i])}if(lo[0]<0.02&&hi[0]>W-0.02&&hi[1]-lo[1]>L*0.85&&hi[2]-lo[2]>0.05){notes.push('left out the table\'s own cabinet body ('+it.NAME+')');break}}
       // a model named playfield_mesh replaces the playfield and wears the table's playfield picture
