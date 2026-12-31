@@ -99,6 +99,8 @@ body.bytouch #bar:not(.closed) #bOpts[aria-expanded=true]{background:#5a48a8;bor
 body.bytouch #bar:not(.closed) #bOpts{order:1;grid-column:1/-1}body.bytouch #bar>#opts{order:2}body.bytouch #bar:not(.closed) #bOpts::after{content:' \25BE'}body.bytouch #bar:not(.closed) #bOpts[aria-expanded=true]::after{content:' \25B4'}body.bytouch #bar button{scroll-margin-top:56px}
 body.bytouch #bar:not(.closed) #menuVer{grid-column:1/-1;order:3;justify-self:center}
 #loadX{display:block;margin:22px auto 0;min-width:130px;min-height:44px;padding:8px 22px;background:#2a2350;color:#fff;border:1px solid #6a5a9a;border-radius:9px;font:600 16px system-ui,sans-serif;cursor:pointer}#loadX:hover{background:#46388a}#loadX:disabled{opacity:.45;cursor:default}
+
+#gfx{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;box-sizing:border-box;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:rgba(14,10,30,.98);border:1px solid #9a86e0;border-radius:12px;padding:20px 24px;font:18px/1.5 system-ui,sans-serif;color:#eee}#gfx>b{font-size:22px;color:#ffcf8a}#gfx p{margin:8px 0}#gfx ul{margin:8px 0 18px;padding-left:24px}#gfx li{margin:8px 0}#gfx .bt{display:flex;gap:10px;flex-wrap:wrap}#gfx button{min-height:44px;background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:9px 18px;font:600 17px system-ui,sans-serif;cursor:pointer}#gfx button:hover,#gfx button:focus-visible{background:#46388a}
 /*@@end:style*/</style>
 </head>
 <body>
@@ -207,7 +209,7 @@ body.bytouch #bar:not(.closed) #menuVer{grid-column:1/-1;order:3;justify-self:ce
 <script>
 /*@@begin:main*//*@@file:core.js*/'use strict';
 const SITE='https://gigajunky.github.io/ai';  /* the page where the latest version is posted; the help shows it when it is filled in */
-const VERSION='1.0.1';
+const VERSION='1.1.2';
 // may a Tables folder, a Scripts folder or a Scripts.zip lie beside the game? Not when it is opened as a file, nor on its own web site
 const BESIDE=location.protocol!=='file:'&&!/\.github\.io$/i.test(location.hostname);
 const $=id=>document.getElementById(id);
@@ -361,7 +363,14 @@ function debugInfo(){const L2=[];const f=v=>typeof v==='number'?+v.toFixed(3):v;
     if(lastErr)L2.push('Last error: '+lastErr);
     L2.push(...BOX.lines());L2.push('Log (last lines):\n  '+LOGR.slice(-40).join('\n  '))}catch(e){L2.push('(debug info stopped: '+e.message+')')}
   return L2.join('\n')}
-window.addEventListener('error',e=>showErr((e.message||e)+' @ line '+(e.lineno||'?')));
+// what to do when the 3D picture can't be drawn at all ('none'), or is drawn without the graphics card ('soft'): in plain words, not as an error
+const GFX={none:false,soft:false};
+function gfxNote(kind){if(kind==='none'){GFX.none=true;for(const i of ['bar','tip','hud'])$(i).style.display='none'}let e=$('gfx');if(e)e.remove();e=document.createElement('div');e.id='gfx';e.setAttribute('role','alertdialog');e.setAttribute('aria-label','3D graphics');
+  const none=kind==='none',mob=/Android|iPhone|iPad|Quest|Mobile/i.test(navigator.userAgent);
+  e.innerHTML='<b>'+(none?"This browser can't draw the 3D picture":'The game will be slow like this')+'</b><p>'+(none?'The game needs WebGL 2, and this browser has it switched off or doesn\'t have it.':'Your browser is drawing without the graphics card.')+' You can try:</p><ul>'+(mob?'<li>Update the browser, or try Chrome or Firefox.</li><li>Close other tabs and apps, then open this page again.</li>':
+    '<li><b>Turn on graphics acceleration.</b> In Chrome or Edge: Settings, System, "Use graphics acceleration when available". In Firefox: Settings, General, Performance. Then close the browser and open it again.</li><li>Update the browser, or try another one (Chrome, Edge or Firefox).</li><li>Update the graphics card\'s driver.</li><li>A remote desktop or a virtual machine often has no 3D. Use the computer itself.</li>')+'</ul><div class="bt"><button id="gfA">'+(none?'Try again':'Play anyway')+'</button><button id="gfC">Copy details</button></div>';
+  document.body.appendChild(e);$('gfA').onclick=()=>{if(none)location.reload();else{try{localStorage.setItem('vpjs-softok','1')}catch(_){}e.remove()}};$('gfC').onclick=()=>copyText(none?'VisualPinballJS '+VERSION+' · '+new Date().toISOString()+'\nBrowser: '+navigator.userAgent+'\nScreen: '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio+'\nNo WebGL 2: the 3D picture could not start':debugInfo());for(const k of ['keydown','keyup'])e.addEventListener(k,ev=>{ev.stopPropagation();if(k==='keydown'&&ev.key==='Escape'&&!none)e.remove()});$('gfA').focus()}
+window.addEventListener('error',e=>GFX.none||showErr((e.message||e)+' @ line '+(e.lineno||'?')));
 window.addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
 
 // ---------------------------------------------------------------- table constants (metres)
@@ -1179,7 +1188,9 @@ function lampsUpdate(dt,t){
 /*@@file:webgl.js*/// ---------------------------------------------------------------- WebGL setup
 const cv=$('gl');
 const gl=cv.getContext('webgl2',{antialias:true,alpha:true,xrCompatible:true,powerPreference:'high-performance'});
-if(!gl){showErr('This browser does not support WebGL 2, which the 3D pinball needs.');throw new Error('no webgl2')}
+if(!gl){gfxNote('none');throw new Error('no webgl2')}
+/* a browser can also draw with the processor alone, many times slower */
+try{const x=gl.getExtension('WEBGL_debug_renderer_info'),r=String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)){GFX.soft=true;console.log('drawing without a graphics card: '+r);if(!localStorage.getItem('vpjs-softok'))gfxNote('soft')}}catch(_){}
 const anisoExt=gl.getExtension('EXT_texture_filter_anisotropic');
 const VS=`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec2 aUV;layout(location=4) in vec3 aM;
@@ -2118,7 +2129,7 @@ function renderView(proj,view,ctrls,joints){
       if(ST.tex!==g.o.tex){ST.tex=g.o.tex;gl.bindTexture(gl.TEXTURE_2D,g.o.tex);gl.uniform1f(u.uGm,g.o.tex.$gm||2.2)}gl.uniform3fv(u.uTint,g.o.tint);if(va!==m.vao){va=m.vao;gl.bindVertexArray(va)}gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,m.off||0)}
     gl.useProgram(P.p);
     gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthFunc(gl.LESS);gl.uniform3f(U.uTint,1,1,1)}
-  if(TABLE.vpx){gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);for(const d of TABLE.draws){if(d.glow)continue;const ca=d.see&&OPT.clear==='clear'?Math.min(d.alpha||1,0.3):d.see&&OPT.clear==='auto'&&d.seeK>0.02?Math.min(d.alpha||1,1-0.7*d.seeK):d.alpha;if(!ca)continue;if(d.obj){const o=SCR.on&&SCR.objs?SCR.objs.get(d.obj):null;if(o&&(o.visible===false||o.visible===0))continue;if(!o&&d.hidden)continue}gl.uniform1f(U.uPA,ca);draw(d.mesh,0,null,d.tex?{tex:d.tex}:null)}gl.uniform1f(U.uPA,1)
+  if(TABLE.vpx){gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);for(const d of TABLE.draws){if(d.glow)continue;const ca=d.see&&OPT.clear==='clear'?Math.min(d.alpha||1,0.3):d.see&&OPT.clear==='auto'&&d.seeK>0.02?Math.min(d.alpha||1,1-0.7*d.seeK):d.alpha;if(!ca)continue;let cx=d.tex;if(d.obj){const o=SCR.on&&SCR.objs?SCR.objs.get(d.obj):null;if(o&&(o.visible===false||o.visible===0))continue;if(!o&&d.hidden)continue;/* with the picture the script has put on it: Bowie's settings card is blank while playing, and showed its first picture whenever a ball rolled under it */const im=o?String(o.image||'').toLowerCase():'';if(im&&TABLE.swapTex&&im in TABLE.swapTex)cx=TABLE.swapTex[im]||cx}gl.uniform1f(U.uPA,ca);draw(d.mesh,0,null,cx?{tex:cx}:null)}gl.uniform1f(U.uPA,1)
     for(const f of (TABLE.board?TABLE.flashers.filter(f=>!f.board).concat(TABLE.board.items):TABLE.flashers||[])){if(TABLE.look&&f.dark&&!TEST.on||f.key==='dmd'&&!f.tex&&!(SCR.on&&SCR.objs&&SCR.objs.get('dmd')&&SCR.objs.get('dmd').imagea)/* the author's score display with nothing on it */)continue;
       if(f.key!=='dmd'&&!f.tex&&/dmd/i.test(f.name)&&!TEST.on){const o=SCR.on&&SCR.objs?SCR.objs.get(f.key):null;if(!(o&&o.imagea)){if(/refl/i.test(f.name)||(o?(o.visible===false||o.visible===0):!f.vis))continue;gl.uniform1f(U.uAlpha,1);gl.disable(gl.BLEND);drawDmd(f.mesh,null);gl.enable(gl.BLEND);continue}}  /* the author's own place for the score display (Tommy's backbox): our display shows there, and not as a plain patch of color */
       const o=SCR.on&&SCR.objs?SCR.objs.get(f.key):null;  /* flashers: shown, faded and coloured as the script says */
@@ -2622,7 +2633,7 @@ const b2sPic=async im=>{const b=atob(im.replace(/\s/g,'')),u=new Uint8Array(b.le
 async function b2sShrink(t,w){if(t.length<1.5e6)return t;const k=Math.min(1,1400/w),out=[],A=' Image="';let at=0,q;
   while((q=t.indexOf(A,at))>=0){const a=q+A.length,z=t.indexOf('"',a);if(z<0)break;let r=t.slice(a,z);out.push(t.slice(at,a));at=z;if(r.length>200)try{const p=await b2sPic(r),[c,g]=mk(Math.max(1,Math.round(p.width*k)),Math.max(1,Math.round(p.height*k)));g.imageSmoothingQuality='high';g.drawImage(p,0,0,c.width,c.height);p.close();const d=c.toDataURL('image/webp',0.9);c.width=c.height=1;if(d.startsWith('data:image/webp')&&d.length<r.length)r=d.slice(d.indexOf(',')+1)}catch(_){}out.push(r)}
   out.push(t.slice(at));return out.join('')}
-function b2sReset(){BGL.run++;Object.assign(BGL,{on:false,used:false,cv:null,g:null,base:null,tex:null,bulbs:[],scores:[],anims:new Map(),data:new Map(),dig:[],anim:new Map(),k:null,dirty:false,sig:'',lit:false,last:null});const m=$('mov');if(m&&m.firstChild&&m.firstChild.$b2s){m.replaceChildren();m.hidden=true}}
+function b2sReset(){BGL.run++;Object.assign(BGL,{on:false,used:false,cv:null,g:null,base:null,tex:null,bulbs:[],scores:[],anims:new Map(),data:new Map(),dig:[],anim:new Map(),k:null,dirty:false,sig:'',lit:false,last:null,reels:null,roll:false,rt:0});const m=$('mov');if(m&&m.firstChild&&m.firstChild.$b2s){m.replaceChildren();m.hidden=true}}
 // the picture is drawn at k = {x, y, s} on the backglass canvas
 async function b2sLoad(text,cv,k){const my=BGL.run;let d;try{d=new DOMParser().parseFromString(text,'text/xml').documentElement}catch(_){return}
   const at=(e,n,v)=>e.hasAttribute(n)?e.getAttribute(n):v,num=(e,n,v)=>{const x=parseFloat(at(e,n,''));return isFinite(x)?x:v},rgb=(s,v)=>{const m=/^(\d+)\.(\d+)\.(\d+)$/.exec(s||'');return m?[+m[1],+m[2],+m[3]]:v};
@@ -2650,14 +2661,50 @@ function b2sDigit(g,x,y,w,h,ch,lit,dark,abc){const t=Math.max(1.2,Math.min(w,h)*
     go(6,o=>D(l+u,m,c-n*0.3,m,o));go(11,o=>D(c+n*0.3,m,r-u,m,o));go(9,o=>D(c,p+u,c,m-u*0.7,o));go(13,o=>D(c,m+u*0.7,c,q-u,o));go(8,o=>D(l+u,p+u,c-u,m-u,o));go(10,o=>D(r-u,p+u,c+u,m-u,o));go(12,o=>D(c+u,m+u,r-u,q-u,o));go(14,o=>D(c-u,m+u,l+u,q-u,o))}}
 const b2sLit=b=>{if(b.name&&BGL.anim.has(b.name))return BGL.anim.get(b.name);const M=SCR.vpm&&SCR.vpm.running?SCR.vpm:null;if(b.rom&&M&&b.rty){const v=b.rty===1?M.lamp(b.rom):b.rty===2?M.solenoid(b.rom):b.rty===3?M.gistring(b.rom)>0:0;return !!v!==b.inv}
   const id=b.id||(M?0:b.rom);if(id&&BGL.data.has(id)){const v=BGL.data.get(id);return b.val?v===b.val:v>0}return b.init};
+// one wheel turns from the number it shows to the next one, always forward, as the real ones do. p: where it stands (a fraction while it turns), t: where it should be, m: how many numbers are on it
+const reelStep=(p,t,m,d)=>{if(p===undefined)return t;const left=((t-p)%m+m)%m;return left<1e-4?t:left<=d?t:(p+d)%m};
+// a number wheel's window: the number it stands on, or two of them sliding by. pic(i) draws number i in the box
+function reelWin(g,x,y,w,h,p,m,pic){const a=Math.floor(p+1e-6)%m,f=p-Math.floor(p+1e-6);if(f<0.001){pic(a,x,y,w,h);return}g.save();g.beginPath();g.rect(x,y,w,h);g.clip();pic(a,x,y-f*h,w,h);pic((a+1)%m,x,y+(1-f)*h,w,h);g.restore()}
+// the table's own wheels (EM reels). Their places are on the picture behind the table; often only a part of it is the backglass (Baseball), so that part is cut out
+async function reelsLoad(J,z){const L=(J.objects||[]).filter(o=>o.reel&&o.reel.img&&o.reel.x>-20&&o.reel.y>-20&&o.reel.x<990&&o.reel.y<740&&!(o.reel.x<1&&o.reel.y<1&&o.reel.w<2));if(!L.some(o=>o.reel.rng>=9&&o.reel.rng<=10))return null;
+  const my=BGL.run,P=new Map();for(const o of L)if(!P.has(o.reel.img))try{let b=await createImageBitmap(await z.blobOf(o.reel.img));const key=J.keys&&J.keys[o.reel.img];if(key&&o.reel.tr&&!(key[0]===123&&key[1]===123&&key[2]===123)){const [q,h]=mk(b.width,b.height);h.drawImage(b,0,0);const id=h.getImageData(0,0,q.width,q.height);keyOut(id.data,q.width,q.height,key,/\.jpe?g$/i.test(o.reel.img));h.putImageData(id,0,0);b=q}const [c,g]=mk(8,8);g.drawImage(b,0,0,8,8);const d=g.getImageData(0,0,1,1).data;P.set(o.reel.img,{b,dark:d[3]>250&&d[0]+d[1]+d[2]<60})}catch(_){}
+  const R=L.filter(o=>P.has(o.reel.img)).map(o=>{const q=o.reel;return {...q,key:o.name.toLowerCase(),pic:P.get(q.img).b,glow:q.tr&&P.get(q.img).dark,cols:q.cols||q.rng+1,rows:q.cols?Math.ceil((q.rng+1)/q.cols):1,W:q.n*q.w+(q.n+1)*q.sp,H:q.h+2*q.sp,p:[]}});if(!R.length||my!==BGL.run)return null;
+  let bd=null;if(J.backdrop)try{bd=await createImageBitmap(await z.blobOf(J.backdrop))}catch(_){}
+  let x0=1000,y0=750,x1=0,y1=0;for(const r of R){x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.W);y1=Math.max(y1,r.y+r.H)}x0=clamp(x0,0,1000);x1=clamp(x1,0,1000);y0=clamp(y0,0,750);y1=clamp(y1,0,750);
+  let B=[0,0,1000,750];
+  /* spread out round the playfield (Nova), or with no picture behind them: the table keeps its own backglass, and just the players' scores go in a row on it */
+  if(!bd||x1-x0>=480||y1-y0>=560){const S=R.filter(r=>r.n>=4&&r.rng>=9&&r.rng<=10&&!/credit|high|match|ball|dmd|bonus|time/i.test(r.key)).sort((a,b)=>a.y-b.y||a.x-b.x).filter((r,i,A)=>!A.slice(0,i).some(q=>Math.hypot(q.x-r.x,q.y-r.y)<4)/* a lit and a dark one in the same place */).slice(0,4);return S.length?{R:S,row:true}:null}
+  {const mx=Math.max(12,(x1-x0)*0.3),my2=Math.max(12,(y1-y0)*0.5);B=[Math.max(0,x0-10),Math.max(0,y0-10),Math.min(1000,x1+10),Math.min(750,y1+10)];
+    if(bd){/* the edge of the drawn backglass: the line, outside the wheels but not far, where the picture changes most along its whole length */const [c,g]=mk(500,375);g.drawImage(bd,0,0,500,375);const d=g.getImageData(0,0,500,375).data,px=(x,y)=>{const i=(y*500+x)*4;return [d[i],d[i+1],d[i+2]]},df=(a,b)=>Math.min(90,Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]));
+      const scan=(from,to,s,f)=>{let best=0,at=null;for(let q=from;s>0?q<=to:q>=to;q+=s){const v=f(q);if(v>best){best=v;at=q}}return best>16?at:null},hy0=Math.round(y0/2),hy1=Math.round(y1/2),hx0=Math.round(x0/2),hx1=Math.round(x1/2);
+      const col=q=>{if(q<1||q>499)return 0;let s=0;for(let y=hy0;y<hy1;y++)s+=df(px(q-1,y),px(q,y));return s/Math.max(1,hy1-hy0)},row=q=>{if(q<1||q>374)return 0;let s=0;for(let x=hx0;x<hx1;x++)s+=df(px(x,q-1),px(x,q));return s/Math.max(1,hx1-hx0)};
+      const near=60;const l=scan(hx0-1,Math.max(1,hx0-mx/2),-1,col),r=scan(hx1+1,Math.min(499,hx1+mx/2),1,col),t=scan(hy0-1,Math.max(1,hy0-my2/2),-1,row),b=scan(hy1+1,Math.min(374,hy1+my2/2),1,row);
+      /* close to the picture's own edge the backglass goes up to it */B=[x0<near?0:l!==null?l*2:B[0],y0<near?0:t!==null?t*2:B[1],1000-x1<near?1000:r!==null?r*2:B[2],750-y1<near?750:b!==null?b*2:B[3]]}}
+  return {R,bd,B,ar:bd?(B[2]-B[0])/1000*bd.width/((B[3]-B[1])/750*bd.height):(B[2]-B[0])/(B[3]-B[1])}}
+function reelsOn(q,cv,x,y,w,h){const [base,bg]=mk(cv.width,cv.height);bg.drawImage(cv,0,0);let a,b,c,d;
+  if(q.row){/* one row at the bottom, each score as wide as fits */const n=q.R.length,H=cv.height*(n>2?0.075:0.1),gap=cv.width*0.03,wd=r=>r.n*r.w/r.h*H*1.06,k=Math.min(1,(cv.width-60-gap*(n+1))/q.R.reduce((s,r)=>s+wd(r),0)),hh=H*k,yy=cv.height-24-hh-cv.height*0.03,tot=q.R.reduce((s,r)=>s+wd(r)*k,0)+gap*(n-1);let xx=(cv.width-tot)/2;bg.fillStyle='rgba(8,6,18,.82)';bg.fillRect(xx-gap/2,yy-hh*0.18,tot+gap,hh*1.36);
+    for(const r of q.R){const dw=r.w/r.h*hh;Object.assign(r,{x:xx,y:yy,sp:0,step:dw*1.06,w:dw,h:hh});xx+=wd(r)*k+gap}[a,b,c,d]=[0,0,1,1];x=y=0;w=h=1}
+  else [a,b,c,d]=q.B;Object.assign(BGL,{on:true,used:true,cv,g:cv.getContext('2d'),base,tex:TX.bg,bulbs:[],scores:[],anims:new Map(),k:{x,y,s:1},reels:{L:q.R,x:x-a*w/(c-a),y:y-b*h/(d-b),kx:w/(c-a),ky:h/(d-b),row:q.row},dirty:true});cv.$b2s=true;console.log('score wheels: '+q.R.length+' on the '+(q.row?'backglass, in a row':'picture behind the table'))}
+// each wheel's number now, and where it stands; true while one turns or changes
+function reelsTurn(dt){let ch=false;BGL.roll=false;const N=v=>Number(vbNum(v))||0;
+  const seen=o=>o?!(o.visible===false||o.visible===0):true,none=BGL.reels&&BGL.reels.row&&!BGL.reels.L.some(r=>seen(SCR.objs&&SCR.objs.get(r.key)));  /* hidden by the script because this isn't a desktop's view: the row shows them all the same */
+  if(BGL.reels)for(const r of BGL.reels.L){const o=SCR.objs&&SCR.objs.get(r.key),vis=none||seen(o),m=r.rng+1;let v=Math.max(0,Math.floor(o?N(o.value):0));if(vis!==r.on){r.on=vis;ch=true}
+    if(v!==r.v){if(r.v!==undefined&&v)r.at=PT;r.v=v}const num=m>=10&&r.n>=1&&r.rng<=10||r.n>1,d=dt*clamp(1000/(r.ut*r.st),7,16);for(let i=r.n-1;i>=0;i--){const t=v%m;v=Math.floor(v/m);const p=num&&vis?reelStep(r.p[i],t,m,d):t;if(p!==r.p[i]){r.p[i]=p;ch=true}if(p!==t)BGL.roll=true}}
+  for(const s of BGL.scores)if(s.pics){s.p=s.p||[];for(let i=0;i<s.n;i++){const c=BGL.dig[s.st+i],t=Math.max(0,typeof c==='number'?[63,6,91,79,102,109,125,7,127,111].indexOf(c&127):+c||0),p=reelStep(s.p[i],t,10,dt*11);if(p!==s.p[i]){s.p[i]=p;ch=true}if(p!==t)BGL.roll=true}}
+  return ch}
+// the score on the wheels as text, for the game's own score line: the wheels that moved last (the player whose turn it is), else the first ones
+function reelsText(){if(!BGL.reels)return null;const L=BGL.reels.L.filter(r=>r.on&&r.n>=3&&r.rng>=9&&r.rng<=10&&!/credit|high|match|ball/i.test(r.key));if(!L.length)return null;const r=L.reduce((a,b)=>(b.at===undefined?-1:b.at)>(a.at===undefined?-1:a.at)?b:a);return {a:fmt(r.v||0),b:'',big:true,now:r.at!==undefined&&PT-r.at<15}}
+function reelsDraw(g){const Q=BGL.reels;for(const r of Q.L){if(!r.on)continue;const sw=r.pic.width/r.cols,sh=r.pic.height/r.rows,X=v=>Q.x+v*Q.kx,Y=v=>Q.y+v*Q.ky;
+    if(r.glow)g.globalCompositeOperation='lighter';for(let i=0;i<r.n;i++)reelWin(g,X(r.x+r.sp+i*(r.step||r.w+r.sp)),Y(r.y+r.sp),r.w*Q.kx,r.h*Q.ky,r.p[i]||0,r.rng+1,(n,x,y,w,h)=>g.drawImage(r.pic,(n%r.cols)*sw,Math.floor(n/r.cols)*sh,sw,sh,x,y,w,h));g.globalCompositeOperation='source-over'}}
 function b2sDraw(){const {g,cv,k}=BGL;g.globalCompositeOperation='source-over';g.drawImage(BGL.base,0,0);g.save();g.beginPath();g.rect(12,12,cv.width-24,cv.height-24);g.clip();
   for(const b of BGL.bulbs)if(b.on)g.drawImage(b.pic,k.x+b.x*k.s,k.y+b.y*k.s,(b.w||b.pic.width)*k.s,(b.h||b.pic.height)*k.s);
   for(const s of BGL.scores){const X=k.x+s.x*k.s,Y=k.y+s.y*k.s,W0=s.w*k.s,H0=s.h*k.s,pad=Math.min(W0,H0)*0.06,cw=(W0-2*pad)/s.n,dw=cw*0.76,lit='rgb('+s.lit+')',dark='rgb('+s.dark.map(v=>Math.min(255,v+14))+')';
-    if(s.pics){const p=s.gap/100*W0/s.n*0.1,q=(W0-p*(s.n-1))/s.n;for(let i=0;i<s.n;i++){const c=BGL.dig[s.st+i],v=typeof c==='number'?[63,6,91,79,102,109,125,7,127,111].indexOf(c&127):+c||0;g.drawImage(s.pics[Math.max(0,v)],X+i*(q+p),Y,q,H0)}continue}
+    if(s.pics){const p=s.gap/100*W0/s.n*0.1,q=(W0-p*(s.n-1))/s.n;for(let i=0;i<s.n;i++)reelWin(g,X+i*(q+p),Y,q,H0,(s.p||[])[i]||0,10,(n,x,y,w,h)=>g.drawImage(s.pics[n],x,y,w,h));continue}
     if(!s.led){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(X,Y,W0,H0)}g.shadowColor=lit;for(let i=0;i<s.n;i++){const ch=BGL.dig[s.st+i]===undefined?' ':BGL.dig[s.st+i];g.shadowBlur=0;b2sDigit(g,X+pad+cw*i+(cw-dw)/2,Y+pad,dw,H0-2*pad,ch,lit,dark,s.abc)}g.shadowBlur=0}
+  if(BGL.reels)reelsDraw(g);
   g.restore();g.strokeStyle='#ffb347';g.lineWidth=8;g.strokeRect(14,14,cv.width-28,cv.height-28)}
 // once a picture: anything changed? at most 15 times a second (6 on a phone or headset)
-function b2sTick(){if(!BGL.on)return;const now=performance.now();if(now-BGL.t<(/Mobile|Android|Quest|OculusBrowser/i.test(navigator.userAgent)?160:66))return;BGL.t=now;let ch=BGL.dirty;
+function b2sTick(){if(!BGL.on)return;const now=performance.now();const mob=/Mobile|Android|Quest|OculusBrowser/i.test(navigator.userAgent);if(now-BGL.t<(BGL.roll?mob?66:30:mob?160:66))return;const dt=Math.min(0.2,(now-BGL.t)/1000);BGL.t=now;let ch=BGL.dirty;if(!G.paused&&reelsTurn(dt))ch=true;
   for(const b of BGL.bulbs){const v=b2sLit(b);if(v!==b.on){b.on=v;ch=true;if(b.rom&&v)BGL.used=true}}const M=SCR.vpm&&SCR.vpm.running?SCR.vpm:null;if(M)for(const [n,a] of BGL.anims)if(a.join[1]&&/^[lsg]/i.test(a.join[0])){const q=+a.join[1],c=a.join[0][0].toLowerCase(),v=!!(c==='l'?M.lamp(q):c==='s'?M.solenoid(q):M.gistring(q)>0);if(v!==!!a.was){a.was=v;if(v)b2sAnim(n);else b2sAnimStop(n)}}
   if(!ch)return;BGL.dirty=false;b2sDraw();
   if(TX.bg!==BGL.tex)return;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,BGL.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,BGL.cv);gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);if(typeof ST==='object')ST.tex=null}
@@ -3258,7 +3305,7 @@ const PN={on:false,was:false,rel:false,el:null,key:'',box:null,root:null,dir:'',
 function stepView(d){const n=VLIST.length;PREF.view=VLIST[(Math.max(0,VLIST.indexOf(PREF.view))+d+n)%n];savePref();toast(VIEWS[PREF.view]+' view')}
 const pnShown=e=>{if(!e||e.hidden)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
 // the window on top, or null when none is open
-function pnRoot(){for(const id of ['xrmsg','verp','need','ask','err','ngame','keys','deck','rep','how','store','help','tinfo'])if(pnShown($(id)))return $(id);if(PCHK.el)return PCHK.el;for(const id of ['tlist','opts','tpanel'])if(pnShown($(id)))return $(id);return null}
+function pnRoot(){for(const id of ['gfx','xrmsg','verp','need','ask','err','ngame','keys','deck','rep','how','store','help','tinfo'])if(pnShown($(id)))return $(id);if(PCHK.el)return PCHK.el;for(const id of ['tlist','opts','tpanel'])if(pnShown($(id)))return $(id);return null}
 function pnItems(root){const L=[],add=(R,not)=>{for(const e of R.querySelectorAll('button,select,input[type=range],input[type=checkbox]'))if(!e.disabled&&!(not&&not.includes(e.id))&&pnShown(e)&&!L.includes(e))L.push(e)};add(root);if(root.id==='opts')add($('bar'),['bMenu','bOpts']);return L}
 const pnKey=e=>e?e.id||e.textContent.trim().slice(0,60):'';
 function pnMark(e){if(PN.el&&PN.el!==e)PN.el.classList.remove('pfoc');PN.el=e;PN.key=pnKey(e);if(!e)return;if(PN.root)PN.last[PN.root.id]=PN.key;e.classList.add('pfoc');e.scrollIntoView({block:'nearest',inline:'nearest'});if(e.onfocus)e.onfocus();PN.box=e.getBoundingClientRect()}
@@ -3284,7 +3331,7 @@ function pnPress(){const e=PN.el;if(!e||!e.isConnected)return;
   if(e.type!=='range')e.click();
   if(/^(ngStart|ngReset|bBall|asStay|ndLook)$/.test(e.id))pnEnd(true)}  /* back to the game at once */
 function pnBack(root,all){pnShut(root);if(!all&&PN.on&&PN.opts&&root.id!=='opts'){const r=pnRoot();if(!r||r.id==='tpanel'&&root.id!=='tpanel'){$('bar').classList.add('peek');optsShow(true)}}}  /* a window that came from the options goes back to them */
-function pnShut(root){if(root.id==='how'&&pnShown($('hwBack'))){$('hwBack').click();return}if(root===PCHK.el){padCheck();return}if(root.id==='xrmsg'){root.remove();return}if(root.id==='verp'){if(VER.done)VER.done(null);return}if(root.id==='ask'){askStay();return}if(root.id==='need'){needHide();return}
+function pnShut(root){if(root.id==='how'&&pnShown($('hwBack'))){$('hwBack').click();return}if(root===PCHK.el){padCheck();return}if(root.id==='xrmsg'||root.id==='gfx'){root.remove();return}if(root.id==='verp'){if(VER.done)VER.done(null);return}if(root.id==='ask'){askStay();return}if(root.id==='need'){needHide();return}
   const b=[...root.querySelectorAll('button')].find(e=>/^(close|cancel)$/i.test(e.textContent.trim()));if(b)b.click();else root.hidden=true}
 function pnStart(){if(LOAD.on||XR.session)return;const r=pnRoot();if(!r||r.id==='tpanel'){$('bar').classList.add('peek');optsShow(true);PN.opts=true}else PN.opts=r.id==='opts';PN.on=true;PN.was=!!G.paused;PN.root=null;PN.dir='';$('padHint').hidden=false;document.body.classList.add('padnav')}
 function pnEnd(all){if(!PN.on)return;PN.on=false;PN.rel=true;if(all)for(let i=0;i<6;i++){const r=pnRoot();if(!r||r.id==='tpanel')break;pnBack(r,true)}if(PN.el)PN.el.classList.remove('pfoc');PN.el=PN.root=null;G.paused=PN.was;$('padHint').hidden=true;document.body.classList.remove('padnav');$('bar').classList.remove('peek')}
@@ -4414,16 +4461,18 @@ async function loadPack(blob,label){
   TX.pf=(await getTex(J.playfield))||TX.pfPlain||(TX.pfPlain=(()=>{const [c,gg]=mk(64,128);gg.fillStyle='#9a7b52';gg.fillRect(0,0,64,128);return tex(c)})());
   gl.bindFramebuffer(gl.FRAMEBUFFER,lampFB);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   await pupLoad(J);b2sReset();J.$b2t=null;let prev=null,side=false;TABLE.bgA=PUP.on?16/9:1.25;{const b=await sideBackglass(J);if(b)try{prev=await createImageBitmap(b);side=true}catch(e){console.log('backglass next to the table: '+e.message)}}
-  if(!prev&&J.preview)try{prev=await createImageBitmap(await z.blobOf(J.preview))}catch(_){}
+  const rl=side||z.has('backglass.xml')||PUP.on?null:await reelsLoad(J,z).catch(e=>{console.log('score wheels: '+e.message);return null});TABLE.reels=!!rl&&!rl.row;
+  if(rl&&!rl.row){TABLE.bgA=clamp(rl.ar,1,1.8);const cw=1400,ch=Math.round(cw/TABLE.bgA),[c,gg]=mk(cw,ch);gg.fillStyle='#05040c';gg.fillRect(0,0,cw,ch);const sc=Math.min((cw-24)/rl.ar,ch-24),h=sc,w=sc*rl.ar,x=cw/2-w/2,y=ch/2-h/2,[a,b,c2,d]=rl.B;gg.imageSmoothingQuality='high';if(rl.bd)gg.drawImage(rl.bd,a/1000*rl.bd.width,b/750*rl.bd.height,(c2-a)/1000*rl.bd.width,(d-b)/750*rl.bd.height,x,y,w,h);TX.bg=tex(c);reelsOn(rl,c,x,y,w,h)}
+  else{if(!prev&&J.preview)try{prev=await createImageBitmap(await z.blobOf(J.preview))}catch(_){}
   if(prev){if(!PUP.on)TABLE.bgA=clamp(prev.width/prev.height,1.25,1.8);const cw=1400,ch=Math.round(cw/TABLE.bgA),[c,gg]=mk(cw,ch);gg.fillStyle='#05040c';gg.fillRect(0,0,cw,ch);
     const iw=cw-24,ih=ch-24,sc=Math[(side?J.$b2t:z.has('backglass.xml'))||prev.width/prev.height>1.8?'min':'max'](iw/prev.width,ih/prev.height)/* a live one is shown whole, and a very wide one (Hockey) */,w=prev.width*sc,h=prev.height*sc;gg.save();gg.beginPath();gg.rect(12,12,iw,ih);gg.clip();gg.imageSmoothingQuality='high';gg.drawImage(prev,cw/2-w/2,ch/2-h/2,w,h);gg.restore();
-    gg.strokeStyle='#ffb347';gg.lineWidth=8;gg.strokeRect(14,14,cw-28,ch-28);TX.bg=tex(c);
+    gg.strokeStyle='#ffb347';gg.lineWidth=8;gg.strokeRect(14,14,cw-28,ch-28);TX.bg=tex(c);if(rl)reelsOn(rl,c);
     try{const tx=side?J.$b2t:z.has('backglass.xml')?new TextDecoder().decode(await z.bytes('backglass.xml')):null;if(tx)await b2sLoad(tx,c,{x:cw/2-w/2,y:ch/2-h/2,s:side?sc:w/(+(/<!--width (\d+)-->$/.exec(tx)||[0,prev.width])[1])})}catch(e){console.log('live backglass: '+e.message)}J.$b2t=null}
   else{const [c,gg]=mk(1024,820);const gr=gg.createLinearGradient(0,0,0,820);gr.addColorStop(0,'#141026');gr.addColorStop(1,'#05040c');gg.fillStyle=gr;gg.fillRect(0,0,1024,820);
    gg.textAlign='center';gg.fillStyle='#ffcf8a';gg.font='900 92px Arial,sans-serif';const words=TABLE.name.split(/\s+/);let line='';const lines=[];
    for(const w of words){if(gg.measureText(line+' '+w).width>900&&line){lines.push(line);line=w}else line=(line?line+' ':'')+w}lines.push(line);
    lines.slice(0,4).forEach((l,i)=>gg.fillText(l,512,330+i*104-(lines.length-1)*52));gg.font='600 34px Arial,sans-serif';gg.fillStyle='#9fb6ff';gg.fillText('Visual Pinball table · played in VisualPinballJS',512,740);
-   gg.strokeStyle='#ffb347';gg.lineWidth=8;gg.strokeRect(14,14,996,792);TX.bg=tex(c)}
+   gg.strokeStyle='#ffb347';gg.lineWidth=8;gg.strokeRect(14,14,996,792);TX.bg=tex(c);if(rl)reelsOn(rl,c)}}
   if(wasPf!==TX.pf&&wasGpu.includes(wasPf))gpuFree(wasPf);if(wasBg&&wasBg!==TX.bg)gpuFree(wasBg);
   /* the cabinet's sides: the author's own art if the table has it, else its backglass picture, dimmed, with its name */
   TABLE.skin=null;TABLE.sideTex=null;if(J.cab){const t={};for(const k in J.cab)t[J.cab[k].img]=await getTex(J.cab[k].img);if((J.cab.l&&t[J.cab.l.img])||(J.cab.r&&t[J.cab.r.img]))TABLE.skin={...J.cab,tex:t}}
@@ -5085,7 +5134,7 @@ function numOnly(){if(!/^\s*[\d,.]+\s*$/.test(SCR.dmd))return false;if(scriptSco
 function scrDisplay(){const S=SCR,now=performance.now();if(S.vpm)return {a:dmdName(),b:''};
   const h=dqHead();if(h&&(h.a.trim()||h.b.trim()))return {a:h.a.trim(),b:h.b.trim()};
   if(S.dmd&&S.dmd.trim()&&S.dmdT&&now-S.dmdT<2500&&!numOnly()){const l=S.dmd.split(/\r?\n/);return {a:l[0],b:l[1]||''}}
-  const bt=b2sText();if(bt){if(OVER.on&&PT%7<2.6)return {a:SCR.started&&OVER.was?'GAME OVER':dmdName(),b:document.body.classList.contains('touch')?'PRESS LAUNCH':wantsCoin()===false?'PRESS 1 TO START':'PRESS 5, THEN 1'};return bt}
+  const bt=b2sText()||reelsText();if(bt){if(OVER.on&&!bt.now&&PT%7<2.6)return {a:SCR.started&&OVER.was?'GAME OVER':dmdName(),b:document.body.classList.contains('touch')?'PRESS LAUNCH':wantsCoin()===false?'PRESS 1 TO START':'PRESS 5, THEN 1'};return bt}
   if(S.board){const B=S.board,i=Math.max(1,Math.min(4,B.hi))-1;return {a:fmt(B.s[i]||0),b:[B.n>1?'PLAYER '+(i+1):'',B.ll,B.lr].filter(Boolean).join('   '),big:true}}
   const sc=scriptScore();if(sc)return {a:fmt(sc.score),b:sc.label,big:true};
   if(S.dmd&&S.dmd.trim()){const l=S.dmd.split(/\r?\n/);return {a:l[0],b:l[1]||''}}
@@ -5166,8 +5215,8 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
       case 'Wall':o=new Obj(m);defProps(o,{disabled:false,slingshotstrength:4,slingshotthreshold:2});break;
       case 'Flasher':{const fl=(TABLE.flashers||[]).find(q=>q.key===key);o=new Obj(m);const c0=fl?Math.round(fl.col[0]*255)+Math.round(fl.col[1]*255)*256+Math.round(fl.col[2]*255)*65536:16777215;if(fl)fl.$c0=c0;
         defProps(o,{intensityscale:1,opacity:m.op===undefined?100:m.op,amount:100,color:c0,filter:'Overlay',modulatevsadd:1,displaytexture:false,get isvisible(){return !!this.visible},set isvisible(v){this.visible=$t(v)},get alpha(){return this.opacity*2.55},set alpha(v){this.opacity=vbNum(v)/2.55}/* the names Visual Pinball 9 had */,get addblend(){return fl?fl.add:false},set addblend(v){if(fl)fl.add=$t(v)},depthbias:0,height:m.fh===undefined?50:m.fh,imagea:m.img||'',imageb:m.imgb||''});break}  // gates swing in the physics; scripts that read the angle get 0
-      case 'DispReel':o=new Obj(m);{let val=0;defProps(o,{  // score reels: keep the number (not drawn yet)
-        setvalue(v){val=vbNum(v)},addvalue(v){val+=vbNum(v)},resettozero(){val=0},spinreel(){},get value(){return val},set value(v){val=vbNum(v)}})}break;
+      case 'DispReel':o=new Obj(m);{let val=0;const q=m.reel||{rng:9,vis:true,n:5,w:30,h:40,sp:4,ut:50,st:2},c=a=>((a||[0,0,0])[0])|((a||[0,0,0])[1])<<8|((a||[0,0,0])[2])<<16;if(q.vis===false)o.visible=false;defProps(o,{  // score wheels: b2s.js draws them on the backglass
+        setvalue(v){val=vbNum(v)},addvalue(v){val+=vbNum(v)},resettozero(){val=0},spinreel(){},updateinterval:q.ut,range:q.rng,steps:q.st,reels:q.n,digits:q.n,width:q.w,height:q.h,spacing:q.sp,backcolor:c(q.bc),istransparent:!!q.tr,isbackglass:true,sound:'',get value(){return val},set value(v){val=vbNum(v)}})}break;
       case 'LightSeq':o=new Obj(m);o.$name=m.name;LSEQ.push(o);defProps(o,{
         // Visual Pinball's light sequencer: animates the lights of a collection (attract modes, flashes), then hands them back
         play(seq,tail,rep,pause){const q=this.$q||(this.$q=[]);q.push({seq:vbNum(seq),tail:Math.max(0,vbNum(tail)||0),rep:Math.max(1,vbNum(rep)||1),pause:vbNum(pause)||0});if(!this.$run)lsNext(this)},
@@ -5178,7 +5227,7 @@ function ghost(name){const gh=new Proxy(function(){},{get:(t,k)=>k==='$api'?fals
     objs.set(key,o)}
   // the table itself
   const tname=(J.tableName||'Table1').toLowerCase(),tobj=new Obj({name:J.tableName||'Table1',type:'Table'});
-  Object.assign(tobj,{width:J.W/K,height:J.L/K,nudge(a,f){$b.nudge(a,f)},nudgegetcalibration(){},nudgesetcalibration(){},showdt:false,showfss:false,filename:TABLE.name,version:10800,gi:true,playfieldreflectionstrength:0.2,
+  Object.assign(tobj,{width:J.W/K,height:J.L/K,nudge(a,f){$b.nudge(a,f)},nudgegetcalibration(){},nudgesetcalibration(){},showdt:!!TABLE.reels/* its score wheels are on the picture a desktop shows */,showfss:false,filename:TABLE.name,version:10800,gi:true,playfieldreflectionstrength:0.2,
     nightday:50,ballfrontdecal:'',ballimage:'',defaultbulbintensityscale:1,tableheight:0,yieldtime:0,maxseparation:0,zpd:0,option(n,lo,hi,step,def){return def===undefined?vbNum(lo)||0:def},get options(){return 0}});
   objs.set(tname,tobj);
   // VBScript's Debug object (Visual Pinball's script debugger): Debug.Print goes to the log
@@ -5286,7 +5335,7 @@ function scriptFire(objName,ev,args,b){if((ev==='hit'||ev==='unhit')&&SCR.objs){
 }
 function scriptTick(dt){
   if(!SCR.on)return;SCR.frame=(SCR.frame||0)+1;
-  for(const o of SCR.timerTick){if(!o._te)continue;const iv=Math.max(1,o._ti);o.$acc+=dt*1000;if(o._ti<=0){o.$acc=0;scriptFire(o.name,'timer');continue}if(o.$acc<iv)continue;
+  for(const o of SCR.timerTick){if(!o._te)continue;const iv=o.$opm||(o.$opm=/^operator_?menu_?timer$/i.test(o.name)?-1:0)?Math.max(6000,o._ti):Math.max(1,o._ti);o.$acc+=dt*1000;if(o._ti<=0){o.$acc=0;scriptFire(o.name,'timer');continue}if(o.$acc<iv)continue;if(o.$opm){o.$acc=0;scriptFire(o.name,'timer');toast('The table\'s own settings: left flipper is next, right flipper chooses. Press Start to close it',9000);continue}
     /* Visual Pinball looks at its timers every millisecond, so one of 2 ms runs several times a picture (Indiana Jones 2008 raises the Ark that way). A costly one runs once */
     const n=Math.floor(o.$acc/iv);if(n<2){o.$acc-=iv;scriptFire(o.name,'timer');continue}
     const t0=performance.now(),N=o.$ms===undefined?1:Math.min(n,20,1+Math.floor(0.5/Math.max(o.$ms,0.004)));let k=0;for(;k<N&&o._te&&Math.max(1,o._ti)===iv;k++)scriptFire(o.name,'timer');const ms=(performance.now()-t0)/Math.max(1,k);o.$ms=o.$ms===undefined?ms:o.$ms*0.95+ms*0.05;o.$acc=o._te?Math.min(o.$acc-iv*n,iv):0}
@@ -5296,7 +5345,12 @@ function scriptTick(dt){
 function animTick(){if(SCR.anP!==SCR.P){SCR.anP=SCR.P;SCR.an=[];for(const n in SCR.P)if(n.endsWith('_animate')){const o=SCR.objs.get(n.slice(0,-8));if(o)SCR.an.push({n,o,v:undefined})}}
   for(const a of SCR.an){const o=a.o;let v=0;if(o.$type==='Light')v=Math.round(Number(o.getinplayintensity())*100);else if(o.$type==='Flipper'||o.$type==='Spinner'||o.$type==='Gate')v=Math.round(Number(o.currentangle)*100);else v=o.isdropped?1:0;
     if(v!==a.v){a.v=v;scriptCall(a.n,[],o)}}}
-function scriptKey(down,code){if(!SCR.on)return false;if(!SCR.P[SCR.tname+(down?'_keydown':'_keyup')])return false;scriptFire(SCR.tname,down?'keydown':'keyup',[code]);return true}
+// The table's own settings card (Bowie, Baseball: "Operator's Menu") lies over the flippers. It opens when the left flipper is held while no game is on, after 1.5 seconds: too easy to do by accident, so here it takes six (scriptTick).
+// Start or a coin closes it without saving: the arrow goes on to its red cross, and that is chosen
+function menuCard(){const o=SCR.objs&&SCR.objs.get('operatormenubackdrop');return !!o&&/^operator_?menu/i.test(String(o.image||''))}
+function menuShut(){const kd=SCR.tname+'_keydown',ku=SCR.tname+'_keyup',tap=c=>{scriptCall(kd,[c]);if(SCR.P[ku])scriptCall(ku,[c])},red=()=>[...SCR.objs.values()].some(o=>/^operatoroption\d+$/i.test(o.name||'')&&/^redx$/i.test(String(o.image||'')));
+  for(let i=0;i<16&&menuCard();i++)if(red()){tap(54);break}else tap(42)}
+function scriptKey(down,code){if(!SCR.on)return false;if(down&&(code===2||code===6)&&menuCard())menuShut();if(!SCR.P[SCR.tname+(down?'_keydown':'_keyup')])return false;scriptFire(SCR.tname,down?'keydown':'keyup',[code]);return true}
 async function startScript(z,J){
   tableSoundsStop();if(SND.ac)tsndPreload();
   for(const c of COL)c.api=null;
@@ -6347,6 +6401,8 @@ async function openKept(key,name){NEED.key=key;let pack=null;try{pack=await cach
   if(pack.json&&!pack.json.exrV&&(pack.json.notes||[]).some(n=>/EXR pixel type/.test(n)))return false;
   /* converted before 0.9.322 without looking for its ROM, as its script has no space after LoadVPM (Fish Tales): again, once */
   {const j=pack.json;if(j&&!j.romV&&!j.gen&&j.from&&VPM.family(String(j.from.rom||''))&&!(pack.idx||[]).some(q=>/^rom\/|^look\.txt$/.test(q[0])))return false}
+  /* converted before 1.1.0 with score wheels: again, once, for their pictures and places */
+  {const j=pack.json;if(j&&!j.rlV&&!j.gen&&(j.objects||[]).some(o=>o.type==='DispReel'))return false}
   /* converted before 0.9.320: a metal part with a picture is as dark as its material says (R2-D2's head was too bright for his body) */
   {const j=pack.json;if(j&&!j.metV&&!j.gen&&j.from&&/^stwr_/i.test(String(j.from.rom||'')))return false}
   /* converted before 0.9.199 without a picture on its playfield: that may have been one that is kept as the table's screenshot, so convert this table again, once */
@@ -6412,7 +6468,7 @@ async function openVpx(blob,name,extra){let roms=extra.roms||[];if(extra.roms){e
     const buf=await blob.arrayBuffer();loadChk();
     const r=await workerConvert(buf,name,extra,(p,s)=>toast((mk?'Building a new table':'Converting '+name)+': '+(s||'')+' '+Math.round(p*100)+'%'));
     r.json.b2s=0;if(b2t&&extra.preview)try{const bm=await createImageBitmap(extra.preview.blob);r.json.b2s=1;const bw=bm.width;bm.close();r.files.push({name:'backglass.xml',data:new TextEncoder().encode(await b2sShrink(b2t,bw)+'<!--width '+bw+'-->'),z:true})}catch(e){console.log('live backglass: '+e.message)}
-    r.json.pfLook=1;r.json.exrV=1;r.json.metV=1;r.json.romV=1;if(r.json.from)r.json.from.app=VERSION;r.json.cstV=12;r.json.grvV=2;r.json.subV=1;r.json.decV=1;r.json.bumV=1;r.json.lgtV=1;r.json.lanV=1;r.json.hdrV=2;r.json.m3V=1;r.json.numV=1;r.json.pitV=1;r.json.lidV=1;r.json.shpV=12;r.json.lookV=VERSION;pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
+    r.json.pfLook=1;r.json.exrV=1;r.json.metV=1;r.json.romV=1;r.json.rlV=1;if(r.json.from)r.json.from.app=VERSION;r.json.cstV=12;r.json.grvV=2;r.json.subV=1;r.json.decV=1;r.json.bumV=1;r.json.lgtV=1;r.json.lanV=1;r.json.hdrV=2;r.json.m3V=1;r.json.numV=1;r.json.pitV=1;r.json.lidV=1;r.json.shpV=12;r.json.lookV=VERSION;pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
     if(r.rom&&!roms.length)roms=await romHere(r.rom);
     if(r.rom&&!romOK(r.rom,roms))pack.files.push({name:'look.txt',data:new TextEncoder().encode(romWhy(r.rom,roms))});else for(const f of roms)pack.files.push(f);r.files=null;toBlobPack(pack);
     console.log('converted '+name+' in '+((performance.now()-t0)/1000).toFixed(1)+' s',r.json.notes);
@@ -6622,10 +6678,12 @@ function fpsTick(gap,rate){fpsStat(gap);if(!OPT.fps||gap>1500){FPS.n=FPS.t=FPS.w
 function fpsSign(){if(!OPT.fps||!XR.session||!FPS.tex||!MESH.bb)return;const {yb,zf}=MESH.bb;if(FPS.bb!==MESH.bb){FPS.bb=MESH.bb;const g=new Geo(),z=zf+0.006,y0=yb+0.015,y1=yb+0.06;g.quad([-0.124,y0,z],[0.124,y0,z],[0.124,y1,z],[-0.124,y1,z],[1,1,1],MAT.plastic,[[0,0],[1,0],[1,1],[0,1]]);gpuFree(FPS.mesh);FPS.mesh=g.upload()}
   gl.uniform1f(U.uAlpha,1);draw(FPS.mesh,8,TLi,{tex:FPS.tex,tint:[1,1,1]});gl.uniform3f(U.uTint,1,1,1);gl.uniform1f(U.uAlpha,0.85)}
 // on a phone or tablet that can't keep up, the picture quality goes down a step by itself (until the player picks one)
-const AQ={t:0,n:0,rest:0};
-function autoQuality(gap){if(!isTouch||PREF.qSet||document.hidden||!TABLE.ready&&TABLE.vpx||gap>400){AQ.t=AQ.n=0;return}if(AQ.rest>0){AQ.rest-=gap;return}
-  AQ.t+=gap;AQ.n++;if(AQ.t<5000)return;const ms=AQ.t/AQ.n;AQ.t=AQ.n=0;const to=PREF.quality==='high'&&ms>25?'medium':PREF.quality==='medium'&&ms>38?'low':'';if(!to)return;
-  PREF.quality=to;savePref();qualLabel();resize();AQ.rest=3000;console.log('quality '+to+': '+Math.round(1000/ms)+' pictures a second');toast('Picture quality set to '+to+' so the game runs smoothly (Options, Quality changes it)',5000)}
+const AQ={t:0,n:0,rest:0,mob:isTouch&&(/Android|iPhone|iPad|Quest|Mobile/i.test(navigator.userAgent)||/Mac/.test(navigator.platform||''))};  /* many PCs have a touch screen too */
+// on a computer the same happens only when it is really slow (under 26 pictures a second), and the player is told why
+function autoQuality(gap){if(!AQ.mob&&!document.hasFocus()||PREF.qSet&&(AQ.mob||PREF.quality!=='low')||document.hidden||!TABLE.ready&&TABLE.vpx||gap>400){AQ.t=AQ.n=0;return}if(AQ.rest>0){AQ.rest-=gap;return}
+  AQ.t+=gap;AQ.n++;if(AQ.t<5000)return;const ms=AQ.t/AQ.n;AQ.t=AQ.n=0;const L1=AQ.mob?25:38,L2=AQ.mob?38:45,to=PREF.quality==='high'&&ms>L1?'medium':PREF.quality==='medium'&&ms>L2?'low':'',why=PERF.work>ms*0.6?'This computer':'Your graphics card';
+  if(!to){if(!AQ.mob&&PREF.quality==='low'&&ms>45&&!AQ.told){AQ.told=true;console.log('slow on low: '+Math.round(1000/ms)+' pictures a second');toast(why+' is too slow for this table ('+Math.round(1000/ms)+' pictures a second). Try a smaller table, close other programs, or make the window smaller',9000)}return}
+  PREF.quality=to;savePref();qualLabel();resize();AQ.rest=3000;console.log('quality '+to+': '+Math.round(1000/ms)+' pictures a second');toast(AQ.mob?'Picture quality set to '+to+' so the game runs smoothly (Options, Quality changes it)':why+' is slow with this table, so the picture quality is '+to+' now (Options, Quality changes it)',AQ.mob?5000:8000)}
 function frame(now){
   if(XR.session)return;
   requestAnimationFrame(frame);
@@ -7706,6 +7764,10 @@ async function convert(T,file,opts,progress,extra){
     if((it.VSBL===false&&!(it.type==='Wall'&&(T.version||0)<800&&it.SVBL!==false)/* only its top is unseen: 1942's planes are pictures on such walls */)||it.RVIS===false)o.vis=false;if(it.IMAG)o.img=it.IMAG;
     if(it.type==='Flasher'){o.x=it.FLAX||0;o.y=it.FLAY||0;o.fh=it.FHEI===undefined?50:it.FHEI;o.vis=it.FVIS!==false;o.op=it.FALP===undefined?100:(T.version||0)<800?it.FALP/2.55:it.FALP;if(it.COLR)o.col=it.COLR;if(it.IMAB)o.imgb=it.IMAB}
     if(it.type==='Spinner'&&it.SVIS===false)o.vis=false;
+    /* a score wheel (EM reel): its place is on the picture behind the table, which counts 1000 x 750 whatever its real size */
+    if(it.type==='DispReel'&&it.raw){const fl=(t,i,d)=>{const r=it.raw[t];return r&&r.length>=i*4+4?new DataView(r.buffer,r.byteOffset,r.byteLength).getFloat32(i*4,true):d},it4=(t,d)=>{const r=it.raw[t];return r&&r.length>=4?new DataView(r.buffer,r.byteOffset,r.byteLength).getInt32(0,true):d};
+      const x=Math.min(fl('VER1',0,0),fl('VER2',0,0)),y=Math.min(fl('VER1',1,0),fl('VER2',1,0)),im=imgFile(it.IMAG),bc=it.raw.CLRB;
+      o.reel={x:r5(x),y:r5(y),w:it.WDTH||30,h:it.HIGH||40,n:clamp(Math.round(fl('RCNT',0,5)),1,32),sp:fl('RSPC',0,4),rng:clamp(Math.round(fl('RANG',0,9)),0,511),st:Math.max(1,Math.round(fl('MSTP',0,2))),ut:it.UPTM||50,cols:it4('UGRD',0)?Math.max(1,it4('GIPR',1)):0,tr:!!it4('TRNS',0),vis:it4('VISI',1)!==0,bc:bc&&bc.length>=3?[bc[0],bc[1],bc[2]]:null,img:im||null}}
     if(it.type==='Textbox'&&it.TEXT)o.text=it.TEXT;if(it.type==='LightSeq'){o.coll=it.COLC||'';o.ctr=[it.CTRX||0,it.CTRY||0];o.upt=it.UPTM||25}if(it.type==='Light'||it.type==='Bumper'&&(T.version||0)<800){o.state=it.STAT||0;if(it.BPAT)o.blink=it.BPAT;if(it.BINT)o.blinkInterval=it.BINT}
     objIdx.set(it.NAME.toLowerCase(),objects.length);objects.push(o)}
   // one picture over old Visual Pinball's whole view (see oldView): it becomes the playfield picture and is painted onto the walls that have no picture of their own
@@ -8042,6 +8104,7 @@ async function convert(T,file,opts,progress,extra){
       if(conv.notes.length)files.push({name:'script-notes.txt',data:new TextEncoder().encode('Lines of the original script the converter could not turn into JavaScript:\r\n\r\n'+conv.notes.map(n=>'line '+n.line+': '+n.msg).join('\r\n')+'\r\n'),z:true})}
     catch(e){notes.push('the script could not be converted: '+e.message);conv=null}
     if(opts.vbs||!conv)files.push({name:'script.vbs',data:new TextEncoder().encode(script),z:true})}
+  const backdrop=g0.BIMG&&objects.some(o=>o.reel)?imgFile(g0.BIMG):null;  /* the picture behind the table, with the score wheels on it */
   let preview=null;
   if(extra.preview&&!bdrop){  /* a picture lying in the zip is often a snapshot of the whole machine (Starship Troopers): the table's own backglass goes before it */try{if(opts.img){const im={data:new Uint8Array(await extra.preview.blob.arrayBuffer()),mime:extra.preview.blob.type||'image/png'};preview='preview.webp';files.push({name:preview,data:await shrink(im,Math.min(1024,opts.img)),z:false})}
       else{preview='preview.'+extra.preview.ext;files.push({name:preview,data:new Uint8Array(await extra.preview.blob.arrayBuffer()),z:false})}}catch(e){notes.push('preview picture: '+e.message)}}
@@ -8077,7 +8140,7 @@ async function convert(T,file,opts,progress,extra){
       H.push({p:F,c:T.items.filter(i=>i.type==='Wall'&&i.CLDW!==false&&(i.pts||[]).length>=3&&Math.abs(i.HTTP===undefined?50:i.HTTP)<=6&&on(vpSpline(i.pts,true).map(p=>[X(p[0]),Y(p[1])]))).map(i=>(i.NAME||'').toLowerCase())})}  /* c: walls lying over it as a cover (the Brain Bug's pit) */
     if(H.length&&P.under)P.holes=H}
   const info={name:(T.info.TableName||file.replace(/\.vp[xt]$/i,'')).trim(),author:T.info.AuthorName||'',version:T.info.TableVersion||'',released:T.info.ReleaseDate||'',description:T.info.TableDescription||''};
-  const json={format:'pinballjs-table',version:1,gen:T.gen,cam:T.cam,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],zBase:T.$zBase,slope:g0.SLOP||6,grav:r5(g0.GAVT>0?g0.GAVT:1.76299),tilt:r5(((a,b,d)=>a+(b-a)*d)(g0.SLOP||6,g0.SLPX>0?g0.SLPX:g0.SLOP||6,g0.TDFT>=0&&g0.TDFT<=1?g0.TDFT:0.2)),/* the slope lies between the table's easy and hard one, by its difficulty */ballImg,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST),env:g0.ENES===undefined?1:r5(g0.ENES),room:g0.LIES===0||g0.LZDI&&Math.max(...g0.LZDI)<0.01?1:undefined},playfield:pf,preview,cab:skin||undefined,cabV:3,railV:1,upV:1,holV:2,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
+  const json={format:'pinballjs-table',version:1,gen:T.gen,cam:T.cam,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],zBase:T.$zBase,slope:g0.SLOP||6,grav:r5(g0.GAVT>0?g0.GAVT:1.76299),tilt:r5(((a,b,d)=>a+(b-a)*d)(g0.SLOP||6,g0.SLPX>0?g0.SLPX:g0.SLOP||6,g0.TDFT>=0&&g0.TDFT<=1?g0.TDFT:0.2)),/* the slope lies between the table's easy and hard one, by its difficulty */ballImg,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST),env:g0.ENES===undefined?1:r5(g0.ENES),room:g0.LIES===0||g0.LZDI&&Math.max(...g0.LZDI)<0.01?1:undefined},playfield:pf,preview,cab:skin||undefined,backdrop:backdrop||undefined,cabV:3,railV:1,upV:1,holV:2,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
     from:{file,vpxVersion:T.version,info:T.info,addons:(()=>{const src=(script||'')+'\n'+[...(hpInfo.order||[])].map(n=>HELPERS.get(n)||'').join('\n'),A=new Set();let m;const re=/CreateObject\s*\(\s*"([^"]+)"/gi;while((m=re.exec(script||'')))A.add(m[1]);if(/\bDOF\s*[\(\s]\s*\d/i.test(script||''))A.add('DOF');if(extra.preview)A.add('backglass picture (.directb2s)');if((extra.music||[]).length)A.add('music folder ('+extra.music.length+' files)');return [...A]})(),helpers:{loaded:hpInfo.order,missing:hpInfo.missing},rom:/\bLoadVPM\b|VPinMAME\.Controller/i.test(script||'')?((/cGameName\s*=\s*"([^"]+)"/i.exec(script||'')||[])[1]||'yes'):null,tool:'VisualPinballJS table tool '+TOOL_VERSION,toolVersion:TOOL_VERSION,srcSize:extra.srcSize||null,srcTime:extra.srcTime||null,opts:opts.key||null,made:new Date().toISOString().slice(0,10),pictures:opts.img?('up to '+opts.img+' px WebP'):'originals',script:opts.script&&script?(extra.vbs?'own .vbs from the download ('+extra.vbsName+')':'the table\'s own')+(conv?', converted to JavaScript':''):'none',download:extra.from||null},
     notes:[...new Set(notes)],personal:T.gen?'Made by the VisualPinballJS table maker. Free to share: the seed is all anyone needs.':'A personal copy of a table made by someone else. Keep it to your own devices; share it only if the table\'s author allows it.'};
   files.unshift({name:'table.json',data:new TextEncoder().encode(JSON.stringify(json)),z:true});
