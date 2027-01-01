@@ -20,7 +20,7 @@
 #bar button[hidden]{display:none}
 #bar.closed:not(.peek)>*:not(#bMenu){display:none}
 #bar{transition:opacity .3s}body.playing #bar:not(.peek){opacity:0;pointer-events:none}
-body.nocur,body.nocur *{cursor:none!important}
+body.nocur:not(.look3),body.nocur:not(.look3) *{cursor:none!important}
 /* the menu button never moves: it was the last one of a wrapped menu, and another button came to lie where it had been */
 #bar:not(.closed),#bar.peek{padding-right:46px;min-height:36px}#bMenu{position:absolute;right:0;top:0;font-size:17px!important;padding:6px 10px!important}#bar.closed:not(.peek){min-width:40px;min-height:36px}
 #barVer,#menuVer{align-self:center;font:600 14px system-ui,sans-serif;color:#b9a8f0;background:rgba(20,16,40,.6);border-radius:8px;padding:7px 9px}
@@ -101,6 +101,8 @@ body.bytouch #bar:not(.closed) #menuVer{grid-column:1/-1;order:3;justify-self:ce
 #loadX{display:block;margin:22px auto 0;min-width:130px;min-height:44px;padding:8px 22px;background:#2a2350;color:#fff;border:1px solid #6a5a9a;border-radius:9px;font:600 16px system-ui,sans-serif;cursor:pointer}#loadX:hover{background:#46388a}#loadX:disabled{opacity:.45;cursor:default}
 
 #gfx{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;box-sizing:border-box;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:rgba(14,10,30,.98);border:1px solid #9a86e0;border-radius:12px;padding:20px 24px;font:18px/1.5 system-ui,sans-serif;color:#eee}#gfx>b{font-size:22px;color:#ffcf8a}#gfx p{margin:8px 0}#gfx ul{margin:8px 0 18px;padding-left:24px}#gfx li{margin:8px 0}#gfx .bt{display:flex;gap:10px;flex-wrap:wrap}#gfx button{min-height:44px;background:#2a2350;color:#eee;border:1px solid #6a5a9a;border-radius:8px;padding:9px 18px;font:600 17px system-ui,sans-serif;cursor:pointer}#gfx button:hover,#gfx button:focus-visible{background:#46388a}
+/* the editor's 3D window */
+body.look3>:not(#gl):not(#lk3):not(#gfx){display:none!important}#lk3{position:fixed;inset:0;width:100%;height:100%;z-index:5;touch-action:none;cursor:default}#lk3:active{cursor:grabbing}
 /*@@end:style*/</style>
 </head>
 <body>
@@ -122,7 +124,7 @@ body.bytouch #bar:not(.closed) #menuVer{grid-column:1/-1;order:3;justify-self:ce
  <button id="bHelp" title="Keys and help">? Help</button>
  <span id="menuVer" class="ver" title="VisualPinballJS version"></span>
  <button id="bMenu" title="Show or hide the menu">☰</button>
- <input type="file" id="fTable" accept=".vpx,.vpt,.zip" hidden>
+ <input type="file" id="fTable" accept=".vpx,.vpt,.vpjs,.zip" hidden>
  <input type="file" id="fDir" webkitdirectory multiple hidden>
  <input type="file" id="fScripts" webkitdirectory multiple hidden><input type="file" id="fScrZip" accept=".zip,application/zip" hidden>
 </div>
@@ -174,9 +176,10 @@ body.bytouch #bar:not(.closed) #menuVer{grid-column:1/-1;order:3;justify-self:ce
  <b>Where to get tables:</b> <a href="https://vpuniverse.com" target="_blank" rel="noopener">VPUniverse</a> and <a href="https://www.vpforums.org" target="_blank" rel="noopener">VPForums</a> (free accounts), or search <a href="https://virtualpinballspreadsheet.github.io" target="_blank" rel="noopener">Virtual Pinball Spreadsheet</a>, which lists tables from many sites. <b>Original</b> tables need nothing else; a real machine's table also needs that machine's ROM (see below).<br>
  <b>Scripts…</b>: many tables use helper scripts (core.vbs and others). They come with <b>Visual Pinball X 10.8</b> (free: <a href="https://github.com/vpinball/vpinball/releases/latest" target="_blank" rel="noopener">download page</a>, the <b>Minimal</b> .zip under Assets has them) and are not included here. Choose your <b>Visual Pinball\Scripts</b> folder once, or drop a .zip of it (or Visual Pinball's own <b>Minimal</b> download, as it is) on the game; the game remembers it. JS Comet and many tables need no scripts.<br>
  <b>What works:</b> <i>original</i> tables (made for Visual Pinball, no <code>roms</code> folder): flippers, slingshots, bumpers, kickers, ramps, multiball, and the table's own rules and lights.<br>
- <b>Real machines:</b> the game can run the original program of many real machines: <b>Williams and Bally</b> from 1986 to 1998, such as High Speed, Cyclone, FunHouse and Twilight Zone; <b>older Williams</b> from 1977 to 1984, such as Flash (new: the others of that time are not tested yet); <b>Data East</b> from 1989 to 1994, such as Back to the Future and Batman; and <b>Sega and Stern</b> from 1995 to 2014, such as The Lord of the Rings, AC/DC and Metallica. It needs the table, your Visual Pinball Scripts (above) and the machine's <b>ROM file</b>, as a .zip in a <code>roms</code> folder inside the table's .zip, or in a <code>roms</code> folder next to your tables. No ROM comes with the game and it never downloads one; yours stays in this browser. Music and speech play too. Gottlieb machines, and Williams' Space Shuttle, Sorcerer and Comet, don't have their rules yet: they open to look at, with free play.<br>
+ <b>Real machines:</b> the game can run the original program of many real machines: <b>Williams and Bally</b> from 1986 to 1998, such as High Speed, Cyclone, FunHouse and Twilight Zone; <b>older Williams</b> from 1977 to 1984, such as Flash, Firepower and Black Knight; <b>Data East</b> from 1989 to 1994, such as Back to the Future and Batman; and <b>Sega and Stern</b> from 1995 to 2014, such as The Lord of the Rings, AC/DC and Metallica. It needs the table, your Visual Pinball Scripts (above) and the machine's <b>ROM file</b>, as a .zip in a <code>roms</code> folder inside the table's .zip, or in a <code>roms</code> folder next to your tables. No ROM comes with the game and it never downloads one; yours stays in this browser. Music and speech play too. Gottlieb machines, and Williams' Space Shuttle, Sorcerer and Comet, don't have their rules yet: they open to look at, with free play.<br>
  The score and the table's messages show on the cabinet's screen and at the top left. The table's own sounds and music play, as in Visual Pinball (music it loads from Visual Pinball's Music folder is not played). Some tables still look or play differently than in Visual Pinball, and the ball can get stuck (use <b>Rescue ball</b>).<br>
  <b>Backglass:</b> the <b>Whole machine</b> view (<kbd>C</kbd>) shows the backglass art: the table's own, or the one in a <b>.directb2s</b> file. Put that file next to the table in the <b>Tables</b> folder with the same name as the table, as for Visual Pinball (or leave it in the table's zip). A <b>zip</b> with only a backglass in it works too, as it was downloaded. In the table list a separate backglass stands under its table: click it to use it, click it again for the table's own.<br>
+ <b>Table editor</b> (in the table list) opens on a computer or tablet in a tab of its own: make a new table, or open one you have, see how it is made and change it. A changed table is saved as a small <b>.vpjs.zip</b> file that holds only your changes; put it in the <b>Tables</b> folder beside the table it belongs to, and it is in the list. The table's own file is never changed.<br>
  <b>Storage</b> shows what the game keeps in this browser (converted tables, the last table, scripts, scores) and lets you delete it. Your own files are never touched.<br>
  Tables are their authors' work: keep them for yourself, don't upload or share them.</div>
  <h3>Credits</h3>
@@ -204,12 +207,16 @@ body.bytouch #bar:not(.closed) #menuVer{grid-column:1/-1;order:3;justify-self:ce
  <div style="margin-top:10px;color:#999;font-size:12px">Made by GigaJunky with Claude (Anthropic). Version <span id="ver"></span>.</div>
 </div>
 <div id="store" role="dialog" aria-label="Storage" hidden><div class="top"><b>Storage in this browser</b><button id="stClose">Close</button></div><div class="sum"></div><div class="rows"></div><div class="foot">Deleting here only removes the game's own copies in this browser. The table files on your computer stay where they are.</div></div>
-<div id="tlist" role="dialog" aria-label="Choose a table" hidden><div class="tabs" role="tablist"><button id="tabV" role="tab">My tables</button><button id="tabR" role="tab">🎲 Random tables</button></div><div class="top"><input id="tlFind" type="search" placeholder="Find a table" aria-label="Find a table"><button id="tlFile">Choose a file…</button><button id="tlDir" hidden title="Lists every table in a folder on this computer. The game remembers the folder">Choose a folder…</button><button id="tlClose">Close</button></div><div id="tlFilt" hidden><div class="chips"><button id="tfFav" aria-pressed="false">★ Favorites</button><button id="tfNew" aria-pressed="false">Never played</button><button id="tfMore" aria-expanded="false" aria-controls="tfBox">Filters</button><button id="tfClr" hidden>Show all</button></div><div id="tfBox" hidden><label>Status<select id="tfSt"></select></label><label>Made with<select id="tfVp"></select></label><label>Type<select id="tfKind"></select></label><label>Date<select id="tfWhen"></select></label><label>Sort by<select id="tfSort"></select></label></div></div><div class="rows"></div><div id="tlDet" hidden></div><div class="foot"></div></div>
+<div id="tlist" role="dialog" aria-label="Choose a table" hidden><div class="tabs" role="tablist"><button id="tabV" role="tab">My tables</button><button id="tabR" role="tab">🎲 Random tables</button><button id="tlEd" title="Make a table of your own, or see how this one is made and change it">✎ Table editor</button></div><div class="top"><input id="tlFind" type="search" placeholder="Find a table" aria-label="Find a table"><button id="tlFile">Choose a file…</button><button id="tlDir" hidden title="Lists every table in a folder on this computer. The game remembers the folder">Choose a folder…</button><button id="tlClose">Close</button></div><div id="tlFilt" hidden><div class="chips"><button id="tfFav" aria-pressed="false">★ Favorites</button><button id="tfNew" aria-pressed="false">Never played</button><button id="tfMore" aria-expanded="false" aria-controls="tfBox">Filters</button><button id="tfClr" hidden>Show all</button></div><div id="tfBox" hidden><label>Status<select id="tfSt"></select></label><label>Made with<select id="tfVp"></select></label><label>Type<select id="tfKind"></select></label><label>Date<select id="tfWhen"></select></label><label>Sort by<select id="tfSort"></select></label></div></div><div class="rows"></div><div id="tlDet" hidden></div><div class="foot"></div></div>
 <div id="err"><div class="msg" title="Click to close"></div><div class="eb"><button id="eCopy">Copy (with debug info)</button><button id="eClose">Close</button></div></div>
 <script>
 /*@@begin:main*//*@@file:core.js*/'use strict';
 const SITE='https://gigajunky.github.io/ai';  /* the page where the latest version is posted; the help shows it when it is filled in */
-const VERSION='1.3.0';
+// EDITP: this page is the Play window of the table editor (VisualPinballJS-Editor.html): it waits for the table from there and keeps nothing
+const EDITP=/[?&]edit\b/.test(location.search)&&parent!==window;
+// LOOKP: it is the editor's 3D window (look3d.js): to look at, not to play
+const LOOKP=EDITP&&/[?&]look\b/.test(location.search);
+const VERSION='1.11.0';
 // may a Tables folder, a Scripts folder or a Scripts.zip lie beside the game? Not when it is opened as a file, nor on its own web site
 const BESIDE=location.protocol!=='file:'&&!/\.github\.io$/i.test(location.hostname);
 const $=id=>document.getElementById(id);
@@ -239,7 +246,7 @@ const BOX={k:'vpjs-box',prev:null,sig:'',
   what(){return (typeof TABLE!=='undefined'&&TABLE&&TABLE.name||'no table')+(LOAD.on?' · opening '+(document.getElementById('loadN')||{}).textContent+': '+LOAD.text+(LOAD.pct>=0?' '+LOAD.pct+'%':''):'')+(typeof XR!=='undefined'?XR.session?' · in '+(XR.ar?'AR':'VR')+', '+XR.frames+' pictures':XR.busy?' · starting AR or VR':'':'')+BOX.mem()},
   /* how full the memory was, in steps of 50 MB, and how many tables this page has opened: to tell a crash from a page that was closed */
   mem(){let t='';try{const m=performance.memory;if(m)t+=' · code memory '+Math.round(m.usedJSHeapSize/52428800)*50+' of '+Math.round(m.jsHeapSizeLimit/1048576)+' MB'}catch(_){}try{const n=new Set((TABLE.draws||[]).map(d=>d.tex).filter(Boolean));let p=0;for(const x of n)p+=(x.$w||0)*(x.$h||0)*4*1.33;t+=' · pictures '+Math.round(p/52428800)*50+' MB'}catch(_){}return t},
-  write(ok){try{const w=BOX.what(),l=LOGR.slice(-25),sig=w+(l[l.length-1]||'')+l.length+!!ok;if(sig===BOX.sig)return;BOX.sig=sig;localStorage.setItem(BOX.k,JSON.stringify({v:VERSION,t:new Date().toTimeString().slice(0,8),ok:!!ok,what:w,log:l}))}catch(_){}},
+  write(ok){if(EDITP)return;/* the editor's windows are closed without a word */try{const w=BOX.what(),l=LOGR.slice(-25),sig=w+(l[l.length-1]||'')+l.length+!!ok;if(sig===BOX.sig)return;BOX.sig=sig;localStorage.setItem(BOX.k,JSON.stringify({v:VERSION,t:new Date().toTimeString().slice(0,8),ok:!!ok,what:w,log:l}))}catch(_){}},
   lines(){const p=BOX.prev;if(!p)return [];return p.ok?['The page before this one (version '+p.v+') was closed or reloaded at '+p.t+': '+p.what]:['The page before this one (version '+p.v+') STOPPED WITHOUT CLOSING, last seen '+p.t+': '+p.what,'  Its last lines:\n  '+p.log.join('\n  ')]}};
 BOX.read();setInterval(()=>BOX.write(),2000);addEventListener('pagehide',()=>BOX.write(true));addEventListener('pageshow',()=>{BOX.sig='';BOX.write()});
 const LOAD={on:false,id:null,stop:false,back:false,ac:null,kill:null,was:null,pb:true};
@@ -250,7 +257,9 @@ function loadBack(){try{localStorage.removeItem('vpjs-opening')}catch(_){}if(LOA
 // the table that is opened again after a reload: the one before, not the canceled one
 function lastBack(prev,name){prev.then(o=>lastDB('readwrite',st=>o&&o.name!==name?st.put(o,'last'):st.delete('last'))).catch(()=>{})}
 // B (circle) on a gamepad cancels too
-function loadPad(){let d=false;try{for(const p of navigator.getGamepads())if(p&&p.connected&&p.buttons[1]&&p.buttons[1].pressed)d=true}catch(_){}if(d&&!LOAD.pb)loadStop('a gamepad');LOAD.pb=d}
+// the controllers there are. A browser can refuse to tell (the game inside the editor, both opened as files): then there are none
+function pads(){try{return navigator.getGamepads?navigator.getGamepads():[]}catch(_){return []}}
+function loadPad(){let d=false;try{for(const p of pads())if(p&&p.connected&&p.buttons[1]&&p.buttons[1].pressed)d=true}catch(_){}if(d&&!LOAD.pb)loadStop('a gamepad');LOAD.pb=d}
 addEventListener('keydown',e=>{if(LOAD.on&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();loadStop('Escape')}},true);
 function loadBegin(name){if(LOAD.on)return;LOAD.on=true;LOAD.stop=LOAD.back=false;LOAD.ac=LOAD.kill=null;LOAD.pb=true;LOAD.was={T:TABLE,md5:CURMD5,blob:CURBLOB,ver:{...VER}};{const b=document.getElementById('loadX');b.disabled=false;b.onclick=loadStop}if(typeof howClose==='function')howClose();LOAD.id=null;const e=document.getElementById('load');document.getElementById('loadN').textContent=String(name).replace(/\.(zip|vp[xt]|vpgen)$/i,'');loadText('One moment …');e.hidden=false;
   try{tableSoundsStop();if(SND.out)SND.out.gain.value=0}catch(_){}}
@@ -1052,7 +1061,7 @@ const game={
       case 'exit':if(b.vy>0)gateKick=1;if(b.vy>0&&G.inLane){G.inLane=false;gateKick=1;if(G.saveArmed&&G.mode==='play'){G.save=10;G.saveArmed=false}}break;
     }
   },
-  bumper(i){if(TABLE.vpx){const b=TABLE.bumpers[i];SND.play('bumper',[b.x,b.y,0.03],1);addScore(100);return}SND.play('bumper',[BUMPERS[i].x,BUMPERS[i].y,0.03],1);G.flash[LAMP.bump+i]=1;bumpAnim[i]=1;G.skill=-1;addScore(G.bx>=3?500:100)},
+  bumper(i){if(TABLE.vpx){const b=TABLE.bumpers[i];b.hitT=performance.now();SND.play('bumper',[b.x,b.y,0.03],1);addScore(100);return}SND.play('bumper',[BUMPERS[i].x,BUMPERS[i].y,0.03],1);G.flash[LAMP.bump+i]=1;bumpAnim[i]=1;G.skill=-1;addScore(G.bx>=3?500:100)},
   sling(i){const s=i?SLING_R:SLING_L;SND.play('sling',[s[2][0],s[2][1],0.02],1);G.flash[i?LAMP.slR:LAMP.slL]=1;slingAnim[i]=1;addScore(10);
     haptic(i?'right':'left',0.4,20)},
   target(i,sp){if(TABLE.vpx){SND.play('target',[0.26,0.5,0.02],Math.min(1,sp));addScore(100);return}SND.play('target',[TARGETS[i].c[0],TARGETS[i].c[1],0.02],Math.min(1,sp));tgAnim[i]=1;
@@ -1426,6 +1435,14 @@ class Geo{
     if(top)this.prism(pts,z0,z1,c,m,ct,mt,true,lid,lidTop);
     else{const n=seg;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],n0=V3.norm([p[0]-cx,p[1]-cy,0]),n1=V3.norm([q[0]-cx,q[1]-cy,0]);
       const a=this.V([p[0],p[1],z0],n0,c,null,m,lid),b=this.V([q[0],q[1],z0],n1,c,null,m,lid),d=this.V([q[0],q[1],z1],n1,c,null,m,lid),e=this.V([p[0],p[1],z1],n0,c,null,m,lid);this.T(a,b,d);this.T(a,d,e)}}}
+  // a bumper in the shape and sizes of Visual Pinball's: a skirt disc, a stem, a metal ring and a wide cut cap. r its radius, H its height, o its colors (left out: that part isn't shown), lid its lamp
+  jet(x,y,z,r,H,o,lid){const g=this,at=(q,a,h)=>[x+Math.cos(a)*q*r,y+Math.sin(a)*q*r,z+h*H],T=Math.PI*2,tri=(a,b,c,C,m)=>{let n=V3.norm(V3.cross(V3.sub(b,a),V3.sub(c,a)));const s=[a,b,c].map(p=>g.V(p,n,C,null,m,lid));g.T(s[0],s[1],s[2])};
+    if(o.skirt){g.cyl(x,y,z,z+0.075*H,r*1.16,32,o.skirt,MAT.plastic,true);g.cyl(x,y,z+0.075*H,z+0.11*H,r*0.86,28,o.skirt,MAT.plastic,true)}
+    if(o.base){g.cyl(x,y,z,z+0.012*H,r*1.24,32,o.base,MAT.plastic,true);g.cyl(x,y,z+0.02*H,z+0.72*H,r*0.36,20,o.base,MAT.plastic,true);for(let i=0;i<6;i++){const a=(i+0.5)/6*T;g.cyl(x+Math.cos(a)*r*0.6,y+Math.sin(a)*r*0.6,z+0.02*H,z+0.72*H,r*0.085,8,o.base,MAT.plastic,false)}}
+    if(o.ring){g.cyl(x,y,z+0.54*H,z+0.6*H,r*1.22,32,o.ring,MAT.chrome,false);g.ring(x,y,z+0.6*H,r*0.8,r*1.22,32,o.ring,MAT.chrome)}
+    if(o.cap){const c=o.cap,n=32,m=MAT.gloss;for(let i=0;i<n;i++){const a=i/n*T,b=(i+1)/n*T;g.quad(at(1.6,a,0.68),at(1.6,b,0.68),at(1.61,b,0.735),at(1.61,a,0.735),c,m,null,lid)}
+      for(let i=0;i<16;i++){const a=i/16*T,b=(i+1)/16*T,w=(a+b)/2,f=k=>k%2?[1.2,0.915]:[1.12,0.895],p=at(f(i)[0],a,f(i)[1]),q=at(f(i+1)[0],b,f(i+1)[1]),A=at(1.61,a,0.735),B=at(1.61,b,0.735),M=at(1.61,w,0.735);tri(A,M,p,c,m);tri(M,B,q,c,m);tri(M,q,p,c,m);
+        const s=at(0.96,a,0.957),t=at(0.96,b,0.957);tri(p,q,t,c,m);tri(p,t,s,c,m);tri(s,t,at(0.92,b,1),c,m);tri(s,at(0.92,b,1),at(0.92,a,1),c,m);const C=c.map(v=>Math.min(1,v*0.82+0.06));tri(at(0.92,a,1),at(0.92,b,1),at(0,0,1.015),i%2?C:c,m)}}}
   ring(cx,cy,z,r0,r1,seg,c,m){for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;
     this.quad([cx+Math.cos(a)*r0,cy+Math.sin(a)*r0,z],[cx+Math.cos(a)*r1,cy+Math.sin(a)*r1,z],[cx+Math.cos(b)*r1,cy+Math.sin(b)*r1,z],[cx+Math.cos(b)*r0,cy+Math.sin(b)*r0,z],c,m)}}
   sphere(r,seg,c,m){const s=this.mark;for(let j=0;j<=seg;j++){const v=j/seg*Math.PI;for(let i=0;i<=seg*2;i++){const u=i/(seg*2)*Math.PI*2;
@@ -1731,10 +1748,7 @@ function buildMeshes(){
     const top=ccw(offsetTri(s,0.011));g.prism(top,0.045,0.049,[1,0.4,0.8],MAT.gloss,[1,0.45,0.82],MAT.gloss,false,lid);
   });
   // bumpers (static parts)
-  BUMPERS.forEach((b,i)=>{g.cyl(b.x,b.y,0,0.006,0.031,28,C.black,MAT.plastic,true);g.cyl(b.x,b.y,0.006,0.012,0.0275,28,[0.9,0.2,0.3],MAT.plastic,true);
-    g.cyl(b.x,b.y,0.012,0.041,0.017,24,C.white,MAT.plastic,true);
-    g.cyl(b.x,b.y,0.041,0.054,0.0305,28,[1,0.38,0.08],MAT.gloss,true,[1,0.6,0.25],MAT.gloss,LAMP.bump+i,LAMP.bump+i);
-    g.cyl(b.x,b.y,0.054,0.056,0.022,24,[0.9,0.85,0.8],MAT.plastic,true,[0.95,0.75,0.5],MAT.plastic,LAMP.bump+i,LAMP.bump+i)});
+  BUMPERS.forEach((b,i)=>g.jet(b.x,b.y,0,BUMP_R,0.052,{base:C.white,skirt:[0.9,0.2,0.3],cap:[1,0.38,0.08]},LAMP.bump+i));
   // target bank
   g.prism(ccw(BANK),0,0.036,C.purple,MAT.paint,[0.25,0.12,0.38],MAT.paint);
   g.wall(BANK[1][0],BANK[1][1],BANK[2][0],BANK[2][1],0.003,0,0.037,C.chrome,MAT.chrome);
@@ -1835,7 +1849,7 @@ function madeDmd(t){if(t-MD.t<0.04&&t>=MD.t)return;const dt=Math.min(0.1,Math.ma
   dmdKey='';gl.bindTexture(gl.TEXTURE_2D,TX.dmd);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,dmdCv);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
 function dmdUpdate(t){
   if(LOAD.on){G.msg={text:'LOADING',sub:LOAD.pct>=0?LOAD.pct+' %':'PLEASE WAIT',until:G.t+1}}
-  else if(TABLE.gen&&SCR.on){madeDmd(performance.now()/1000);return}
+  else if(TABLE.gen&&SCR.on){madeDmd(performance.now()/1000);const h=$('hud'),d=SCR.display?SCR.display():0;if(h&&!XR.session){const t=d?String(d.a)+(d.b?'   '+d.b:''):TABLE.name;if(h.textContent!==t)h.textContent=t}return}
   if(!LOAD.on&&SCR.flexDraw)SCR.flexDraw();
   let a,b='';
   let sb=false;if(SCR.on&&!G.msg){const d=SCR.display?SCR.display():{a:TABLE.name,b:''};a=String(d.a).slice(0,22);b=String(d.b||'').slice(0,30);sb=!!d.big}
@@ -1860,7 +1874,7 @@ const QUAL={high:{scale:1,fov:0.5,gmin:0.01,shadows:1,glass:1,glow:1,dpr:2},medi
 // auto, for headsets: goes down and up these steps while playing (xrAuto)
 const QSTEP=[{scale:1,fov:0.6,glass:1,glow:1},{scale:0.85,fov:0.8,glass:1,glow:1},{scale:0.75,fov:1,glass:0,glow:0},{scale:0.65,fov:1,glass:0,glow:0},{scale:0.55,fov:1,glass:0,glow:0}];Object.assign(QUAL.auto,QSTEP[1]);
 const PREF=Object.assign({quality:/OculusBrowser|Quest|Pico/i.test(navigator.userAgent)?'medium':'high',view:0,sound:true,height:0,seat:'auto'},JSON.parse(localStorage.getItem('pinjs-prefs')||'{}'));
-const savePref=()=>{try{localStorage.setItem('pinjs-prefs',JSON.stringify(PREF))}catch(_){}};
+const savePref=()=>{if(LOOKP)return;try{localStorage.setItem('pinjs-prefs',JSON.stringify(PREF))}catch(_){}};
 if(!PREF.hFix){PREF.hFix=1;if(!(Math.abs(PREF.height)<0.25))PREF.height=0;savePref()}  /* until 0.9.190 moving the machine in AR also changed VR's table height */
 const STATIC_L=[[0.04,0.62,0.11],[0.48,0.62,0.11],[0.24,0.14,0.13],[0.26,0.98,0.16]];
 const STATIC_C=[[1.0,0.84,0.66],[1.0,0.84,0.66],[0.75,0.82,1.0],[1.0,0.86,0.7]];
@@ -1890,8 +1904,11 @@ let RF=0;  /* counts the pictures: what both eyes share is worked out once */
 function bumpLamps(){if(!TABLE.bmp)TABLE.bmp=(TABLE.bumpers||[]).map(b=>{const k=(b.name||'').toLowerCase();return {k,m:(TABLE.J.objects||[]).find(o=>o.type==='Bumper'&&(o.name||'').toLowerCase()===k)||{}}});const now=performance.now();
   for(let i=0;i<TABLE.bmp.length&&i<32;i++){const {k,m}=TABLE.bmp[i],o=SCR.on&&SCR.objs&&SCR.objs.get(k),st=Number(o?o.state:m.state)||0,p=String(o?o.blinkpattern:m.blink||'10')||'10',t=Math.max(40,Number(o?o.blinkinterval:m.blinkInterval)||125);
     const on=TEST.on&&TEST.all!==null&&TEST.all!==undefined?(TEST.all===2?Math.floor(now/300)%2:TEST.all?1:0):st===1?1:st===2?(p[Math.floor(now/t)%p.length]==='1'?1:0):0;lamp[i]+=(on-lamp[i])*0.35}}
+// other tables: the cap shines with the light that lies under it, and flashes three times when a ball hits it
+function capLamps(){const now=performance.now(),B=TABLE.bumpers,S=SCR.lights||[];if(TABLE.capL===undefined||TABLE.capS!==S.length){TABLE.capS=S.length;TABLE.capL=B.map(b=>S.filter(L=>Math.hypot(L.x-b.x,L.y-b.y)<0.02))}
+  for(let i=0;i<B.length&&i<32;i++){const t=now-(B[i].hitT||-1e9);let on=0;for(const L of TABLE.capL[i])on=Math.max(on,Math.min(1,L.cur||0));const q=t<420?(Math.floor(t/70)%2?0.35:2.1):0.75+0.45*on;lamp[i]+=(q-lamp[i])*(t<420?0.7:0.3)}}
 function renderLamps(){RF++;holTick();stkTick();pupTick();b2sTick();if(TABLE.lit)lightSheets();
-  if(TABLE.vpx){if(TABLE.old)bumpLamps();renderVpxLights();return}
+  if(TABLE.vpx){if(TABLE.old)bumpLamps();else if((TABLE.bumpers||[]).length)capLamps();renderVpxLights();return}
   gl.bindFramebuffer(gl.FRAMEBUFFER,lampFB);gl.viewport(0,0,LAMP_W,LAMP_H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   gl.useProgram(LP.p);gl.uniform1fv(LP.u.uLamp,lamp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,TX.lit);gl.uniform1i(LP.u.uLit,0);
@@ -1944,7 +1961,7 @@ const IDM=M4.I();
 function puckM(b,bz,cam,k,fw){const c=[b.x,b.y,R+bz(b)],f=[cam[0]-c[0],cam[1]-c[1],cam[2]-c[2]],l=Math.hypot(...f)||1;for(let i=0;i<3;i++){f[i]/=l;c[i]+=f[i]*fw}
   const n=Math.hypot(f[2],f[0])||1,r=[f[2]/n,0,-f[0]/n],u=[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]],s=R*k;return [r[0]*s,r[1]*s,r[2]*s,0,u[0]*s,u[1]*s,u[2]*s,0,f[0],f[1],f[2],0,c[0],c[1],c[2],1]}
 const OPT=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('vpjs-opt')||'{}')}catch(_){}o=Object.assign({clear:'auto',xray:'auto',dmd:'left',tilt:'slight'},o);if(o.clear===true)o.clear='clear';if(o.clear===false)o.clear='solid';if(o.xray===true)o.xray='auto';if(o.xray===false)o.xray='off';if(!o.core2){o.core2=1;if(o.core==='shared')delete o.core}/* 'shared' was chosen for a comparison with 0.9.300; auto is right since 0.9.301 */return o})();
-function optSave(){try{localStorage.setItem('vpjs-opt',JSON.stringify(OPT))}catch(_){}}
+function optSave(){if(LOOKP)return;try{localStorage.setItem('vpjs-opt',JSON.stringify(OPT))}catch(_){}}
 function drawDmd(m,M){const me=m||MESH.dmd,mo=m?M:TLi;if(TABLE.gen&&SCR.on){gl.uniform3f(U.uDG,128,32,1);draw(me,5,mo,{tex:TX.dmd,tint:[1,1,1]});return}const F=SCR.FLX&&SCR.FLX.on&&SCR.on?SCR.FLX:null,gray=F&&!F.rgb&&(F.vpm||!(Number(SCR.flex.rendermode)>=2)),c=F?(F.vpm?0x2058ff:Number(SCR.flex.color)|0):0;gl.uniform3f(U.uDG,F?F.cv.width:128,F?F.cv.height:32,F?(gray?2:1):0);draw(me,5,mo,{tex:F?F.tex:TX.dmd,tint:gray?[(c&255)/255,((c>>8)&255)/255,((c>>16)&255)/255]:[1,1,1]})}
 // the baked lamp glows that shine now (Twilight Zone has 1237, a few hundred of them lit): found once a picture, for both eyes, and kept by texture. The way they are blended gives the same picture in any order
 function glowJoin(A){A=A.filter(d=>d.mesh.c);if(!A.length)return;let nv=0,ni=0;for(const d of A){nv+=d.mesh.c.length/5;ni+=d.mesh.ix.length}
@@ -2278,7 +2295,7 @@ function vpView(asp){const c=vpCam()||{m:0,inc:47,fov:45,x:0,y:0,z:-250,sx:1,sy:
     A-=c.z;B+=c.y;e=[w/2-c.x,A*d[1]+B*u[1],A*d[2]+B*u[2]];const q=e[2]/Math.max(0.05,Math.cos(a));g=e.map((v,i)=>v+d[i]*q)}
   const T=p=>M4.pt(TL,p.map(v=>v*K)),pr=M4.persp(2*Math.atan(t),asp,0.02,40);if(c.m!==1){pr[0]*=c.sx;pr[5]*=c.sy}
   return {eye:T(e),tgt:T(g),up:M4.dir(TL,c.m!==1&&c.inc<25?[0,1,0]:[0,0,1]),proj:pr}}
-function deskCamera(asp){trkTick();
+function deskCamera(asp){if(LOOKP)return look3Cam(asp);trkTick();
   const v=PREF.view%VIEWS.length;let eye,tgt,up=[0,1,0],fov=50*Math.PI/180;if(v===1&&asp<0.9)return phoneCamera(asp);
   const T=p=>M4.pt(TL,[p[0]*W/0.52,p[1]*L/1.08,p[2]]);let own=null;
   if(v===0){eye=[0,1.52,0.44];tgt=T([0.26,0.48,0])}
@@ -2393,6 +2410,41 @@ function holSparks(VP,C2T,py){if(!holOn())return;const u=HP.u,t=((performance.no
   if(HOL.mode==='christmas'){if(!HOL.snow){const a=[];for(let i=0;i<1800*8;i++)a.push(Math.random());HOL.snow=holPts(a)}go(HOL.snow,0,lo?500:md?900:1800)}
   else{if(!HOL.fw){const a=[];for(let s=0;s<18;s++)for(let i=0;i<72;i++){const z=Math.random()*2-1,b=Math.random()*6.2832,q=Math.sqrt(1-z*z),v=0.72+Math.random()*0.28,r=Math.random()*0.99;for(let k=0;k<4;k++)a.push(q*Math.cos(b),z,q*Math.sin(b),v,s+1,(i+k/4)/72,r+k,s%2)}HOL.fw=holPts(a)}go(HOL.fw,2,288*(lo?8:18))}
   gl.bindVertexArray(null);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(P.p)}
+/*@@file:synth.js*/// ---------------------------------------------------------------- the game's own sounds, made from tones and noise
+// ac: the sound system to play on, nz: two seconds of noise, out: where it goes. The table editor uses it too, to put these sounds into a .vpx
+function synth(ac,nz,out,kind,vol){const t=ac.currentTime;
+  const noise=(f,q,dur,g,type,delay)=>{const s=ac.createBufferSource();s.buffer=nz;const fl=ac.createBiquadFilter();fl.type=type||'bandpass';fl.frequency.value=f;fl.Q.value=q;
+    const e=ac.createGain(),t0=t+(delay||0);e.gain.setValueAtTime(0.0001,t);e.gain.setValueAtTime(g,t0);e.gain.exponentialRampToValueAtTime(0.0005,t0+dur);s.connect(fl);fl.connect(e);e.connect(out);s.start(t,Math.random()*1.5);s.stop(t0+dur+0.05)};
+  const tone=(f0,f1,dur,g,type,delay)=>{const o=ac.createOscillator();o.type=type||'sine';const t0=t+(delay||0);o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur);
+    const e=ac.createGain();e.gain.setValueAtTime(0.0001,t);e.gain.setValueAtTime(g,t0);e.gain.exponentialRampToValueAtTime(0.0005,t0+dur);o.connect(e);e.connect(out);o.start(t);o.stop(t0+dur+0.05)};
+  const bell=(f,g,dur,delay)=>{tone(f,f,dur,g,'sine',delay);tone(f*2.76,f*2.76,dur*0.5,g*0.35,'sine',delay);tone(f*5.4,f*5.4,dur*0.25,g*0.15,'sine',delay)};
+  switch(kind){
+    case 'flip':tone(110,45,0.07,0.9);noise(1800,1.2,0.03,0.5);noise(400,1,0.05,0.4);break;
+    case 'flipdown':tone(80,40,0.05,0.35);noise(900,1,0.03,0.2);break;
+    case 'bumper':tone(150,55,0.09,0.9);noise(700,1.5,0.08,0.9);tone(1300,1100,0.05,0.12,'square');noise(3000,2,0.04,0.3);break;
+    case 'sling':tone(130,50,0.07,0.8);noise(1400,1.4,0.05,0.8);break;
+    case 'rubber':noise(500,1,0.04,0.35*Math.min(1,vol));tone(180,90,0.04,0.25*Math.min(1,vol));break;
+    case 'wood':noise(900,2,0.035,0.4*Math.min(1,vol));tone(260,180,0.04,0.3*Math.min(1,vol));break;
+    case 'metal':tone(2300,2200,0.12,0.12*Math.min(1,vol));tone(3450,3400,0.08,0.07*Math.min(1,vol));noise(4000,3,0.02,0.2*Math.min(1,vol));break;
+    case 'target':noise(3200,2,0.02,0.6);tone(950,700,0.03,0.3);noise(600,1,0.04,0.3);break;
+    case 'roll':noise(5000,3,0.012,0.5,'highpass');tone(1600,1500,0.01,0.15,'square');break;
+    case 'saucer':tone(90,50,0.12,0.7);noise(300,1,0.15,0.6);break;
+    case 'kick':tone(140,50,0.1,1);noise(1000,1.3,0.06,0.9);break;
+    case 'plunge':noise(1200,1,0.05,0.7);tone(200,80,0.06,0.5);break;
+    case 'pull':noise(300,4,0.12,0.15,'bandpass');break;
+    case 'drain':noise(250,0.8,0.35,0.6,'lowpass');tone(70,40,0.3,0.4);break;
+    case 'chime1':bell(1318,0.25,0.9);break;case 'chime2':bell(988,0.28,1.1);break;case 'chime3':bell(659,0.32,1.4);break;
+    case 'knock':tone(90,35,0.18,1.2);noise(500,0.8,0.12,1);break;
+    case 'tilt':tone(120,118,0.5,0.4,'sawtooth');break;
+    case 'clack':tone(2600,2400,0.03,0.25*Math.min(1,vol));noise(3500,2,0.02,0.4*Math.min(1,vol));break;
+    case 'rampin':noise(1800,1.5,0.05,0.4);tone(700,500,0.04,0.2);break;
+    case 'rampout':tone(1900,1800,0.15,0.12);noise(800,1,0.06,0.4);break;
+    case 'plastic':noise(1400,2,0.04,0.35*Math.min(1,vol));tone(500,350,0.04,0.2*Math.min(1,vol));break;
+    case 'nudge':tone(60,40,0.12,0.6);noise(200,1,0.1,0.5,'lowpass');break;
+    case 'jack':[659,784,988,1318,1568].forEach((f,i)=>bell(f,0.22,0.8,i*0.08));break;
+    case 'start':[523,659,784,1046].forEach((f,i)=>bell(f,0.22,0.9,i*0.11));break;
+  }
+}
 /*@@file:sound.js*/// ---------------------------------------------------------------- sound (all synthesised)
 const SND={ac:null,out:null,nz:null,roll:null,
   init(){
@@ -2404,7 +2456,7 @@ const SND={ac:null,out:null,nz:null,roll:null,
     const src=ac.createBufferSource();src.buffer=b;src.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=300;f.Q.value=0.7;
     const f2=ac.createBiquadFilter();f2.type='highpass';f2.frequency.value=60;const rg=ac.createGain();rg.gain.value=0;const p=this.pan();
     src.connect(f);f.connect(f2);f2.connect(rg);rg.connect(p);p.connect(this.sfx);src.start();this.roll={f,g:rg,p};
-    if(TABLE.ownSnd)tsndPreload();
+    tsndPreload();
   },
   pan(){const p=this.ac.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=0.6;p.rolloffFactor=0.5;return p},
   setPos(p,tp){const w=M4.pt(TW,tp);if(p.positionX){p.positionX.value=w[0];p.positionY.value=w[1];p.positionZ.value=w[2]}else p.setPosition(w[0],w[1],w[2])},
@@ -2413,40 +2465,10 @@ const SND={ac:null,out:null,nz:null,roll:null,
     else{L.setPosition(...p);L.setOrientation(...f,...u)}},
   update(){if(!this.ac||!this.roll)return;if(TABLE.ownSnd&&SCR.on){this.roll.g.gain.setTargetAtTime(0,this.ac.currentTime,0.05);return}let sp=0,ball=balls[0];for(const b of balls)if(b.live&&!b.cap){const v=b.ramp?Math.abs(b.ramp.v)*1.3:Math.hypot(b.vx,b.vy);if(v>sp){sp=v;ball=b}}const t=this.ac.currentTime;
     this.roll.g.gain.setTargetAtTime(Math.min(0.55,sp*0.28),t,0.03);this.roll.f.frequency.setTargetAtTime(120+sp*380,t,0.03);this.setPos(this.roll.p,[ball.x,ball.y,0])},
-  play(kind,tp,vol){
-    if(!this.ac||!PREF.sound)return;if(TABLE.ownSnd&&SCR.on&&kind!=='nudge')return;vol=vol===undefined?1:vol;const ac=this.ac,t=ac.currentTime,p=this.pan();this.setPos(p,tp);p.connect(this.sfx);
+  play(kind,tp,vol,own){
+    if(!this.ac||!PREF.sound)return;if(TABLE.ownSnd&&SCR.on&&kind!=='nudge'&&!own)return;vol=vol===undefined?1:vol;const ac=this.ac,t=ac.currentTime,p=this.pan();this.setPos(p,tp);p.connect(this.sfx);
     const out=ac.createGain();out.gain.value=Math.min(1.2,vol);out.connect(p);
-    const noise=(f,q,dur,g,type,delay)=>{const s=ac.createBufferSource();s.buffer=this.nz;const fl=ac.createBiquadFilter();fl.type=type||'bandpass';fl.frequency.value=f;fl.Q.value=q;
-      const e=ac.createGain(),t0=t+(delay||0);e.gain.setValueAtTime(0.0001,t);e.gain.setValueAtTime(g,t0);e.gain.exponentialRampToValueAtTime(0.0005,t0+dur);s.connect(fl);fl.connect(e);e.connect(out);s.start(t,Math.random()*1.5);s.stop(t0+dur+0.05)};
-    const tone=(f0,f1,dur,g,type,delay)=>{const o=ac.createOscillator();o.type=type||'sine';const t0=t+(delay||0);o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur);
-      const e=ac.createGain();e.gain.setValueAtTime(0.0001,t);e.gain.setValueAtTime(g,t0);e.gain.exponentialRampToValueAtTime(0.0005,t0+dur);o.connect(e);e.connect(out);o.start(t);o.stop(t0+dur+0.05)};
-    const bell=(f,g,dur,delay)=>{tone(f,f,dur,g,'sine',delay);tone(f*2.76,f*2.76,dur*0.5,g*0.35,'sine',delay);tone(f*5.4,f*5.4,dur*0.25,g*0.15,'sine',delay)};
-    switch(kind){
-      case 'flip':tone(110,45,0.07,0.9);noise(1800,1.2,0.03,0.5);noise(400,1,0.05,0.4);break;
-      case 'flipdown':tone(80,40,0.05,0.35);noise(900,1,0.03,0.2);break;
-      case 'bumper':tone(150,55,0.09,0.9);noise(700,1.5,0.08,0.9);tone(1300,1100,0.05,0.12,'square');noise(3000,2,0.04,0.3);break;
-      case 'sling':tone(130,50,0.07,0.8);noise(1400,1.4,0.05,0.8);break;
-      case 'rubber':noise(500,1,0.04,0.35*Math.min(1,vol));tone(180,90,0.04,0.25*Math.min(1,vol));break;
-      case 'wood':noise(900,2,0.035,0.4*Math.min(1,vol));tone(260,180,0.04,0.3*Math.min(1,vol));break;
-      case 'metal':tone(2300,2200,0.12,0.12*Math.min(1,vol));tone(3450,3400,0.08,0.07*Math.min(1,vol));noise(4000,3,0.02,0.2*Math.min(1,vol));break;
-      case 'target':noise(3200,2,0.02,0.6);tone(950,700,0.03,0.3);noise(600,1,0.04,0.3);break;
-      case 'roll':noise(5000,3,0.012,0.5,'highpass');tone(1600,1500,0.01,0.15,'square');break;
-      case 'saucer':tone(90,50,0.12,0.7);noise(300,1,0.15,0.6);break;
-      case 'kick':tone(140,50,0.1,1);noise(1000,1.3,0.06,0.9);break;
-      case 'plunge':noise(1200,1,0.05,0.7);tone(200,80,0.06,0.5);break;
-      case 'pull':noise(300,4,0.12,0.15,'bandpass');break;
-      case 'drain':noise(250,0.8,0.35,0.6,'lowpass');tone(70,40,0.3,0.4);break;
-      case 'chime1':bell(1318,0.25,0.9);break;case 'chime2':bell(988,0.28,1.1);break;case 'chime3':bell(659,0.32,1.4);break;
-      case 'knock':tone(90,35,0.18,1.2);noise(500,0.8,0.12,1);break;
-      case 'tilt':tone(120,118,0.5,0.4,'sawtooth');break;
-      case 'clack':tone(2600,2400,0.03,0.25*Math.min(1,vol));noise(3500,2,0.02,0.4*Math.min(1,vol));break;
-      case 'rampin':noise(1800,1.5,0.05,0.4);tone(700,500,0.04,0.2);break;
-      case 'rampout':tone(1900,1800,0.15,0.12);noise(800,1,0.06,0.4);break;
-      case 'plastic':noise(1400,2,0.04,0.35*Math.min(1,vol));tone(500,350,0.04,0.2*Math.min(1,vol));break;
-      case 'nudge':tone(60,40,0.12,0.6);noise(200,1,0.1,0.5,'lowpass');break;
-      case 'jack':[659,784,988,1318,1568].forEach((f,i)=>bell(f,0.22,0.8,i*0.08));break;
-      case 'start':[523,659,784,1046].forEach((f,i)=>bell(f,0.22,0.9,i*0.11));break;
-    }
+    synth(ac,this.nz,out,kind,vol);
     setTimeout(()=>{try{p.disconnect()}catch(_){}},3000);
   }
 };
@@ -2464,7 +2486,7 @@ function setSound(on){PREF.sound=on;savePref();$('bSnd').textContent=on?'Sound o
 function haptic(side,s,ms){
   if(XR.session)for(const src of XR.session.inputSources){if(src.handedness!==side||!src.gamepad)continue;const h=src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0];
     if(h)try{h.pulse(s,ms)}catch(_){}}
-  const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(p&&p.vibrationActuator&&!XR.session)try{p.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*0.6,weakMagnitude:s})}catch(_){}}
+  for(const p of pads()){if(p&&p.vibrationActuator&&!XR.session)try{p.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*0.6,weakMagnitude:s})}catch(_){}}
 }
 // no sound while the game stands still: when the page can't be seen (the browser stops drawing it then), and after P. Where it stopped it goes on. Not in a menu, where the volume is set by ear
 const PAUSED={p:false,by:false};
@@ -2951,8 +2973,8 @@ setInterval(()=>{const L=PREF.look&&PREF.look[PREF.view%VIEWS.length],m=!!L&&!XR
   const B=$('bar'),up=B.style.display!=='none'&&(!B.classList.contains('closed')||B.classList.contains('peek'))?B.getBoundingClientRect().bottom+6:52,q=Math.round(Math.max(52,up))+'px';if($('pcI').style.top!==q)$('pcI').style.top=q},200);
 const PADDO={9:()=>coinStart(),1:()=>game.nudge(0,1),4:()=>nudgeSide('l'),5:()=>nudgeSide('r'),10:padHome,11:()=>rescueBall(),12:()=>{if(!XR.session)trkNext()}};
 function pollPads(){mouseFly();
-  const pads=navigator.getGamepads?navigator.getGamepads():[];let l=false,r=false,pl=false;const S={dir:'',y2:0},was=PN.on;
-  for(const p of pads){if(!p||!p.connected||p.mapping==='xr-standard'||/oculus|quest|openxr/i.test(p.id||''))continue;const {b:b0,ax}=padRead(p),q=padSt(p);if(KEYM.ask){KEYM.padAsk(b0);continue}
+  const PS=pads();let l=false,r=false,pl=false;const S={dir:'',y2:0},was=PN.on;
+  for(const p of PS){if(!p||!p.connected||p.mapping==='xr-standard'||/oculus|quest|openxr/i.test(p.id||''))continue;const {b:b0,ax}=padRead(p),q=padSt(p);if(KEYM.ask){KEYM.padAsk(b0);continue}
     const OWN=KEYM.pads();for(const i in OWN)if(was)KEYM.on[i]=b0(+i);else KEYM.pad(i,b0(+i));const SW=OPT.padFlip==='shoulder'?{4:6,5:7,6:4,7:5}:{},b=i=>{i=SW[i]??i;return !Object.hasOwn(OWN,i)&&b0(i)};  /* buttons with a job of the player's own (keys.js); while the options are open they do nothing */
     l=l||b(6)||b(14)||b(20)||b(22);r=r||b(7)||b(15)||b(21)||b(23);pl=pl||b(0)||b(13);
     for(const i in PADDO){const d=b(+i),sh=i==='4'||i==='5';if(sh&&!d&&!b(4)&&!b(5))q.tilt=false;if(d&&!q.ed[i]&&!was){if(sh&&!trkAim()&&(q.tilt||PADFLY(q)))q.tilt=true;else PADDO[i]()}q.ed[i]=d;if(d)PN.used=performance.now()}
@@ -2984,11 +3006,11 @@ function padCheck(){if(PCHK.el){PCHK.el.remove();PCHK.el=null;clearInterval(PCHK
   const tx=document.createElement('div'),row=document.createElement('div');row.style.cssText='margin-top:10px;display:flex;flex-wrap:wrap;gap:8px';el.append(tx,row);
   const bt=(n,f)=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='font:15px system-ui;padding:6px 12px';b.onclick=()=>{f(b);b.blur()};row.append(b)};
   bt('Copy',b=>{const done=()=>{b.textContent='Copied'};try{navigator.clipboard.writeText(tx.textContent).then(done,()=>toast('Could not copy; a photo of this works too'))}catch(_){toast('Could not copy; a photo of this works too')}});
-  bt('Calibrate sticks',()=>{for(const p of navigator.getGamepads?navigator.getGamepads():[])if(p&&p.connected){const q=padSt(p);q.note='';q.cal={t0:performance.now(),c:[0,0,0,0],n:0}}});
+  bt('Calibrate sticks',()=>{for(const p of pads())if(p&&p.connected){const q=padSt(p);q.note='';q.cal={t0:performance.now(),c:[0,0,0,0],n:0}}});
   bt('Forget calibration',()=>{delete OPT.pads;optSave();for(const k in PADS)if(PADS[k]&&PADS[k].ed){PADS[k].rest=null;PADS[k].cal=null;PADS[k].note='Calibration removed.'}});
   bt('Close',padCheck);document.body.append(el);
   const f=v=>(v<0?'':' ')+v.toFixed(2),show=()=>{const L=['Controller check (version '+VERSION+'). Leave the sticks alone and look at the numbers.'];let n=0;
-    for(const p of navigator.getGamepads?navigator.getGamepads():[]){if(!p||!p.connected)continue;n++;const q=padSt(p),R=q.rest||[];
+    for(const p of pads()){if(!p||!p.connected)continue;n++;const q=padSt(p),R=q.rest||[];
       L.push('',p.index+': '+p.id,'layout: '+(p.mapping||'unknown to the browser')+', '+p.buttons.length+' buttons','all axes: '+p.axes.map((a,i)=>i+':'+f(a)).join(' '),'rest:     '+R.map(s=>s.trig?'trigger':s.stuck!==null?'stuck':f(s.c)).join(' '),'used:     left '+(q.out||[]).slice(0,2).map(f).join(' ')+'   right '+(q.out||[]).slice(2).map(f).join(' '),'pressed:  '+(p.buttons.map((b,i)=>b.pressed||b.value>0.1?i:-1).filter(i=>i>=0).join(' ')||'none'));if(q.cal){const t=performance.now()-q.cal.t0;L.push('',t<2000?'CALIBRATING: let go of both sticks':'CALIBRATING: roll both sticks slowly around their edge, all the way ('+Math.max(0,Math.ceil((9000-t)/1000))+')')}else if(q.note)L.push('',q.note);else if((OPT.pads||{})[p.id||''])L.push('calibrated')}
     if(!n)L.push('','No controller seen yet: press a button on it.');L.push('','tilt: '+(PADTILT.dev?'on, '+GYRO.x.toFixed(2)+' '+GYRO.y.toFixed(2):'off')+'   sticks: '+(OPT.sticks==='off'?'off':'on')+'   view: '+VIEWS[PREF.view%VIEWS.length]);tx.textContent=L.join('\n')};
   show();PCHK.t=setInterval(show,150)}
@@ -3001,7 +3023,7 @@ async function tableList(){if(!BESIDE)return null;
   try{const seen=new Set(),out=[],b2s=new Map();TLIST.b2s=b2s;const RZ=new Map();TLIST.roms=RZ;let roms=false;
     for(const dir of ['Tables/','Tables/roms/']){if(dir!=='Tables/'&&!roms)break;const base=new URL(dir,location.href),r=await fetch(base,{cache:'no-store'});if(!r.ok||!/html/i.test(r.headers.get('content-type')||'')){if(dir==='Tables/')return null;break}
     const d=new DOMParser().parseFromString(await r.text(),'text/html');
-    for(const a of d.querySelectorAll('a[href]')){const u=new URL(a.getAttribute('href'),r.url||base);if(/\/Tables\/roms\/?$/i.test(u.pathname))roms=true;  /* tables of real machines may sit in a roms folder of their own */if(u.origin!==location.origin||!/\.(vpx|vpt|zip|directb2s)$/i.test(u.pathname))continue;let n;try{n=decodeURIComponent(u.pathname.split('/').pop())}catch(_){continue}
+    for(const a of d.querySelectorAll('a[href]')){const u=new URL(a.getAttribute('href'),r.url||base);if(/\/Tables\/roms\/?$/i.test(u.pathname))roms=true;  /* tables of real machines may sit in a roms folder of their own */if(u.origin!==location.origin||!/\.(vpx|vpt|vpjs|zip|directb2s)$/i.test(u.pathname))continue;let n;try{n=decodeURIComponent(u.pathname.split('/').pop())}catch(_){continue}
       if(/\.directb2s$/i.test(n)){b2s.set(b2sKey(n),u.href);continue}
       if(seen.has(n)||/^scripts\.zip$/i.test(n))continue;
       /* a ROM file by itself (gnr_300.zip, or lotr.zip in Tables/roms): not a table, but the game takes it from here when a table asks for it */
@@ -3013,15 +3035,15 @@ async function tableList(){if(!BESIDE)return null;
 const bzId=t=>t.n+'|'+t.size+'|'+t.date,BZK=(()=>{try{return JSON.parse(localStorage.getItem('vpjs-bzips')||'{}')||{}}catch(_){return {}}})();
 async function bzLook(which){const all=(TLIST.items||[]).filter(t=>/\.zip$/i.test(t.n)&&BZK[bzId(t)]===undefined&&t.u&&(!which||which(t)));if(!all.length||TLIST.noRange)return;let found=0,n=0;
   try{const r=await fetch(all[0].u,{headers:{Range:'bytes=0-0'}});if(r.body)r.body.cancel().catch(()=>{});if(r.status!==206){TLIST.noRange=true;return}}catch(_){return}  /* a server that only sends whole files: not worth it */
-  const one=async()=>{while(n<all.length){const t=all[n++];if(BZK[bzId(t)]!==undefined)continue;try{const L=(await ZIP.open(await lazyFile(t.u))).names();const b=L.some(x=>/\.directb2s$/i.test(x))&&!L.some(x=>/\.(vpx|vpt|zip)$/i.test(x));BZK[bzId(t)]=b?1:0;if(b){found++;TLIST.bz=(TLIST.bz||[]).concat(t);TLIST.items=TLIST.items.filter(q=>q.u!==t.u);console.log('a backglass for its table: '+t.n)}}catch(_){BZK[bzId(t)]=0}}};
+  const one=async()=>{while(n<all.length){const t=all[n++];if(BZK[bzId(t)]!==undefined)continue;try{const L=(await ZIP.open(await lazyFile(t.u))).names();const b=L.some(x=>/\.directb2s$/i.test(x))&&!L.some(x=>/\.(vpx|vpt|vpjs|zip)$/i.test(x));BZK[bzId(t)]=b?1:0;if(b){found++;TLIST.bz=(TLIST.bz||[]).concat(t);TLIST.items=TLIST.items.filter(q=>q.u!==t.u);console.log('a backglass for its table: '+t.n)}}catch(_){BZK[bzId(t)]=0}}};
   await Promise.all([one(),one(),one()]);TLIST.bz=[...new Map((TLIST.bz||[]).map(t=>[t.u,t])).values()];for(const k in BZK)if(!all.some(t=>bzId(t)===k)&&!(TLIST.items||[]).concat(TLIST.bz).some(t=>bzId(t)===k))delete BZK[k];  /* files that are gone */try{localStorage.setItem('vpjs-bzips',JSON.stringify(BZK))}catch(_){}
   if(found&&!$('tlist').hidden&&tab==='v')tableRows()}
 // without a server's Tables folder (the page opened as a file, or from a web site): the tables opened in this browser before, from the status list.
 // One that is still kept converted opens at once; for the others the game asks for the file again
 async function savedList(){let keys=[];try{keys=((await cacheDB('readonly',st=>st.getAllKeys()))||[]).map(String)}catch(_){}
   const c=cidx(),by=new Map(),here=new Map();for(const k of keys.filter(k=>k.split('|')[3]===CONVERTER).sort((a,b)=>((c[a]||{}).used||0)-((c[b]||{}).used||0)))if((c[k]||{}).md5)here.set(c[k].md5,k);
-  for(const [id,e] of Object.entries(STATS)){if(!e||!e.file||!/\.(vpx|vpt|zip)$/i.test(e.file))continue;const key=here.get(e.md5||id)||'',o=by.get(e.file);if(!o||key&&!o.key)by.set(e.file,{n:e.file,u:'',size:0,rom:!!e.rom,date:0,local:true,key})}
-  for(const n of Object.keys(TLIST.notes))if(!by.has(n)&&/\.(vpx|vpt|zip)$/i.test(n))by.set(n,{n,u:'',size:0,rom:false,date:0,local:true,key:''});
+  for(const [id,e] of Object.entries(STATS)){if(!e||!e.file||!/\.(vpx|vpt|vpjs|zip)$/i.test(e.file))continue;const key=here.get(e.md5||id)||'',o=by.get(e.file);if(!o||key&&!o.key)by.set(e.file,{n:e.file,u:'',size:0,rom:!!e.rom,date:0,local:true,key})}
+  for(const n of Object.keys(TLIST.notes))if(!by.has(n)&&/\.(vpx|vpt|vpjs|zip)$/i.test(n))by.set(n,{n,u:'',size:0,rom:false,date:0,local:true,key:''});
   for(const n of Object.keys(MYF.files)){const o=by.get(n);if(o)o.fh='file';else by.set(n,{n,u:'',size:0,rom:false,date:0,local:true,key:'',fh:'file'})}
   for(const q of MYF.list){const o=by.get(q.n)||{n:q.n,u:'',local:true,key:''};by.set(q.n,Object.assign(o,{size:q.size,date:q.date,rom:o.rom||q.rom,fh:MYF.sess?'sess':'dir'}))}
   return by.size?[...by.values()].sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true,sensitivity:'base'})):null}
@@ -3083,7 +3105,7 @@ function tableRows(){$('tlDet').hidden=tab==='r';$('tlFilt').hidden=true;$('tabV
   if(own('⚡ JS Storm Lab'))add('⚡ JS Storm Lab','built in','',()=>askThen(openLab),{n:'JS Storm Lab',lab:1,now:!!(TABLE.gen&&TABLE.gen.lab)});
   if(own('JS Comet'))add('JS Comet','built in','',()=>askThen(()=>{location.href=location.pathname+'?comet'}),{n:'JS Comet',text:['The first built-in table: spell COMET, light the jackpot and start multiball.'],now:!!TABLE.comet});
     let k=0;for(const t of tfSort((tlAll()||[]).slice(),by)){if(!q.every(w=>t.n.toLowerCase().includes(w))||!tfPass(t,by[t.n]))continue;k++;const e=by[t.n],bad=TLIST.notes[t.n],v=e&&e.play;
-    add(t.n,[twin[t.n]?'same file as '+twin[t.n]:'',v||(bad?(/ROM/.test(bad)?'needs a ROM':"didn't open"):e?'opened before':''),t.rom?'real machine':'',t.local?t.key?'opens at once':t.fh?'':'needs its file':'',b2sFor(t.n)?'backglass':'',TF.sort==='added'&&t.date?new Date(t.date).toLocaleDateString():'',TF.sort==='last'&&isPlayed(e)&&lastPlayed(e)?new Date(lastPlayed(e)).toLocaleDateString():'',TF.sort==='most'&&isPlayed(e)?Math.max(1,Math.round(e.secs/60))+' min':'',t.size?(t.size/1048576).toFixed(t.size<1e7?1:0)+' MB':''].filter(Boolean).join(' · '),v==='Plays'?'ok':v==='Partly'?'part':v||bad?'bad':'',()=>askThen(()=>openListed(t)),{n:t.n.replace(/\.(zip|vp[xt])$/i,''),t,now:t.n===cur});for(const z of b2sAll(t.n))glass(z,t)}
+    add(t.n,[twin[t.n]?'same file as '+twin[t.n]:'',v||(bad?(/ROM/.test(bad)?'needs a ROM':"didn't open"):e?'opened before':''),t.rom?'real machine':'',t.local?t.key?'opens at once':t.fh?'':'needs its file':'',b2sFor(t.n)?'backglass':'',TF.sort==='added'&&t.date?new Date(t.date).toLocaleDateString():'',TF.sort==='last'&&isPlayed(e)&&lastPlayed(e)?new Date(lastPlayed(e)).toLocaleDateString():'',TF.sort==='most'&&isPlayed(e)?Math.max(1,Math.round(e.secs/60))+' min':'',t.size?(t.size/1048576).toFixed(t.size<1e7?1:0)+' MB':''].filter(Boolean).join(' · '),v==='Plays'?'ok':v==='Partly'?'part':v||bad?'bad':'',()=>askThen(()=>openListed(t)),{n:t.n.replace(/\.(zip|vp(?:[xt]|js))$/i,''),t,now:t.n===cur});for(const z of b2sAll(t.n))glass(z,t)}
   if(!tfAny())for(const z of b2sLoose().concat(TLIST.bz||[]))if(!seen.has(z.u)&&q.every(w=>z.n.toLowerCase().includes(w))&&!(tlAll()||[]).some(t=>b2sAll(t.n).some(y=>y.u===z.u)))glass(z,null);
   if(tlAll()&&!box.childElementCount){const p=document.createElement('div');p.className='none';p.textContent=TF.fav&&!FAV.size?'No favorites yet: click the star beside a table to add it.':'No table fits these filters.';box.append(p)}
   listFacts(now);
@@ -3124,6 +3146,9 @@ TLIST.ready=tlRead();TLIST.ready.then(()=>setTimeout(()=>bzLook().catch(()=>{}),
 $('bTable').onclick=()=>{optsShow(false);$('tlist').hidden=false;if(TABLE.gen&&!TABLE.gen.lab)tab='r';$('tlFind').value='';const top=TLIST.top||0,r=$('tlist').querySelector('.rows');tableRows();r.scrollTop=top;r.onscroll=()=>{if(!$('tlFind').value&&!tfAny()&&tab==='v'&&!$('tlist').hidden&&r.childElementCount>3)TLIST.top=r.scrollTop};if(!isTouch)$('tlFind').focus();tlRead().then(()=>{if(tlAll()){if(!$('tlist').hidden){const y=r.scrollTop;tableRows();r.scrollTop=y}}})};
 {const re=()=>{tableRows();$('tlist').querySelector('.rows').scrollTop=0};$('tfFav').onclick=()=>{TF.fav=!TF.fav;re()};$('tfNew').onclick=()=>{TF.neu=!TF.neu;re()};$('tfMore').onclick=()=>{PREF.tfOpen=!PREF.tfOpen;savePref();tfBar(statByFile())};$('tfClr').onclick=()=>{tfClear();re()};
   for(const [id,k] of [['tfSt','st'],['tfVp','vp'],['tfKind','kind'],['tfWhen','when'],['tfSort','sort']])$(id).onchange=e=>{TF[k]=e.target.value;if(k==='sort'){PREF.tsort=TF.sort;savePref()}re()}}
+// the table editor is a page of its own beside the game; it opens the table that is on now, if it can get at it
+$('tlEd').onclick=async()=>{const p='VisualPinballJS-Editor.html',g=TABLE.gen,n=menuFile(),q=g&&!g.edited?'?seed='+encodeURIComponent(g.lab?'$lab':g.seed):!TABLE.comet&&n&&TLIST.items&&TLIST.items.some(t=>t.n===n)?'?open='+encodeURIComponent(n):'';const w=window.open(p+q,'_blank');if(!w){location.href=p+q;return}
+  if(/^http/.test(location.protocol))try{const r=await fetch(p,{method:'HEAD'});if(!r.ok){w.close();toast('The editor is not here yet: put VisualPinballJS-Editor.html in the same folder as the game',7000)}}catch(_){}};
 $('tabV').onclick=()=>setTab('v');$('tabR').onclick=()=>setTab('r');$('tlFind').oninput=tableRows;$('tlFind').addEventListener('keydown',e=>{if(e.key==='Enter'&&tab==='r'){e.preventDefault();const v=$('tlFind').value||undefined;askThen(()=>makeTable(v))}});$('tlFile').onclick=()=>{$('tlist').hidden=true;chooseFile()};$('tlDir').onclick=chooseDir;$('tlClose').onclick=()=>{$('tlist').hidden=true};
 for(const k of ['keydown','keyup'])$('tlist').addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')$('tlist').hidden=true});  /* typing here must not work the flippers */
 // Storage: what the game keeps in this browser, and deleting it
@@ -3189,7 +3214,8 @@ setTimeout(()=>showScripts().catch(()=>{}),0);
 $('fTable').onchange=e=>{const f=e.target.files[0];if(f)myReads(f).then(ok=>{if(ok)askThen(()=>openTableFile(f))});e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();if([...((e.dataTransfer||{}).types||[])].includes('Files')){e.dataTransfer.dropEffect='copy';dropSign(true)}});addEventListener('dragleave',e=>{if(!e.relatedTarget)dropSign(false)});
 addEventListener('drop',e=>{e.preventDefault();dropSign(false);myDrop(e.dataTransfer)});
-{const q=new URLSearchParams(location.search).get('table'),mk=new URLSearchParams(location.search).get('make');if(mk!==null&&!q)setTimeout(()=>makeTable(mk),300);else if(!q&&!/[?&]comet\b/i.test(location.search))setTimeout(()=>lastDB('readonly',st=>st.get('last')).then(f=>{if(!f||!f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(typeof OffscreenCanvas!=='undefined'&&bad!=='JS Storm Lab.vpgen')openLab();else try{localStorage.removeItem('vpjs-opening')}catch(_){}return}if(f&&f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(bad===f.name){try{localStorage.removeItem('vpjs-opening')}catch(_){}console.log(f.name+' did not finish opening last time, so it was not opened again');toast(f.name+' did not finish opening last time, so it was not opened again');return}if(f.url)openFromServer({u:f.url,n:f.name});else if(f.key||f.h)openAgain(f,true);else{toast('Opening '+f.name+' again (add ?comet to the address for JS Comet)');openTableFile(f)}}}).catch(()=>{}),300);if(q)setTimeout(()=>fetch(q).then(r=>{if(!r.ok)throw new Error(r.status+' '+r.statusText);return r.blob().then(b=>({b,t:Date.parse(r.headers.get('last-modified')||'')||0}))}).then(({b,t})=>{const nm=decodeURIComponent(q.split('/').pop().split('?')[0]);return openTableFile(new File([b],nm,{lastModified:t}))}).catch(e=>showErr('Could not load '+q+': '+e.message)),300)}
+if(EDITP){addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.vpjsPlay||location.origin!=='null'&&location.protocol!=='file:'&&e.origin!==location.origin)return;if(e.data.base)e.data.vpjsPlay.$base=e.data.base;openTableFile(e.data.vpjsPlay).then(()=>parent.postMessage({vpjsOpened:1,err:lastErr||''},'*'))});setTimeout(()=>parent.postMessage({vpjsReady:VERSION},'*'),300)}
+else{const q=new URLSearchParams(location.search).get('table'),mk=new URLSearchParams(location.search).get('make');if(mk!==null&&!q)setTimeout(()=>makeTable(mk),300);else if(!q&&!/[?&]comet\b/i.test(location.search))setTimeout(()=>lastDB('readonly',st=>st.get('last')).then(f=>{if(!f||!f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(typeof OffscreenCanvas!=='undefined'&&bad!=='JS Storm Lab.vpgen')openLab();else try{localStorage.removeItem('vpjs-opening')}catch(_){}return}if(f&&f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(bad===f.name){try{localStorage.removeItem('vpjs-opening')}catch(_){}console.log(f.name+' did not finish opening last time, so it was not opened again');toast(f.name+' did not finish opening last time, so it was not opened again');return}if(f.url)openFromServer({u:f.url,n:f.name});else if(f.key||f.h)openAgain(f,true);else{toast('Opening '+f.name+' again (add ?comet to the address for JS Comet)');openTableFile(f)}}}).catch(()=>{}),300);if(q)setTimeout(()=>fetch(q).then(r=>{if(!r.ok)throw new Error(r.status+' '+r.statusText);return r.blob().then(b=>({b,t:Date.parse(r.headers.get('last-modified')||'')||0}))}).then(({b,t})=>{const nm=decodeURIComponent(q.split('/').pop().split('?')[0]);return openTableFile(new File([b],nm,{lastModified:t}))}).catch(e=>showErr('Could not load '+q+': '+e.message)),300)}
 // the mouse on a PC flies the camera too, from every view: hold a button and drag to look around, and meanwhile W A S D move and E / Q go up and down (they don't reach the table then);
 // the wheel goes forward and back, Shift-drag or the middle button slides, a double-click puts the view back
 const MFLY={on:false,k:{},v:[0,0,0],t:0,save:0};
@@ -3288,7 +3314,7 @@ async function howToPlay(){const W=$('how'),B=$('hwB');if(W.hidden){HOW.was=!!G.
   for(const im of B.querySelectorAll('img[data-pic]')){const k=im.dataset.pic.toLowerCase().replace(/[^a-z0-9]/g,''),n=TABLE.z&&TABLE.z.names&&TABLE.z.names().find(n=>/^images\//.test(n)&&n.split('/').pop().replace(/\.\w+$/,'').toLowerCase().replace(/[^a-z0-9]/g,'')===k);if(!n){im.remove();continue}TABLE.z.blobOf(n).then(b=>{if(my!==HOW.n||!b)return;const u=URL.createObjectURL(b);HOW.urls.push(u);im.src=u}).catch(()=>im.remove())}
   const D=vp&&!TABLE.gen?await docList():[];if(my!==HOW.n)return;const F=$('hwF');F.textContent='';for(const d of D)d.t=docName(d,D);for(const d of D)d.t=docName(d,D);
   if(D.length){const o={text:0,pdf:0,img:1};D.sort((a,b)=>o[docKind(a)]-o[docKind(b)]||(docKind(a)==='img'?a.t.localeCompare(b.t,undefined,{numeric:true}):b.t.localeCompare(a.t,undefined,{numeric:true})));const h=document.createElement('h2');h.textContent='That came with the table';const g=document.createElement('div');g.className='files';for(const d of D.slice(0,40)){const b=document.createElement('button');b.textContent=d.t;b.title=d.b;b.onclick=()=>howShow(d);g.append(b)}F.append(h,g)}
-  if(vp&&!TABLE.gen){const p=document.createElement('p'),a=document.createElement('a');a.href='https://duckduckgo.com/?q='+encodeURIComponent(String((J.from&&(J.from.download||J.from.file))||name).replace(/\.(zip|vp[xt])$/i,'').replace(/[_]+/g,' ').replace(/\s*[([].*$/,'').replace(/[\s-]+v?\d+(\.\d+)+.*$/i,'').replace(/^(.+), (The|A)$/i,'$2 $1').trim()+' pinball rules');a.target='_blank';a.rel='noopener noreferrer';a.textContent='Search the web for its rules';p.append(!D.length&&!rules?'This table came without a rule sheet. ':'',a);(D.length||rules?B:F).append(p)}}
+  if(vp&&!TABLE.gen){const p=document.createElement('p'),a=document.createElement('a');a.href='https://duckduckgo.com/?q='+encodeURIComponent(String((J.from&&(J.from.download||J.from.file))||name).replace(/\.(zip|vp(?:[xt]|js))$/i,'').replace(/[_]+/g,' ').replace(/\s*[([].*$/,'').replace(/[\s-]+v?\d+(\.\d+)+.*$/i,'').replace(/^(.+), (The|A)$/i,'$2 $1').trim()+' pinball rules');a.target='_blank';a.rel='noopener noreferrer';a.textContent='Search the web for its rules';p.append(!D.length&&!rules?'This table came without a rule sheet. ':'',a);(D.length||rules?B:F).append(p)}}
 $('bHow').onclick=()=>{if($('how').hidden)howToPlay();else howClose()};$('hwX').onclick=howClose;$('hwBack').onclick=howToPlay;
 addEventListener('keydown',e=>{if($('how').hidden)return;if(e.key==='Escape'){e.preventDefault();howClose()}e.stopImmediatePropagation()},true);addEventListener('keyup',e=>{if(!$('how').hidden)e.stopImmediatePropagation()},true);  /* reading must not work the flippers */
 
@@ -3445,11 +3471,11 @@ addEventListener('pagehide',()=>{if(S2.w&&!S2.w.closed)S2.w.close()});
 /*@@file:deck.js*/// ---------------------------------------------------------------- Options, Steam Deck: whether the game sees its controls, how to set it up, and what every button does
 // In Gaming Mode Steam shows its controls to the browser as an Xbox pad (28de:11ff); without Steam they come as they are (28de:1205, the order of Linux' own hid-steam driver), back buttons included
 const DECK={re:/28de.*(11ff|1205)/i,t:0,CMD:'flatpak --user override --filesystem=/run/udev:ro com.google.Chrome',
-  pad(){for(const p of navigator.getGamepads?navigator.getGamepads():[])if(p&&p.connected&&DECK.re.test(p.id||''))return p;return null},
+  pad(){for(const p of pads())if(p&&p.connected&&DECK.re.test(p.id||''))return p;return null},
   linux:/Linux/.test(navigator.userAgent)&&!/Android|Quest|OculusBrowser/.test(navigator.userAgent),
   url(){return !SITE||/^http/.test(location.protocol)&&!/^(localhost|127\.|\[::1)/.test(location.host)?location.origin+location.pathname:SITE.replace(/\/$/,'')+'/VisualPinballJS.html'},
   show(on){clearInterval(DECK.t);$('deck').hidden=!on;if(!on)return;DECK.draw();DECK.t=setInterval(DECK.state,300)},
-  state(){const p=DECK.pad(),any=p||[...(navigator.getGamepads?navigator.getGamepads():[])].find(q=>q&&q.connected),e=$('dkS'),t=p?'The game sees the Steam Deck\'s controls. You are ready to play.':any?'The game sees a controller, but it is not the Steam Deck\'s own.':'No controls seen yet. Press A. If nothing changes here, Steam is using them as a mouse and keyboard: see below.';if(e.textContent!==t){e.textContent=t;e.className=p?'ok':''}},
+  state(){const p=DECK.pad(),any=p||[...(pads())].find(q=>q&&q.connected),e=$('dkS'),t=p?'The game sees the Steam Deck\'s controls. You are ready to play.':any?'The game sees a controller, but it is not the Steam Deck\'s own.':'No controls seen yet. Press A. If nothing changes here, Steam is using them as a mouse and keyboard: see below.';if(e.textContent!==t){e.textContent=t;e.className=p?'ok':''}},
   draw(){DECK.state();const s=OPT.padFlip==='shoulder',R=[[s?'L1 / R1':'L2 / R2','flippers'],[s?'L2 / R2':'L1 / R1','nudge from that side'],['A (hold)','plunger'],['B','nudge forward'],['☰ (right small button)','coin and start'],['⧉ (left small button)','options and menu'],['Y / X','next view, the view before'],['Sticks','fly the camera; click the left one to put the view back'],['Click the right stick','rescue a stuck ball'],['D-pad up','ball tracking']];
     $('dkF').textContent='Flippers: '+(s?'L1 / R1':'L2 / R2');$('dkT').replaceChildren(...R.map(([a,b])=>{const r=document.createElement('tr'),x=document.createElement('td'),y=document.createElement('td'),k=document.createElement('kbd');k.textContent=a;x.append(k);y.textContent=b;r.append(x,y);return r}));$('dkM').textContent='Triggers as mouse buttons: '+(OPT.mflip?'on':'off');$('dkC').textContent=DECK.CMD;$('dkU').textContent='--kiosk "'+DECK.url()+'"'}};
 $('bDeck').onclick=()=>{optsShow(false);DECK.show(true)};$('dkX').onclick=()=>DECK.show(false);$('dkF').onclick=()=>{OPT.padFlip=OPT.padFlip==='shoulder'?'trigger':'shoulder';optSave();DECK.draw()};
@@ -3474,7 +3500,7 @@ MYF.ready=(async()=>{await 0;try{MYF.files=(await toolDB('readonly',st=>st.get('
 const mySave=(k,v)=>toolDB('readwrite',st=>v?st.put(v,k):st.delete(k)).catch(e=>console.log('could not remember the '+(k==='myfiles'?'file':'folder')+': '+e.message));
 async function myKeep(h){MYF.files[h.name]=h;await mySave('myfiles',MYF.files)}
 async function myForget(n){if(!MYF.files[n])return;delete MYF.files[n];await mySave('myfiles',MYF.files)}
-const TABFILE=/\.(vpx|vpt|zip)$/i;
+const TABFILE=/\.(vpx|vpt|vpjs|zip)$/i;
 // what is in the chosen folder: its tables, the ones in folders of their own (.vpx and .vpt), backglasses, and the machines' ROMs in a roms folder
 const myKind=(n,p)=>{const R=p.length===1&&/^roms$/i.test(p[0]);if(/\.directb2s$/i.test(n))return {b:1};if(!TABFILE.test(n)||/^scripts\.zip$/i.test(n))return null;
   const m=/^([a-z][a-z0-9]{1,9}(?:_[a-z0-9]{1,8})?)\.zip$/i.exec(n);if(m&&(R||(!p.length&&m[1].includes('_')&&VPM.family(m[1]))))return {m:m[1].toLowerCase()};return p.length&&!R&&/\.zip$/i.test(n)?null:{t:1,rom:R}};
@@ -4025,7 +4051,7 @@ function menuGo(p){if(MENU.page==='tables')PREF.menuOff=Math.round(MENU.off);if(
   if(p==='test'){if(!TABLE.vpx){MENU.page='main';toast('Test mode is for Visual Pinball tables');return}TEST.on=true}savePref()}
 const mbTxt=n=>(n/1048576).toFixed(n<1e7?1:0)+' MB';
 function menuTables(){const by=MENU.tf?statByFile():{},ok=t=>MENU.tf==='fav'?FAV.has(t.n):MENU.tf==='new'?!isPlayed(by[t.n]):MENU.tf==='ok'?(by[t.n]||{}).play==='Plays':true,own=MENU.tf?[]:[{n:'JS Storm Lab',lab:1,now:!!(TABLE.gen&&TABLE.gen.lab)},{n:'New random table',rnd:1,now:!!(TABLE.gen&&!TABLE.gen.lab)}];
-  return own.concat((tlAll()||[]).filter(ok).map(t=>({n:(FAV.has(t.n)?'★ ':'')+t.n.replace(/\.(zip|vp[xt])$/i,''),t,now:!!TABLE.ready&&!TABLE.gen&&menuFile()===t.n})))}
+  return own.concat((tlAll()||[]).filter(ok).map(t=>({n:(FAV.has(t.n)?'★ ':'')+t.n.replace(/\.(zip|vp(?:[xt]|js))$/i,''),t,now:!!TABLE.ready&&!TABLE.gen&&menuFile()===t.n})))}
 const menuFile=()=>{const F=TABLE.J&&TABLE.J.from;return F?F.download||F.file||'':''};
 // what is known about a table in the list: its own numbers when it was opened here before, else what its file name says
 function menuFacts(q){if(q.lab)return ['The built-in show table: a mad scientist\'s lab with its own rules, art and music.'];if(q.rnd)return ['Makes a new table with its own art, name and rules.'];
@@ -4131,7 +4157,7 @@ function menuDraw(W2T){if(!MENU.tex||XR.placing)return;gl.uniform1f(U.uAlpha,1);
   for(const k in MENU.hov){const q=MENU.hov[k];if(!q)continue;draw(MESH.jointHold,0,M4.mul(W2T,M4.mul(M4.tr(...q.p),M4.sc(0.006))));
     if(q.o){const v=V3.sub(q.p,q.o),l=Math.hypot(...v)||1,z=v.map(a=>a/l),x=V3.norm(V3.cross([0,1,0.01],z)),y=V3.cross(z,x),c=q.o.map((a,i)=>a+v[i]/2),r=0.0015;draw(MESH.joint,0,M4.mul(W2T,new Float32Array([x[0]*r,x[1]*r,x[2]*r,0,y[0]*r,y[1]*r,y[2]*r,0,z[0]*l/2,z[1]*l/2,z[2]*l/2,0,...c,1])))}}
   gl.uniform3f(U.uTint,1,1,1)}
-/*@@file:packs.js*/// ---------------------------------------------------------------- table packs (.pinball.zip, made by Pinball-Tool.html from your own .vpx tables)
+/*@@file:zip.js*/// ---------------------------------------------------------------- table packs (.pinball.zip, made by Pinball-Tool.html from your own .vpx tables)
 // Zip files: a writer that streams entries out one by one (stored, or deflated with the browser's CompressionStream),
 // and a reader that lists a zip's entries and hands back each one as a slice of the original Blob (nothing is held in memory).
 (() => {
@@ -4224,7 +4250,135 @@ function menuDraw(W2T){if(!MENU.tex||XR.placing)return;gl.uniform1f(U.uAlpha,1);
   const api = { Writer, open, crc32 };
   if (typeof module !== 'undefined') module.exports = api; else window.ZIP = api;
 })();
+/*@@file:table-file.js*/// ---------------------------------------------------------------- our own table file (.vpjs)
+// The table as the reader and the table maker hand it to the converter, kept in one file: the editor writes it, the game and the editor read it.
+// 8 letters "VPJSTAB1", the length of the text part, the text (JSON), then the pictures, sounds and models as they are; {"$b":[where, bytes, kind]} in the text points at one of those.
+const VTAB=(()=>{const MAGIC='VPJSTAB1',KINDS=[Uint8Array,Float32Array,Uint16Array,Uint32Array];
+  function write(T){const parts=[],seen=new Map();let off=0;
+    const js=JSON.stringify(T,(k,v)=>{if(v instanceof ArrayBuffer)v=new Uint8Array(v);if(!ArrayBuffer.isView(v))return v;const kind=Math.max(0,KINDS.findIndex(K=>v instanceof K)),u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+      const l=seen.get(v.buffer)||[],o=l.find(q=>q[0]===v.byteOffset&&q[1]===v.byteLength);if(o)return {$b:[o[2],o[1],kind]};const at=off;l.push([v.byteOffset,v.byteLength,at]);seen.set(v.buffer,l);parts.push(u);off+=u.length;const pad=-off&7;if(pad){parts.push(new Uint8Array(pad));off+=pad}return {$b:[at,u.length,kind]}});
+    const t=new TextEncoder().encode(js),h=new Uint8Array(16+t.length+(-t.length&7)).fill(32);h.set(new TextEncoder().encode(MAGIC));new DataView(h.buffer).setUint32(8,t.length,true);new DataView(h.buffer).setUint32(12,0,true);h.set(t,16);return [h,...parts]}
+  const is=buf=>buf.byteLength>16&&new TextDecoder().decode(new Uint8Array(buf,0,8))===MAGIC;
+  function read(buf){if(ArrayBuffer.isView(buf))buf=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength);if(!is(buf))throw new Error('this is not a table made with the editor');const n=new DataView(buf).getUint32(8,true),B=16+n+(-n&7);if(B>buf.byteLength)throw new Error('this file is not complete');
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(buf,16,n)),(k,v)=>{if(!v||typeof v!=='object'||!Array.isArray(v.$b))return v;const [o,l,q]=v.$b,K=KINDS[q]||Uint8Array;if(!(o>=0&&l>=0&&B+o+l<=buf.byteLength))throw new Error('this file is not complete');return new K(buf,B+o,l/K.BYTES_PER_ELEMENT)})}
+  return {write,read,is}})();
 
+// ---------------------------------------------------------------- changes to someone's table, without the table (a mod)
+// Only what was moved, changed, added, deleted or rewritten, and which table it belongs to. The original file is needed to play it, and is never changed.
+// T.ed.rules: what the editor's own rules say about a part (points, sound, lamp ...), by its name in lower case; ruled() writes them into the script.
+const VMOD=(()=>{
+  const bin=v=>ArrayBuffer.isView(v),eq=(a,b)=>{if(a===b)return true;if(bin(a)||bin(b)){if(!bin(a)||!bin(b)||a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a.buffer,a.byteOffset,a.byteLength),y=new Uint8Array(b.buffer,b.byteOffset,b.byteLength);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true}
+    if(!a||!b||typeof a!=='object'||typeof b!=='object')return a!==a&&b!==b;const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(q=>eq(a[q],b[q]))};
+  // what differs in one record: {set:{field:value}, off:[fields that are gone]}
+  function fields(a,b,skip){const set={},off=[];for(const k in b)if(!(skip&&skip.has(k))&&b[k]!==undefined&&!eq(a[k],b[k]))set[k]=b[k];for(const k in a)if(!(skip&&skip.has(k))&&a[k]!==undefined&&b[k]===undefined)off.push(k);return Object.keys(set).length||off.length?{set,off:off.length?off:undefined}:null}
+  const put=(o,d)=>{const r=Object.assign({},o,d.set);for(const k of d.off||[])delete r[k];return r},SK=new Set(['raw','mesh','$i']);
+  // the script: the lines that differ, as [first line, lines taken out, lines put in]. A longest common run of lines, found around the middle part that changed
+  function lines(a,b){const A=a.split('\n'),B=b.split('\n');let s=0,e=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;const n=A.length-s-e,m=B.length-s-e;if(!n&&!m)return null;
+    if(n*m>9e6||!n||!m)return [[s,n,B.slice(s,s+m)]];const w=m+1,D=new Uint16Array((n+1)*w);for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i*w+j]=A[s+i]===B[s+j]?D[(i+1)*w+j+1]+1:Math.max(D[(i+1)*w+j],D[i*w+j+1]);
+    const out=[];let i=0,j=0,h=null;while(i<n||j<m){if(i<n&&j<m&&A[s+i]===B[s+j]){h=null;i++;j++;continue}if(!h)out.push(h=[s+i,0,[]]);if(j<m&&(i>=n||D[i*w+j+1]>=D[(i+1)*w+j])){h[2].push(B[s+j]);j++}else{h[1]++;i++}}return out}
+  const hash=t=>{let a=0x811c9dc5,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,0x01000193);b=Math.imul(b,33)+c|0}return (a>>>0).toString(16)+(b>>>0).toString(16)+'-'+t.length};
+  // T0: the table as it was read. T: as it is now (its parts from T0 carry $i, their place in T0). base: {file, vpx, size}
+  function make(T0,T,base){const left=new Set(),ch={},add=[],nm=i=>T0.items[i].NAME||'';
+    for(const it of T.items){if(it.$i===undefined){add.push(it);continue}left.add(it.$i);const o=T0.items[it.$i];if(o===it)continue;const f=fields(o,it,SK),r=fields(o.raw||{},it.raw||{});if(f||r)ch[it.$i]={n:nm(it.$i),f:f||undefined,r:r||undefined}}
+    const del=[];T0.items.forEach((o,i)=>{if(!left.has(i))del.push([i,nm(i)])});const mats={},images={};for(const k in T.mats)if(!eq(T.mats[k],(T0.mats||{})[k]))mats[k]=T.mats[k];for(const k in T.images)if(T.images[k]!==T0.images[k])images[k]=T.images[k];const S0=new Set(T0.sounds||[]),sounds=(T.sounds||[]).filter(s=>!S0.has(s));
+    return {mod:1,base:Object.assign({name:(T0.info||{}).TableName||'',author:(T0.info||{}).AuthorName||'',version:(T0.info||{}).TableVersion||'',items:T0.items.length,script:hash(T0.script||'')},base),info:T.modInfo||{},ed:T.ed,ch,add,del,mats,images,sounds:sounds.length?sounds:undefined,
+      game:fields(T0.game||{},T.game||{})||undefined,script:lines(T0.script||'',T.script||'')||undefined}}
+  const count=M=>Object.keys(M.ch||{}).length+(M.add||[]).length+(M.del||[]).length+(M.script||[]).length+Object.keys((M.ed||{}).rules||{}).length+((M.ed||{}).goals||[]).length+Object.keys(M.images||{}).length+(M.sounds||[]).length+((M.ed||{}).music?1:0)+(M.game?1:0);
+  // puts the changes onto the table; miss gets what could not be placed (another version of the table)
+  function apply(T,M,miss){miss=miss||[];const I=T.items.slice(),by=new Map(),same=I.length===M.base.items;I.forEach((o,i)=>{const k=(o.NAME||'').toLowerCase();if(k&&!by.has(k))by.set(k,i)});
+    const at=(i,n)=>{const o=I[i];if(o&&(o.NAME||'')===n&&(n||same))return +i;return n&&by.has(n.toLowerCase())?by.get(n.toLowerCase()):-1};
+    for(const i in M.ch||{}){const c=M.ch[i],k=at(i,c.n);if(k<0){miss.push(c.n||'part '+i);continue}const o=I[k];I[k]=Object.assign(c.f?put(o,c.f):Object.assign({},o),{raw:c.r?put(o.raw||{},c.r):o.raw})}
+    const gone=new Set();for(const [i,n] of M.del||[]){const k=at(i,n);if(k<0)miss.push(n||'part '+i);else gone.add(k)}
+    const R=Object.assign({},T,{items:I.map((o,i)=>gone.has(i)?null:o).filter(Boolean).concat(M.add||[]),mats:Object.assign({},T.mats,M.mats),images:Object.assign({},T.images,M.images),game:M.game?put(T.game,M.game):T.game,ed:M.ed});
+    if(M.sounds&&M.sounds.length){const own=new Map(M.sounds.map(s=>[s.name.toLowerCase(),s]));R.sounds=(T.sounds||[]).filter(s=>!own.has(s.name.toLowerCase())).concat(M.sounds)}
+    if(M.script){if(hash(T.script||'')===M.base.script){const L=(T.script||'').split('\n');for(const [s,n,a] of M.script.slice().reverse())L.splice(s,n,...a);R.script=L.join('\n')}else miss.push('the changed script')}
+    return R}
+  // ---- the editor's own rules
+  // how this script counts points: 'Add n, 0' (the table maker), 'AddScore n' (most original tables), or nothing we know
+  function scorer(s){s=s||'';if(/^[ \t]*(?:Public[ \t]+|Private[ \t]+)?Sub[ \t]+Add[ \t]*\([ \t]*n[ \t]*,[ \t]*b[ \t]*\)/im.test(s))return n=>'Add '+n+', 0';const m=/^[ \t]*(?:Public[ \t]+|Private[ \t]+)?Sub[ \t]+(Add_?Scores?|AddPoints?)[ \t]*\([ \t]*(?:By(?:Val|Ref)[ \t]+)?\w+[ \t]*\)/im.exec(s);return m?n=>m[1]+' '+n:null}
+  const evOf=it=>it.type==='Spinner'?'Spin':it.type==='Wall'&&(it.pts||[]).some(p=>p.sling)?'Slingshot':/^(Bumper|HitTarget|Trigger|Kicker|Gate|Wall|Rubber|Primitive)$/.test(it.type)?'Hit':/^Ramp$/.test(it.type)?'UnHit':'';
+  function into(s,sub,body){const re=new RegExp('^([ \\t]*(?:Public[ \\t]+|Private[ \\t]+)?Sub[ \\t]+'+sub+'\\b[ \\t]*(?:\\([^)\\n]*\\))?)([^\\n]*)$','im');if(!re.test(s))return s.replace(/\s*$/,'\n')+'Sub '+sub+'()\n'+body.map(l=>'  '+l).join('\n')+'\nEnd Sub\n';
+    return s.replace(re,(m,h,r)=>h+'\n'+body.map(l=>'  '+l).join('\n')+(r.replace(/^[ \t]*:?[ \t]*/,'').trim()?'\n  '+r.replace(/^[ \t]*:?[ \t]*/,''):''))}
+  // ---- the bigger rules (T.ed.goals): when a set of parts is hit, all of them, in order, or so many times, something is awarded
+  // a goal: {name, how:'all'|'order'|'times', n, secs, parts:[{p:part, l:its light}], pts, snd, say, lamp, give:''|'ball'|'double'|'more', once}
+  const hasSub=(s,n)=>new RegExp('^[ \\t]*(?:Public[ \\t]+|Private[ \\t]+)?Sub[ \\t]+'+n+'\\b','im').test(s||''),isDrop=i=>i.type==='HitTarget'&&[1,2,7].includes(i.TRTY);
+  // which awards this table's script can give
+  function gives(T){const s=T.script||'',own=!!(T.ed||{}).auto;return {say:own||/^[ \t]*Sub[ \t]+Say[ \t]*\([ \t]*a[ \t]*,[ \t]*b[ \t]*,[ \t]*ms[ \t]*\)/im.test(s),ball:own||/\bbAgain\b/i.test(s)&&/\bL_Again\b/i.test(s),double:own,more:own}}
+  // the goals that can work in this table: only parts, lights that are there
+  function goalsOf(T){const by=new Map();for(const i of T.items)if(i.NAME)by.set(i.NAME.toLowerCase(),i);const lt=n=>{const i=n&&by.get(n.toLowerCase());return i&&i.type==='Light'?i.NAME:''};
+    return ((T.ed||{}).goals||[]).map((g,k)=>({g,k:k+1,P:(g.parts||[]).map(q=>({it:by.get((q.p||'').toLowerCase()),l:lt(q.l)})).filter(q=>q.it&&evOf(q.it)),lamp:lt(g.lamp)})).filter(q=>q.P.length)}
+  // the timers the goals use: the award shows for a moment before the lights go off and the targets come back up
+  const timers=T=>goalsOf(T).filter(q=>!T.items.some(i=>i.NAME==='EdG'+q.k+'Timer')).map(q=>({type:'Timer',pts:[],raw:{},NAME:'EdG'+q.k+'Timer',TMIN:1200,TMON:false}));
+  function goaled(T,s,pts){const G=goalsOf(T),can=gives(T);if(!G.length)return s;const live=/\bbGameInPlay\b/i.test(s)&&/\bTilted\b/i.test(s),str=t=>String(t||'').replace(/["\r\n]/g,'').slice(0,24),snm=t=>String(t||'').replace(/["\r\n]/g,''),L=["' ---- the rules made in the table editor"],reset=[];
+    for(const {g,k,P,lamp} of G){const n='EdG'+k,need=g.how==='times'?Math.max(1,Math.round(g.n||5)):P.length,once=!!g.once,up=P.filter(q=>isDrop(q.it)).map(q=>'  '+q.it.NAME+'.IsDropped = 0'),lights=[...new Set(P.map(q=>q.l).filter(Boolean))];
+      L.push("' "+(str(g.name)||'Rule '+k),'Dim '+n+'On('+P.length+'), '+n+'N, '+n+'T, '+n+'Busy, '+n+'Won',n+'N = 0 : '+n+'T = 0 : '+n+'Busy = False : '+n+'Won = False',
+        'Sub '+n+'_Lamp(i, st)','  Select Case i',...P.map((q,i)=>q.l?'    Case '+i+' : '+q.l+'.State = st':'').filter(Boolean),'  End Select','End Sub',
+        'Sub '+n+'_Clear()','  Dim i','  For i = 0 To '+(P.length-1),'    '+n+'On(i) = False : '+n+'_Lamp i, 0','  Next','  '+n+'N = 0',...up,'End Sub',
+        'Sub '+n+'_Part(i)',...(live?['  If Not bGameInPlay Or Tilted Then Exit Sub']:[]),'  If '+n+'Busy Or '+n+'Won Then Exit Sub',...(g.secs>0?['  If '+n+'N > 0 And GameTime - '+n+'T > '+Math.round(g.secs*1000)+' Then '+n+'_Clear']:[]),
+        ...(g.how==='order'?['  If i <> '+n+'N Then','    '+n+'_Clear','    If i > 0 Then Exit Sub','  End If']:g.how==='times'?[]:['  If '+n+'On(i) Then Exit Sub']),'  If '+n+'N = 0 Then '+n+'T = GameTime','  '+n+'On(i) = True : '+n+'N = '+n+'N + 1 : '+n+'_Lamp i, 1','  If '+n+'N >= '+need+' Then '+n+'_Win','End Sub',
+        'Sub '+n+'_Win()','  '+n+'Busy = True',...(g.pts&&pts?['  '+pts(Math.round(g.pts))]:[]),...(g.snd?['  PlaySound "'+snm(g.snd)+'"']:[]),...(can.say&&(g.say||g.name)?['  Say "'+(str(g.say)||str(g.name)).toUpperCase()+'", "'+(g.pts&&pts?Math.round(g.pts).toLocaleString('en-US'):'')+'", 1800']:[]),...lights.map(l=>'  '+l+'.State = 2'),...(lamp?['  '+lamp+'.State = 1']:[]),
+        ...(g.give==='ball'&&can.ball?[(T.ed||{}).auto?'  EdExtra = EdExtra + 1':'  bAgain = True : L_Again.State = 1']:g.give==='double'&&can.double?['  EdTimes = 2 : EdUntil = GameTime + 20000']:g.give==='more'&&can.more?['  ServeTimer.Enabled = True']:[]),'  '+n+'Timer.Enabled = True','End Sub',
+        'Sub '+n+'Timer_Timer()','  '+n+'Timer.Enabled = False : '+n+'Busy = False',...(once?['  '+n+'Won = True']:[]),'  '+n+'_Clear','End Sub');
+      reset.push(n+'Timer.Enabled = False : '+n+'Busy = False : '+n+'Won = False',n+'_Clear',...(lamp?[lamp+'.State = 0']:[]));
+      P.forEach((q,i)=>{s=into(s,q.it.NAME+'_'+evOf(q.it),[n+'_Part '+i])})}
+    const ng=['StartGame','ResetForNewGame','ResetForGame','NewGame'].find(n=>hasSub(s,n));if(ng)s=into(s,ng,reset);  /* a new game starts the rules afresh */
+    return s.replace(/\s*$/,'\n')+L.join('\n')+'\n'}
+  // music during a game: only where the script says when a game starts and ends in the way we know
+  const tunes=T=>!!(T.ed||{}).auto||hasSub(T.script,'StartGame')&&hasSub(T.script,'GameOver')&&!/\bPlayMusic\b/i.test(T.script);
+  function ruled(T){const rules=(T.ed||{}).rules||{};let s=T.script||'';const pts=scorer(s);s=goaled(T,s,pts);
+      if(T.ed&&T.ed.music&&tunes(T)){const m=T.ed.music.replace(/["\r\n]/g,'');s=into(into(s,'GameOver',['StopSound "'+m+'"']),'StartGame',['StopSound "'+m+'"','PlaySound "'+m+'", -1, 0.6'])}
+      for(const it of T.items){const r=rules[(it.NAME||'').toLowerCase()],ev=r&&evOf(it);if(!ev||!it.NAME)continue;const b=[],n=it.NAME;
+      if(r.pts&&pts)b.push(pts(Math.round(r.pts)));if(r.snd)b.push('PlaySound "'+r.snd+'"');if(r.lamp&&T.items.some(q=>(q.NAME||'').toLowerCase()===r.lamp.toLowerCase()))b.push(r.how==='flip'?'If '+r.lamp+'.State = 0 Then '+r.lamp+'.State = 1 Else '+r.lamp+'.State = 0':r.lamp+'.State = '+(r.how==='blink'?2:r.how==='off'?0:1));
+      if(it.type==='Kicker'&&r.kick){b.push(n+'.TimerInterval = '+Math.round((r.wait===undefined?1:r.wait)*1000),n+'.TimerEnabled = True');s=into(s,n+'_Timer',[n+'.TimerEnabled = False','PlaySound "syn_kick"',n+'.Kick '+Math.round(r.ang||0)+', '+Math.round(r.kick)])}
+      if(it.type==='HitTarget'&&r.drop)b.push(n+'.IsDropped = 1');if(it.type==='HitTarget'&&r.up){b.push(n+'.TimerInterval = '+Math.round(r.up*1000),n+'.TimerEnabled = True');s=into(s,n+'_Timer',[n+'.TimerEnabled = False',n+'.IsDropped = 0'])}
+      if(b.length)s=into(s,n+'_'+ev,b)}return s}
+  return {into,make,apply,count,gives,tunes,goalsOf,timers,ruled,scorer,evOf,hash,eq}})();
+/*@@file:table-zip.js*/// ---------------------------------------------------------------- our own table as a zip that other programs can open too
+// vpjs-table.json: everything about the table as text. script.vbs: its script. images/, sounds/, music/: as they are. models/: as .obj. data/: the rest.
+// In the text, {"$file":"images/x.png","bytes":n} points at a file of the zip ("as": how its bytes are read), {"$obj":"models/x.obj"} at a model, {"$text":"script.vbs"} at a text, {"$b64":"..."} holds a few bytes itself.
+// Files may be changed, or replaced by another kind (.png for .webp), and zipped again, also with their folder around them.
+const VZIP=(()=>{const MAIN='vpjs-table.json',KINDS=[Uint8Array,Float32Array,Uint16Array,Uint32Array],EXT={'image/webp':'webp','image/png':'png','image/jpeg':'jpg','image/bmp':'bmp','image/gif':'gif','image/x-exr':'exr','image/vnd.radiance':'hdr'},MIME={webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',bmp:'image/bmp',gif:'image/gif',exr:'image/x-exr',hdr:'image/vnd.radiance'};
+  const kindOf=v=>Math.max(0,KINDS.findIndex(K=>v instanceof K)),bytes=v=>v instanceof ArrayBuffer?new Uint8Array(v):new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+  // text with one part to a line where it fits
+  function lay(v,ind){const one=JSON.stringify(v);if(one===undefined||v===null||typeof v!=='object'||one.length<=170-ind.length)return one;const q=ind+' ';
+    if(Array.isArray(v))return '[\n'+v.map(x=>q+(lay(x,q)??'null')).join(',\n')+'\n'+ind+']';return '{\n'+Object.keys(v).filter(k=>v[k]!==undefined).map(k=>q+JSON.stringify(k)+': '+lay(v[k],q)).join(',\n')+'\n'+ind+'}'}
+  const num=x=>{const s=String(+x.toPrecision(9));return Object.is(x,-0)?'-0':s};
+  function objOf(m,n){const v=m.v,i=m.i,L=['# '+n.replace(/[\r\n]/g,' '),'# made by VisualPinballJS: x to the right, y to the player, z up, in Visual Pinball\'s units','o '+n.replace(/\s/g,'_')],N=v.length/8;for(let k=0;k<N;k++)L.push('v '+num(v[k*8])+' '+num(v[k*8+1])+' '+num(v[k*8+2]));for(let k=0;k<N;k++)L.push('vt '+num(v[k*8+6])+' '+num(v[k*8+7]));for(let k=0;k<N;k++)L.push('vn '+num(v[k*8+3])+' '+num(v[k*8+4])+' '+num(v[k*8+5]));
+    for(let k=0;k<i.length;k+=3)L.push('f '+[i[k],i[k+1],i[k+2]].map(x=>(x+1)+'/'+(x+1)+'/'+(x+1)).join(' '));return L.join('\n')+'\n'}
+  function objIn(t,K){const P=[],U=[],N=[],F=[];for(const l of t.split(/\r?\n/)){const a=l.trim().split(/\s+/),h=a[0];if(h==='v')P.push([+a[1],+a[2],+a[3]]);else if(h==='vt')U.push([+a[1],+(a[2]||0)]);else if(h==='vn')N.push([+a[1],+a[2],+a[3]]);else if(h==='f'){const c=a.slice(1).map(s=>{const q=s.split('/').map(x=>x?+x:0),f=(x,n)=>x<0?n+x:x-1;return [f(q[0],P.length),q[1]?f(q[1],U.length):-1,q[2]?f(q[2],N.length):-1]});for(let k=1;k+1<c.length;k++)F.push(c[0],c[k],c[k+1])}}
+    if(!F.length)throw new Error('a model has no faces');if(F.some(c=>!P[c[0]]))throw new Error('a model points at a corner that is not there');
+    const same=U.length===P.length&&N.length===P.length&&F.every(c=>c[0]===c[1]&&c[1]===c[2]),W=[],ix=[];if(same){P.forEach((p,k)=>W.push(...p,...N[k],...U[k]));for(const c of F)ix.push(c[0])}
+    else{const M=new Map();for(let k=0;k<F.length;k++){const c=F[k],t3=F.slice(k-k%3,k-k%3+3).map(q=>P[q[0]]);let n=c[2]>=0&&N[c[2]],s=c.join();if(!n){const e=(a,b)=>[b[0]-a[0],b[1]-a[1],b[2]-a[2]],a=e(t3[0],t3[1]),b=e(t3[0],t3[2]);n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);s+='f'+(k-k%3)}if(!M.has(s)){M.set(s,W.length/8);W.push(...P[c[0]],...n,...(c[1]>=0&&U[c[1]]||[0,0]))}ix.push(M.get(s))}}
+    return {v:new Float32Array(W),i:new (W.length/8>65535?Uint32Array:K)(ix)}}
+  async function write(T){const files=[],used=new Set([MAIN,'script.vbs']),seen=new Map();let nd=0;
+    const name=(dir,n,ext)=>{n=String(n||'file').replace(/\.(wav|mp3|ogg|png|jpe?g|webp|bmp)$/i,'').replace(/[^\p{L}\p{N} ._()-]+/gu,'_').replace(/^[. ]+|[. ]+$/g,'').slice(0,80)||'file';let p,k=1;do{p=dir+'/'+n+(k>1?' ('+k+')':'')+'.'+ext;k++}while(used.has(p.toLowerCase()));used.add(p.toLowerCase());return p};
+    const put=(v,dir,n,ext,zip)=>{const u=bytes(v),key=u.byteOffset+'|'+u.length+'|'+dir,l=seen.get(u.buffer)||new Map();if(l.has(key))return l.get(key);const r={$file:name(dir,n,ext),bytes:u.length};if(kindOf(v))r.as=kindOf(v);files.push([r.$file,u,zip]);l.set(key,r);seen.set(u.buffer,l);return r};
+    const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s)};
+    const go=(v,own,ctx)=>{if(v===null||typeof v!=='object')return v;if(v instanceof ArrayBuffer||ArrayBuffer.isView(v)){const u=bytes(v);
+        if(own==='data'&&ctx){if(ctx.mime)return put(v,'images',ctx.name,EXT[ctx.mime]||'bin');if(ctx.ext)return put(v,'sounds',ctx.name,ctx.ext,/wav/i.test(ctx.ext));const m=/\.(wav|mp3|ogg)$/i.exec(ctx.name||'');if(m)return put(v,'music',ctx.name,m[1].toLowerCase(),true)}
+        if(u.length<=300){const r={$b64:b64(u)};if(kindOf(v))r.as=kindOf(v);return r}return put(v,'data',(ctx&&(ctx.NAME||ctx.name)||'part '+ ++nd)+(own?' '+own:''),'bin',true)}
+      if(Array.isArray(v))return v.map(x=>go(x,'',ctx));
+      if(v.v instanceof Float32Array&&v.i&&ArrayBuffer.isView(v.i)&&Object.keys(v).length===2&&v.v.length&&v.v.length%8===0&&v.i.length%3===0&&v.v.every(Number.isFinite)&&v.i.every(x=>x<v.v.length/8)){let r=seen.get(v.v);if(!r){const n=ctx&&ctx.NAME||own||'model';r={$obj:name('models',n,'obj'),as:kindOf(v.i)};files.push([r.$obj,new TextEncoder().encode(objOf(v,n)),true]);seen.set(v.v,r)}return r}
+      const o={};for(const k in v){const x=v[k];if(x===undefined||typeof x==='function')continue;o[k]=go(x,k,v.NAME||v.name||v.mime||v.ext?v:ctx)}return o};
+    const J={_:'A table made with VisualPinballJS. The files beside this one can be changed; keep their names, or change them here too.',...go(T,'',null)};if(typeof T.script==='string'){J.script={$text:'script.vbs'};files.unshift(['script.vbs',new TextEncoder().encode(T.script),true])}
+    const parts=[],W=new ZIP.Writer(b=>{parts.push(b)});await W.add(MAIN,new TextEncoder().encode(lay(J,'')+'\n'),true);for(const [n,u,z] of files)await W.add(n,u,!!z);await W.finish();return new Blob(parts,{type:'application/zip'})}
+  const main=z=>z.names().filter(n=>(n.split('/').pop()||'').toLowerCase()===MAIN&&!/__MACOSX/.test(n)).sort((a,b)=>a.length-b.length)[0],has=z=>!!main(z);
+  async function read(z){const m=main(z);if(!m)throw new Error('this is not a table made with the editor');const dir=m.slice(0,-MAIN.length),all=z.names();let J;try{J=JSON.parse(new TextDecoder().decode(await z.bytes(m)))}catch(e){throw new Error(MAIN+' can\'t be read: '+e.message)}delete J._;
+    const stem=n=>n.toLowerCase().replace(/\.\w+$/,''),find=n=>{n=String(n).replace(/\\/g,'/');const w=(dir+n).toLowerCase();return all.find(x=>x.toLowerCase()===w)||all.find(x=>!x.endsWith('/')&&stem(x)===stem(w))},got=new Map(),load=async n=>{if(!got.has(n)){const f=find(n);if(!f)throw new Error('the zip has no '+n);got.set(n,{f,u:await z.bytes(f)})}return got.get(n)};
+    const as=(u,k)=>{const K=KINDS[k]||Uint8Array;if(K===Uint8Array)return u;return new K(u.slice().buffer,0,Math.floor(u.length/K.BYTES_PER_ELEMENT))},changed=new Set();
+    const go=async(v,ctx,key)=>{if(v===null||typeof v!=='object')return v;if(Array.isArray(v)){for(let i=0;i<v.length;i++)if(v[i]!==null&&typeof v[i]==='object')v[i]=await go(v[i],ctx);return v}
+      if(typeof v.$b64==='string'){const s=atob(v.$b64),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);return as(u,v.as)}
+      if(typeof v.$text==='string')return new TextDecoder().decode((await load(v.$text)).u);
+      if(typeof v.$obj==='string'){const q=await load(v.$obj);try{return objIn(new TextDecoder().decode(q.u),KINDS[v.as]||Uint32Array)}catch(e){throw new Error(q.f+': '+e.message)}}
+      if(typeof v.$file==='string'){const q=await load(v.$file),x=(/\.(\w+)$/.exec(q.f)||[])[1]||'';if(ctx&&key==='data'){if(ctx.mime&&(q.u.length!==v.bytes||MIME[x.toLowerCase()]&&MIME[x.toLowerCase()]!==ctx.mime)){ctx.mime=MIME[x.toLowerCase()]||ctx.mime;try{const b=await createImageBitmap(new Blob([q.u],{type:ctx.mime}));ctx.w=b.width;ctx.h=b.height;b.close()}catch(_){throw new Error(q.f+' is not a picture that can be read')}changed.add((ctx.name||'').toLowerCase())}else if(ctx.ext&&x)ctx.ext=x.toLowerCase()}return as(q.u,v.as)}
+      for(const k of Object.keys(v))if(v[k]!==null&&typeof v[k]==='object')v[k]=await go(v[k],v,k);return v};
+    const T=await go(J,null,'');
+    // a playfield painted over by hand: the editor must not paint its own over it
+    if(!T.mod&&T.ed&&T.game&&changed.has((T.game.IMAG||'').toLowerCase()))T.ed.ownPf=true;return T}
+  // a file as it was opened: the table in it, or null when it is something else
+  async function look(f){const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]!==0x50||h[1]!==0x4b)return null;const z=await ZIP.open(f);return has(z)?read(z):null}
+  return {write,read,has,look,strip:n=>n.replace(/(\.vpjs)?\.zip$|\.vpjs$/i,'')}})();
+/*@@file:packs.js*/
 
 // glTF binary (.glb) -> interleaved vertices in the table frame (glTF y up -> table z up)
 // a see-through part keeps its triangles (positions only) and its box, to find out if it stands between the eye and a ball
@@ -4356,7 +4510,7 @@ function keyOut(px,w,h,key,jpg){const N=w*h,D=new Uint16Array(N);for(let i=0,o=0
   const S=new Uint8Array(N),Q=new Int32Array(N),big=Math.max(24,N/20000);for(let s=0;s<N;s++){if(S[s]||D[s]>=30)continue;let a=0,b=0,ex=0;Q[b++]=s;S[s]=1;while(a<b){const i=Q[a++],x=i%w;if(D[i]<5)ex++;if(x&&!S[i-1]&&D[i-1]<30){S[i-1]=1;Q[b++]=i-1}if(x<w-1&&!S[i+1]&&D[i+1]<30){S[i+1]=1;Q[b++]=i+1}if(i>=w&&!S[i-w]&&D[i-w]<30){S[i-w]=1;Q[b++]=i-w}if(i<N-w&&!S[i+w]&&D[i+w]<30){S[i+w]=1;Q[b++]=i+w}}if(b<big||ex<b*0.2/* a photo that is only somewhat like that color there (the Sasquatch) keeps it */)for(let k=0;k<b;k++)S[Q[k]]=2}
   let F=[];for(let i=0;i<N;i++)if(S[i]===1)F.push(i);for(const i of F)px[i*4+3]=0;for(let r=0;r<3;r++){const G=[];for(const i of F){const x=i%w;for(const j of [x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<N&&S[j]!==1&&D[j]<90){S[j]=1;px[j*4+3]=0;G.push(j)}}F=G}}
 // an author who started from Visual Pinball's example table often left its name in ("Visual Pinball Demo Table": Alien): the file's name says more
-function tblName(J,label){const n=String(J.name||label||'').trim();if(!/^(visual pinball )?(demo|example|default|blank|new) table\b|^table ?1$/i.test(n))return n;const f=J.from||{},c=s=>String(s||'').replace(/\.(zip|vp[xt])$/i,'').replace(/\s*[([][^)\]]*[)\]]/g,'').replace(/_/g,' ').trim();return c(f.download)||c(f.file)||c(label)||n}
+function tblName(J,label){const n=String(J.name||label||'').trim();if(!/^(visual pinball )?(demo|example|default|blank|new) table\b|^table ?1$/i.test(n))return n;const f=J.from||{},c=s=>String(s||'').replace(/\.(zip|vp(?:[xt]|js))$/i,'').replace(/\s*[([][^)\]]*[)\]]/g,'').replace(/_/g,' ').trim();return c(f.download)||c(f.file)||c(label)||n}
 // a toy that moves (Monster Bash's Dracula) is often a long row of hidden walls, one for each place it can be, and the script raises one at a time. On a machine opened only to look at no script does, so only the first stays: all of them at once caught the ball
 function oneOfMany(J,P){const G=new Map(),off=new Set();(J.objects||[]).forEach((o,i)=>{const m=o.type==='Wall'&&o.droppable&&o.vis===false&&/^(.*?\D)(\d+)$/.exec(o.name||'');if(m){const k=m[1].toLowerCase();(G.get(k)||G.set(k,[]).get(k)).push([+m[2],i])}});
   for(const L of G.values())if(L.length>=12){L.sort((a,b)=>a[0]-b[0]);for(const q of L.slice(1))off.add(q[1])}
@@ -4369,7 +4523,7 @@ async function loadPack(blob,label){
   tableSoundsStop();pupReset();tsndDrop(true);
   balls.forEach(b=>{b.live=false;b.lostWhy='left over from the table before'});
   /* the table before gives its pictures and models back to the graphics card first: a phone can't hold two */const wasPf=TX.pf,wasBg=TABLE.vpx?TX.bg:null,wasGpu=TABLE.gpu||[];for(const q of wasGpu)if(q!==wasPf)gpuFree(q);if(TABLE.lit){for(const x of TABLE.lit.sheets){for(const l of x.L||[])gl.deleteFramebuffer(l.f);if(x.db)gl.deleteRenderbuffer(x.db)}TABLE.lit=null}
-  loadPack.n=(loadPack.n||0)+1;TABLE={nth:loadPack.n,vpx:true,pack:true,z,gen:J.gen||null,ownSnd:!!(J.sounds&&Object.keys(J.sounds).length>=5),name:tblName(J,label),kickers:(P.kickers||[]).map(k=>({...k})),bumpers:P.bumpers||[],draws:[],notes:J.notes||[],J};
+  loadPack.n=(loadPack.n||0)+1;TABLE={nth:loadPack.n,vpx:true,pack:true,z,gen:J.gen||null,ownSnd:!!(J.sounds&&Object.keys(J.sounds).length-(J.mine||[]).length>=5)/* mine: added in the table editor */,name:tblName(J,label),kickers:(P.kickers||[]).map(k=>({...k})),bumpers:P.bumpers||[],draws:[],notes:J.notes||[],J};
   /* the table before is really stopped now: its script, its machine and its music */
   OVER.on=OVER.was=false;tableSoundsStop();if(SCR.vpm)SCR.vpm.stop();SCR.on=false;SCR.P=null;
   const own=TABLE.gpu=[],phone=/Quest|OculusBrowser|Mobile|Android/i.test(navigator.userAgent);let picMem=0;  /* a phone or headset: after 300 MB of pictures (Star Trek TNG has 600) the rest are kept smaller */
@@ -5325,13 +5479,13 @@ function tsndFile(n){const S=TABLE.J&&TABLE.J.sounds;return S?S[n]:null}
 function tsndLoad(n){if(TSND.pend.has(n))return TSND.pend.get(n);
   const pr=(async()=>{try{const f=tsndFile(n),u=f&&await tsndLong(n);if(u){TSND.buf.set(n,{url:u,sampleRate:48000,duration:60});return TSND.buf.get(n)}const T=TABLE,b=f&&await TABLE.z.blobOf(f);if(!b||!SND.ac)return null;const ab=await SND.ac.decodeAudioData(await b.arrayBuffer());if(T!==TABLE)return null;TSND.size+=ab.length*ab.numberOfChannels*4;TSND.buf.set(n,ab);return ab}
     catch(e){console.log('table sound '+n+': '+e.message);return null}})();TSND.pend.set(n,pr);return pr}
-function tsndPreload(){if(!TABLE.ownSnd||!SND.ac)return;const S=TABLE.J.sounds;let k=0;
+function tsndPreload(){const mine=TABLE.J&&TABLE.J.mine;if(!TABLE.ownSnd&&!mine||!SND.ac)return;const S=TABLE.J.sounds;let k=0;
   // short sounds now (a few at a time), long ones (music) when first played
-  const names=Object.keys(S),next=()=>{while(k<names.length&&!(POCKET&&TSND.size>6e7)/* a phone or headset: the rest when it is first played */){const n=names[k++];if(/^m_|music|song|theme|attract/i.test(n))continue;return tsndLoad(n).then(next)}};for(let i=0;i<4;i++)next()}
+  const names=TABLE.ownSnd?Object.keys(S):mine.slice(),next=()=>{while(k<names.length&&!(POCKET&&TSND.size>6e7)/* a phone or headset: the rest when it is first played */){const n=names[k++];if(/^m_|music|song|theme|attract/i.test(n))continue;return tsndLoad(n).then(next)}};for(let i=0;i<4;i++)next()}
 // many tables play their music as an ordinary sound: known by its name, or by being long
 const isMusic=(n,b,loops)=>!/roll|motor|hum|buzz/i.test(n)&&(/^m_|^mu?s?_|music|song|theme|attract/i.test(n)||b.duration>=15||(loops<0&&b.duration>=5));
 function tablePlay(name,loops,vol,pan,rnd,pitch,useEx,restart){
-  const n=String(name).toLowerCase();if(!TABLE.ownSnd||!tsndFile(n))return false;
+  const n=String(name).toLowerCase();if(!tsndFile(n)||!TABLE.ownSnd&&!(TABLE.J.mine||[]).includes(n))return false;
   SND.init();const ac=SND.ac;if(!ac||!PREF.sound)return true;
   const b=TSND.buf.get(n);if(!b){const t0=performance.now();TSND.want.set(n,t0);tsndLoad(n).then(bb=>{if(bb&&TSND.want.get(n)===t0&&(loops<0||performance.now()-t0<250))tablePlay(n,loops,vol,pan,rnd,pitch,useEx,restart)});return true}
   let set=TSND.inst.get(n);if(!set)TSND.inst.set(n,set=new Set());
@@ -5357,7 +5511,7 @@ function tableMusic(file,vol){const M=TABLE.J&&TABLE.J.music,p=String(file).spli
 function tableMusicStop(){TSND.musTok=(TSND.musTok||0)+1;const m=TSND.mus;TSND.mus=null;if(m)try{m.src.stop()}catch(e){}}
 function tableStop(name){TSND.want.delete(String(name).toLowerCase());const set=TSND.inst.get(String(name).toLowerCase());if(set)for(const i of set)try{i.src.stop()}catch(e){}}
 function tableSoundsStop(){TSND.want.clear();tableMusicStop();for(const set of TSND.inst.values())for(const i of set)try{i.src.stop()}catch(e){}TSND.inst.clear()}
-function vpSound(name,loops){if(/^syn_/i.test(name)){const b=SCR.active;SND.play(String(name).slice(4).toLowerCase(),b?[b.x,b.y,0]:[W/2,L/2,0],0.9);return}if(loops===-1||/rolling|ballroll|fx_ballrolling|ramploop|motor/i.test(name))return;for(const [re,k] of SNDMAP)if(re.test(name)){SND.play(k,[TABLE.J?TABLE.J.W/2:0.26,0.2,0.02],0.8);return}}
+function vpSound(name,loops){if(/^syn_/i.test(name)){const b=SCR.active;SND.play(String(name).slice(4).toLowerCase(),b?[b.x,b.y,0]:[W/2,L/2,0],0.9,true);return}/* asked for by name (the table editor's rules): also in a table with sounds of its own */if(loops===-1||/rolling|ballroll|fx_ballrolling|ramploop|motor/i.test(name))return;for(const [re,k] of SNDMAP)if(re.test(name)){SND.play(k,[TABLE.J?TABLE.J.W/2:0.26,0.2,0.02],0.8);return}}
 function scriptCall(name,args,self){
   const f=SCR.P&&SCR.P[name];if(!f)return false;
   try{f.apply(self,args||[])}catch(e){const k=name+': '+e.message;const n=(SCR.errs.get(k)||0)+1;SCR.errs.set(k,n);if(n===1)console.log('script error in '+name+': '+e.message)}
@@ -6579,6 +6733,8 @@ async function openKept(key,name){NEED.key=key;let pack=null;try{pack=await cach
   /* converted before 0.9.284 with an unseen ramp in its plunger lane that ends 45 to 60 units up: what it leads onto may be a floor */
   {const j=pack.json,ph=j&&j.physics;if(j&&!j.lanV&&!j.gen&&ph&&ph.plunger&&(ph.ramps||[]).some(r=>{const o=(j.objects||[])[r.obj],q=r.pts[r.pts.length-1];return o&&o.vis===false&&o.h&&o.h[1]>45&&o.h[1]<=60&&o.h[1]-o.h[0]>=20&&Math.abs(q[0]-ph.plunger.x)<0.025}))return false}
   {const j=pack.json;if(j&&!j.lgtV&&!j.gen&&j.from&&j.from.vpxVersion>=1000)return false}
+  /* before 1.8.5: a table with bumpers: again, once, for their shape */
+  {const j=pack.json;if(j&&!j.jetV&&!j.gen&&j.from&&j.from.vpxVersion>=800&&(j.objects||[]).some(o=>o.type==='Bumper'))return false}
   {const j=pack.json;if(j&&!j.bumV&&!j.gen&&j.from&&j.from.vpxVersion<800&&(j.objects||[]).some(o=>o.type==='Bumper'))return false}
   /* before 0.9.274: a Visual Pinball 8 or 9 table, or one with a picture on a ramp: again, once, for its labels, cards, flipper colors and ramp sides */
   {const j=pack.json;if(j&&!j.decV&&!j.gen&&j.from&&(j.from.vpxVersion<1000||(j.objects||[]).some(o=>o.type==='Ramp'&&o.img)))return false}
@@ -6592,21 +6748,21 @@ async function openKept(key,name){NEED.key=key;let pack=null;try{pack=await cach
   {const j=pack.json;if(j&&!(j.cstV>=2)&&!j.gen&&j.from&&j.from.rom)return false}
   toast('Opening '+name+' (converted before) …');if(pack.files){toBlobPack(pack);await cacheDB('readwrite',st=>st.put(pack,key)).catch(()=>{})}  /* kept by an earlier version: store it the new way */
   const md5=(cidx()[key]||{}).md5;cacheUsed(key,pack,md5);cacheTidy(10).catch(()=>{});CURMD5=md5||null;await packIn(pack,name);if(CURMD5)statHashReady();return true}
-async function packIn(pack,name){await shrOpen();loadChk();await loadPack(blobPack(pack.blob,pack.idx),name.replace(/\.(vp[xt]|vpgen)$/i,''));
+async function packIn(pack,name){await shrOpen();loadChk();await loadPack(blobPack(pack.blob,pack.idx),name.replace(/\.vpjs\.zip$|\.(vp(?:[xt]|js)|vpgen)$/i,''));
   // say which helper scripts the table used, and which it asked for but were not found
-  const u=pack.used||[],m=pack.missing||[];if(TABLE.look)return;
+  const u=pack.used||[],m=pack.missing||[];{const d=TABLE.J&&TABLE.J.mod;if(d&&d.miss&&d.miss.length){toast(d.miss.length+' changes of this mod did not fit your version of the table: '+d.miss.slice(0,4).join(', '),9000);return}}if(TABLE.look)return;
   if(m.length&&!(await helperScripts())['core.vbs']){Object.assign(NEED,{m,J:TABLE.J,seen:false});if(!XR.session)return}  /* none at all: a card asks for them (input.js) */
   if(m.length)toast('Helper scripts missing: '+m.join(', ')+' – click Scripts… and choose your Visual Pinball Scripts folder',8000);
   else if(u.length)toast('Helper scripts used: '+u.join(', '),5000)}
 async function openVpx(blob,name,extra){let roms=extra.roms||[];if(extra.roms){extra={...extra};delete extra.roms}CURBLOB=blob;CURMD5=null;PROB.clear();lastErr='';
   const b2t=extra.b2s||null;if('b2s' in extra){extra={...extra};delete extra.b2s}  /* the numbers and lights of its backglass file */
-  LOAD.id={nm:name,isize:blob.size,time:extra.srcTime||0};const key=await packKey(name,blob.size,extra.srcTime);if(await openKept(key,name)){if(!CURMD5)fingerprint(blob,key);return}
+  LOAD.id={nm:name,isize:blob.size,time:extra.srcTime||0};const mod=MODS;if(mod)extra={...extra,mod:mod.data.slice(),modName:mod.name};const key=await packKey(mod?name.replace(/(\.\w+)$/,' + '+mod.name.replace(/\|/g,' ')+' '+mod.k+'$1'):name,blob.size,extra.srcTime);if(await openKept(key,name)){if(!CURMD5&&!mod)fingerprint(blob,key);return}
   {let pack=null;if(POCKET)tsndDrop(false);  /* the sounds of the table before (2001: 324 MB unpacked) make room for the converter; what it still plays is unpacked again */
-    const t0=performance.now();const mk=/\.vpgen$/i.test(name);toast(mk?'Building a new table …':'Converting '+name+' – the first time takes a moment …');
+    const t0=performance.now();const mk=/\.vpgen$/i.test(name)||EDITP;toast(mk?'Building a new table …':'Converting '+name+' – the first time takes a moment …');
     const buf=await blob.arrayBuffer();loadChk();
     const r=await workerConvert(buf,name,extra,(p,s)=>toast((mk?'Building a new table':'Converting '+name)+': '+(s||'')+' '+Math.round(p*100)+'%'));
     r.json.b2s=0;if(b2t&&extra.preview)try{const bm=await createImageBitmap(extra.preview.blob);r.json.b2s=1;const bw=bm.width;bm.close();r.files.push({name:'backglass.xml',data:new TextEncoder().encode(await b2sShrink(b2t,bw)+'<!--width '+bw+'-->'),z:true})}catch(e){console.log('live backglass: '+e.message)}
-    r.json.pfLook=1;r.json.exrV=1;r.json.metV=1;r.json.romV=1;r.json.rlV=1;r.json.insV=1;if(r.json.from)r.json.from.app=VERSION;r.json.cstV=12;r.json.grvV=2;r.json.subV=1;r.json.decV=1;r.json.bumV=1;r.json.lgtV=1;r.json.lanV=1;r.json.hdrV=2;r.json.m3V=1;r.json.numV=1;r.json.pitV=1;r.json.lidV=1;r.json.shpV=12;r.json.lookV=VERSION;pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
+    r.json.pfLook=1;r.json.exrV=1;r.json.metV=1;r.json.romV=1;r.json.rlV=1;r.json.insV=1;if(r.json.from)r.json.from.app=VERSION;r.json.cstV=12;r.json.grvV=2;r.json.subV=1;r.json.decV=1;r.json.bumV=1;r.json.jetV=1;r.json.lgtV=1;r.json.lanV=1;r.json.hdrV=2;r.json.m3V=1;r.json.numV=1;r.json.pitV=1;r.json.lidV=1;r.json.shpV=12;r.json.lookV=VERSION;pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
     if(r.rom&&!roms.length)roms=await romHere(r.rom);
     if(r.rom&&!romOK(r.rom,roms))pack.files.push({name:'look.txt',data:new TextEncoder().encode(romWhy(r.rom,roms))});else for(const f of roms)pack.files.push(f);r.files=null;toBlobPack(pack);
     console.log('converted '+name+' in '+((performance.now()-t0)/1000).toFixed(1)+' s',r.json.notes);
@@ -6614,25 +6770,37 @@ async function openVpx(blob,name,extra){let roms=extra.roms||[];if(extra.roms){e
     (async()=>{try{const total=pack.blob.size;const big=!/Quest|OculusBrowser|Mobile/i.test(navigator.userAgent)&&((navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate().catch(()=>({})):{}).quota||0)>2e10/* an http:// page can't ask how much room there is */;if(!mk&&total<(big?1200:600)*1048576){  /* very large tables (Cyber Race) are kept on a computer with room for them */
       
       await cacheTidy(9);await cacheDB('readwrite',st=>st.put(pack,key));cacheUsed(key,pack,CURBLOB===blob?CURMD5:null)}}catch(e){console.log('could not keep the converted table: '+e.message)}})();
-    await packIn(pack,name);fingerprint(blob,key)}
+    await packIn(pack,name);if(!EDITP&&!mod)fingerprint(blob,key)}
 }
 const baseN=n=>n.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase();
 /* the last table opened is kept (the file itself), so reloading the page opens it again; ?comet in the address opens Comet instead */
 const lastDB=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pinjs-last',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onerror=()=>rej(r.error);
   r.onsuccess=()=>{const db=r.result,tx=db.transaction('t',mode),q=fn(tx.objectStore('t'));tx.oncomplete=()=>{db.close();res(q&&q.result)};tx.onerror=()=>{db.close();rej(tx.error)}}});
+// a set of changes (a mod, made with the editor) needs the table it was made from: the one in the Tables folder, or in the folder chosen on this device
+let MODS=null;
+async function modBase(M){await TLIST.ready.catch(()=>{});await MYF.ready;const w=[M.base.file,M.base.vpx].filter(Boolean).map(n=>n.toLowerCase()),t=(tlAll()||[]).find(t=>w.includes(t.n.toLowerCase()))||(tlAll()||[]).find(t=>w.includes(t.n.toLowerCase().replace(/\.zip$/,'')));
+  const no=()=>new Error('it holds only changes to the table “'+(M.base.file||M.base.name)+'”. Put that table in the same Tables folder'+(M.base.author?' (it is by '+M.base.author+')':'')+', then open this again');if(!t)throw no();
+  if(t.u){loadText('Loading '+t.n+' …');const r=await fetch(t.u);if(!r.ok)throw no();const b=await r.blob();return [new File([b],t.n,{lastModified:Date.parse(r.headers.get('last-modified')||'')||0}),t.u]}
+  const r=await myFile(t,true).catch(()=>null);if(!r||!r.f)throw no();return [r.f,'']}
 async function openTableFile(f,srv){loadBegin(f.name);try{await openTableFile2(f,srv)}finally{loadEnd()}}
-async function openTableFile2(f,srv){
-  const prevLast=lastDB('readonly',st=>st.get('last')).catch(()=>null);lastDB('readwrite',st=>st.put(srv?{name:f.name,url:srv}:f.$h?{name:f.name,h:1}:f,'last')).catch(()=>{});
+async function openTableFile2(f,srv){if(EDITP)srv='';
+  const prevLast=lastDB('readonly',st=>st.get('last')).catch(()=>null);if(!EDITP&&!MODS)lastDB('readwrite',st=>st.put(srv?{name:f.name,url:srv}:f.$h?{name:f.name,h:1}:f,'last')).catch(()=>{});
   if(/[?&]comet\b/i.test(location.search)||(/[?&]make=/i.test(location.search)&&!/\.vpgen$/i.test(f.name)))try{history.replaceState(null,'',location.pathname)}catch(_){}  /* so a reload opens this table again, not JS Comet */
   VER.list=[];VER.zip='';VER.z=null;VER.url=srv||'';
   const mine=()=>{NEED.f=srv?null:f};
   try{localStorage.setItem('vpjs-opening',f.name)}catch(_){}  /* cleared once the table is open: a table that crashes the page is not reopened on the next start */
   try{
+    /* a table of our own: in one file, or as a zip with its pictures and sounds as files */
+    let own=/\.vpjs$/i.test(f.name);if(own||/\.zip$/i.test(f.name)){const T=await VZIP.look(f);loadChk();if(T){const q=new File([new Blob(VTAB.write(T))],f.name,{lastModified:f.lastModified||0});if(f.$base)q.$base=f.$base;f=q;own=true}}
+    if(own){mine();const buf=await f.arrayBuffer();if(!VTAB.is(buf))throw new Error('this is not a table made with the editor');const M=VTAB.read(buf);
+      if(M.mod){const [bf,bu]=f.$base?[f.$base,'']:await modBase(M);loadChk();MODS={data:new Uint8Array(buf),name:VZIP.strip(f.name),k:VMOD.hash(JSON.stringify([M.ch,M.del,M.script,M.ed,(M.add||[]).length,f.size]))};
+        try{return await openTableFile2(bf,bu)}finally{MODS=null}}
+      return await openVpx(f,f.name,{srcSize:f.size,srcTime:f.lastModified||0})}
     if(/\.vpgen$/i.test(f.name)){await openVpx(f,f.name,{});madeNote();return}
-    if(/\.vp[xt]$/i.test(f.name))mine();if(/\.vp[xt]$/i.test(f.name))return await openVpx(f,f.name,{srcSize:f.size,srcTime:f.lastModified||0});
+    if(/\.vp(?:[xt]|js)$/i.test(f.name))mine();if(/\.vp(?:[xt]|js)$/i.test(f.name))return await openVpx(f,f.name,{srcSize:f.size,srcTime:f.lastModified||0});
     loadText('Unpacking …');const z=await ZIP.open(f);loadChk();
     if(z.has('table.json'))return await loadPack(z,f.name.replace(/(\.pinball)?\.zip$/i,''));
-    const names=z.names().filter(n=>!n.endsWith('/')&&!/(^|\/)__MACOSX\//.test(n)),vpx=names.filter(n=>/\.vp[xt]$/i.test(n)).sort((a,c)=>a.replace(/\.vp[xt]$/i,'')<c.replace(/\.vp[xt]$/i,'')?-1:1);  /* v1.0.3 after v1.0 */
+    const names=z.names().filter(n=>!n.endsWith('/')&&!/(^|\/)__MACOSX\//.test(n)),vpx=names.filter(n=>/\.vp(?:[xt]|js)$/i.test(n)).sort((a,c)=>a.replace(/\.vp(?:[xt]|js)$/i,'')<c.replace(/\.vp(?:[xt]|js)$/i,'')?-1:1);  /* v1.0.3 after v1.0 */
     if(!vpx.length||(names.some(n=>/(^|\/)blankTable\.vpx$/i.test(n))&&names.some(n=>/(^|\/)core\.vbs$/i.test(n)))){const vb=names.filter(x=>/\.vbs$/i.test(x));if(vb.length){const m={};for(const x of vb)m[x.split('/').pop().toLowerCase()]=new TextDecoder('windows-1252').decode(await z.bytes(x));let old={};try{old=(await toolDB('readonly',st=>st.get('helpers')))||{}}catch(_){}
         Object.assign(old,m);try{await toolDB('readwrite',st=>st.put(old,'helpers'))}catch(_){}try{localStorage.removeItem('vpjs-opening')}catch(_){}toast(vb.length+' helper scripts from '+f.name+' remembered');prevLast.then(o=>{if(o)lastDB('readwrite',st=>st.put(o,'last')).catch(()=>{})});showScripts(old);if(old['core.vbs'])needAgain();return}  /* a zip of helper scripts (like Visual Pinball's Scripts folder) */
       throw new Error(names.some(x=>/\.directb2s$/i.test(x))?'this zip is only a backglass. It is shown when you open its table: keep it in the Tables folder, with the same name as the table':'there is no table (.vpx) in this zip')}
@@ -6643,7 +6811,7 @@ async function openTableFile2(f,srv){
     const n=vpx.length>1?await verChoose(f.name,z,vpx):vpx[0],b=baseN(n),pics=names.filter(x=>/\.(png|jpe?g|webp|gif)$/i.test(x)&&!/dmd[^/]*\//i.test(x)),vbs=names.filter(x=>/\.vbs$/i.test(x));
     if(vpx.length>1){toast('Opening '+n.split('/').pop()+' (1 of '+vpx.length+' in this zip)');try{localStorage.setItem('vpjs-opening',f.name)}catch(_){}}
     // converted before, and its checksum is known: no need to unpack the big file inside the zip again
-    {const t=f.lastModified||0,nm=n.split('/').pop(),key=await packKey(nm,z.entries.get(n.toLowerCase()).size,t);if((cidx()[key]||{}).md5){CURBLOB={size:0};CURMD5=null;PROB.clear();lastErr='';LOAD.id={nm,isize:z.entries.get(n.toLowerCase()).size,time:t};if(await openKept(key,nm))return}}
+    if(!MODS){const t=f.lastModified||0,nm=n.split('/').pop(),key=await packKey(nm,z.entries.get(n.toLowerCase()).size,t);if((cidx()[key]||{}).md5){CURBLOB={size:0};CURMD5=null;PROB.clear();lastErr='';LOAD.id={nm,isize:z.entries.get(n.toLowerCase()).size,time:t};if(await openKept(key,nm))return}}
     const pic=pics.find(p=>baseN(p)===b)||pics.find(p=>baseN(p).includes(b)||b.includes(baseN(p)))||(vpx.length===1?pics[0]:null);
     const sc=vbs.find(v=>baseN(v)===b)||(vpx.length===1&&vbs.length===1?vbs[0]:null);
     const extra={roms,from:f.name,srcSize:f.size,srcTime:f.lastModified||0};
@@ -6669,7 +6837,7 @@ const verKept=()=>{try{return JSON.parse(localStorage.getItem('vpjs-versions')||
 const verKeep=(zip,n)=>{const o=verKept();o[zip]=n;try{localStorage.setItem('vpjs-versions',JSON.stringify(o))}catch(_){}};
 // the version number in a file's name: "Diablo v1.0.3-DOF" 1.0.3, "PF081" 81; null without one
 // or in its folder's when the file's has none like 1.2: "(1.1)[source]/The Last of Us (TBA 2018)"
-function verNum(n){const f=n.split('/').pop().replace(/\.vp[xt]$/i,''),D=/\d+(?:\.\d+)+[a-z]?(?![a-z0-9])/i,d=!D.test(f)&&D.exec(n.split('/').slice(-2,-1)[0]||''),m=d?[d[0]]:f.match(/\d+(?:\.\d+)*[a-z]?(?![a-z0-9])/gi);return m?m[m.length-1].toLowerCase().split('.').map(p=>[parseInt(p,10),p.replace(/^\d+/,'')]):null}
+function verNum(n){const f=n.split('/').pop().replace(/\.vp(?:[xt]|js)$/i,''),D=/\d+(?:\.\d+)+[a-z]?(?![a-z0-9])/i,d=!D.test(f)&&D.exec(n.split('/').slice(-2,-1)[0]||''),m=d?[d[0]]:f.match(/\d+(?:\.\d+)*[a-z]?(?![a-z0-9])/gi);return m?m[m.length-1].toLowerCase().split('.').map(p=>[parseInt(p,10),p.replace(/^\d+/,'')]):null}
 function verCmp(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const p=a[i]||[0,''],q=b[i]||[0,''];if(p[0]!==q[0])return p[0]-q[0];if(p[1]!==q[1])return p[1]<q[1]?-1:1}return 0}
 const verFit=(zip,x)=>{const zn=zip.toLowerCase();let m=0;for(const p of x.split('/').slice(0,-1).filter(Boolean))if(zn.includes(p.toLowerCase()))m=Math.max(m,p.length);return m};
 // the one to take without asking: its folder matches the zip's name, then the highest version number when all of them have one, then the last by name
@@ -6686,13 +6854,13 @@ async function verPick(zip,list){const L=list.map(v=>v.n);VER.zip=zip;VER.best=v
   VER.now=n||VER.best;return VER.now}
 // a zip on the server that was converted before: which of its tables is wanted. {nm,isize} or null when it holds only one
 async function verServer(t){VER.list=[];VER.zip='';VER.z=null;VER.url=t.u;if(!/\.zip$/i.test(t.n))return null;let l=verHeld()[t.n];
-  if(!l)try{const f=await lazyFile(t.u),z=await ZIP.open(f),L=z.names().filter(n=>/\.vp[xt]$/i.test(n)&&!/(^|\/)__MACOSX\//.test(n));VER.z=z;l=L.length>1?verList(z,L):1;verHold(t.n,l)}catch(_){return null}
+  if(!l)try{const f=await lazyFile(t.u),z=await ZIP.open(f),L=z.names().filter(n=>/\.vp(?:[xt]|js)$/i.test(n)&&!/(^|\/)__MACOSX\//.test(n));VER.z=z;l=L.length>1?verList(z,L):1;verHold(t.n,l)}catch(_){return null}
   if(!Array.isArray(l))return null;const n=await verPick(t.n,l),v=l.find(v=>v.n===n);return {nm:n.split('/').pop(),isize:v.size}}
 function verAsk(change){return new Promise(done=>{const E=$('verp'),B=$('vpL'),L=[...VER.list].sort((a,b)=>{const p=verNum(a.n),q=verNum(b.n);return (b.n===VER.best)-(a.n===VER.best)||(p&&q?verCmp(q,p):0)||(a.n<b.n?-1:1)}),names=L.map(v=>v.n.split('/').pop()),twins=new Set(names).size<names.length,dates=new Set(L.map(v=>v.date)).size>1;
   if(VER.done)VER.done(null);optsShow(false);$('tlist').hidden=true;VER.was=!!G.paused;G.paused=true;if(SND.out)SND.out.gain.value=0;
   VER.done=r=>{VER.done=null;E.hidden=true;G.paused=VER.was;if(SND.out)SND.out.gain.value=PREF.sound?0.9:0;if(document.activeElement&&E.contains(document.activeElement))document.activeElement.blur();done(r)};
   $('vpT').textContent='This zip holds '+L.length+' tables';$('vpN').textContent='Which one do you want to play? It is remembered; you can change it in Options, Table version.';B.textContent='';
-  L.forEach((v,i)=>{const b=document.createElement('button'),t=document.createElement('strong'),s=document.createElement('small'),dir=v.n.split('/').slice(-2,-1)[0]||'';t.textContent=names[i].replace(/\.vp[xt]$/i,'');
+  L.forEach((v,i)=>{const b=document.createElement('button'),t=document.createElement('strong'),s=document.createElement('small'),dir=v.n.split('/').slice(-2,-1)[0]||'';t.textContent=names[i].replace(/\.vp(?:[xt]|js)$/i,'');
     s.textContent=[v.n===VER.best?'suggested':'',change&&v.n===VER.now?'open now':'',dates?v.date:'',v.size?Math.max(1,Math.round(v.size/1e6))+' MB':''].filter(Boolean).join(' · ')+(twins&&dir?' · folder '+dir:'');const w=document.createElement('small');w.className='chg';w.hidden=true;b.append(t,s,w);if(v.n===VER.best)b.className='best';b.onclick=()=>VER.done&&VER.done(v.n);B.append(b)});
   $('vpW').hidden=false;$('vpW').disabled=false;$('vpW').textContent='What changed?';$('vpW').onclick=()=>verDiff(L,[...B.children].map(b=>b.lastChild));$('vpX').textContent=change?'Cancel':'Open the suggested one, ask me again next time';$('vpX').onclick=()=>VER.done&&VER.done(null);E.hidden=false;B.scrollTop=0;B.firstChild.focus()})}
 // What changed?: each version against the one before it, from the author's own notes, the remarks at the top of its script, and by comparing scripts and parts
@@ -6707,7 +6875,7 @@ async function verDiff(L,out){const W=$('vpW'),my=VER.done,on=()=>VER.done===my&
     let neu=had?d.filter(x=>!had.has(x.toLowerCase())):[];if(!neu.length&&b){const hs=new Set(lines(b.script));neu=sA.slice(0,250).filter(x=>/^'/.test(x)&&!hs.has(x)&&/[a-z]{3}/i.test(x)).map(x=>x.replace(/^'+\s*/,''))}
     if(neu.length){out.push(...neu.slice(0,9).map(x=>x.length>170?x.slice(0,167)+'...':x));if(neu.length>9)out.push('... and '+(neu.length-9)+' more lines')}
     if(b){const hs=new Set(lines(b.script)),as=new Set(sA),pa=new Set(a.parts),pb=new Set(b.parts),n=sA.filter(x=>!hs.has(x)).length,m=lines(b.script).filter(x=>!as.has(x)).length,add=[...pa].filter(x=>!pb.has(x)).length,del=[...pb].filter(x=>!pa.has(x)).length,q=(k,w)=>k+' '+w+(k===1?'':'s');
-      out.push('Compared with '+than.split('/').pop().replace(/\.vp[xt]$/i,'')+': '+(n||m?'script '+q(n,'line')+' new, '+m+' gone':'same script')+'; '+(add||del?'parts '+add+' new, '+del+' gone':'same parts')+'.')}
+      out.push('Compared with '+than.split('/').pop().replace(/\.vp(?:[xt]|js)$/i,'')+': '+(n||m?'script '+q(n,'line')+' new, '+m+' gone':'same script')+'; '+(add||del?'parts '+add+' new, '+del+' gone':'same parts')+'.')}
     else if(d.length)out.push('The oldest here.');
     return out.join('\n')}}
 // Options, Table version
@@ -6791,6 +6959,34 @@ $('rpC').onclick=()=>{copyText(REP.full());cenDebug();REP.said('Copied. Paste it
 $('rpS').onclick=async()=>{try{await navigator.share({title:'VisualPinballJS: '+(TABLE.name||'problem'),text:REP.full()});REP.said('Shared.')}catch(e){if(e.name!=='AbortError'){copyText(REP.full());REP.said('Sharing did not work here, so the report was copied instead.')}}};
 $('rpG').onclick=()=>{copyText(REP.full());window.open(REP.link(),'_blank','noopener');REP.said('GitHub opens in a new tab with the report filled in. You need a free GitHub account, and nothing is posted until you press the green button there.')};
 for(const k of ['keydown','keyup'])$('rep').addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')REP.show(false)});
+/*@@file:look3d.js*/// ---------------------------------------------------------------- the 3D window of the table editor
+// The editor opens the game with ?edit&look beside its flat view. Nothing is played here: the table stands still to be looked at from all sides, and is built again when the editor sends it anew.
+const LOOK3={yaw:0,pitch:0.9,d:0,t:null,vp:null,sel:null,b:null,ptr:new Map(),pin:null,cv:null};
+// the view: round a point on the table. t: that point in table measures, d: how far away (0: the whole table fits)
+function look3Cam(asp){const A=LOOK3,fov=0.75,proj=M4.persp(fov,asp,0.02,40);if(!A.t)A.t=[W/2,L/2,0];
+  const at=(d,t)=>{const c=Math.cos(A.pitch),e=[t[0]+d*Math.sin(A.yaw)*c,t[1]-d*Math.cos(A.yaw)*c,t[2]+d*Math.sin(A.pitch)];return M4.look(M4.pt(TL,e),M4.pt(TL,t),M4.dir(TL,A.pitch>1.45?[-Math.sin(A.yaw),Math.cos(A.yaw),0]:[0,0,1]))};
+  if(!A.d){let d=0.6;for(let i=0;i<60;i++,d*=1.05){const m=M4.mul(M4.mul(proj,at(d,A.t)),TL);if([[0,0],[W,0],[W,L],[0,L]].every(p=>[0,0.06].every(z=>{const q=look3Pt(m,[p[0],p[1],z]);return q&&Math.abs(q[0])<0.96&&Math.abs(q[1])<0.9})))break}A.d=d}
+  const view=at(A.d,A.t);A.vp=M4.mul(M4.mul(proj,view),TL);look3Sel();return {proj,view}}
+function look3Pt(m,p){const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return w>0.01?[(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w]:null}
+// the parts chosen in the editor, outlined where they stand: b: the table's edges in its own units, p: lists of points [x, y, z]
+function look3Sel(){const A=LOOK3,c=A.cv;if(!c)return;const w=c.clientWidth,h=c.clientHeight,r=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);if(!A.sel||!A.b||LOAD.on)return;g.scale(r,r);
+  const k=W/((A.b.r-A.b.l)||1),P=(q,z)=>{const s=look3Pt(A.vp,[(q[0]-A.b.l)*k,(A.b.b-q[1])*k,z*k]);return s&&[(s[0]+1)/2*w,(1-s[1])/2*h]};
+  for(const s of A.sel){const ring=o=>{g.beginPath();let on=false;for(const q of s.p){const v=P(q,(q[2]||0)+o);if(!v){on=false;continue}on?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]);on=true}if(!s.open)g.closePath()};for(const [c2,lw] of [['rgba(0,0,0,.6)',5],['#ffe14d',2.4]]){g.strokeStyle=c2;g.lineWidth=lw;ring(1);g.stroke();if(s.h>8){ring(s.h);g.stroke()}}}}
+// the place on the playfield under a point of the window, in the table's own units
+function look3At(x,y){const A=LOOK3;if(!A.vp||!A.b)return null;const i=M4.inv(A.vp),n=[x/cv.clientWidth*2-1,1-y/cv.clientHeight*2],f=z=>{const w=i[3]*n[0]+i[7]*n[1]+i[11]*z+i[15];return [0,1,2].map(k=>(i[k]*n[0]+i[4+k]*n[1]+i[8+k]*z+i[12+k])/w)},a=f(-1),b=f(1),t=a[2]/(a[2]-b[2]);if(!(t>0&&t<=1))return null;const k=W/((A.b.r-A.b.l)||1);return [A.b.l+(a[0]+(b[0]-a[0])*t)/k,A.b.b-(a[1]+(b[1]-a[1])*t)/k]}
+function look3View(n){const A=LOOK3;A.d=0;A.t=null;A.yaw=0;A.pitch=n==='top'?1.56:n==='low'?0.35:0.9}
+if(LOOKP){document.body.classList.add('look3');OPT.dmd=OPT.hol='off';OPT.fps=false;PREF.sound=false;PREF.qSet=1;PREF.quality='medium';
+  const A=LOOK3,o=A.cv=document.createElement('canvas');o.id='lk3';document.body.append(o);const own=e=>e.target.closest&&e.target.closest('#gfx'),stop=e=>{if(own(e))return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()};
+  for(const n of ['keydown','keyup'])addEventListener(n,e=>{e.stopImmediatePropagation();if(n==='keydown'&&/^(F5|Escape)$|^[sz]$/i.test(e.key)&&(e.key==='F5'||e.key==='Escape'||e.ctrlKey)){e.preventDefault();parent.postMessage({vpjsKey:e.key,shift:e.shiftKey},'*')}},true);
+  for(const n of ['touchstart','touchmove','touchend','mousedown','mousemove','mouseup','click','dblclick','contextmenu'])addEventListener(n,stop,{capture:true,passive:false});
+  const pan=(dx,dy)=>{const s=A.d*0.78/cv.clientHeight,c=Math.cos(A.yaw),q=Math.sin(A.yaw),fx=-dx*s,fy=dy*s/Math.max(0.35,Math.sin(A.pitch));A.t=[clamp(A.t[0]+fx*c-fy*q,-0.3,W+0.3),clamp(A.t[1]+fx*q+fy*c,-0.3,L+0.3),A.t[2]]};
+  addEventListener('pointerdown',e=>{if(own(e))return;stop(e);A.ptr.set(e.pointerId,[e.clientX,e.clientY]);try{o.setPointerCapture(e.pointerId)}catch(_){}A.dn=A.ptr.size===1?{x:e.clientX,y:e.clientY,b:e.button||(e.shiftKey?2:0)}:null;A.pin=null},true);
+  addEventListener('pointermove',e=>{stop(e);const p=A.ptr.get(e.pointerId);if(!p||!A.t)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
+    if(A.ptr.size>1){const [a,b]=[...A.ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(A.pin){A.d=clamp(A.d*A.pin.d/Math.max(1,d),0.12,4);pan(x-A.pin.x,y-A.pin.y)}A.pin={d,x,y};return}
+    if(A.dn&&Math.hypot(e.clientX-A.dn.x,e.clientY-A.dn.y)>4)A.dn.m=true;if(!A.dn||!A.dn.m)return;if(A.dn.b)pan(dx,dy);else{A.yaw-=dx*0.008;A.pitch=clamp(A.pitch+dy*0.006,0.08,1.56)}},true);
+  const up=e=>{stop(e);A.ptr.delete(e.pointerId);const d=A.dn;A.dn=A.pin=null;if(e.type==='pointerup'&&d&&!d.m){const q=look3At(e.clientX,e.clientY);if(q)parent.postMessage({vpjsPick:q,shift:e.shiftKey},'*')}};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+  addEventListener('wheel',e=>{stop(e);A.d=clamp((A.d||1)*Math.exp(clamp(e.deltaY,-200,200)*0.0015),0.12,4)},{capture:true,passive:false});
+  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const m=e.data;if(m.vpjsSel){A.b=m.vpjsSel.b;A.sel=m.vpjsSel.p}if(m.vpjsView)look3View(m.vpjsView);if('vpjsHold' in m)A.hold=!!m.vpjsHold})}
 /*@@file:main.js*/// ---------------------------------------------------------------- main loop
 function step(dt){
   if(LOAD.on){dmdUpdate(performance.now()/1000);return}  /* a table is opening */
@@ -6826,7 +7022,7 @@ function frame(now){
   if(XR.session)return;
   requestAnimationFrame(frame);
   const gap=lastT?now-lastT:16,dt=lastT?Math.min(0.05,gap/1000):0.016;lastT=now;
-  if(LOAD.on){loadPad();return}fpsTick(gap);const w0=performance.now();step(dt);S2.draw(w0);renderDesk();const work=performance.now()-w0;
+  if(LOAD.on){loadPad();return}if(LOOKP&&LOOK3.hold)return;fpsTick(gap);const w0=performance.now();step(dt);S2.draw(w0);renderDesk();const work=performance.now()-w0;
   autoQuality(gap);
   PERF.n++;PERF.work=PERF.work*0.98+work*0.02;if(gap>50&&!document.hidden){PERF.slow++;PERF.worst=Math.max(PERF.worst,gap);PERF.last.push(new Date().toTimeString().slice(0,8)+' '+Math.round(gap)+' ms (this frame\'s work '+work.toFixed(1)+' ms)');if(PERF.last.length>12)PERF.last.shift()}
   if(SHOT.want){SHOT.want=false;cv.toBlob(b=>{if(!b)return;const a=document.createElement('a'),d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -6936,6 +7132,14 @@ class Geo{
     if(top)this.prism(pts,z0,z1,c,m,ct,mt,true,lid,lidTop);
     else{const n=seg;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],n0=V3.norm([p[0]-cx,p[1]-cy,0]),n1=V3.norm([q[0]-cx,q[1]-cy,0]);
       const a=this.V([p[0],p[1],z0],n0,c,null,m,lid),b=this.V([q[0],q[1],z0],n1,c,null,m,lid),d=this.V([q[0],q[1],z1],n1,c,null,m,lid),e=this.V([p[0],p[1],z1],n0,c,null,m,lid);this.T(a,b,d);this.T(a,d,e)}}}
+  // a bumper in the shape and sizes of Visual Pinball's: a skirt disc, a stem, a metal ring and a wide cut cap. r its radius, H its height, o its colors (left out: that part isn't shown), lid its lamp
+  jet(x,y,z,r,H,o,lid){const g=this,at=(q,a,h)=>[x+Math.cos(a)*q*r,y+Math.sin(a)*q*r,z+h*H],T=Math.PI*2,tri=(a,b,c,C,m)=>{let n=V3.norm(V3.cross(V3.sub(b,a),V3.sub(c,a)));const s=[a,b,c].map(p=>g.V(p,n,C,null,m,lid));g.T(s[0],s[1],s[2])};
+    if(o.skirt){g.cyl(x,y,z,z+0.075*H,r*1.16,32,o.skirt,MAT.plastic,true);g.cyl(x,y,z+0.075*H,z+0.11*H,r*0.86,28,o.skirt,MAT.plastic,true)}
+    if(o.base){g.cyl(x,y,z,z+0.012*H,r*1.24,32,o.base,MAT.plastic,true);g.cyl(x,y,z+0.02*H,z+0.72*H,r*0.36,20,o.base,MAT.plastic,true);for(let i=0;i<6;i++){const a=(i+0.5)/6*T;g.cyl(x+Math.cos(a)*r*0.6,y+Math.sin(a)*r*0.6,z+0.02*H,z+0.72*H,r*0.085,8,o.base,MAT.plastic,false)}}
+    if(o.ring){g.cyl(x,y,z+0.54*H,z+0.6*H,r*1.22,32,o.ring,MAT.chrome,false);g.ring(x,y,z+0.6*H,r*0.8,r*1.22,32,o.ring,MAT.chrome)}
+    if(o.cap){const c=o.cap,n=32,m=MAT.gloss;for(let i=0;i<n;i++){const a=i/n*T,b=(i+1)/n*T;g.quad(at(1.6,a,0.68),at(1.6,b,0.68),at(1.61,b,0.735),at(1.61,a,0.735),c,m,null,lid)}
+      for(let i=0;i<16;i++){const a=i/16*T,b=(i+1)/16*T,w=(a+b)/2,f=k=>k%2?[1.2,0.915]:[1.12,0.895],p=at(f(i)[0],a,f(i)[1]),q=at(f(i+1)[0],b,f(i+1)[1]),A=at(1.61,a,0.735),B=at(1.61,b,0.735),M=at(1.61,w,0.735);tri(A,M,p,c,m);tri(M,B,q,c,m);tri(M,q,p,c,m);
+        const s=at(0.96,a,0.957),t=at(0.96,b,0.957);tri(p,q,t,c,m);tri(p,t,s,c,m);tri(s,t,at(0.92,b,1),c,m);tri(s,at(0.92,b,1),at(0.92,a,1),c,m);const C=c.map(v=>Math.min(1,v*0.82+0.06));tri(at(0.92,a,1),at(0.92,b,1),at(0,0,1.015),i%2?C:c,m)}}}
   ring(cx,cy,z,r0,r1,seg,c,m){for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;
     this.quad([cx+Math.cos(a)*r0,cy+Math.sin(a)*r0,z],[cx+Math.cos(a)*r1,cy+Math.sin(a)*r1,z],[cx+Math.cos(b)*r1,cy+Math.sin(b)*r1,z],[cx+Math.cos(b)*r0,cy+Math.sin(b)*r0,z],c,m)}}
   sphere(r,seg,c,m){const s=this.mark;for(let j=0;j<=seg;j++){const v=j/seg*Math.PI;for(let i=0;i<=seg*2;i++){const u=i/(seg*2)*Math.PI*2;
@@ -7144,7 +7348,7 @@ const VPX=(()=>{
     for(const r of records(gd,0))if(r.tag==='CODE'&&r.data)o.script=td.decode(r.data);
     for(const k of ['TableVersion','ReleaseDate','TableDescription','TableRules']){const s=c.read('TableInfo/'+k);if(s)o.info[k]=tdw.decode(s).replace(/\0+$/,'')}
     for(let i=0;;i++){const s=c.read('GameStg/GameItem'+i);if(!s)break;try{o.parts.push(String(item(s).NAME||''))}catch(_){}}return o}
-  return {read,notes,cameraOf,cfb,records,TYPES};
+  return {read,notes,cameraOf,cfb,records,TYPES,F};
 })();
 /*@@file:vbscript.js*/// ---------------------------------------------------------------- the VBScript converter (for code a script builds while it runs)
 // VisualPinballJS – converts a table's VBScript into JavaScript (own code). The result runs on the
@@ -8029,9 +8233,10 @@ async function convert(T,file,opts,progress,extra){
     case 'Bumper':{
       const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),r=(it.RADI||45)*k,id=P.bumpers.length;P.bumpers.push({obj:curObj,name:it.NAME,x:r5(x),y:r5(y),r:r5(r),f:it.FORC===undefined?15:r5(it.FORC)});const bst=surfTop(it.SURF),bup=bst>=40&&FLOATTOPS.some(t=>Math.abs(t-bst)<=10);circ(x,y,r*0.62,Object.assign({kind:'bumper',id,e:0.6},bup?{bot:r5(Z(bst)-0.004)}:{}));  /* one on an upper playfield works up there only */
       // each part shows only if the table says so (a table often hides the cap and puts its own model on top)
-      const g=geo(null),bz=Z(surfTop(it.SURF)),old=(T.version||0)<800;  /* bz: a bumper standing on a raised deck (the Jetsons' FlashDeck) */
+      const g=geo(null),bz=Z(surfTop(it.SURF)),old=(T.version||0)<800;if(!old){/* Visual Pinball 10 draws its own model: a wide cut cap on a stem over a skirt disc, as high as the table says (90 units if it doesn't) */const hr=it.raw&&it.raw.HISC,H=hr&&hr.byteLength>=4?new DataView(hr.buffer,hr.byteOffset,4).getFloat32(0,true):90;
+        if(it.BSVS!==false||it.SKVS!==false||it.RIVS!==false||it.CAVI!==false)g.jet(x,y,bz,r,(H>5&&H<400?H:90)*k,{base:it.BSVS!==false?mcol(it.BAMA||it.BASM,[0.1,0.1,0.1]):null,skirt:it.SKVS!==false?mcol(it.SKMA,[0.7,0.1,0.1]):null,ring:it.RIVS!==false?[0.8,0.81,0.84]:null,cap:it.CAVI!==false?mcol(it.CAPM||it.MATR,[1,0.5,0.2]):null},id<32?id:-1);break}  /* bz: a bumper standing on a raised deck (the Jetsons' FlashDeck) */
       if(it.BSVS!==false)g.cyl(x,y,bz,bz+0.006,r*0.68,24,mcol(it.BAMA||it.BASM,[0.1,0.1,0.1]).map(v=>Math.max(v,0.62)),MAT.plastic,true);if(it.SKVS!==false)g.cyl(x,y,bz+0.006,bz+0.011,r*0.6,24,old&&it.SCLR?it.SCLR:mcol(it.SKMA,[0.7,0.1,0.1]),MAT.plastic,true);  /* the skirt around the stem's foot, in its material (Bowie: red) */
-      if(it.RIVS!==false)g.cyl(x,y,bz+0.012,bz+0.041,r*0.4,20,[0.5,0.5,0.53],MAT.plastic,true);const bl=old&&id<32?id:-1,lampV=(g,s,side)=>{if(bl<0)return;for(let v=s;v<g.mark;v++){const o=v*14;g.v[o+13]=bl;if(side&&g.v[o+5]<0.5)for(let q=0;q<3;q++)g.v[o+6+q]=side[q]}};  /* an old bumper's cap is a lamp of its own: lit, dark or blinking (World Series of Poker), with its own color round the side */const cs0=g.mark;if(it.CAVI!==false)g.cyl(x,y,bz+0.041,bz+0.054,old?Math.max(r*0.7,(it.RADI+(it.OVRH||0))*k*0.8):r*0.7,24,old&&it.COLR?it.COLR:mcol(it.CAPM,[1,0.5,0.2]),MAT.gloss,true);lampV(g,cs0,it.SCLR);
+      if(it.RIVS!==false)g.cyl(x,y,bz+0.012,bz+0.041,r*0.4,20,[0.5,0.5,0.53],MAT.plastic,true);const bl=old&&id<32?id:-1,lampV=(g,s,side)=>{if(bl<0)return;for(let v=s;v<g.mark;v++){const o=v*14;g.v[o+13]=bl;if(side&&g.v[o+5]<0.5)for(let q=0;q<3;q++)g.v[o+6+q]=side[q]}};  /* an old bumper's cap is a lamp of its own: lit, dark or blinking (World Series of Poker), with its own color round the side */const cs0=g.mark;if(it.CAVI!==false)g.cyl(x,y,bz+0.041,bz+0.054,old?Math.max(r*0.7,(it.RADI+(it.OVRH||0))*k*0.8):r*0.7,24,old&&it.COLR?it.COLR:mcol(it.CAPM||it.MATR,[1,0.5,0.2]),MAT.gloss,true);lampV(g,cs0,it.SCLR);
       if(old&&it.IMAG&&it.CAVI!==false){const im=imgFile(it.IMAG);if(im){const gi=geo(im),cr=Math.max(r*0.7,(it.RADI+(it.OVRH||0))*k*0.8),z=bz+0.0545,s0=gi.mark;gi.V([x,y,z],[0,0,1],[1,1,1],[0.5,0.5],MAT.gloss);
         for(let i=0;i<=24;i++){const a=i/24*Math.PI*2;gi.V([x+Math.cos(a)*cr,y+Math.sin(a)*cr,z],[0,0,1],[1,1,1],[0.5+Math.cos(a)/2,0.5+Math.sin(a)/2],MAT.gloss)}for(let i=0;i<24;i++)gi.T(s0,s0+1+i,s0+2+i);lampV(gi,s0)}}  /* an old bumper's picture on its cap (the Jetsons' "2500 points") */
       break}
@@ -8285,10 +8490,10 @@ async function convert(T,file,opts,progress,extra){
       if(P.kickers.some(q=>inF(q.x,q.y))||P.sensors.some(q=>q.hole&&inF(q.x,q.y)))continue;  /* that hole works already */const mx=(x0+x1)/2,my=(y0+y1)/2,on=p=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if(((p[i][1]>my)!==(p[j][1]>my))&&mx<(p[j][0]-p[i][0])*(my-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
       H.push({p:F,c:T.items.filter(i=>i.type==='Wall'&&i.CLDW!==false&&(i.pts||[]).length>=3&&Math.abs(i.HTTP===undefined?50:i.HTTP)<=6&&on(vpSpline(i.pts,true).map(p=>[X(p[0]),Y(p[1])]))).map(i=>(i.NAME||'').toLowerCase())})}  /* c: walls lying over it as a cover (the Brain Bug's pit) */
     if(H.length&&P.under)P.holes=H}
-  const info={name:(T.info.TableName||file.replace(/\.vp[xt]$/i,'')).trim(),author:T.info.AuthorName||'',version:T.info.TableVersion||'',released:T.info.ReleaseDate||'',description:T.info.TableDescription||''};
-  const json={format:'pinballjs-table',version:1,gen:T.gen,cam:T.cam,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],zBase:T.$zBase,slope:g0.SLOP||6,grav:r5(g0.GAVT>0?g0.GAVT:1.76299),tilt:r5(((a,b,d)=>a+(b-a)*d)(g0.SLOP||6,g0.SLPX>0?g0.SLPX:g0.SLOP||6,g0.TDFT>=0&&g0.TDFT<=1?g0.TDFT:0.2)),/* the slope lies between the table's easy and hard one, by its difficulty */ballImg,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST),env:g0.ENES===undefined?1:r5(g0.ENES),room:g0.LIES===0||g0.LZDI&&Math.max(...g0.LZDI)<0.01?1:undefined},playfield:pf,preview,cab:skin||undefined,backdrop:backdrop||undefined,cabV:3,railV:1,upV:1,holV:2,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
+  const info={name:(T.info.TableName||file.replace(/\.vp(?:[xt]|js)$/i,'')).trim(),author:T.info.AuthorName||'',version:T.info.TableVersion||'',released:T.info.ReleaseDate||'',description:T.info.TableDescription||''};
+  const mine=(T.sounds||[]).filter(s=>s.mine).map(s=>s.name.toLowerCase());const json={format:'pinballjs-table',version:1,mine:mine.length?mine:undefined,gen:T.gen,mod:T.$mod,cam:T.cam,name:info.name,tableName:T.name||'Table1',W:r5(W),L:r5(L),origin:[L0,B0],zBase:T.$zBase,slope:g0.SLOP||6,grav:r5(g0.GAVT>0?g0.GAVT:1.76299),tilt:r5(((a,b,d)=>a+(b-a)*d)(g0.SLOP||6,g0.SLPX>0?g0.SLPX:g0.SLOP||6,g0.TDFT>=0&&g0.TDFT<=1?g0.TDFT:0.2)),/* the slope lies between the table's easy and hard one, by its difficulty */ballImg,light:{day:g0.GLES===undefined?1:r5(g0.GLES),bloom:g0.BLST===undefined?1:r5(g0.BLST),env:g0.ENES===undefined?1:r5(g0.ENES),room:g0.LIES===0||g0.LZDI&&Math.max(...g0.LZDI)<0.01?1:undefined},playfield:pf,preview,cab:skin||undefined,backdrop:backdrop||undefined,cabV:3,railV:1,upV:1,holV:2,dmd:Object.keys(dmd).length?dmd:undefined,sounds:Object.keys(sounds).length?sounds:undefined,music:Object.keys(music).length?music:undefined,meshes,swaps,overhang:[r5(OVER[0]*k),r5(OVER[1]*k),r5((OVER[2]||0)*k)],keys:(()=>{if((T.version||0)>=1000)return undefined;const K={};for(const [key,name] of used){const im=T.images[key];if(im&&im.trns!==undefined&&(im.trns>>>0)!==0xFF000000){const v=im.trns>>>0;K[name]=[v&255,(v>>8)&255,(v>>16)&255]}}return K})(),physics:P,objects,lights,collections:(T.collections||[]).filter(c=>c.name),script:conv?{file:'script.js',notes:conv.notes.length}:null,
     from:{file,vpxVersion:T.version,info:T.info,addons:(()=>{const src=(script||'')+'\n'+[...(hpInfo.order||[])].map(n=>HELPERS.get(n)||'').join('\n'),A=new Set();let m;const re=/CreateObject\s*\(\s*"([^"]+)"/gi;while((m=re.exec(script||'')))A.add(m[1]);if(/\bDOF\s*[\(\s]\s*\d/i.test(script||''))A.add('DOF');if(extra.preview)A.add('backglass picture (.directb2s)');if((extra.music||[]).length)A.add('music folder ('+extra.music.length+' files)');return [...A]})(),helpers:{loaded:hpInfo.order,missing:hpInfo.missing},rom:/\bLoadVPM\b|VPinMAME\.Controller/i.test(script||'')?((/cGameName\s*=\s*"([^"]+)"/i.exec(script||'')||[])[1]||'yes'):null,tool:'VisualPinballJS table tool '+TOOL_VERSION,toolVersion:TOOL_VERSION,srcSize:extra.srcSize||null,srcTime:extra.srcTime||null,opts:opts.key||null,made:new Date().toISOString().slice(0,10),pictures:opts.img?('up to '+opts.img+' px WebP'):'originals',script:opts.script&&script?(extra.vbs?'own .vbs from the download ('+extra.vbsName+')':'the table\'s own')+(conv?', converted to JavaScript':''):'none',download:extra.from||null},
-    notes:[...new Set(notes)],personal:T.gen?'Made by the VisualPinballJS table maker. Free to share: the seed is all anyone needs.':'A personal copy of a table made by someone else. Keep it to your own devices; share it only if the table\'s author allows it.'};
+    notes:[...new Set(notes)],personal:T.gen&&T.gen.edited?'Made with the VisualPinballJS table editor.':T.gen?'Made by the VisualPinballJS table maker. Free to share: the seed is all anyone needs.':'A personal copy of a table made by someone else. Keep it to your own devices; share it only if the table\'s author allows it.'};
   files.unshift({name:'table.json',data:new TextEncoder().encode(JSON.stringify(json)),z:true});
   files.push({name:'info.json',data:new TextEncoder().encode(JSON.stringify({...info,from:json.from,personal:json.personal},null,1)),z:true});
   files.push({name:'README.txt',data:new TextEncoder().encode(`VisualPinballJS table pack: ${info.name}${info.author?' by '+info.author:''}\r\nMade from ${file} with the VisualPinballJS table tool ${TOOL_VERSION} on ${json.from.made}.\r\n\r\n${json.personal}\r\n\r\ntable.json   the table: size, flippers, plunger, kickers, triggers, collision edges (metres)\r\nmodels/      3D parts (glTF .glb - opens in Blender and other 3D tools)\r\nimages/      the table's pictures\r\nscript.js    the table's script, converted from VBScript to JavaScript (edit it freely)\r\nscript-notes.txt  lines the converter could not convert, if any\r\npreview.*    the picture that came with the download (shown on the backglass)\r\n`),z:true});
@@ -8371,7 +8576,7 @@ const GEN=(()=>{
     H.orbit(true,'R',742,1128);
     // ---- the reactor in the middle: three drop targets guard it, the big ring over it turns
     const rx=478,ry=862,o1=[],o2=[];for(let i=0;i<=16;i++){const a=(-20+i/16*220)*Math.PI/180;o1.push([rx+80*Math.cos(a),ry-80*Math.sin(a)]);o2.push([rx+62*Math.cos(a),ry-62*Math.sin(a)])}wall(o1.concat(o2.reverse()),false,{NAME:'ReactorWall',HTTP:56,TOMA:'yellow',SIMA:'deckside'});
-    kick('ReSaucer',rx,ry,30);trig('ReTrap',rx,ry+58,62,false);for(let i=0;i<3;i++){it('HitTarget',{NAME:'DT'+(i+1),VPOS:[rx-52+i*52,ry+92,0],VSIZ:[46,30,34],ROTZ:180,TRTY:1,MATR:'targ'+i,VSBL:true,CLDR:true});light('L_DT'+(i+1),'c',rx-52+i*52,ry+134,14,A[i])}
+    kick('ReSaucer',rx,ry,30);trig('ReTrap',rx,ry+58,62,false);for(let i=0;i<3;i++){it('HitTarget',{NAME:'DT'+(i+1),VPOS:[rx-52+i*52,ry+92,0],VSIZ:[46,30,34],ROTZ:0,TRTY:1,MATR:'targ'+i,VSBL:true,CLDR:true});light('L_DT'+(i+1),'c',rx-52+i*52,ry+134,14,A[i])}
     S.banks.push({s:'D',n:3,drop:true,gate:true});S.sauc.push({s:'Re',ang:180,nm:'REACTOR'});S.shots.push({s:'Re',k:'Saucer'});light('L_ReSaucer','a',rx,ry+182,17,A[1],0);
     {const m=mb();for(let i=0;i<3;i++){const a=(90+i*120)*Math.PI/180;m.lathe(86*Math.cos(a),-86*Math.sin(a),[[9,0,2],[9,6,2],[6,8,0],[6,112,0],[9,114,7],[0,120,7]],10)}m.ring(1,0,0,108,86,5,36,8);prim('ReactorFrame',[rx,ry,0],m);
       const r=mb();r.ring(3,0,0,0,64,5,36,8);for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);r.tf(p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]);r.box(i%2?7:0,58,-7,-9,76,7,9)}r.tf();prim('ReactorRing',[rx,ry,108],r);
@@ -8450,7 +8655,7 @@ const GEN=(()=>{
     const light=(name,shape,x,y,r,c,ang,label)=>{let pts=[];if(shape==='c')for(let i=0;i<18;i++)pts.push([Math.cos(i/18*Math.PI*2)*r,Math.sin(i/18*Math.PI*2)*r]);
       else if(shape==='a')pts=[[0,-r*1.5],[r,r*0.1],[r*0.45,r*0.1],[r*0.45,r*1.2],[-r*0.45,r*1.2],[-r*0.45,r*0.1],[-r,r*0.1]];else pts=[[-r*1.5,-r*0.7],[r*1.5,-r*0.7],[r*1.5,r*0.7],[-r*1.5,r*0.7]];
       const a=(ang||0)*Math.PI/180;pts=pts.map(p=>[x+p[0]*Math.cos(a)-p[1]*Math.sin(a),y+p[0]*Math.sin(a)+p[1]*Math.cos(a)]);
-      it('Light',{NAME:name,VCEN:[x,y],RADI:r*2.2,COLR:hex(c),COL2:hex(c),STAT:0,BWTH:10,pts:P(pts)});S.lights.push({name,pts,c,x,y,r,label,shape});return name};
+      it('Light',Object.assign({NAME:name,VCEN:[x,y],RADI:r*2.2,COLR:hex(c),COL2:hex(c),STAT:0,BWTH:10,pts:P(pts)},/^L_Bump/.test(name)?{BINT:70}:{}));S.lights.push({name,pts,c,x,y,r,label,shape});return name};
     const lab=(t,x,y,s,c,rot,o)=>S.labels.push(Object.assign({t,x,y,s,c,rot:rot||0},o));
     const trig=(n,x,y,r,vis)=>it('Trigger',{NAME:n,VCEN:[x,y],RADI:r||22,SHAP:4,VSBL:vis!==false,EBLD:true});
     const kick=(n,x,y,r,o)=>it('Kicker',Object.assign({NAME:n,VCEN:[x,y],RADI:r||26,TYPE:1,EBLD:true},o));
@@ -8502,7 +8707,7 @@ const GEN=(()=>{
     const MOD={
       targets(m,s){const n=R.i(3,5),ya=R.i(740,860),h=n*50+30,a=[R.i(92,112),ya+76],b=[R.i(40,56),ya+76+h],drop=R.chance(0.5);wall([[20,ya],a,b,[20,b[1]+62]],m,{HTTP:52});
         const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=dy/l,ny=-dx/l,X=x=>m?mxs(x):x;for(let i=0;i<n;i++){const t=(i+0.5)/n,x=a[0]+dx*t+nx*9,y=a[1]+dy*t+ny*9,ang=Math.atan2(m?dy:dy,m?-dx:dx)*180/Math.PI,nm=s+'T'+(i+1);
-          it('HitTarget',{NAME:nm,VPOS:[X(x),y,0],VSIZ:[42,30,32],ROTZ:ang,TRTY:drop?1:4,MATR:'targ'+(i%3),VSBL:true,CLDR:true});light('L_'+nm,'c',X(x+nx*40),y+ny*40,15,th.ac[i%3])}
+          it('HitTarget',{NAME:nm,VPOS:[X(x),y,0],VSIZ:[42,30,32],ROTZ:(ang+360)%360-180,TRTY:drop?1:4,MATR:'targ'+(i%3),VSBL:true,CLDR:true});light('L_'+nm,'c',X(x+nx*40),y+ny*40,15,th.ac[i%3])}
         S.banks.push({s,n,drop});lab(drop?'DROP BANK':'TARGETS',X(a[0]+86),ya+76+h/2,18,'#fff',m?90:-90);S.top[s]=ya},
       orbit(m,s){ORBIT(m,s)},
       saucer(m,s){const ya=R.i(800,900),X=x=>m?mxs(x):x;wall([[20,ya],[112,ya+74],[112,ya+88],[104,ya+94],[20,ya+94]],m,{HTTP:52});wall([[20,ya+184],[96,ya+204],[104,ya+216],[60,ya+330],[20,ya+390]],m,{HTTP:52});
@@ -8517,7 +8722,7 @@ const GEN=(()=>{
     // ---- the middle
     const cy=Math.max(bmax+165,R.i(860,900)),needT=!two.includes('targets'),mid=needT?'bank':R.pick(['bank','post','star','open']);S.mid=mid;S.er=mid==='open'?200:168;S.ey=mid==='open'?R.i(1080,1120):Math.min(1235,cy+(mid==='bank'?95:85)+S.er+14);const cx=R.i(425,460);
     if(mid==='bank'){const w=R.pick([3,3,4])*0.5*52+8,n=Math.round((w-8)*2/52);wall([[cx-w,cy],[cx,cy-46],[cx+w,cy],[cx+w,cy+18],[cx-w,cy+18]],false,{HTTP:52});
-      for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*52;it('HitTarget',{NAME:'CT'+(i+1),VPOS:[x,cy+27,0],VSIZ:[44,30,32],ROTZ:180,TRTY:4,MATR:'targ'+(i%3),VSBL:true,CLDR:true});light('L_CT'+(i+1),'c',x,cy+72,15,th.ac[i%3])}S.banks.push({s:'C',n,drop:false})}
+      for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*52;it('HitTarget',{NAME:'CT'+(i+1),VPOS:[x,cy+27,0],VSIZ:[44,30,32],ROTZ:0,TRTY:4,MATR:'targ'+(i%3),VSBL:true,CLDR:true});light('L_CT'+(i+1),'c',x,cy+72,15,th.ac[i%3])}S.banks.push({s:'C',n,drop:false})}
     else if(mid==='post'){for(const q of [[-70,0],[70,0],[0,-60]])wall(Array.from({length:12},(_,i)=>[cx+q[0]+11*Math.cos(i/12*6.2832),cy+q[1]+11*Math.sin(i/12*6.2832)]),false,{HTTP:45,TOMA:'fliprub',SIMA:'fliprub',ELAS:0.8})}
     if(mid==='star'||mid==='post'){trig('Star',cx,cy,24);light('L_Star','c',cx,cy+62,16,th.ac[1]);S.star=true}
     COMMON();
@@ -8554,14 +8759,15 @@ const GEN=(()=>{
       'Sub Relight()','  Dim i','  AllOff');
     for(let i=1;i<=wl;i++)o('  If Letters >= '+i+' Then L_W'+i+'.State = 1');
     for(let i=2;i<=5;i++)o('  If BonusX >= '+i+' Then L_X'+i+'.State = 1');
+    o('  If Not MBReady And Not bMulti And Letters < '+wl+' Then Eval("L_W" & (Letters + 1)).State = 2');
     o('  If MBReady Then L_MB.State = 2','  If bAgain Then L_Again.State = 1',...lit.map(n=>'  '+n+'.State = '+(1)),'  If MBReady Then '+(S.sauc.length?S.sauc.map(q=>'L_'+q.s+'Saucer.State = 2').join(' : '):lit[0]+'.State = 2'),'End Sub',
-      'Sub AddLetter()','  If Tilted Or bMulti Or MBReady Or Not bGameInPlay Then Exit Sub','  Letters = Letters + 1','  Eval("L_W" & Letters).State = 1','  If Letters >= '+wl+' Then','    MBReady = True',...(S.onReady||[]),'    Add 25000, 5000','    PlaySound "syn_jack"','    Say "'+S.word+'", "MULTIBALL IS LIT", 2000','    Relight','  Else','    Say Left("'+S.word+'", Letters), "", 700','  End If','End Sub',
+      'Sub AddLetter()','  If Tilted Or bMulti Or MBReady Or Not bGameInPlay Then Exit Sub','  Letters = Letters + 1','  Eval("L_W" & Letters).State = 1','  If Letters < '+wl+' Then Eval("L_W" & (Letters + 1)).State = 2','  If Letters >= '+wl+' Then','    MBReady = True',...(S.onReady||[]),'    Add 25000, 5000','    PlaySound "syn_jack"','    Say "'+S.word+'", "MULTIBALL IS LIT", 2000','    Relight','  Else','    Say Left("'+S.word+'", Letters), "", 700','  End If','End Sub',
       'Sub StartMulti()','  bMulti = True : MBReady = False : Letters = 0 : JP = 25000','  Relight','  L_MB.State = 1 : L_JP.State = 2','  '+lit.map(n=>n+'.State = 2').join(' : '),'  Say "MULTIBALL", "", 2200',...(S.onMulti||[]),'  PlaySound "syn_start"','  SaverLeft = 14 : SaverTimer.Enabled = True : L_Again.State = 2','  Served = '+(S.R.chance(0.35)?2:1)+' : AutoServe = Served','  ServeTimer.Enabled = True','End Sub',
       'Sub EndMulti()','  bMulti = False',...(S.onCalm||[]),'  Relight','End Sub',
       "' a big shot: a jackpot in multiball, starts multiball when it is lit, else scores and builds a combo",
       'Function BigShot(nm, pts, canStart)','  BigShot = False',...(S.onShot||[]).map(l=>'  If bGameInPlay Then'+l),'  If Not bGameInPlay Or Tilted Then Exit Function','  If bMulti Then','    Add JP, 2000','    Say "JACKPOT", FormatNumber(JP, 0), 1600','    PlaySound "syn_jack"','    If JP < 100000 Then JP = JP + 12500','  ElseIf MBReady And canStart Then','    StartMulti','    BigShot = True','  Else','    If ShotLeft > 0 Then Combo = Combo + 1 Else Combo = 1','    ShotLeft = 7 : ShotTimer.Enabled = True','    Add pts * Combo, 1000','    If Combo > 1 Then Say Combo & "-WAY COMBO", FormatNumber(pts * Combo, 0), 1300 Else Say nm, FormatNumber(pts, 0), 900','    PlaySound "syn_chime1"','    AddLetter','    If Combo = 3 And Not ExtraGiven Then ExtraGiven = True : bAgain = True : L_Again.State = 1 : Say "EXTRA BALL", "", 2000 : PlaySound "syn_knock"','  End If','End Function',
       "' every ball gone without a drain (it should not happen): end the ball, so the game never hangs",'Sub WatchTimer_Timer()','  Dim n','  n = UBound(GetBalls) + 1','  If Not bGameInPlay Or n > 0 Or ServeTimer.Enabled Or BonusTimer.Enabled Then WatchN = 0 : Exit Sub','  WatchN = WatchN + 1','  If WatchN > 1 Then WatchN = 0 : BallsOut = 0 : Served = 0 : BonusTimer.Enabled = True','End Sub','Sub ShotTimer_Timer()','  If ShotLeft > 0 Then ShotLeft = ShotLeft - 1','  If ShotLeft = 0 Then ShotTimer.Enabled = False','End Sub');
-    for(let i=1;i<=S.bump;i++)o('Sub Bumper'+i+'_Hit()','  PlaySound "syn_bumper"','  BumpHits = BumpHits + 1','  If BumpHits > 40 Then Add 1500, 50 Else Add 300, 20','  If BumpHits = 40 Then Say "SUPER BUMPERS", "", 1400','  If L_Bump'+i+'.State = 0 Then L_Bump'+i+'.State = 1 Else L_Bump'+i+'.State = 0',...(S.onBump?S.onBump.concat('  Zing'+i+'.Visible = 1'):[]),'End Sub');
+    for(let i=1;i<=S.bump;i++)o('Sub Bumper'+i+'_Hit()','  PlaySound "syn_bumper"','  BumpHits = BumpHits + 1','  If BumpHits > 40 Then Add 1500, 50 Else Add 300, 20','  If BumpHits = 40 Then Say "SUPER BUMPERS", "", 1400','  L_Bump'+i+'.Duration 2, 420, 0',...(S.onBump?S.onBump.concat('  Zing'+i+'.Visible = 1'):[]),'End Sub');
     for(const s of ['Left','Right'])o('Sub '+s+'SlingShot_Slingshot()','  PlaySound "syn_sling"','  Add 110, 0','End Sub','Sub Out'+s+'_Hit()','  Add 3000, 0','  L_Out'+s+'.State = 1','End Sub','Sub In'+s+'_Hit()','  Add 1000, 200','  L_In'+s+'.State = 1','  PlaySound "syn_roll"','End Sub');
     if(S.lanes){const n=S.lanes;for(let i=1;i<=n;i++)o('Sub Top'+i+'_Hit()','  PlaySound "syn_roll"','  Add 500, 200','  If Not bGameInPlay Then Exit Sub','  L_Top'+i+'.State = 1','  CheckLanes','End Sub');
       o('Sub CheckLanes()','  If '+Array.from({length:n},(_,i)=>'L_Top'+(i+1)+'.State = 1').join(' And ')+' Then','    '+Array.from({length:n},(_,i)=>'L_Top'+(i+1)+'.State = 0').join(' : '),'    If BonusX < 5 Then','      BonusX = BonusX + 1','      Eval("L_X" & BonusX).State = 1','      Say "BONUS " & BonusX & "X", "", 1100','    End If','    Add 5000, 1000','    PlaySound "syn_chime3"','  End If','End Sub',
@@ -8633,7 +8839,96 @@ const GEN=(()=>{
     images.card1=await img(card(S,620,300,how,'HOW TO PLAY'),'card1');images.card2=await img(card(S,620,300,S.lab?['Ramp to THE ROOF: hit the rod!','3 targets open the REACTOR','Spell STORM = multiball','3 balls · free play']:['Made by the VisualPinballJS','table maker · seed '+S.seed,(S.lanes?'Top lanes raise the bonus':'Bumpers: 40 hits = SUPER'),'3 balls · free play'],S.name.toUpperCase()),'card2');images.backglass=await img(glass(S),'backglass');if(S.lab){Object.assign(images,await labImages(S,img));how.length=0}
     const deco=(n,x,rot)=>({type:'Decal',pts:[],raw:{},IMAG:n,VCEN:[x,2092],WDTH:206,HIGH:100,ROTA:rot,SURF:x<440?'ApronL':'ApronR'});S.items.push(deco('card1',160,0),deco('card2',725,0));
     return {version:1080,name:'Table1',game:{LEFT:0,TOPX:0,RGHT:PW,BOTM:PH,SLOP:6.3,IMAG:'playfield',GLES:1},items:S.items,images,mats,sounds:[],music:S.lab?[{name:'lab.wav',data:tune(128,16,false)},{name:'storm.wav',data:tune(156,8,true)}]:undefined,collections:[],script:script(S),info:{TableName:S.name,AuthorName:S.lab?'GigaJunky with Claude (Anthropic)':'VisualPinballJS table maker',TableVersion:S.lab?'1.0':'seed '+S.seed,TableDescription:S.lab?'The show table built into VisualPinballJS':'Made by the VisualPinballJS table maker from seed '+S.seed},gen:{seed:S.seed,v:VERSION,lab:S.lab,word:S.word,col:t.ac,theme:t.k,mods:S.mods,mid:S.mid,lanes:S.lanes,bumpers:S.bump}}}
-  return {make,plan,script,VERSION}})();
+  // the playfield picture again for a table changed in the editor: every light and its words are painted where they are now
+  async function repaint(seed,items){const S=plan(seed),by=new Map(items.map(i=>[(i.NAME||'').toLowerCase(),i])),keep=[];for(const l of S.lights){const it=by.get(l.name.toLowerCase());if(!it||!it.VCEN){S.labels=S.labels.filter(q=>!(q.ins&&Math.hypot(q.x-l.x,q.y-l.y)<14));continue}
+      const dx=it.VCEN[0]-l.x,dy=it.VCEN[1]-l.y;for(const q of S.labels)if(q.ins&&!q.$m&&Math.hypot(q.x-l.x,q.y-l.y)<14){q.x+=dx;q.y+=dy;q.$m=1}l.x=it.VCEN[0];l.y=it.VCEN[1];if(it.pts&&it.pts.length>2)l.pts=it.pts.map(p=>[p.x,p.y]);if(it.COLR)l.c=css(it.COLR);keep.push(l);by.delete(l.name.toLowerCase())}
+    S.lights=keep;for(const it of by.values())if(it.type==='Light'&&!it.BULT&&!it.BGLS&&(it.pts||[]).length>2)S.lights.push({name:it.NAME||'',pts:it.pts.map(p=>[p.x,p.y]),c:css(it.COLR||[1,1,1]),x:it.VCEN[0],y:it.VCEN[1],r:20});
+    if(seed===LAB&&!S.title){/* set while its pictures are made */}return paint(S,1.6)}
+  const css=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
+  return {make,plan,script,repaint,mb,VERSION}})();
+/*@@file:table-file.js*/// ---------------------------------------------------------------- our own table file (.vpjs)
+// The table as the reader and the table maker hand it to the converter, kept in one file: the editor writes it, the game and the editor read it.
+// 8 letters "VPJSTAB1", the length of the text part, the text (JSON), then the pictures, sounds and models as they are; {"$b":[where, bytes, kind]} in the text points at one of those.
+const VTAB=(()=>{const MAGIC='VPJSTAB1',KINDS=[Uint8Array,Float32Array,Uint16Array,Uint32Array];
+  function write(T){const parts=[],seen=new Map();let off=0;
+    const js=JSON.stringify(T,(k,v)=>{if(v instanceof ArrayBuffer)v=new Uint8Array(v);if(!ArrayBuffer.isView(v))return v;const kind=Math.max(0,KINDS.findIndex(K=>v instanceof K)),u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+      const l=seen.get(v.buffer)||[],o=l.find(q=>q[0]===v.byteOffset&&q[1]===v.byteLength);if(o)return {$b:[o[2],o[1],kind]};const at=off;l.push([v.byteOffset,v.byteLength,at]);seen.set(v.buffer,l);parts.push(u);off+=u.length;const pad=-off&7;if(pad){parts.push(new Uint8Array(pad));off+=pad}return {$b:[at,u.length,kind]}});
+    const t=new TextEncoder().encode(js),h=new Uint8Array(16+t.length+(-t.length&7)).fill(32);h.set(new TextEncoder().encode(MAGIC));new DataView(h.buffer).setUint32(8,t.length,true);new DataView(h.buffer).setUint32(12,0,true);h.set(t,16);return [h,...parts]}
+  const is=buf=>buf.byteLength>16&&new TextDecoder().decode(new Uint8Array(buf,0,8))===MAGIC;
+  function read(buf){if(ArrayBuffer.isView(buf))buf=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength);if(!is(buf))throw new Error('this is not a table made with the editor');const n=new DataView(buf).getUint32(8,true),B=16+n+(-n&7);if(B>buf.byteLength)throw new Error('this file is not complete');
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(buf,16,n)),(k,v)=>{if(!v||typeof v!=='object'||!Array.isArray(v.$b))return v;const [o,l,q]=v.$b,K=KINDS[q]||Uint8Array;if(!(o>=0&&l>=0&&B+o+l<=buf.byteLength))throw new Error('this file is not complete');return new K(buf,B+o,l/K.BYTES_PER_ELEMENT)})}
+  return {write,read,is}})();
+
+// ---------------------------------------------------------------- changes to someone's table, without the table (a mod)
+// Only what was moved, changed, added, deleted or rewritten, and which table it belongs to. The original file is needed to play it, and is never changed.
+// T.ed.rules: what the editor's own rules say about a part (points, sound, lamp ...), by its name in lower case; ruled() writes them into the script.
+const VMOD=(()=>{
+  const bin=v=>ArrayBuffer.isView(v),eq=(a,b)=>{if(a===b)return true;if(bin(a)||bin(b)){if(!bin(a)||!bin(b)||a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a.buffer,a.byteOffset,a.byteLength),y=new Uint8Array(b.buffer,b.byteOffset,b.byteLength);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true}
+    if(!a||!b||typeof a!=='object'||typeof b!=='object')return a!==a&&b!==b;const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(q=>eq(a[q],b[q]))};
+  // what differs in one record: {set:{field:value}, off:[fields that are gone]}
+  function fields(a,b,skip){const set={},off=[];for(const k in b)if(!(skip&&skip.has(k))&&b[k]!==undefined&&!eq(a[k],b[k]))set[k]=b[k];for(const k in a)if(!(skip&&skip.has(k))&&a[k]!==undefined&&b[k]===undefined)off.push(k);return Object.keys(set).length||off.length?{set,off:off.length?off:undefined}:null}
+  const put=(o,d)=>{const r=Object.assign({},o,d.set);for(const k of d.off||[])delete r[k];return r},SK=new Set(['raw','mesh','$i']);
+  // the script: the lines that differ, as [first line, lines taken out, lines put in]. A longest common run of lines, found around the middle part that changed
+  function lines(a,b){const A=a.split('\n'),B=b.split('\n');let s=0,e=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;const n=A.length-s-e,m=B.length-s-e;if(!n&&!m)return null;
+    if(n*m>9e6||!n||!m)return [[s,n,B.slice(s,s+m)]];const w=m+1,D=new Uint16Array((n+1)*w);for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i*w+j]=A[s+i]===B[s+j]?D[(i+1)*w+j+1]+1:Math.max(D[(i+1)*w+j],D[i*w+j+1]);
+    const out=[];let i=0,j=0,h=null;while(i<n||j<m){if(i<n&&j<m&&A[s+i]===B[s+j]){h=null;i++;j++;continue}if(!h)out.push(h=[s+i,0,[]]);if(j<m&&(i>=n||D[i*w+j+1]>=D[(i+1)*w+j])){h[2].push(B[s+j]);j++}else{h[1]++;i++}}return out}
+  const hash=t=>{let a=0x811c9dc5,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,0x01000193);b=Math.imul(b,33)+c|0}return (a>>>0).toString(16)+(b>>>0).toString(16)+'-'+t.length};
+  // T0: the table as it was read. T: as it is now (its parts from T0 carry $i, their place in T0). base: {file, vpx, size}
+  function make(T0,T,base){const left=new Set(),ch={},add=[],nm=i=>T0.items[i].NAME||'';
+    for(const it of T.items){if(it.$i===undefined){add.push(it);continue}left.add(it.$i);const o=T0.items[it.$i];if(o===it)continue;const f=fields(o,it,SK),r=fields(o.raw||{},it.raw||{});if(f||r)ch[it.$i]={n:nm(it.$i),f:f||undefined,r:r||undefined}}
+    const del=[];T0.items.forEach((o,i)=>{if(!left.has(i))del.push([i,nm(i)])});const mats={},images={};for(const k in T.mats)if(!eq(T.mats[k],(T0.mats||{})[k]))mats[k]=T.mats[k];for(const k in T.images)if(T.images[k]!==T0.images[k])images[k]=T.images[k];const S0=new Set(T0.sounds||[]),sounds=(T.sounds||[]).filter(s=>!S0.has(s));
+    return {mod:1,base:Object.assign({name:(T0.info||{}).TableName||'',author:(T0.info||{}).AuthorName||'',version:(T0.info||{}).TableVersion||'',items:T0.items.length,script:hash(T0.script||'')},base),info:T.modInfo||{},ed:T.ed,ch,add,del,mats,images,sounds:sounds.length?sounds:undefined,
+      game:fields(T0.game||{},T.game||{})||undefined,script:lines(T0.script||'',T.script||'')||undefined}}
+  const count=M=>Object.keys(M.ch||{}).length+(M.add||[]).length+(M.del||[]).length+(M.script||[]).length+Object.keys((M.ed||{}).rules||{}).length+((M.ed||{}).goals||[]).length+Object.keys(M.images||{}).length+(M.sounds||[]).length+((M.ed||{}).music?1:0)+(M.game?1:0);
+  // puts the changes onto the table; miss gets what could not be placed (another version of the table)
+  function apply(T,M,miss){miss=miss||[];const I=T.items.slice(),by=new Map(),same=I.length===M.base.items;I.forEach((o,i)=>{const k=(o.NAME||'').toLowerCase();if(k&&!by.has(k))by.set(k,i)});
+    const at=(i,n)=>{const o=I[i];if(o&&(o.NAME||'')===n&&(n||same))return +i;return n&&by.has(n.toLowerCase())?by.get(n.toLowerCase()):-1};
+    for(const i in M.ch||{}){const c=M.ch[i],k=at(i,c.n);if(k<0){miss.push(c.n||'part '+i);continue}const o=I[k];I[k]=Object.assign(c.f?put(o,c.f):Object.assign({},o),{raw:c.r?put(o.raw||{},c.r):o.raw})}
+    const gone=new Set();for(const [i,n] of M.del||[]){const k=at(i,n);if(k<0)miss.push(n||'part '+i);else gone.add(k)}
+    const R=Object.assign({},T,{items:I.map((o,i)=>gone.has(i)?null:o).filter(Boolean).concat(M.add||[]),mats:Object.assign({},T.mats,M.mats),images:Object.assign({},T.images,M.images),game:M.game?put(T.game,M.game):T.game,ed:M.ed});
+    if(M.sounds&&M.sounds.length){const own=new Map(M.sounds.map(s=>[s.name.toLowerCase(),s]));R.sounds=(T.sounds||[]).filter(s=>!own.has(s.name.toLowerCase())).concat(M.sounds)}
+    if(M.script){if(hash(T.script||'')===M.base.script){const L=(T.script||'').split('\n');for(const [s,n,a] of M.script.slice().reverse())L.splice(s,n,...a);R.script=L.join('\n')}else miss.push('the changed script')}
+    return R}
+  // ---- the editor's own rules
+  // how this script counts points: 'Add n, 0' (the table maker), 'AddScore n' (most original tables), or nothing we know
+  function scorer(s){s=s||'';if(/^[ \t]*(?:Public[ \t]+|Private[ \t]+)?Sub[ \t]+Add[ \t]*\([ \t]*n[ \t]*,[ \t]*b[ \t]*\)/im.test(s))return n=>'Add '+n+', 0';const m=/^[ \t]*(?:Public[ \t]+|Private[ \t]+)?Sub[ \t]+(Add_?Scores?|AddPoints?)[ \t]*\([ \t]*(?:By(?:Val|Ref)[ \t]+)?\w+[ \t]*\)/im.exec(s);return m?n=>m[1]+' '+n:null}
+  const evOf=it=>it.type==='Spinner'?'Spin':it.type==='Wall'&&(it.pts||[]).some(p=>p.sling)?'Slingshot':/^(Bumper|HitTarget|Trigger|Kicker|Gate|Wall|Rubber|Primitive)$/.test(it.type)?'Hit':/^Ramp$/.test(it.type)?'UnHit':'';
+  function into(s,sub,body){const re=new RegExp('^([ \\t]*(?:Public[ \\t]+|Private[ \\t]+)?Sub[ \\t]+'+sub+'\\b[ \\t]*(?:\\([^)\\n]*\\))?)([^\\n]*)$','im');if(!re.test(s))return s.replace(/\s*$/,'\n')+'Sub '+sub+'()\n'+body.map(l=>'  '+l).join('\n')+'\nEnd Sub\n';
+    return s.replace(re,(m,h,r)=>h+'\n'+body.map(l=>'  '+l).join('\n')+(r.replace(/^[ \t]*:?[ \t]*/,'').trim()?'\n  '+r.replace(/^[ \t]*:?[ \t]*/,''):''))}
+  // ---- the bigger rules (T.ed.goals): when a set of parts is hit, all of them, in order, or so many times, something is awarded
+  // a goal: {name, how:'all'|'order'|'times', n, secs, parts:[{p:part, l:its light}], pts, snd, say, lamp, give:''|'ball'|'double'|'more', once}
+  const hasSub=(s,n)=>new RegExp('^[ \\t]*(?:Public[ \\t]+|Private[ \\t]+)?Sub[ \\t]+'+n+'\\b','im').test(s||''),isDrop=i=>i.type==='HitTarget'&&[1,2,7].includes(i.TRTY);
+  // which awards this table's script can give
+  function gives(T){const s=T.script||'',own=!!(T.ed||{}).auto;return {say:own||/^[ \t]*Sub[ \t]+Say[ \t]*\([ \t]*a[ \t]*,[ \t]*b[ \t]*,[ \t]*ms[ \t]*\)/im.test(s),ball:own||/\bbAgain\b/i.test(s)&&/\bL_Again\b/i.test(s),double:own,more:own}}
+  // the goals that can work in this table: only parts, lights that are there
+  function goalsOf(T){const by=new Map();for(const i of T.items)if(i.NAME)by.set(i.NAME.toLowerCase(),i);const lt=n=>{const i=n&&by.get(n.toLowerCase());return i&&i.type==='Light'?i.NAME:''};
+    return ((T.ed||{}).goals||[]).map((g,k)=>({g,k:k+1,P:(g.parts||[]).map(q=>({it:by.get((q.p||'').toLowerCase()),l:lt(q.l)})).filter(q=>q.it&&evOf(q.it)),lamp:lt(g.lamp)})).filter(q=>q.P.length)}
+  // the timers the goals use: the award shows for a moment before the lights go off and the targets come back up
+  const timers=T=>goalsOf(T).filter(q=>!T.items.some(i=>i.NAME==='EdG'+q.k+'Timer')).map(q=>({type:'Timer',pts:[],raw:{},NAME:'EdG'+q.k+'Timer',TMIN:1200,TMON:false}));
+  function goaled(T,s,pts){const G=goalsOf(T),can=gives(T);if(!G.length)return s;const live=/\bbGameInPlay\b/i.test(s)&&/\bTilted\b/i.test(s),str=t=>String(t||'').replace(/["\r\n]/g,'').slice(0,24),snm=t=>String(t||'').replace(/["\r\n]/g,''),L=["' ---- the rules made in the table editor"],reset=[];
+    for(const {g,k,P,lamp} of G){const n='EdG'+k,need=g.how==='times'?Math.max(1,Math.round(g.n||5)):P.length,once=!!g.once,up=P.filter(q=>isDrop(q.it)).map(q=>'  '+q.it.NAME+'.IsDropped = 0'),lights=[...new Set(P.map(q=>q.l).filter(Boolean))];
+      L.push("' "+(str(g.name)||'Rule '+k),'Dim '+n+'On('+P.length+'), '+n+'N, '+n+'T, '+n+'Busy, '+n+'Won',n+'N = 0 : '+n+'T = 0 : '+n+'Busy = False : '+n+'Won = False',
+        'Sub '+n+'_Lamp(i, st)','  Select Case i',...P.map((q,i)=>q.l?'    Case '+i+' : '+q.l+'.State = st':'').filter(Boolean),'  End Select','End Sub',
+        'Sub '+n+'_Clear()','  Dim i','  For i = 0 To '+(P.length-1),'    '+n+'On(i) = False : '+n+'_Lamp i, 0','  Next','  '+n+'N = 0',...up,'End Sub',
+        'Sub '+n+'_Part(i)',...(live?['  If Not bGameInPlay Or Tilted Then Exit Sub']:[]),'  If '+n+'Busy Or '+n+'Won Then Exit Sub',...(g.secs>0?['  If '+n+'N > 0 And GameTime - '+n+'T > '+Math.round(g.secs*1000)+' Then '+n+'_Clear']:[]),
+        ...(g.how==='order'?['  If i <> '+n+'N Then','    '+n+'_Clear','    If i > 0 Then Exit Sub','  End If']:g.how==='times'?[]:['  If '+n+'On(i) Then Exit Sub']),'  If '+n+'N = 0 Then '+n+'T = GameTime','  '+n+'On(i) = True : '+n+'N = '+n+'N + 1 : '+n+'_Lamp i, 1','  If '+n+'N >= '+need+' Then '+n+'_Win','End Sub',
+        'Sub '+n+'_Win()','  '+n+'Busy = True',...(g.pts&&pts?['  '+pts(Math.round(g.pts))]:[]),...(g.snd?['  PlaySound "'+snm(g.snd)+'"']:[]),...(can.say&&(g.say||g.name)?['  Say "'+(str(g.say)||str(g.name)).toUpperCase()+'", "'+(g.pts&&pts?Math.round(g.pts).toLocaleString('en-US'):'')+'", 1800']:[]),...lights.map(l=>'  '+l+'.State = 2'),...(lamp?['  '+lamp+'.State = 1']:[]),
+        ...(g.give==='ball'&&can.ball?[(T.ed||{}).auto?'  EdExtra = EdExtra + 1':'  bAgain = True : L_Again.State = 1']:g.give==='double'&&can.double?['  EdTimes = 2 : EdUntil = GameTime + 20000']:g.give==='more'&&can.more?['  ServeTimer.Enabled = True']:[]),'  '+n+'Timer.Enabled = True','End Sub',
+        'Sub '+n+'Timer_Timer()','  '+n+'Timer.Enabled = False : '+n+'Busy = False',...(once?['  '+n+'Won = True']:[]),'  '+n+'_Clear','End Sub');
+      reset.push(n+'Timer.Enabled = False : '+n+'Busy = False : '+n+'Won = False',n+'_Clear',...(lamp?[lamp+'.State = 0']:[]));
+      P.forEach((q,i)=>{s=into(s,q.it.NAME+'_'+evOf(q.it),[n+'_Part '+i])})}
+    const ng=['StartGame','ResetForNewGame','ResetForGame','NewGame'].find(n=>hasSub(s,n));if(ng)s=into(s,ng,reset);  /* a new game starts the rules afresh */
+    return s.replace(/\s*$/,'\n')+L.join('\n')+'\n'}
+  // music during a game: only where the script says when a game starts and ends in the way we know
+  const tunes=T=>!!(T.ed||{}).auto||hasSub(T.script,'StartGame')&&hasSub(T.script,'GameOver')&&!/\bPlayMusic\b/i.test(T.script);
+  function ruled(T){const rules=(T.ed||{}).rules||{};let s=T.script||'';const pts=scorer(s);s=goaled(T,s,pts);
+      if(T.ed&&T.ed.music&&tunes(T)){const m=T.ed.music.replace(/["\r\n]/g,'');s=into(into(s,'GameOver',['StopSound "'+m+'"']),'StartGame',['StopSound "'+m+'"','PlaySound "'+m+'", -1, 0.6'])}
+      for(const it of T.items){const r=rules[(it.NAME||'').toLowerCase()],ev=r&&evOf(it);if(!ev||!it.NAME)continue;const b=[],n=it.NAME;
+      if(r.pts&&pts)b.push(pts(Math.round(r.pts)));if(r.snd)b.push('PlaySound "'+r.snd+'"');if(r.lamp&&T.items.some(q=>(q.NAME||'').toLowerCase()===r.lamp.toLowerCase()))b.push(r.how==='flip'?'If '+r.lamp+'.State = 0 Then '+r.lamp+'.State = 1 Else '+r.lamp+'.State = 0':r.lamp+'.State = '+(r.how==='blink'?2:r.how==='off'?0:1));
+      if(it.type==='Kicker'&&r.kick){b.push(n+'.TimerInterval = '+Math.round((r.wait===undefined?1:r.wait)*1000),n+'.TimerEnabled = True');s=into(s,n+'_Timer',[n+'.TimerEnabled = False','PlaySound "syn_kick"',n+'.Kick '+Math.round(r.ang||0)+', '+Math.round(r.kick)])}
+      if(it.type==='HitTarget'&&r.drop)b.push(n+'.IsDropped = 1');if(it.type==='HitTarget'&&r.up){b.push(n+'.TimerInterval = '+Math.round(r.up*1000),n+'.TimerEnabled = True');s=into(s,n+'_Timer',[n+'.TimerEnabled = False',n+'.IsDropped = 0'])}
+      if(b.length)s=into(s,n+'_'+ev,b)}return s}
+  return {into,make,apply,count,gives,tunes,goalsOf,timers,ruled,scorer,evOf,hash,eq}})();
 /*@@file:converter-main.js*/function helpersFor(src){const order=[],missing=[],seen=new Set();
   const visit=(code)=>{const re=/GetTextFile\s*\(\s*"([^"]+\.vbs)"|^[ \t]*LoadV(?:PM|PMALT|BSFiles)\b[ \t]*(?:"[^"]*"[ \t]*,[ \t]*)?"([^"]+\.vbs)"/gim;let m;while((m=re.exec(code))){m[1]=m[1]||m[2];const n=m[1].split(/[\\/]/).pop().toLowerCase();if(seen.has(n))continue;seen.add(n);
       const h=HELPERS.get(n);if(!h){missing.push(m[1]);continue}visit(h);order.push(n)}};
@@ -8659,7 +8954,7 @@ onmessage=async e=>{
   try{
     postMessage({progress:0.02,stage:'reading'});
     const made=/^JSGEN\n([^\n]{1,40})/.exec(new TextDecoder().decode(new Uint8Array(buf,0,Math.min(60,buf.byteLength))));
-    const T=made?await GEN.make(made[1]):await VPX.read(buf,()=>{});buf=e.data.buf=null;
+    let T=made?await GEN.make(made[1]):VTAB.is(buf)?VTAB.read(buf):await VPX.read(buf,()=>{});const lost=[];if(extra&&extra.mod){const M=VTAB.read(extra.mod),nm=(M.info||{}).TableName||extra.modName||'';T=VMOD.apply(T,M,lost);T.$mod={name:nm,by:(M.info||{}).AuthorName||'',of:(T.info||{}).TableName||M.base.name||'',miss:lost.slice(0,40)};if(nm)T.info={...T.info,TableName:nm};extra={...extra};delete extra.mod}if(T.ed){const locked=T.script&&/[\x00-\x08\x0e-\x1f]{2}/.test(T.script.slice(0,4000));if(!locked){T.script=VMOD.ruled(T);const tm=VMOD.timers(T);if(tm.length)T.items=T.items.concat(tm)}}buf=e.data.buf=null;
     postMessage({progress:0.1,stage:'building'});
     const r=await convert(T,name,{img:0,script:true,vbs:false,key:'game'},p=>postMessage({progress:0.1+p*0.85,stage:p<0.5?'building':'pictures'}),extra||{});
     const files=r.files.map(f=>({name:f.name,data:f.data instanceof Uint8Array?f.data:new Uint8Array(f.data)}));
