@@ -216,7 +216,7 @@ const SITE='https://gigajunky.github.io/ai';  /* the page where the latest versi
 const EDITP=/[?&]edit\b/.test(location.search)&&parent!==window;
 // LOOKP: it is the editor's 3D window (look3d.js): to look at, not to play
 const LOOKP=EDITP&&/[?&]look\b/.test(location.search);
-const VERSION='1.11.0';
+const VERSION='1.16.0';
 // may a Tables folder, a Scripts folder or a Scripts.zip lie beside the game? Not when it is opened as a file, nor on its own web site
 const BESIDE=location.protocol!=='file:'&&!/\.github\.io$/i.test(location.hostname);
 const $=id=>document.getElementById(id);
@@ -697,7 +697,7 @@ function gatePass(b){if(b.gx!==undefined&&!b.cap&&Math.hypot(b.x-b.gx,b.y-b.gy)<
       const h=b.ramp?b.z||0:Math.max(b.z||0,b.lvl||0,b.air||0);if(Math.abs(h-g.z)>0.02||PT-g.t<0.1)continue;g.t=PT;const o=SCR.objs&&SCR.objs.get(g.n);if(o&&!o._open){SND.play('metal',[b.x,b.y,g.z],0.25);scriptFire(g.n,'hit',[],b)}}
     b.gx=b.x;b.gy=b.y}
 function stepBall(b,dt,nz){
-  if(!b.live){b.cage=null;return}if(SCR.on&&TABLE.gates&&TABLE.gates.length)gatePass(b);if(b.aux&&!b.hid&&!b.cage&&(laneBall(b)||(SCR.started&&!b.cap&&(b.ramp||b.y>0.2)&&Math.hypot(b.vx,b.vy)+(b.ramp?Math.abs(b.ramp.v||0):0)>0.3&&(b.hx===undefined||Math.hypot(b.x-b.hx,b.y-b.hy)>0.12))))b.aux=false;  /* out on the table during a game, away from where it was made: a ball like any other (Star Trek TNG fills its lock holes before the game and shoots those balls out later) */if(b.slim>0)b.slim-=dt;
+  if(!b.live){b.cage=null;return}if(b.tst){if(b.y>0.07){b.movedT=PT;b.still=0;b.anc=b.nud=null}if((b.wn=(b.wn||0)+1)%8===0&&b.way.length<9000)b.way.push(b.x,b.y,(b.ramp||b.m3?b.z:Math.max(b.lvl||0,b.air||0))>0.02)}/* a test ball of the editor: nothing helps it on when it is stuck, as that is what the test is for */if(SCR.on&&TABLE.gates&&TABLE.gates.length)gatePass(b);if(b.aux&&!b.hid&&!b.cage&&(laneBall(b)||(SCR.started&&!b.cap&&(b.ramp||b.y>0.2)&&Math.hypot(b.vx,b.vy)+(b.ramp?Math.abs(b.ramp.v||0):0)>0.3&&(b.hx===undefined||Math.hypot(b.x-b.hx,b.y-b.hy)>0.12))))b.aux=false;  /* out on the table during a game, away from where it was made: a ball like any other (Star Trek TNG fills its lock holes before the game and shoots those balls out later) */if(b.slim>0)b.slim-=dt;
   if(!b.cap&&(b.ramp?Math.abs(b.ramp.v||0)>0.02:Math.hypot(b.vx,b.vy)>0.05))b.movedT=PT;
   if(b.hx!==undefined&&Math.hypot(b.x-b.hx,b.y-b.hy)>0.15)b.hx=undefined;  /* it has left for the table: a ball like any other, made in a hole that waits with the others (Back to the Future's kicker1) */
   /* a helper ball under the apron, let go on a little slope of its own: it rocks there and the script moves a toy with it (Metallica's Sparky) */
@@ -1219,7 +1219,9 @@ in vec3 vP;in vec3 vN;in vec3 vC;in vec2 vUV;in vec3 vM;in float vLI;
 uniform int uMode;uniform sampler2D uTex;uniform sampler2D uLampTex;uniform bool uTexOn;
 uniform vec3 uEye;uniform vec4 uBall;uniform bool uBallOn;uniform bool uFlat;uniform vec4 uBalls[3];uniform int uNB;
 uniform vec3 uLP[12];uniform vec3 uLC[12];
-uniform vec2 uPF;uniform vec3 uTint;uniform float uAlpha;uniform float uAR;uniform vec2 uUVS;uniform int uQ;uniform float uGI;uniform float uLO;uniform float uLS;uniform vec3 uEm;uniform vec4 uEmP;uniform float uPA;uniform float uUnl;uniform float uDL;uniform float uEA;uniform vec3 uDG;uniform int uHol;uniform mat3 uBR;uniform float uHT;
+uniform vec2 uPF;uniform vec3 uTint;uniform float uAlpha;uniform float uAR;uniform vec2 uUVS;uniform int uQ;uniform float uGI;uniform float uLO;uniform float uLS;uniform vec3 uEm;uniform vec4 uEmP;uniform float uPA;uniform float uUnl;uniform float uDL;uniform float uEA;uniform vec3 uDG;uniform int uHol;uniform mat3 uBR;uniform float uHT;uniform int uOwN;uniform vec4 uOw[16];uniform vec3 uOwC[16];
+// room lights put in with the editor: real lights over the table, each fading out towards its edge
+vec3 ownLit(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<16;i++){if(i>=uOwN)break;vec2 d=(p.xy-uOw[i].xy)/uOw[i].z;float f=max(0.,1.-dot(d,d));s+=uOwC[i]*f*f;}return s*(0.35+0.65*max(n.z,0.));}
 out vec4 o;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 vec3 env(vec3 R){
@@ -1285,6 +1287,7 @@ void main(){
     // lamps light the parts just above them (posts, plastics, rubbers), fading with height
     if(uLO>0.){vec2 lu=vP.xy/uPF;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)col+=base*texture(uLampTex,lu).rgb*uLO*exp(-max(vP.z,0.)*30.)*(0.4+0.6*max(N.z,0.));}
     if(uUnl>0.){col=base*uUnl;if(vP.z<0.004&&N.z>0.5){vec2 lu=vP.xy/uPF;if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)col+=texture(uLampTex,lu).rgb*(base*9.+0.35)*uLS;}}  // a part whose picture has its light painted in
+    if(uOwN>0)col+=base*ownLit(vP,N);
     if(uPA<-1.){a=ta*(-1.-uPA);col=vec3(0.);}  // a painted shadow, as strong as its author made it; no lamp makes it shine
     else if(uPA<0.)a=clamp(ta*1.15,0.,1.);  // a see-through dome or bulb cover: its picture's own alpha
     else if(uPA<0.999){float F=pow(1.-max(dot(N,V),0.),3.);a=uPA+(1.-uPA)*F*0.6;}  // see-through plastic (a ramp with a clear material)
@@ -1294,6 +1297,7 @@ void main(){
     col=lightAll(vP,N,V,base,0.55,0.,true);
     // a lit insert brightens the art under it (its own colour, as in Visual Pinball) instead of painting it white
     {vec3 lt=texture(uLampTex,vUV).rgb;col+=uLO>0.?lt*(base*9.+0.35)*uLS:lt*5.*uLS;}
+    if(uOwN>0)col+=base*ownLit(vP,N);
     for(int i=0;i<3;i++){if(i>=uNB)break;vec4 B=uBalls[i];
       float dd=length(vP.xy-B.xy),lift=clamp((B.z-B.w)/0.02,0.,1.);
       col*=1.-0.65*(1.-smoothstep(0.,B.w*1.25,dd))*(1.-lift);
@@ -1386,13 +1390,14 @@ void main(){vec4 t=texture(uTex,vUV);o=vec4(tone(pow(t.rgb,vec3(uGm))*uTint*1.15
 const P=prog(VS,FS),LP=prog(LVS,LFS);
 // The big program above does every kind of part, and a headset's chip pays for all of it at every point it paints. So each kind (mode) gets a cut-down copy of its own with the rest left out; the picture is the same.
 // The settings (uniforms) belong to a program, so they are kept here (VARI.u) and handed to a copy when it is next used, only those that changed.
+const OWN={n:0,p:new Float32Array(64).fill(1),c:new Float32Array(48)};  // the room lights of the editor's user (lights.js)
 const VARI={on:true,m:new Map(),cur:null,tick:1,u:{},
   raw:{},
   // mode, picture on it, may the picture have holes. Kinds without holes have no "discard", so the chip can skip what is hidden behind them
-  get(mode,tex,holes){if(!VARI.on||mode===5||mode===6)return VARI.full;const hol=mode===2&&!!HOL.mode,k=mode*8+(tex?1:0)+(holes?2:0)+(hol?4:0);let v=VARI.m.get(k);if(v===undefined){v=VARI.make(mode,tex,holes,hol);VARI.m.set(k,v)}return v||VARI.full},
-  make(mode,tex,holes,hol){try{const cut=(s,a,b)=>{if(!s.includes(a))throw new Error('not found: '+a);return s.replace(a,b)};
+  get(mode,tex,holes){if(!VARI.on||mode===5||mode===6)return VARI.full;const hol=mode===2&&!!HOL.mode,own=mode<2&&OWN.n>0,k=mode*8+(tex?1:0)+(holes?2:0)+(hol?4:0)+(own?1000:0);let v=VARI.m.get(k);if(v===undefined){v=VARI.make(mode,tex,holes,hol,own);VARI.m.set(k,v)}return v||VARI.full},
+  make(mode,tex,holes,hol,own){try{const cut=(s,a,b)=>{if(!s.includes(a))throw new Error('not found: '+a);return s.replace(a,b)};
     const V=cut(VS,'uniform int uMode;','const int uMode='+mode+';');let F=cut(cut(FS,'uniform int uMode;','const int uMode='+mode+';'),'uniform bool uTexOn;','const bool uTexOn='+!!tex+';');
-    if(!hol)F=cut(F,'uniform int uHol;','const int uHol=0;');if(mode===0&&!holes)F=cut(F,'if(tx.a<(uPA<0.?0.03:uPA<0.999?0.12:0.4))discard;','');
+    if(!own)F=cut(F,'uniform int uOwN;','const int uOwN=0;');if(!hol)F=cut(F,'uniform int uHol;','const int uHol=0;');if(mode===0&&!holes)F=cut(F,'if(tx.a<(uPA<0.?0.03:uPA<0.999?0.12:0.4))discard;','');
     if(mode===8||mode===12){F=cut(cut(F,'precision highp float;','precision mediump float;'),'in vec2 vUV;','in highp vec2 vUV;');if(mode===8)F=cut(F,'lin(t.rgb)*uTint*1.15','min(lin(t.rgb)*uTint*1.15,vec3(60.))')}  /* large see-through glows: half precision is enough, and a headset does it twice as fast */
     return VARI.wrap(prog(V,F))}catch(e){console.log('small paint program '+mode+': '+e.message);return null}},
   wrap(q){return {p:q.p,at:0,l:Object.keys(q.u).filter(n=>VARI.u[n]).map(n=>({h:VARI.u[n],loc:q.u[n],t:-1}))}},
@@ -2079,7 +2084,7 @@ function renderView(proj,view,ctrls,joints){
   gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3f(U.uEye,iv[12],iv[13],iv[14]);
   gl.uniform3f(U.uCamR,VT[0],VT[4],VT[8]);gl.uniform3f(U.uCamU,VT[1],VT[5],VT[9]);
   gl.uniform1fv(U.uLamp,lamp);gl.uniform3fv(U.uLP,lightP);gl.uniform3fv(U.uLC,lightC);gl.uniform2f(U.uPF,W,L);
-  gl.uniform1f(U.uAR,roomOn()?0:1);gl.uniform1f(U.uGI,giScale());{const t=TABLE.vpx&&TABLE.J&&TABLE.J.light;gl.uniform1f(U.uEA,t&&t.room?Math.min(0.2,0.3*t.day*(t.env||1)):0)}/* no lamps over the table, only the light of the room around it (Indiana Jones) */gl.uniform1f(U.uLO,TABLE.vpx?2.5:0);gl.uniform1f(U.uLS,TABLE.vpx?(2.1-giScale()*1.1)*0.32:1);  // lamps stand out more on a darker table
+  gl.uniform1f(U.uAR,roomOn()?0:1);gl.uniform1f(U.uGI,giScale());{const t=TABLE.vpx&&TABLE.J&&TABLE.J.light;gl.uniform1f(U.uEA,t&&t.room?Math.min(0.2,0.3*t.day*(t.env||1)):0)}/* no lamps over the table, only the light of the room around it (Indiana Jones) */if(!TABLE.vpx)OWN.n=0;gl.uniform1i(U.uOwN,OWN.n);if(OWN.n){gl.uniform4fv(U.uOw,OWN.p);gl.uniform3fv(U.uOwC,OWN.c)}gl.uniform1f(U.uLO,TABLE.vpx?2.5:0);gl.uniform1f(U.uLS,TABLE.vpx?(2.1-giScale()*1.1)*0.32:1);  // lamps stand out more on a darker table
   gl.uniform1i(U.uQ,q.shadows);gl.uniform3f(U.uTint,1,1,1);
   const live=balls.filter(b=>b.live&&!b.hid).sort((a,b)=>(a.cap||a.aux?1:0)-(b.cap||b.aux?1:0)),bArr=new Float32Array(12),bz=b=>b.z+(b.ramp||b.cap?0:Math.max(b.fall>0?b.fall:0,b.air>0?b.air:0,b.lvl?b.lvl:0));  /* on an upper playfield, or still falling from one, the ball is drawn up there */live.slice(0,3).forEach((b,i)=>bArr.set([b.x,b.y,R+bz(b),R],i*4));  /* every ball is drawn (Ghostbusters keeps four captive ones); the first three, loose balls first, cast shadows */
   gl.uniform4fv(U.uBalls,bArr);gl.uniform1i(U.uNB,Math.min(3,live.length));gl.uniform1i(U.uBallOn,live.length?1:0);
@@ -3130,7 +3135,7 @@ async function fetchParts(u,size,lm,on){const C=12582912,n=Math.ceil(size/C),out
   try{await Promise.all([0,1,2,3,4].map(run));return new Blob(out)}catch(e){if(LOAD.stop)throw e;console.log('download in pieces: '+e.message);next=n;return null}}
 async function openFromServer(t){$('tlist').hidden=true;loadBegin(t.n);const prevLast=lastDB('readonly',st=>st.get('last')).catch(()=>null);
   try{lastErr='';if(new URLSearchParams(location.search).get('table')||/[?&](comet\b|make=)/i.test(location.search))history.replaceState(null,'',location.pathname);  /* so a reload opens this table again, not the one in the address */
-    let head=null,done=false;const m=srvIdx()[t.u];try{const c=new AbortController(),h=setTimeout(()=>c.abort(),6000),r=await fetch(t.u,{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(h);if(r.ok)head={size:+r.headers.get('content-length')||0,lm:r.headers.get('last-modified')||'',parts:/bytes/.test(r.headers.get('accept-ranges')||'')&&!r.headers.get('content-encoding')}}catch(_){}loadChk();
+    let head=null,done=false;let m=srvIdx()[t.u];if(m&&/\.vpjs(\.zip)?$/i.test(t.n)&&m.nm!==t.n&&!/ \+ /.test(m.nm))m=null;/* before 1.13.0 a mod was remembered as the table it is for */try{const c=new AbortController(),h=setTimeout(()=>c.abort(),6000),r=await fetch(t.u,{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(h);if(r.ok)head={size:+r.headers.get('content-length')||0,lm:r.headers.get('last-modified')||'',parts:/bytes/.test(r.headers.get('accept-ranges')||'')&&!r.headers.get('content-encoding')}}catch(_){}loadChk();
     if(m&&(!head||(head.lm===m.lm&&head.size===m.size))){try{localStorage.setItem('vpjs-opening',t.n)}catch(_){}lastDB('readwrite',st=>st.put({name:t.n,url:t.u},'last')).catch(()=>{});
       const w=await verServer(t),id=w?{...m,...w}:m;loadChk();CURBLOB={size:0};CURMD5=null;PROB.clear();done=await openKept(await packKey(id.nm,id.isize,id.time),id.nm);
       if(done&&w){const o=srvIdx();o[t.u]=id;try{localStorage.setItem(SRV,JSON.stringify(o))}catch(_){}}}
@@ -3214,7 +3219,7 @@ setTimeout(()=>showScripts().catch(()=>{}),0);
 $('fTable').onchange=e=>{const f=e.target.files[0];if(f)myReads(f).then(ok=>{if(ok)askThen(()=>openTableFile(f))});e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();if([...((e.dataTransfer||{}).types||[])].includes('Files')){e.dataTransfer.dropEffect='copy';dropSign(true)}});addEventListener('dragleave',e=>{if(!e.relatedTarget)dropSign(false)});
 addEventListener('drop',e=>{e.preventDefault();dropSign(false);myDrop(e.dataTransfer)});
-if(EDITP){addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.vpjsPlay||location.origin!=='null'&&location.protocol!=='file:'&&e.origin!==location.origin)return;if(e.data.base)e.data.vpjsPlay.$base=e.data.base;openTableFile(e.data.vpjsPlay).then(()=>parent.postMessage({vpjsOpened:1,err:lastErr||''},'*'))});setTimeout(()=>parent.postMessage({vpjsReady:VERSION},'*'),300)}
+if(EDITP){addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.vpjsTest){if(TABLE.ready&&!LOAD.on)$('bTest').click();return}if(e.source!==parent||!e.data||!e.data.vpjsPlay||location.origin!=='null'&&location.protocol!=='file:'&&e.origin!==location.origin)return;if(e.data.base)e.data.vpjsPlay.$base=e.data.base;openTableFile(e.data.vpjsPlay).then(()=>parent.postMessage({vpjsOpened:1,err:lastErr||''},'*'))});setTimeout(()=>parent.postMessage({vpjsReady:VERSION},'*'),300)}
 else{const q=new URLSearchParams(location.search).get('table'),mk=new URLSearchParams(location.search).get('make');if(mk!==null&&!q)setTimeout(()=>makeTable(mk),300);else if(!q&&!/[?&]comet\b/i.test(location.search))setTimeout(()=>lastDB('readonly',st=>st.get('last')).then(f=>{if(!f||!f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(typeof OffscreenCanvas!=='undefined'&&bad!=='JS Storm Lab.vpgen')openLab();else try{localStorage.removeItem('vpjs-opening')}catch(_){}return}if(f&&f.name){let bad=null;try{bad=localStorage.getItem('vpjs-opening')}catch(_){}if(bad===f.name){try{localStorage.removeItem('vpjs-opening')}catch(_){}console.log(f.name+' did not finish opening last time, so it was not opened again');toast(f.name+' did not finish opening last time, so it was not opened again');return}if(f.url)openFromServer({u:f.url,n:f.name});else if(f.key||f.h)openAgain(f,true);else{toast('Opening '+f.name+' again (add ?comet to the address for JS Comet)');openTableFile(f)}}}).catch(()=>{}),300);if(q)setTimeout(()=>fetch(q).then(r=>{if(!r.ok)throw new Error(r.status+' '+r.statusText);return r.blob().then(b=>({b,t:Date.parse(r.headers.get('last-modified')||'')||0}))}).then(({b,t})=>{const nm=decodeURIComponent(q.split('/').pop().split('?')[0]);return openTableFile(new File([b],nm,{lastModified:t}))}).catch(e=>showErr('Could not load '+q+': '+e.message)),300)}
 // the mouse on a PC flies the camera too, from every view: hold a button and drag to look around, and meanwhile W A S D move and E / Q go up and down (they don't reach the table then);
 // the wheel goes forward and back, Shift-drag or the middle button slides, a double-click puts the view back
@@ -6579,6 +6584,7 @@ void main(){float f=vK>0.5?1.:pow(max(0.,1.-length(vUV)),2.)*0.6;o=vec4(vC*f,1.)
 const BAKED={t:null,on:false,own:false};
 function lampBaked(){if(BAKED.t===TABLE.J)return BAKED;const G=new Set((TABLE.J&&TABLE.J.meshes||[]).filter(m=>m.glow&&m.glow.lmap).map(m=>m.glow.lmap));Object.assign(BAKED,{t:TABLE.J,on:G.size>0,own:false});if(!BAKED.on)return BAKED;
   for(const l of SCR.lights){const n=String(l.name).toLowerCase(),o=SCR.objs&&SCR.objs.get(n);l.$bk=G.has(n)?1:0;l.$bo=o||null;if(!l.$bk&&o&&o.visible!==false&&o.visible!==0)BAKED.own=true}return BAKED}
+const OWNS=5;  // how strong a room light of the editor's user is
 let LIGHTMESH=null;const lightI=new Float32Array(192),lightRGB=new Float32Array(576);  // up to 192 table lamps (Zelda has more than 64: its general lights were never lit)
 // Visual Pinball places a model: scale, extra move, turn Z Y X, object turn Z Y X, then its position (all in its own units)
 function vpPlace(rt,pos,sz){const r=i=>(rt[i]||0)*Math.PI/180;let m=M4.sc(sz[0],sz[1],sz[2]);m=M4.mul(M4.tr(rt[3]||0,rt[4]||0,rt[5]||0),m);
@@ -6593,8 +6599,8 @@ function moveMatrix(d){let o=SCR.on&&SCR.objs?SCR.objs.get(d.obj):null;
   d.mmat=M4.mul(d.C,M4.mul(vpPlace(rt,pos,sz),M4.mul(d.base,d.Ci)));return d.mmat}
 function buildLightMesh(){
   const g=new Geo();
-  SCR.lights.forEach((Lt,i)=>{if(i>=192||Lt.big)return;const c=Lt.color.map(v=>Math.pow(v,2.2)),gr=Math.min(Lt.r,0.12);
-    const q=[[-1,-1],[1,-1],[1,1],[-1,1]];g.quad(...q.map(([u,v])=>[Lt.x+u*gr,Lt.y+v*gr,0]),c,[0,0],q,i);
+  SCR.lights.forEach((Lt,i)=>{if(i>=192||Lt.big)return;const c=Lt.color.map(v=>Math.pow(v,2.2));let gr=Math.min(Lt.r,0.12);
+    if(Lt.own&&Lt.bulb)gr=Lt.r;const q=[[-1,-1],[1,-1],[1,1],[-1,1]];g.quad(...q.map(([u,v])=>[Lt.x+u*gr,Lt.y+v*gr,0]),c,[0,0],q,i);
     if(Lt.pts&&Lt.tris&&Lt.tris.length){const s0=g.mark;for(const p of Lt.pts)g.V([p[0],p[1],0],[0,0,1],c,[0,0],[1,0],i);for(let k=0;k<Lt.tris.length;k+=3)g.T(s0+Lt.tris[k],s0+Lt.tris[k+1],s0+Lt.tris[k+2])}});
   gpuFree(LIGHTMESH);LIGHTMESH=g.ix.length?g.upload():null;
 }
@@ -6619,12 +6625,12 @@ function lsTick(dt){for(const o of SCR.lseq||[]){const r=o.$run;if(!r)continue;r
   else{for(const L of its)L.seq=on?0:1;if(r.t>=dur+(r.pause||0)/1000){r.n++;r.t=0;if(r.n>=r.rep)lsNext(o)}}}}
 function renderVpxLights(){
   gl.bindFramebuffer(gl.FRAMEBUFFER,lampFB);gl.viewport(0,0,LAMP_W,LAMP_H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
-  if(!LIGHTMESH)return;const now=performance.now(),bk=TABLE.vpx?lampBaked():{};
+  OWN.n=0;if(!LIGHTMESH)return;const now=performance.now(),bk=TABLE.vpx?lampBaked():{};
   SCR.lights.forEach((Lt,i)=>{let on=Lt.state===1?1:0;if(Lt.seq!==undefined){on=Lt.seq}else
     if(Lt.state===2){const pat=Lt.blink||'10',k=Math.floor((now-Lt.t0)/Math.max(10,Lt.blinkInterval))%pat.length;on=pat[k]==='1'?1:0}
     if(Lt.is!==undefined)on*=clamp(Lt.is,0,1.5);  /* many scripts leave their lamps switched on and fade them with this (Indiana Jones) */
     if(TEST.on){const m=Lt.test!==undefined?Lt.test:TEST.all;if(m===1)on=1;else if(m===0)on=0;else if(m===2)on=Math.floor(now/300)%2;if(Lt.tflash&&now<Lt.tflash)on=Math.floor(now/110)%2}  /* test mode */
-    Lt.cur+=(on-Lt.cur)*0.35;if(i<192)lightI[i]=Lt.cur*Lt.int*1.3*(Lt.$cap?0.2:1)*(Lt.bulb&&Lt.r>0.05?(Lt.color&&Math.max(...Lt.color)-Math.min(...Lt.color)>0.5?0.7:0.15):1);if(bk.on&&i<192&&(Lt.$bk?bk.own:!Lt.$bo||Lt.$bo.visible===false||Lt.$bo.visible===0))lightI[i]=0});  /* a coloured flasher washes its colour over the table; white general lights only tint */  /* big soft general-illumination bulbs only tint the playfield */
+    Lt.cur+=(on-Lt.cur)*0.35;if(i<192)lightI[i]=Lt.cur*Lt.int*1.3*(Lt.$cap?0.2:1)*(Lt.bulb&&Lt.r>0.05?(Lt.color&&Math.max(...Lt.color)-Math.min(...Lt.color)>0.5?0.7:0.15):1);if(Lt.own&&i<192){const m=TABLE.$pfm===undefined?TABLE.$pfm=(TABLE.J.objects||[]).some(o=>/^playfield_mesh$/i.test(o.name)):TABLE.$pfm;if((Lt.bulb||Lt.own&&!Lt.own1)&&OWN.n<16){const n=OWN.n++,s=Lt.cur*Lt.own*OWNS;OWN.p.set([Lt.x,Lt.y,Math.max(0.01,Lt.r),0],n*4);OWN.c.set(Lt.color.map(v=>Math.pow(Math.max(0,v),2.2)*s),n*3);if(Lt.bulb)lightI[i]=0}else lightI[i]=(Lt.bulb?Lt.cur*Lt.own:lightI[i])*(m?3:1)}/* a light the player put in with the editor: as bright as it is set. A playfield that is a model takes less light */else if(bk.on&&i<192&&(Lt.$bk?bk.own:!Lt.$bo||Lt.$bo.visible===false||Lt.$bo.visible===0))lightI[i]=0});  /* a coloured flasher washes its colour over the table; white general lights only tint */  /* big soft general-illumination bulbs only tint the playfield */
   gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(LGP.p);/* each lamp's color as it is now: a script may change it at any time (Alien fades all its lamps through the rainbow) */SCR.lights.forEach((Lt,i)=>{if(i>=192)return;const own=Lt.nc>30&&!Lt.bulb;/* an insert whose color the script keeps fading (Alien; not one that is given a color now and then) shines paler and softer in Visual Pinball: its art stays white, with a hint of the color */for(let q=0;q<3;q++){const v=Math.pow(Math.max(0,Lt.color[q]),2.2);lightRGB[i*3+q]=lightI[i]*(own?(0.45+v*0.55)*0.27:v)}});gl.uniform3fv(LGP.u.uLI,lightRGB);gl.uniform2f(LGP.u.uPF,W,L);
   gl.bindVertexArray(LIGHTMESH.vao);gl.drawElements(gl.TRIANGLES,LIGHTMESH.count,gl.UNSIGNED_INT,0);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
 }
@@ -6733,6 +6739,8 @@ async function openKept(key,name){NEED.key=key;let pack=null;try{pack=await cach
   /* converted before 0.9.284 with an unseen ramp in its plunger lane that ends 45 to 60 units up: what it leads onto may be a floor */
   {const j=pack.json,ph=j&&j.physics;if(j&&!j.lanV&&!j.gen&&ph&&ph.plunger&&(ph.ramps||[]).some(r=>{const o=(j.objects||[])[r.obj],q=r.pts[r.pts.length-1];return o&&o.vis===false&&o.h&&o.h[1]>45&&o.h[1]<=60&&o.h[1]-o.h[0]>=20&&Math.abs(q[0]-ph.plunger.x)<0.025}))return false}
   {const j=pack.json;if(j&&!j.lgtV&&!j.gen&&j.from&&j.from.vpxVersion>=1000)return false}
+  /* before 1.14.0: a mod whose own lights hardly shone */
+  {const j=pack.json;if(j&&j.ownL!==4&&!j.gen&&(j.mod||/ mod\.vpx$/i.test(name||'')))return false}
   /* before 1.8.5: a table with bumpers: again, once, for their shape */
   {const j=pack.json;if(j&&!j.jetV&&!j.gen&&j.from&&j.from.vpxVersion>=800&&(j.objects||[]).some(o=>o.type==='Bumper'))return false}
   {const j=pack.json;if(j&&!j.bumV&&!j.gen&&j.from&&j.from.vpxVersion<800&&(j.objects||[]).some(o=>o.type==='Bumper'))return false}
@@ -6756,13 +6764,13 @@ async function packIn(pack,name){await shrOpen();loadChk();await loadPack(blobPa
   else if(u.length)toast('Helper scripts used: '+u.join(', '),5000)}
 async function openVpx(blob,name,extra){let roms=extra.roms||[];if(extra.roms){extra={...extra};delete extra.roms}CURBLOB=blob;CURMD5=null;PROB.clear();lastErr='';
   const b2t=extra.b2s||null;if('b2s' in extra){extra={...extra};delete extra.b2s}  /* the numbers and lights of its backglass file */
-  LOAD.id={nm:name,isize:blob.size,time:extra.srcTime||0};const mod=MODS;if(mod)extra={...extra,mod:mod.data.slice(),modName:mod.name};const key=await packKey(mod?name.replace(/(\.\w+)$/,' + '+mod.name.replace(/\|/g,' ')+' '+mod.k+'$1'):name,blob.size,extra.srcTime);if(await openKept(key,name)){if(!CURMD5&&!mod)fingerprint(blob,key);return}
+  LOAD.id={nm:name,isize:blob.size,time:extra.srcTime||0};const mod=MODS;if(mod)extra={...extra,mod:mod.data.slice(),modName:mod.name};if(mod)LOAD.id.nm=name.replace(/(\.\w+)$/,' + '+mod.name.replace(/\|/g,' ')+' '+mod.k+'$1');const key=await packKey(LOAD.id.nm,blob.size,extra.srcTime);if(await openKept(key,name)){if(!CURMD5&&!mod)fingerprint(blob,key);return}
   {let pack=null;if(POCKET)tsndDrop(false);  /* the sounds of the table before (2001: 324 MB unpacked) make room for the converter; what it still plays is unpacked again */
     const t0=performance.now();const mk=/\.vpgen$/i.test(name)||EDITP;toast(mk?'Building a new table …':'Converting '+name+' – the first time takes a moment …');
     const buf=await blob.arrayBuffer();loadChk();
     const r=await workerConvert(buf,name,extra,(p,s)=>toast((mk?'Building a new table':'Converting '+name)+': '+(s||'')+' '+Math.round(p*100)+'%'));
     r.json.b2s=0;if(b2t&&extra.preview)try{const bm=await createImageBitmap(extra.preview.blob);r.json.b2s=1;const bw=bm.width;bm.close();r.files.push({name:'backglass.xml',data:new TextEncoder().encode(await b2sShrink(b2t,bw)+'<!--width '+bw+'-->'),z:true})}catch(e){console.log('live backglass: '+e.message)}
-    r.json.pfLook=1;r.json.exrV=1;r.json.metV=1;r.json.romV=1;r.json.rlV=1;r.json.insV=1;if(r.json.from)r.json.from.app=VERSION;r.json.cstV=12;r.json.grvV=2;r.json.subV=1;r.json.decV=1;r.json.bumV=1;r.json.jetV=1;r.json.lgtV=1;r.json.lanV=1;r.json.hdrV=2;r.json.m3V=1;r.json.numV=1;r.json.pitV=1;r.json.lidV=1;r.json.shpV=12;r.json.lookV=VERSION;pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
+    r.json.pfLook=1;r.json.exrV=1;r.json.metV=1;r.json.romV=1;r.json.rlV=1;r.json.insV=1;if(r.json.from)r.json.from.app=VERSION;r.json.cstV=12;r.json.grvV=2;r.json.subV=1;r.json.decV=1;r.json.bumV=1;r.json.jetV=1;r.json.ownL=4;r.json.lgtV=1;r.json.lanV=1;r.json.hdrV=2;r.json.m3V=1;r.json.numV=1;r.json.pitV=1;r.json.lidV=1;r.json.shpV=12;r.json.lookV=VERSION;pack={json:r.json,files:r.files,made:Date.now(),rom:r.rom,used:r.used,missing:r.missing};
     if(r.rom&&!roms.length)roms=await romHere(r.rom);
     if(r.rom&&!romOK(r.rom,roms))pack.files.push({name:'look.txt',data:new TextEncoder().encode(romWhy(r.rom,roms))});else for(const f of roms)pack.files.push(f);r.files=null;toBlobPack(pack);
     console.log('converted '+name+' in '+((performance.now()-t0)/1000).toFixed(1)+' s',r.json.notes);
@@ -6961,7 +6969,7 @@ $('rpG').onclick=()=>{copyText(REP.full());window.open(REP.link(),'_blank','noop
 for(const k of ['keydown','keyup'])$('rep').addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')REP.show(false)});
 /*@@file:look3d.js*/// ---------------------------------------------------------------- the 3D window of the table editor
 // The editor opens the game with ?edit&look beside its flat view. Nothing is played here: the table stands still to be looked at from all sides, and is built again when the editor sends it anew.
-const LOOK3={yaw:0,pitch:0.9,d:0,t:null,vp:null,sel:null,b:null,ptr:new Map(),pin:null,cv:null};
+const LOOK3={yaw:0,pitch:0.9,d:0,t:null,vp:null,sel:null,b:null,ptr:new Map(),pin:null,cv:null,slow:1,balls:[]};
 // the view: round a point on the table. t: that point in table measures, d: how far away (0: the whole table fits)
 function look3Cam(asp){const A=LOOK3,fov=0.75,proj=M4.persp(fov,asp,0.02,40);if(!A.t)A.t=[W/2,L/2,0];
   const at=(d,t)=>{const c=Math.cos(A.pitch),e=[t[0]+d*Math.sin(A.yaw)*c,t[1]-d*Math.cos(A.yaw)*c,t[2]+d*Math.sin(A.pitch)];return M4.look(M4.pt(TL,e),M4.pt(TL,t),M4.dir(TL,A.pitch>1.45?[-Math.sin(A.yaw),Math.cos(A.yaw),0]:[0,0,1]))};
@@ -6974,10 +6982,29 @@ function look3Sel(){const A=LOOK3,c=A.cv;if(!c)return;const w=c.clientWidth,h=c.
   for(const s of A.sel){const ring=o=>{g.beginPath();let on=false;for(const q of s.p){const v=P(q,(q[2]||0)+o);if(!v){on=false;continue}on?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]);on=true}if(!s.open)g.closePath()};for(const [c2,lw] of [['rgba(0,0,0,.6)',5],['#ffe14d',2.4]]){g.strokeStyle=c2;g.lineWidth=lw;ring(1);g.stroke();if(s.h>8){ring(s.h);g.stroke()}}}}
 // the place on the playfield under a point of the window, in the table's own units
 function look3At(x,y){const A=LOOK3;if(!A.vp||!A.b)return null;const i=M4.inv(A.vp),n=[x/cv.clientWidth*2-1,1-y/cv.clientHeight*2],f=z=>{const w=i[3]*n[0]+i[7]*n[1]+i[11]*z+i[15];return [0,1,2].map(k=>(i[k]*n[0]+i[4+k]*n[1]+i[8+k]*z+i[12+k])/w)},a=f(-1),b=f(1),t=a[2]/(a[2]-b[2]);if(!(t>0&&t<=1))return null;const k=W/((A.b.r-A.b.l)||1);return [A.b.l+(a[0]+(b[0]-a[0])*t)/k,A.b.b-(a[1]+(b[1]-a[1])*t)/k]}
+// ---- test balls: one put down, shot off or sent from the plunger in the editor rolls here with the game's own physics, and the editor is told where it is
+// what lies highest at a place of the table: a ramp, a ramp that is a model, or a raised level
+function look3Top(x,y){let T={z:0.012};for(const Rp of TABLE.ramps||[])for(let i=0;i<Rp.pts.length-1;i++){const a=Rp.pts[i],b=Rp.pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy;if(!l2)continue;const u=clamp(((x-a[0])*dx+(y-a[1])*dy)/l2,0,1);if(Math.hypot(x-a[0]-dx*u,y-a[1]-dy*u)>Math.max(a[3]||0,0.012))continue;const z=a[2]+(b[2]-a[2])*u;if(z>T.z){const l=Math.sqrt(l2);T={z,R:Rp,s:Rp.len[i]+(Rp.len[i+1]-Rp.len[i])*u,d:[dx/l,dy/l],n:Rp.name}}}
+  for(const f of FLOORS)if(f.float&&f.top>T.z&&inPoly(f.p,x,y))T={z:f.top,f,n:f.name};
+  if(TABLE.m3){const q=TABLE.m3.T;for(const k of m3Cell(x,y)||[]){if(m3Off(TABLE.m3.own[k]))continue;const o=k*9,ax=q[o],ay=q[o+1],ux=q[o+3]-ax,uy=q[o+4]-ay,vx=q[o+6]-ax,vy=q[o+7]-ay,D=ux*vy-uy*vx;if(Math.abs(D)<1e-10)continue;const s=((x-ax)*vy-(y-ay)*vx)/D,t=(ux*(y-ay)-uy*(x-ax))/D;if(s<0||t<0||s+t>1)continue;const z=q[o+2]+(q[o+5]-q[o+2])*s+(q[o+8]-q[o+2])*t;if(z>T.z)T={z,m3:1,n:TABLE.m3.own[k]}}}return T.z>0.012?T:null}
+function look3Ball(m){const A=LOOK3,k=W/((m.b.r-m.b.l)||1);A.b=m.b;if(!m.add){for(const q of A.balls){const i=balls.indexOf(q.b);if(i>=0)balls.splice(i,1)}A.balls=[]}
+  const q={id:m.id,t:PT,say:''},b=q.b=mkBall((m.x-m.b.l)*k,(m.b.b-m.y)*k);b.tst=true;b.way=[];b.movedT=PT;
+  if(m.how==='plunger'){if(!(PL.hw>0)){parent.postMessage({vpjsBalls:[{id:m.id,end:'nolane'}]},'*');return}b.x=PL.x;b.y=PL.rest+R+0.002;balls.push(b);PL.fireT=0;PL.pull=clamp(m.pull||1,0.05,1);release(true)}
+  else{b.vx=m.vx||0;b.vy=m.vy||0;const T=m.under?null:look3Top(b.x,b.y);if(T&&T.R){b.ramp={R:T.R,s:clamp(T.s,0.002,T.R.total-0.002),v:b.vx*T.d[0]+b.vy*T.d[1]};b.z=T.z;b.vx=b.vy=0}else if(T&&T.f){b.lvl=b.floor=b.air=b.air0=T.z;b.vza=0}else if(T)m3Start(b,T.z+0.004,0);if(T)q.on=T.n||'';balls.push(b)}
+  if(!ball.live)ball=b;q.p=[b.x,b.y];q.pt=PT;A.balls.push(q)}
+function look3Balls(){const A=LOOK3;if(!A.balls.length||!A.b)return;const k=W/((A.b.r-A.b.l)||1),o=[];
+  for(const q of A.balls){const b=q.b,K=b.capK,low=b.y<L*0.13,dr=K&&(/drain|outhole|trough/i.test(K.name||'')||K.drain||low&&K.y<L*0.13&&Math.abs(K.x-PL.x)>PL.hw+0.01);let end='',say='';
+    if(!balls.includes(b)||!b.live)end=low||q.low?'drain':'gone';else if(b.cap){if(dr)end='drain';else{say='hole';if(b.capT>6)end='hole'}}
+    else{if(Math.hypot(b.x-q.p[0],b.y-q.p[1])>0.004){q.p=[b.x,b.y];q.pt=PT}else if(PT-q.pt>2.5)end=laneBall(b)?'lane':flips.some(f=>Math.hypot(b.x-f.px,b.y-f.py)<f.len+0.02)?'flipper':'stuck'}
+    q.low=low;if(!end&&PT-q.t>90)end='long';const w=b.way||[],W2=[];b.way=[];for(let i=0;i<w.length;i+=3)W2.push([A.b.l+w[i]/k,A.b.b-w[i+1]/k,w[i+2]]);
+    o.push({id:q.id,w:W2,x:A.b.l+b.x/k,y:A.b.b-b.y/k,v:b.ramp?Math.abs(b.ramp.v||0):Math.hypot(b.vx,b.vy),up:b.ramp?b.z>0.02:Math.max(b.lvl||0,b.air||0,b.m3?b.z:0)>0.02,t:PT-q.t,say,end,n:K&&b.cap?K.name:q.on});q.end=end}
+  parent.postMessage({vpjsBalls:o},'*');
+  A.balls=A.balls.filter(q=>{if(!q.end)return true;if(q.end==='drain'||q.end==='gone'||q.end==='hole'){const i=balls.indexOf(q.b);if(i>=0)balls.splice(i,1);if(ball===q.b)ball=balls[0]||mkBall(PL.x,PL.rest+R);if(!balls.length){ball.live=false;balls.push(ball)}}return false})}
+function look3Flip(s,on){for(const f of flips)if(s==='b'||(s==='l')===(f.i===0))f.on=!!on}
 function look3View(n){const A=LOOK3;A.d=0;A.t=null;A.yaw=0;A.pitch=n==='top'?1.56:n==='low'?0.35:0.9}
 if(LOOKP){document.body.classList.add('look3');OPT.dmd=OPT.hol='off';OPT.fps=false;PREF.sound=false;PREF.qSet=1;PREF.quality='medium';
   const A=LOOK3,o=A.cv=document.createElement('canvas');o.id='lk3';document.body.append(o);const own=e=>e.target.closest&&e.target.closest('#gfx'),stop=e=>{if(own(e))return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()};
-  for(const n of ['keydown','keyup'])addEventListener(n,e=>{e.stopImmediatePropagation();if(n==='keydown'&&/^(F5|Escape)$|^[sz]$/i.test(e.key)&&(e.key==='F5'||e.key==='Escape'||e.ctrlKey)){e.preventDefault();parent.postMessage({vpjsKey:e.key,shift:e.shiftKey},'*')}},true);
+  for(const n of ['keydown','keyup'])addEventListener(n,e=>{e.stopImmediatePropagation();if(e.key==='Shift'){look3Flip(e.location===2?'r':'l',n==='keydown');return}if(n==='keydown'&&/^(F5|Escape)$|^[sz]$/i.test(e.key)&&(e.key==='F5'||e.key==='Escape'||e.ctrlKey)){e.preventDefault();parent.postMessage({vpjsKey:e.key,shift:e.shiftKey},'*')}},true);
   for(const n of ['touchstart','touchmove','touchend','mousedown','mousemove','mouseup','click','dblclick','contextmenu'])addEventListener(n,stop,{capture:true,passive:false});
   const pan=(dx,dy)=>{const s=A.d*0.78/cv.clientHeight,c=Math.cos(A.yaw),q=Math.sin(A.yaw),fx=-dx*s,fy=dy*s/Math.max(0.35,Math.sin(A.pitch));A.t=[clamp(A.t[0]+fx*c-fy*q,-0.3,W+0.3),clamp(A.t[1]+fx*q+fy*c,-0.3,L+0.3),A.t[2]]};
   addEventListener('pointerdown',e=>{if(own(e))return;stop(e);A.ptr.set(e.pointerId,[e.clientX,e.clientY]);try{o.setPointerCapture(e.pointerId)}catch(_){}A.dn=A.ptr.size===1?{x:e.clientX,y:e.clientY,b:e.button||(e.shiftKey?2:0)}:null;A.pin=null},true);
@@ -6986,7 +7013,7 @@ if(LOOKP){document.body.classList.add('look3');OPT.dmd=OPT.hol='off';OPT.fps=fal
     if(A.dn&&Math.hypot(e.clientX-A.dn.x,e.clientY-A.dn.y)>4)A.dn.m=true;if(!A.dn||!A.dn.m)return;if(A.dn.b)pan(dx,dy);else{A.yaw-=dx*0.008;A.pitch=clamp(A.pitch+dy*0.006,0.08,1.56)}},true);
   const up=e=>{stop(e);A.ptr.delete(e.pointerId);const d=A.dn;A.dn=A.pin=null;if(e.type==='pointerup'&&d&&!d.m){const q=look3At(e.clientX,e.clientY);if(q)parent.postMessage({vpjsPick:q,shift:e.shiftKey},'*')}};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
   addEventListener('wheel',e=>{stop(e);A.d=clamp((A.d||1)*Math.exp(clamp(e.deltaY,-200,200)*0.0015),0.12,4)},{capture:true,passive:false});
-  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const m=e.data;if(m.vpjsSel){A.b=m.vpjsSel.b;A.sel=m.vpjsSel.p}if(m.vpjsView)look3View(m.vpjsView);if('vpjsHold' in m)A.hold=!!m.vpjsHold})}
+  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const m=e.data;if(m.vpjsSel){A.b=m.vpjsSel.b;A.sel=m.vpjsSel.p}if(m.vpjsView)look3View(m.vpjsView);if('vpjsHold' in m)A.hold=!!m.vpjsHold;if(m.vpjsBall&&!LOAD.on)look3Ball(m.vpjsBall);if('vpjsSlow' in m)A.slow=m.vpjsSlow?0.25:1;if('vpjsLights' in m){TEST.on=m.vpjsLights!=='';TEST.all=TEST.on?+m.vpjsLights:null}if(m.vpjsFlip)look3Flip(m.vpjsFlip.s,m.vpjsFlip.on)})}
 /*@@file:main.js*/// ---------------------------------------------------------------- main loop
 function step(dt){
   if(LOAD.on){dmdUpdate(performance.now()/1000);return}  /* a table is opening */
@@ -7022,7 +7049,7 @@ function frame(now){
   if(XR.session)return;
   requestAnimationFrame(frame);
   const gap=lastT?now-lastT:16,dt=lastT?Math.min(0.05,gap/1000):0.016;lastT=now;
-  if(LOAD.on){loadPad();return}if(LOOKP&&LOOK3.hold)return;fpsTick(gap);const w0=performance.now();step(dt);S2.draw(w0);renderDesk();const work=performance.now()-w0;
+  if(LOAD.on){loadPad();return}if(LOOKP&&LOOK3.hold)return;fpsTick(gap);const w0=performance.now();step(LOOKP?dt*LOOK3.slow:dt);if(LOOKP)look3Balls();S2.draw(w0);renderDesk();const work=performance.now()-w0;
   autoQuality(gap);
   PERF.n++;PERF.work=PERF.work*0.98+work*0.02;if(gap>50&&!document.hidden){PERF.slow++;PERF.worst=Math.max(PERF.worst,gap);PERF.last.push(new Date().toTimeString().slice(0,8)+' '+Math.round(gap)+' ms (this frame\'s work '+work.toFixed(1)+' ms)');if(PERF.last.length>12)PERF.last.shift()}
   if(SHOT.want){SHOT.want=false;cv.toBlob(b=>{if(!b)return;const a=document.createElement('a'),d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -8348,7 +8375,9 @@ async function convert(T,file,opts,progress,extra){
     case 'Light':{
       if(!it.VCEN)break;const x=X(it.VCEN[0]),y=Y(it.VCEN[1]),Lr={name:it.NAME,x:r5(x),y:r5(y),r:r5(Math.min(0.2,(it.RADI||50)*k)),color:(()=>{const c=it.COLR,c2=it.COL2,lum=v=>v?v[0]+v[1]+v[2]:0;return lum(c)>0.3?c:(lum(c2)>lum(c)?c2:(c||[1,1,0.6]))})(),state:it.STAT||0,obj:curObj};  /* a black or very dark colour: use the light's full colour */
       // brightness from the light's intensity; a big soft light spreads it thin
-      {const I=it.BWTH===undefined?1:it.BWTH,rad=it.RADI||50;Lr.int=r5(clamp(I/10,0.12,1.2)*clamp(Math.sqrt(120/rad),0.25,1));if(it.BULT){Lr.bulb=true;if((it.BHHI||0)>130)Lr.z=r5(Z(it.BHHI))  /* only a bulb hung well above the table (a flasher, a tower top) counts as up high */}}
+      {const I=it.BWTH===undefined?1:it.BWTH,rad=it.RADI||50;Lr.int=r5(clamp(I/10,0.12,1.2)*clamp(Math.sqrt(120/rad),0.25,1));if(Array.isArray(it.$own)){const [I0,R0]=it.$own,q0=clamp(I0/10,0.12,1.2)*clamp(Math.sqrt(120/R0),0.25,1),q=I/Math.max(I0,0.1);
+          if(it.BULT){Lr.own=r5(clamp(Math.max(q0*0.65*(Math.min(0.2,R0*k)>0.05?0.15:1)*q,Math.min(I*0.02,I0*0.02*q)),0,4));Lr.r=r5(Math.min(0.5,rad*k))}else{Lr.int=r5(clamp(q0*q,0,6));if(q>1)Lr.own=r5(clamp((q-1)*0.3,0,2))}}
+        else if(it.$own){Lr.own=r5(clamp(I*0.02,0,2));if(!it.BULT)Lr.own1=1;else Lr.r=r5(Math.min(0.5,rad*k))}if(it.BULT){Lr.bulb=true;if((it.BHHI||0)>130)Lr.z=r5(Z(it.BHHI))  /* only a bulb hung well above the table (a flasher, a tower top) counts as up high */}}
       /* an old table's score panel has lights of its own: they are not on the playfield (Hockey Pinball: blocks of yellow beside the penalty meter) */
       if((T.version||0)<800&&it.BGLS){Lr.x=Lr.y=-9;Lr.r=0.001;Lr.bg=1;lights.push(Lr);break}
       /* Visual Pinball 8 and 9: off is nearly black, with a border of its own colour and width */
@@ -8946,6 +8975,12 @@ function subNext(){while(SUBS.wait.length&&(SUBS.free.length||SUBS.n<(SUBS.max||
 async function shrinkOne(data,mime,max){const b=await createImageBitmap(new Blob([data],{type:mime})),k=max/Math.max(b.width,b.height);if(!(k<1)){b.close();return {same:true}}const w=Math.max(1,Math.round(b.width*k)),h=Math.max(1,Math.round(b.height*k)),cv=new OffscreenCanvas(w,h),g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(b,0,0,w,h);b.close();return {data:new Uint8Array(await (await cv.convertToBlob({type:'image/webp',quality:0.96})).arrayBuffer())}}
 async function shrinkAll(json,files){const J=json,B=new Set((J.meshes||[]).filter(m=>m.unlit&&m.image).map(m=>m.image)),S=new Set((J.meshes||[]).filter(m=>m.glow&&m.image).map(m=>m.image)),K=J.keys||{},pfm=(J.meshes||[]).find(m=>m.unlit&&m.image&&/playfield/i.test(m.obj||'')),pfS=pfm&&pfm.image;
   await Promise.all(files.filter(f=>/^images\/.*\.(png|webp|jpe?g)$/i.test(f.name)&&f.data.length>1.5e6&&!K[f.name]).map(async f=>{const max=B.has(f.name)&&S.size?B.size>3&&f.name!==pfS?2896:4096:2048;try{const r=await subWork({job:'shrink',data:f.data.slice(),mime:'image/'+f.name.split('.').pop().toLowerCase().replace('jpg','jpeg'),max});if(r.data&&r.data.length<f.data.length)f.data=r.data}catch(e){console.log('smaller copy of '+f.name+': '+e.message)}}))}
+// a light of the table itself whose brightness or size the user changed: what it was before goes along, so that more is always more (vpx-convert.js)
+function lightMarks(I,ch){for(const n in ch){const c=ch[n],s=c.f&&c.f.set;if(!s||s.BWTH===undefined&&s.RADI===undefined)continue;const o=I[n]&&(I[n].NAME||'')===c.n?I[n]:I.find(i=>i.NAME===c.n);if(o&&o.type==='Light'&&!o.$own)s.$own=[o.BWTH===undefined?1:o.BWTH,o.RADI||50]}}
+// lights put in with the editor, in a table it saved as .vpx: known by the way it writes them (editor.js, vpxOut)
+function ownMarks(I){const k=I.some(i=>i.NAME==='EdScoreBox')?0.35:1;/* a whole table of the editor's own has them weaker */const fl=(i,k)=>{const b=(i.raw||{})[k];return b&&b.length>=4?new DataView(b.buffer,b.byteOffset).getFloat32(0,true):i[k]};for(const i of I){if(i.type!=='Light'||!i.BULT||!i.VCEN||/^GI[1-8]$/.test(i.NAME)||i.$own)continue;const P=i.pts||[],r=i.RADI||100;
+  if(P.length===24&&P.every(p=>Math.abs(Math.hypot(p.x-i.VCEN[0],p.y-i.VCEN[1])-r)<r*0.002+0.05)){i.$own=1;i.BWTH=(i.BWTH||0)/k}
+  else if(i.BHHI===2&&P.length===18&&fl(i,'FAPO')===2&&fl(i,'TRMS')===0.5){i.$own=1;i.BULT=false}}}
 onmessage=async e=>{
   if(e.data.job){try{const d=e.data,r=d.job==='exr'?await exrWebp(d.data,d.N):await shrinkOne(d.data,d.mime,d.max);postMessage(r,r.data?[r.data.buffer]:[])}catch(x){postMessage({subErr:x.message||String(x)})}return}
   if(e.data.cam){try{postMessage({cam:VPX.cameraOf(e.data.cam)})}catch(x){postMessage({error:x.message})}return}
@@ -8954,7 +8989,7 @@ onmessage=async e=>{
   try{
     postMessage({progress:0.02,stage:'reading'});
     const made=/^JSGEN\n([^\n]{1,40})/.exec(new TextDecoder().decode(new Uint8Array(buf,0,Math.min(60,buf.byteLength))));
-    let T=made?await GEN.make(made[1]):VTAB.is(buf)?VTAB.read(buf):await VPX.read(buf,()=>{});const lost=[];if(extra&&extra.mod){const M=VTAB.read(extra.mod),nm=(M.info||{}).TableName||extra.modName||'';T=VMOD.apply(T,M,lost);T.$mod={name:nm,by:(M.info||{}).AuthorName||'',of:(T.info||{}).TableName||M.base.name||'',miss:lost.slice(0,40)};if(nm)T.info={...T.info,TableName:nm};extra={...extra};delete extra.mod}if(T.ed){const locked=T.script&&/[\x00-\x08\x0e-\x1f]{2}/.test(T.script.slice(0,4000));if(!locked){T.script=VMOD.ruled(T);const tm=VMOD.timers(T);if(tm.length)T.items=T.items.concat(tm)}}buf=e.data.buf=null;
+    let T=made?await GEN.make(made[1]):VTAB.is(buf)?VTAB.read(buf):await VPX.read(buf,()=>{});const lost=[];if(T.ed&&!T.mod)for(const i of T.items)if(i.type==='Light'&&i.BULT&&!(i.BWTH===5&&/^GI[1-8]$/.test(i.NAME)))i.$own=1;/* lights put in with the editor */if(!T.ed&&!made)ownMarks(T.items);if(extra&&extra.mod){const M=VTAB.read(extra.mod);for(const i of M.add||[])if(i.type==='Light')i.$own=1;lightMarks(T.items,M.ch||{});const nm=(M.info||{}).TableName||extra.modName||'';T=VMOD.apply(T,M,lost);T.$mod={name:nm,by:(M.info||{}).AuthorName||'',of:(T.info||{}).TableName||M.base.name||'',miss:lost.slice(0,40)};if(nm)T.info={...T.info,TableName:nm};extra={...extra};delete extra.mod}if(T.ed){const locked=T.script&&/[\x00-\x08\x0e-\x1f]{2}/.test(T.script.slice(0,4000));if(!locked){T.script=VMOD.ruled(T);const tm=VMOD.timers(T);if(tm.length)T.items=T.items.concat(tm)}}buf=e.data.buf=null;
     postMessage({progress:0.1,stage:'building'});
     const r=await convert(T,name,{img:0,script:true,vbs:false,key:'game'},p=>postMessage({progress:0.1+p*0.85,stage:p<0.5?'building':'pictures'}),extra||{});
     const files=r.files.map(f=>({name:f.name,data:f.data instanceof Uint8Array?f.data:new Uint8Array(f.data)}));
