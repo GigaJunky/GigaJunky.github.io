@@ -1224,7 +1224,7 @@ const VPDMD=(()=>{
 // VisualPinballJS table editor: the table from above, its parts to move and change, and Play to try it in the game. Created by GigaJunky with Claude (Anthropic).
 // The table (T) is the same data the reader makes of a .vpx and the table maker makes of a seed. Parts are never changed in place: a changed part is a new object, so undo is a list of old lists.
 (()=>{'use strict';
-const EDV='1.16.0',GAME='VisualPinballJS.html',$=i=>document.getElementById(i),el=(t,a,...c)=>{const e=document.createElement(t);for(const k in a||{})if(k.startsWith('on'))e[k]=a[k];else if(k==='text')e.textContent=a[k];else if(k==='cls')e.className=a[k];else if(a[k]===true)e.setAttribute(k,'');else if(a[k]!==false&&a[k]!==undefined)e.setAttribute(k,a[k]);for(const q of c)if(q!==null&&q!==undefined)e.append(q);return e};
+const EDV='1.17.2',GAME='VisualPinballJS.html',$=i=>document.getElementById(i),el=(t,a,...c)=>{const e=document.createElement(t);for(const k in a||{})if(k.startsWith('on'))e[k]=a[k];else if(k==='text')e.textContent=a[k];else if(k==='cls')e.className=a[k];else if(a[k]===true)e.setAttribute(k,'');else if(a[k]!==false&&a[k]!==undefined)e.setAttribute(k,a[k]);for(const q of c)if(q!==null&&q!==undefined)e.append(q);return e};
 const rad=d=>d*Math.PI/180,hexOf=c=>'#'+(c||[1,1,1]).slice(0,3).map(v=>Math.round(clamp(v,0,1)*255).toString(16).padStart(2,'0')).join(''),rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),low=s=>String(s||'').toLowerCase();
 let toastT=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,ms||3500)}
 
